@@ -75,6 +75,14 @@
   .guide-steps li p { margin:2px 0 6px; }
   .guide-overlay { position:fixed; inset:0; background:rgba(2,39,65,.72); z-index:2000; display:flex; align-items:flex-start; justify-content:center; padding:24px 14px; overflow:auto; }
   .guide-overlay .card { max-width:640px; width:100%; margin:0; }
+  /* ---------- Notificaciones en vivo (ventanita) ---------- */
+  #notif-toasts { position:fixed; right:14px; bottom:14px; z-index:2600; display:flex; flex-direction:column; gap:10px; width:min(340px,calc(100vw - 28px)); pointer-events:none; }
+  .notif-toast { pointer-events:auto; background:linear-gradient(130deg,#022741 0%,var(--navy) 60%,var(--navy2) 100%); color:#fff; border-radius:14px; border-left:4px solid var(--gold); box-shadow:0 10px 26px rgba(2,32,56,.4); padding:12px 14px; cursor:pointer; display:flex; gap:10px; align-items:flex-start; }
+  .notif-toast .notif-body { flex:1; min-width:0; }
+  .notif-toast .notif-title { font-weight:800; font-size:14px; font-family:"Nunito","Segoe UI",system-ui,sans-serif; }
+  .notif-toast .notif-text { font-size:13px; color:#d7e6f2; margin-top:2px; overflow-wrap:anywhere; }
+  .notif-toast .notif-x { background:transparent; border:0; color:#cfe0ee; font-size:16px; line-height:1; padding:2px 6px; box-shadow:none; cursor:pointer; flex:none; }
+  .notif-toast .notif-x:hover { color:#fff; background:transparent; }
   .home-next { grid-column:span 2; background:linear-gradient(130deg,#022741 0%,var(--navy) 50%,var(--navy2) 100%); color:#fff; border:0; border-bottom:3px solid var(--gold); flex-direction:row; align-items:center; gap:14px; flex-wrap:wrap; }
   .home-next .home-body { flex:1; min-width:200px; display:flex; flex-direction:column; gap:2px; }
   .home-next .home-kicker { color:var(--gold); }
@@ -452,7 +460,7 @@ $("btn-login").addEventListener("click", async () => {
   } finally { $("btn-login").disabled = false; }
 });
 $("login-pass").addEventListener("keydown", (e) => { if (e.key === "Enter") $("btn-login").click(); });
-$("btn-logout").addEventListener("click", async () => { await auth.signOut(); location.reload(); });
+$("btn-logout").addEventListener("click", async () => { stopLiveListeners(); await auth.signOut(); location.reload(); });
 
 // Restaurar la sesión guardada al cargar la página: si el navegador
 // guardó el inicio de sesión, se entra directo sin pedir correo y
@@ -576,6 +584,7 @@ function startIdleRefresh() {
   idleRefreshTimer = setInterval(() => { if (idleArmed) refreshAuthToken(); }, IDLE_REFRESH_MS);
 }
 async function closeIdleSession() {
+  stopLiveListeners();
   // El temporizador de cierre y la cuenta regresiva del aviso pueden
   // dispararse en el mismo instante: solo se cierra una vez.
   if (idleClosing) return;
@@ -642,6 +651,259 @@ window.addEventListener("storage", (e) => {
   hideIdleWarning();
   armIdleTimers();
 });
+
+// ---------- Notificaciones en vivo (tiempo real + ventanita + sonido) ----------
+// La página "escucha" la base de datos con onSnapshot: cuando llega un
+// comprobante, una pregunta o un aviso nuevo, salta una ventanita abajo
+// a la derecha (como las de Facebook) y suena un "ding" suave. Las
+// lecturas de una vez (.get()) se quedan como carga inicial; la escucha
+// solo avisa de lo nuevo y refresca la sección si está en pantalla y el
+// usuario no está escribiendo en ella (para no borrarle lo que escribe).
+// Reglas: el primer disparo de cada escucha es la foto inicial y NUNCA
+// avisa; solo avisan los cambios que llegan después. Tampoco se avisa
+// de las acciones del propio usuario (publicar un aviso, responder una
+// pregunta, confirmar un pago). Sin cambios en reglas ni en funciones:
+// las escuchas usan las mismas consultas que ya se hacen con .get().
+// El sonido solo suena después de que la persona ya hizo al menos un
+// clic o pulsó una tecla en la página (regla del navegador); antes de
+// ese primer gesto, la ventanita sale sin sonido.
+const NOTIF_TOAST_MS = 6000;   // la ventanita se cierra sola a los 6 s
+const NOTIF_MAX_VISIBLE = 3;   // si llegan más, se quita la más vieja
+let liveUnsubs = {};           // clave -> función para cancelar la escucha
+let livePrimed = {};           // clave -> true cuando llegó la foto inicial
+let liveToastedGroups = {};    // groupId de aviso -> true (un aviso a varios cursos avisa una sola vez)
+let liveMyPublishedGroups = {}; // groupIds que publiqué yo en esta sesión (no avisarme de lo mío)
+let liveMaestrosStarted = false;
+let notifAudioCtx = null;
+let notifUserGestured = false;
+["pointerdown", "keydown"].forEach(ev => window.addEventListener(ev, () => { notifUserGestured = true; }, { passive: true }));
+function notifSoundKey() {
+  return "gecatechNotifSoundMaestros:" + (me && me.uid ? me.uid : "anon");
+}
+function notifSoundEnabled() {
+  try { return localStorage.getItem(notifSoundKey()) !== "0"; } catch (e) { return true; }
+}
+function setNotifSoundEnabled(on) {
+  try { localStorage.setItem(notifSoundKey(), on ? "1" : "0"); } catch (e) {}
+}
+// Dos tonos suaves (la + re#): sin archivo de audio, solo el oscilador
+// del navegador. La lista [frecuencia, inicio en segundos] es pura y se
+// prueba en Node.
+function notifToneSchedule() { return [[880, 0], [1174.66, 0.12]]; }
+function playNotifSound() {
+  if (!notifSoundEnabled() || !notifUserGestured) return false;
+  try {
+    if (!notifAudioCtx) notifAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (notifAudioCtx.state === "suspended") notifAudioCtx.resume();
+    const t0 = notifAudioCtx.currentTime + 0.02;
+    notifToneSchedule().forEach(([freq, off]) => {
+      const o = notifAudioCtx.createOscillator();
+      const g = notifAudioCtx.createGain();
+      o.type = "sine";
+      o.frequency.value = freq;
+      const t = t0 + off;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.12, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+      o.connect(g);
+      g.connect(notifAudioCtx.destination);
+      o.start(t);
+      o.stop(t + 0.3);
+    });
+    return true;
+  } catch (e) { return false; }
+}
+function notifToastClose(el) {
+  if (!el) return;
+  if (el._notifTimer) { clearTimeout(el._notifTimer); el._notifTimer = null; }
+  if (el.parentNode) el.parentNode.removeChild(el);
+}
+function showNotifToast(title, text, onOpen) {
+  const box = document.getElementById("notif-toasts");
+  if (!box) return null;
+  const el = document.createElement("div");
+  el.className = "notif-toast";
+  el.setAttribute("role", "status");
+  const body = document.createElement("div");
+  body.className = "notif-body";
+  const t = document.createElement("div");
+  t.className = "notif-title";
+  t.textContent = title;
+  const x = document.createElement("div");
+  x.className = "notif-text";
+  x.textContent = text;
+  body.appendChild(t);
+  body.appendChild(x);
+  const btn = document.createElement("button");
+  btn.className = "notif-x";
+  btn.type = "button";
+  btn.setAttribute("aria-label", "Cerrar notificación");
+  btn.textContent = "✕";
+  el.appendChild(body);
+  el.appendChild(btn);
+  btn.addEventListener("click", (e) => { e.stopPropagation(); notifToastClose(el); });
+  el.addEventListener("click", () => { notifToastClose(el); if (typeof onOpen === "function") onOpen(); });
+  box.appendChild(el);
+  while (box.children.length > NOTIF_MAX_VISIBLE) box.removeChild(box.firstChild);
+  el._notifTimer = setTimeout(() => notifToastClose(el), NOTIF_TOAST_MS);
+  playNotifSound();
+  return el;
+}
+// Escucha con foto inicial: el primer disparo solo marca la escucha como
+// lista; los siguientes procesan los cambios. Si la escucha falla (p. ej.
+// sin permiso), no se rompe nada: la carga inicial con .get() sigue ahí.
+function liveSubscribe(key, query, onChange) {
+  if (liveUnsubs[key]) return;
+  livePrimed[key] = false;
+  liveUnsubs[key] = query.onSnapshot((snap) => {
+    if (!livePrimed[key]) { livePrimed[key] = true; onChange(snap, true); return; }
+    onChange(snap, false);
+  }, () => {});
+}
+function stopLiveListeners() {
+  Object.keys(liveUnsubs).forEach(k => { try { liveUnsubs[k](); } catch (e) {} });
+  liveUnsubs = {};
+  livePrimed = {};
+  liveToastedGroups = {};
+  liveMyPublishedGroups = {};
+  liveMaestrosStarted = false;
+}
+// ¿Está el usuario escribiendo en esta caja? Si sí, no se refresca su
+// contenido en vivo para no borrarle lo que escribe (la ventanita igual
+// le avisa; al pulsar la ventanita se vuelve a cargar).
+function liveTypingIn(boxId) {
+  const box = document.getElementById(boxId);
+  const ae = document.activeElement;
+  if (!box || !ae) return false;
+  return box.contains(ae) && (ae.tagName === "TEXTAREA" || ae.tagName === "INPUT" || ae.tagName === "SELECT");
+}
+function liveRefreshMaestros(kind) {
+  try {
+    if (currentTab === "inicio") {
+      const ids = seeAll() ? Object.keys(courses) : (me.courses || []);
+      refreshInicio(ids).catch(() => {});
+      return;
+    }
+    if (currentTab === "alumnos") {
+      if (kind === "question" && !liveTypingIn("questions-box")) renderQuestionsBox();
+      if (kind === "payment" && !liveTypingIn("payments-queue-box")) renderPaymentsQueue();
+      return;
+    }
+    if (currentTab === "avisos" && kind === "aviso") renderAvHistory();
+  } catch (e) {}
+}
+// Ir a la sección de la notificación: si ya se está ahí, solo se baja
+// hasta la caja (sin recargar, para no borrar lo que se escribe); si no,
+// se cambia de sección y al terminar el render se baja hasta la caja
+// (mismo mecanismo que "Ver todas las novedades").
+function liveGoToMaestros(opts) {
+  if (opts.tab === "alumnos") {
+    const sameCourse = !opts.courseId || selCourse === opts.courseId;
+    const sameTeacher = !opts.teacherId || selTeacher === opts.teacherId;
+    if (currentTab === "alumnos" && sameCourse && sameTeacher) {
+      const el = opts.scrollId ? document.getElementById(opts.scrollId) : null;
+      if (el) { el.scrollIntoView({ behavior: "auto", block: "start" }); return; }
+    }
+    if (opts.courseId) selCourse = opts.courseId;
+    if (opts.teacherId) selTeacher = opts.teacherId;
+    selClass = "";
+    studentSearch = "";
+    scrollToAfterNav = opts.scrollId || "";
+    currentTab = "alumnos";
+    enterApp();
+    return;
+  }
+  if (opts.tab === "avisos") {
+    if (opts.courseId) avSelected = [opts.courseId];
+    currentTab = "avisos";
+    enterApp();
+    return;
+  }
+  currentTab = opts.tab;
+  enterApp();
+}
+function startLiveQuestionsListener() {
+  const key = "questions";
+  if (liveUnsubs[key]) return;
+  const q = seeAll() ? db.collection("questions") : db.collection("questions").where("teacherId", "==", me.uid);
+  liveSubscribe(key, q, (snap, isInitial) => {
+    if (isInitial) return;
+    snap.docChanges().forEach(ch => {
+      if (ch.type !== "added") return;
+      const d = ch.doc.data() || {};
+      if (d.status && d.status !== "pendiente") return;
+      const courseName = (courses[d.courseId] && courses[d.courseId].name) || d.courseId || "—";
+      showNotifToast("Nueva pregunta", (d.studentName || "Alumno/a") + " · " + courseName, () => liveGoToMaestros({ tab: "alumnos", courseId: d.courseId, teacherId: d.teacherId, scrollId: "questions-box" }));
+    });
+    liveRefreshMaestros("question");
+  });
+}
+function startLiveAnnouncementsListeners() {
+  avPublishableCourseIds().forEach(cid => {
+    const key = "av:" + cid;
+    if (liveUnsubs[key]) return;
+    const q = db.collection("announcements").where("courseId", "==", cid);
+    liveSubscribe(key, q, (snap, isInitial) => {
+      if (isInitial) return;
+      snap.docChanges().forEach(ch => {
+        if (ch.type !== "added") return;
+        const a = ch.doc.data() || {};
+        if (a.active === false) return;
+        if (a.groupId && liveMyPublishedGroups[a.groupId]) return; // lo publiqué yo
+        if (a.teacherId && a.teacherId === me.uid) return; // va firmado por mí
+        if (a.groupId) { if (liveToastedGroups[a.groupId]) return; liveToastedGroups[a.groupId] = true; }
+        showNotifToast("Nuevo aviso", (a.title || "Aviso") + " · " + avCourseName(cid), () => liveGoToMaestros({ tab: "avisos", courseId: cid }));
+      });
+      liveRefreshMaestros("aviso");
+    });
+  });
+}
+// Fichas visibles para la cola de comprobantes: la misma visibilidad
+// que fetchVisibleStudentDocIds, pero con la ficha completa (nombre y
+// curso para el texto de la ventanita). Los archivados no entran.
+async function liveLoadVisibleStudents() {
+  try {
+    let snap;
+    if (seeAll()) snap = await db.collection("students").get();
+    else snap = await db.collection("students").where("teacherId", "==", me.uid).get();
+    const out = []; snap.forEach(d => { const v = { id: d.id, ...d.data() }; if (v.archived !== true) out.push(v); });
+    return out;
+  } catch (e) { return []; }
+}
+// Comprobantes: una escucha por alumno visible, con la misma consulta
+// que fetchPendingPayments (sin collectionGroup). Solo se agregan
+// escuchas, nunca se quitan en la sesión: los alumnos son pocos y así
+// un comprobante de un curso que no se está mirando también avisa. Al
+// cerrar sesión se cancelan todas.
+function syncLivePaymentsListeners(students) {
+  (students || []).forEach(st => {
+    if (!st || !st.id || st.archived === true) return;
+    const key = "pay:" + st.id;
+    if (liveUnsubs[key]) return;
+    const q = db.collection("students").doc(st.id).collection("payments").where("status", "==", "pendiente");
+    liveSubscribe(key, q, (snap, isInitial) => {
+      if (isInitial) return;
+      snap.docChanges().forEach(ch => {
+        if (ch.type !== "added") return;
+        const p = ch.doc.data() || {};
+        const courseName = (courses[st.courseId] && courses[st.courseId].name) || st.courseId || "—";
+        showNotifToast("Nuevo comprobante", (st.name || p.studentName || "Alumno/a") + " · " + courseName, () => liveGoToMaestros({ tab: "alumnos", courseId: st.courseId, teacherId: st.teacherId, scrollId: "payments-queue-box" }));
+      });
+      liveRefreshMaestros("payment");
+    });
+  });
+}
+async function startLiveListenersMaestros() {
+  if (!me || !me.uid) return;
+  startLiveQuestionsListener();
+  startLiveAnnouncementsListeners();
+  if (!liveMaestrosStarted) {
+    liveMaestrosStarted = true;
+    const students = await liveLoadVisibleStudents();
+    syncLivePaymentsListeners(students);
+  }
+}
+// ---------- Fin de notificaciones en vivo ----------
 
 function enterApp() {
   idleArmed = true;
@@ -725,6 +987,7 @@ function enterApp() {
     const pending = guidePendingNews();
     if (pending.unseen.length) showGuideOverlay(pending.firstVisit ? null : pending.unseen);
   }
+  startLiveListenersMaestros();
 }
 // La barra inferior del teléfono a veces quedaba sin repintar al cambiar
 // de sección (había que recargar para que volviera): se fuerza su repintado
@@ -856,7 +1119,9 @@ const PORTAL_NEWS = [
   { id: "botones-dorados", date: "2026-11-26", audience: "ambos", title: "Los botones ya se ven como botones", text: "Entrar a Meet, Entrar a la clase y Ver comprobante ahora se ven como botones dorados, no como enlaces de texto." },
   { id: "reenviar-comprobante-rechazado", date: "2026-11-26", audience: "ambos", title: "Si te rechazan un comprobante, puedes reenviarlo", text: "Un comprobante rechazado se puede volver a enviar; si se envía 3 veces en el mismo día, queda bloqueado hasta el día siguiente. Uno pagado o en revisión no se puede volver a usar." },
   { id: "tareas-por-correo", date: "2026-11-26", audience: "ambos", title: "Tus tareas se vinculan por tu correo", text: "Aunque tu nombre en Classroom sea distinto al del portal, tus tareas y calificaciones se encuentran por tu correo electrónico (Classroom) de tu ficha." },
-  { id: "avisos-multi-curso", date: "2026-11-27", audience: "maestros", title: "Avisos a varios cursos a la vez", text: "Ahora puedes publicar un aviso en varios cursos a la vez: marca las casillas de los cursos o 'Todos los cursos'. Cada curso recibe su copia, firmada por su maestro." }
+  { id: "avisos-multi-curso", date: "2026-11-27", audience: "maestros", title: "Avisos a varios cursos a la vez", text: "Ahora puedes publicar un aviso en varios cursos a la vez: marca las casillas de los cursos o 'Todos los cursos'. Cada curso recibe su copia, firmada por su maestro." },
+  { id: "notificaciones-tiempo-real", date: "2026-11-27", audience: "ambos", title: "Avisos en vivo, sin recargar", text: "Cuando llega un comprobante, una pregunta o un aviso nuevo, aparece solo en tu pantalla con una ventanita abajo a la derecha y un sonido suave; pulsa la ventanita para ir a esa sección. El sonido se apaga en Mi cuenta." },
+  { id: "pagos-por-adelantado", date: "2026-11-28", audience: "ambos", title: "Paga por adelantado y ve si vas al corriente", text: "En Mis pagos ya ves si te faltan semanas por pagar, si vas al corriente o si vas adelantado; además puedes pagar hasta 4 semanas por adelantado: en la lista salen marcadas 'por adelantado'." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -1414,7 +1679,7 @@ async function publishMultiCourseAnnouncement(opts) {
   const text = opts.text;
   if (!ids.length) throw new Error("Elige al menos un curso.");
   if (!title || !text) throw new Error("Escribe el título y el mensaje del aviso.");
-  const groupId = newAnnouncementGroupId();
+  const groupId = opts.groupId || newAnnouncementGroupId();
   const batch = db.batch();
   ids.forEach(cid => {
     const signer = avSignerForCourse(cid, opts.teachers, opts.chosenTeacher, opts.publisher);
@@ -1584,7 +1849,10 @@ async function renderAvisos() {
   </div>`;
   // Si se llegó desde Inicio ("Ver todas las novedades"), se baja directo
   // al bloque de novedades.
-  if (scrollToAfterNav === "news-block") { scrollToAfterNav = ""; const nb = $("news-block"); if (nb) nb.scrollIntoView({ behavior: "auto", block: "start" }); }
+  // Bajar al bloque pedido (por ejemplo "news-block" desde Inicio o la
+  // caja de comprobantes desde una notificación): scrollToAfterNav lleva
+  // el id del elemento.
+  if (scrollToAfterNav) { const t = scrollToAfterNav; scrollToAfterNav = ""; const el = document.getElementById(t); if (el) el.scrollIntoView({ behavior: "auto", block: "start" }); }
   const avTeacherSel = $("av-teacher");
   // Sin re-render: la lista de maestros ya no depende del curso y el
   // historial tampoco; re-renderizar borraría el borrador de título/mensaje.
@@ -1601,7 +1869,9 @@ async function renderAvisos() {
     if (seeAll() && teachers.length && !chosenNow) { showErr($("av-err"), "Elige un maestro primero."); return; }
     btnPublishAv.disabled = true;
     try {
-      const res = await publishMultiCourseAnnouncement({ courseIds: avSelected, title, text, chosenTeacher: chosenNow, teachers: seeAll() ? teachers : [me], publisher: me });
+      const gid = newAnnouncementGroupId();
+      liveMyPublishedGroups[gid] = true; // que la escucha no me avise de mi propio aviso
+      const res = await publishMultiCourseAnnouncement({ courseIds: avSelected, title, text, chosenTeacher: chosenNow, teachers: seeAll() ? teachers : [me], publisher: me, groupId: gid });
       await renderAvisos();
       showOk($("av-msg"), "Aviso publicado en " + res.count + (res.count === 1 ? " curso." : " cursos."));
     } catch (e) { showErr($("av-err"), "No se pudo publicar: " + (e.message || e)); }
@@ -4144,6 +4414,10 @@ async function renderAccount() {
     <p class="muted">Último cambio de contraseña: ${fmtPassDate(me.passwordChangedAt)}.</p>
     ${must ? `<p class="err" style="font-weight:600">Tu contraseña fue restablecida por el administrador. Cámbiala ahora por una contraseña tuya.</p>` : ""}
   </div>
+  <div class="card"><h2>Notificaciones</h2>
+    <p class="hint">Cuando llega un comprobante, una pregunta o un aviso nuevo, salta una ventanita abajo a la derecha con un sonido suave. Pulsa la ventanita para ir a esa sección.</p>
+    <label style="font-weight:600"><input type="checkbox" id="notif-sound" style="width:auto"${notifSoundEnabled() ? " checked" : ""}> Sonido de notificación</label>
+  </div>
   <div class="card"><h2>Mi foto</h2>
     <div style="display:flex;align-items:center;gap:14px"><span id="my-photo-preview">${teacherPhotoHtml(me.photoUrl, me.name, 96)}</span>
     <span><input type="file" id="photo-file" accept="image/*" style="width:auto"> <button id="btn-change-photo" class="gold">Cambiar mi foto</button>
@@ -4270,6 +4544,10 @@ async function renderAccount() {
         : "No se pudo cambiar: " + (e.message || code));
     } finally { $("btn-change-pass").disabled = false; }
   });
+  // Sonido de las notificaciones en vivo: interruptor en Mi cuenta,
+  // guardado por usuario en este navegador (encendido por defecto).
+  const snd = $("notif-sound");
+  if (snd) snd.addEventListener("change", () => setNotifSoundEnabled(snd.checked));
   // Mi calendario de Google: conectar y desconectar (tarjeta de arriba).
   const btnCalConnect = $("btn-cal-connect");
   if (btnCalConnect) btnCalConnect.addEventListener("click", connectCalendar);
@@ -5523,11 +5801,49 @@ function paymentItemHtml(p, studentName, courseName) {
   return `<div class="docline" style="align-items:flex-start"><div style="flex:1"><strong>${esc(studentName || p.studentName || "Alumno/a")}</strong> · ${esc(courseName)} ${paymentStatusChip(p)} <span class="muted">${fmtAvDate(p.createdAt)}</span><br>Semanas: ${weeks.length ? esc(weeks.join(", ")) : "—"} · Monto: $${esc(p.amount)} · Fecha de la transferencia: ${esc(p.receiptDate || "—")}${p.receiptPath ? ` <button type="button" class="small" data-receipt="${esc(p.receiptPath)}">Ver comprobante</button>` : ""}</div></div>`
     + `<div style="margin-top:8px"><button class="small gold" data-confirm-payment="${esc(p.studentId)}|${esc(p.id)}">Confirmar pago</button> <button class="small ghost" data-reject-payment="${esc(p.studentId)}|${esc(p.id)}">Rechazar</button></div>`;
 }
+// Línea de estado de pagos de la ficha (pura): la misma que ve el
+// alumno en Mis pagos, con sus mismas palabras. Prioridad: 1) lo que
+// debe con fecha de clase hasta hoy (sin contar pagadas ni en revisión);
+// 2) si no debe nada, las semanas futuras confirmadas (pagadas por
+// adelantado); 3) si tampoco hay futuras, al corriente. Los números de
+// semana son etiquetas de pago; no se muestra en qué semana va el curso
+// ni cuántas tiene en total.
+// o: {paidWeeks, pendingWeeks, courseStart, studentStart, today}.
+function paymentStatusLine(o) {
+  const courseStart = String((o && o.courseStart) || "").slice(0, 10);
+  const studentStart = String((o && o.studentStart) || "").slice(0, 10);
+  const today = (o && o.today) || "";
+  const paid = new Set((o && o.paidWeeks) || []);
+  const pending = new Set((o && o.pendingWeeks) || []);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(courseStart) || !today) return "";
+  let n = 1;
+  if (studentStart && studentStart > courseStart) {
+    const ms = manualParseYMD(studentStart) - manualParseYMD(courseStart);
+    n = 1 + Math.ceil(ms / (7 * 24 * 60 * 60 * 1000));
+  }
+  const missing = [];
+  for (; ; n++) {
+    const d = manualWeekDate(courseStart, n);
+    if (!d || d > today) break;
+    if (!paid.has(n) && !pending.has(n)) missing.push(n);
+  }
+  if (missing.length) return `<p><strong>Te faltan ${missing.length === 1 ? "1 semana" : missing.length + " semanas"} por pagar:</strong> ${esc(missing.join(", "))}</p>`;
+  const futurePaid = [...paid].filter(w => { const d = manualWeekDate(courseStart, w); return d && d > today; }).sort((a, b) => a - b);
+  if (futurePaid.length) return `<p><strong>Vas adelantado:</strong> tienes ${futurePaid.length === 1 ? "1 semana" : futurePaid.length + " semanas"} pagada${futurePaid.length === 1 ? "" : "s"} por adelantado (hasta la semana ${futurePaid[futurePaid.length - 1]}).</p>`;
+  return `<p><strong>Vas al corriente:</strong> no debes ninguna semana hasta hoy.</p>`;
+}
 // Lista de solo lectura para la ficha del alumno (sin botones): las
 // semanas quedan "Pagado" en ambos portales cuando se confirman.
-function renderStudentPaymentsHtml(list) {
-  if (!list.length) return `<p class="muted">Aún no hay pagos registrados para este alumno.</p>`;
-  return list.map(p => {
+// o (opcional): {courseStart, studentStart, today} para la línea de estado.
+function renderStudentPaymentsHtml(list, o) {
+  const paidWeeks = [], pendingWeeks = [];
+  (list || []).forEach(p => {
+    if (p.status === "confirmado") (p.weeks || []).forEach(w => paidWeeks.push(w));
+    else if (p.status === "pendiente") (p.weeks || []).forEach(w => pendingWeeks.push(w));
+  });
+  const line = paymentStatusLine({ paidWeeks, pendingWeeks, courseStart: o && o.courseStart, studentStart: o && o.studentStart, today: o && o.today });
+  if (!list.length) return line + `<p class="muted">Aún no hay pagos registrados para este alumno.</p>`;
+  return line + list.map(p => {
     const weeks = (p.weeks || []).slice().sort((a, b) => a - b);
     return `<p><strong>Semanas ${weeks.length ? esc(weeks.join(", ")) : "—"}</strong> ${paymentStatusChip(p)}${p.manual ? ` <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#e8f3e8;color:#256029">Manual</span>` : ""} <span class="muted">${fmtAvDate(p.createdAt)}</span><br>Monto: $${esc(p.amount)} · ${p.manual ? "Fecha del pago" : "Fecha de la transferencia"}: ${esc(p.receiptDate || "—")}${p.manual && p.method ? ` · ${esc(p.method)}` : ""}${p.manual && p.note ? `<br>Nota: ${esc(p.note)}` : ""}${p.status === "rechazado" && p.rejectReason ? `<br>Motivo del rechazo: ${esc(p.rejectReason)}` : ""}${p.receiptPath ? `<br><button type="button" class="small" data-receipt="${esc(p.receiptPath)}">Ver comprobante</button>` : ""}</p>`;
   }).join("");
@@ -5597,9 +5913,10 @@ async function renderPaymentsQueue() {
 // ---------- Pago manual (sin comprobante) ----------
 // Precio de una clase según SU fecha: $90 en 2026, $100 desde 2027-01-01.
 // Semanas pagables para un pago manual: desde la semana de ingreso del
-// alumno hasta hoy, excluyendo las ya pagadas o en revisión, con el tope
-// del calendario del temario (0 = sin temario, sin tope). Funciones puras
-// (se prueban en Node); misma lógica que el portal de alumnos.
+// alumno hasta hoy + 28 días (4 semanas por adelantado), excluyendo las
+// ya pagadas o en revisión, con el tope del calendario del temario (0 =
+// sin temario, sin tope). Funciones puras (se prueban en Node); misma
+// lógica que el portal de alumnos.
 function manualParseYMD(ymd) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || ""));
   if (!m) return null;
@@ -5632,11 +5949,14 @@ function manualPayableWeeks(o) {
     const ms = manualParseYMD(studentStart) - manualParseYMD(courseStart);
     n = 1 + Math.ceil(ms / (7 * 24 * 60 * 60 * 1000));
   }
+  const limit = manualParseYMD(today);
+  if (limit) limit.setDate(limit.getDate() + 28); // 28 días = 4 semanas por adelantado
+  const maxDate = limit ? manualFmtYMD(limit) : today;
   for (; ; n++) {
     if (total > 0 && n > total) break;
     const d = manualWeekDate(courseStart, n);
-    if (!d || d > today) break;
-    if (!blocked.has(n)) out.push({ week: n, date: d, price: manualPriceForWeekDate(d) });
+    if (!d || d > maxDate) break;
+    if (!blocked.has(n)) out.push({ week: n, date: d, price: manualPriceForWeekDate(d), future: d > today });
   }
   return out;
 }
@@ -5646,7 +5966,7 @@ async function renderStudentPaymentsBox(box, student, course, calendar) {
   try {
     const snap = await db.collection("students").doc(studentId).collection("payments").get();
     const arr = []; snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
-    box.innerHTML = renderStudentPaymentsHtml(sortPaymentsForTeacher(arr));
+    box.innerHTML = renderStudentPaymentsHtml(sortPaymentsForTeacher(arr), { courseStart: course ? course.startDate : "", studentStart: student.startDate || "", today: manualFmtYMD(new Date()) });
     box.querySelectorAll("[data-receipt]").forEach(a => a.addEventListener("click", async (e) => {
       e.preventDefault();
       try { const url = await storage.ref(a.getAttribute("data-receipt")).getDownloadURL(); window.open(url, "_blank"); }
@@ -5673,13 +5993,13 @@ async function renderStudentPaymentsBox(box, student, course, calendar) {
       form.innerHTML = `<h4 style="font-size:15px;margin:0 0 4px">Registrar pago manual</h4>
         <p class="muted">Para cuando el alumno pagó sin subir comprobante (efectivo o transferencia). El pago queda confirmado de inmediato y la semana se marca Pagado en su portal.</p>
         ${payables.length ? `
-        <div><label>Semanas a pagar</label>${payables.map(w => `<label class="check"><input type="checkbox" value="${w.week}" data-price="${w.price}"> Semana ${w.week} · ${w.date} · $${w.price}</label>`).join("")}</div>
+        <div><label>Semanas a pagar</label>${payables.map(w => `<label class="check"><input type="checkbox" value="${w.week}" data-price="${w.price}"> Semana ${w.week} · ${w.date} · $${w.price}${w.future ? " · por adelantado" : ""}</label>`).join("")}</div>
         <div class="row"><div><label>Método</label><select id="mp-method-${studentId}"><option value="">Elige…</option><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option></select></div>
         <div><label>Fecha del pago</label><input id="mp-date-${studentId}" type="date" value="${today}"></div></div>
         <div><label>Nota (opcional)</label><input id="mp-note-${studentId}" type="text" placeholder="Ej. Pago en efectivo en clase"></div>
         <p style="margin-top:8px"><strong>Total: $<span id="mp-total-${studentId}">0</span></strong></p>
         <div style="margin-top:8px"><button class="small gold" id="mp-save-${studentId}">Registrar pago</button></div>
-        <div id="mp-msg-${studentId}" class="okmsg"></div><div id="mp-err-${studentId}" class="err"></div>` : `<p class="muted">No hay semanas por pagar: todas las semanas hasta hoy ya están pagadas o en revisión.</p>`}`;
+        <div id="mp-msg-${studentId}" class="okmsg"></div><div id="mp-err-${studentId}" class="err"></div>` : `<p class="muted">No hay semanas por pagar: todas las semanas hasta dentro de 4 semanas ya están pagadas o en revisión.</p>`}`;
       box.appendChild(form);
       const updateTotal = () => {
         let t = 0;
@@ -5798,6 +6118,7 @@ async function renderStudents() {
   const archivedStudents = students.filter(st => st.archived === true);
   const shownStudents = selClass ? activeStudents.filter(st => st._class && st._class.id === selClass) : activeStudents;
   paymentsQueueStudents = shownStudents;
+  syncLivePaymentsListeners(shownStudents);
   const classOptions = courseClasses.map(c => `<option value="${c.id}"${c.id === selClass ? " selected" : ""}>${esc(classScheduleText(c.days, c.startTime, c.endTime))}</option>`).join("");
   const selClassDoc = selClass ? courseClasses.find(c => c.id === selClass) : null;
   const selClassShort = selClassDoc ? classScheduleText(selClassDoc.days, selClassDoc.startTime, selClassDoc.endTime) : "";
@@ -6135,7 +6456,9 @@ async function renderStudents() {
       // Para firmar cada copia con el maestro de su curso hacen falta
       // todos los maestros (aquí `teachers` solo trae los de este curso).
       const allTeachers = seeAll() ? await listTeachers() : [me];
-      const res = await publishMultiCourseAnnouncement({ courseIds: avStSelected, title, text, chosenTeacher: teacherObj, teachers: allTeachers, publisher: me });
+      const gid = newAnnouncementGroupId();
+      liveMyPublishedGroups[gid] = true; // que la escucha no me avise de mi propio aviso
+      const res = await publishMultiCourseAnnouncement({ courseIds: avStSelected, title, text, chosenTeacher: teacherObj, teachers: allTeachers, publisher: me, groupId: gid });
       await renderStudents();
       showOk($("av-msg"), "Aviso publicado en " + res.count + (res.count === 1 ? " curso." : " cursos."));
     } catch (e) { showErr($("av-err"), "No se pudo publicar: " + (e.message || e)); }
@@ -6520,6 +6843,9 @@ async function renderStudents() {
   renderQuestionsBox();
   // Comprobantes por revisar: se cargan al inicio de la sección.
   renderPaymentsQueue();
+  // Bajar al bloque pedido por una notificación (mismo mecanismo que en
+  // Avisos: scrollToAfterNav lleva el id del elemento).
+  if (scrollToAfterNav) { const t = scrollToAfterNav; scrollToAfterNav = ""; const el = document.getElementById(t); if (el) el.scrollIntoView({ behavior: "auto", block: "start" }); }
 }
 
 // ---------- Documentos por alumno ----------
@@ -7028,5 +7354,6 @@ async function downloadBulkReport(results, courseName) {
 }
 
 </script>
+  <div id="notif-toasts" aria-live="polite"></div>
 </body>
 </html>

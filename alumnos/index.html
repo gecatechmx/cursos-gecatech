@@ -71,6 +71,14 @@
   .guide-steps li p { margin:2px 0 6px; }
   .guide-overlay { position:fixed; inset:0; background:rgba(2,39,65,.72); z-index:2000; display:flex; align-items:flex-start; justify-content:center; padding:24px 14px; overflow:auto; }
   .guide-overlay .card { max-width:640px; width:100%; margin:0; }
+  /* ---------- Notificaciones en vivo (ventanita) ---------- */
+  #notif-toasts { position:fixed; right:14px; bottom:14px; z-index:2600; display:flex; flex-direction:column; gap:10px; width:min(340px,calc(100vw - 28px)); pointer-events:none; }
+  .notif-toast { pointer-events:auto; background:linear-gradient(130deg,#022741 0%,var(--navy) 60%,var(--navy2) 100%); color:#fff; border-radius:14px; border-left:4px solid var(--gold); box-shadow:0 10px 26px rgba(2,32,56,.4); padding:12px 14px; cursor:pointer; display:flex; gap:10px; align-items:flex-start; }
+  .notif-toast .notif-body { flex:1; min-width:0; }
+  .notif-toast .notif-title { font-weight:800; font-size:14px; font-family:"Nunito","Segoe UI",system-ui,sans-serif; }
+  .notif-toast .notif-text { font-size:13px; color:#d7e6f2; margin-top:2px; overflow-wrap:anywhere; }
+  .notif-toast .notif-x { background:transparent; border:0; color:#cfe0ee; font-size:16px; line-height:1; padding:2px 6px; box-shadow:none; cursor:pointer; flex:none; }
+  .notif-toast .notif-x:hover { color:#fff; background:transparent; }
   .hero-class { background:linear-gradient(130deg,#022741 0%,var(--navy) 50%,var(--navy2) 100%); color:#fff; border-radius:20px; padding:26px 28px; margin:16px 0; box-shadow:var(--shadow); border-bottom:4px solid var(--gold); }
   .hero-class h2 { color:#fff; font-size:24px; margin:0 0 2px; font-weight:900; }
   .hero-class h2 .ic { color:var(--gold); }
@@ -243,7 +251,7 @@ $("link-reset").addEventListener("click", async (e) => {
     showErr($("reset-err"), "No se pudo enviar el correo: " + (err.code === "auth/user-not-found" ? "ese correo no tiene cuenta." : (err.message || err.code)));
   }
 });
-$("btn-logout").addEventListener("click", async () => { await auth.signOut(); location.reload(); });
+$("btn-logout").addEventListener("click", async () => { stopLiveListeners(); await auth.signOut(); location.reload(); });
 $("btn-account").addEventListener("click", () => renderAccount());
 $("btn-guide").addEventListener("click", () => showGuideOverlay());
 
@@ -350,7 +358,9 @@ const PORTAL_NEWS = [
   { id: "botones-dorados", date: "2026-11-26", audience: "ambos", title: "Los botones ya se ven como botones", text: "Entrar a Meet, Entrar a la clase y Ver comprobante ahora se ven como botones dorados, no como enlaces de texto." },
   { id: "reenviar-comprobante-rechazado", date: "2026-11-26", audience: "ambos", title: "Si te rechazan un comprobante, puedes reenviarlo", text: "Un comprobante rechazado se puede volver a enviar; si se envía 3 veces en el mismo día, queda bloqueado hasta el día siguiente. Uno pagado o en revisión no se puede volver a usar." },
   { id: "tareas-por-correo", date: "2026-11-26", audience: "ambos", title: "Tus tareas se vinculan por tu correo", text: "Aunque tu nombre en Classroom sea distinto al del portal, tus tareas y calificaciones se encuentran por tu correo electrónico (Classroom) de tu ficha." },
-  { id: "avisos-multi-curso", date: "2026-11-27", audience: "maestros", title: "Avisos a varios cursos a la vez", text: "Ahora puedes publicar un aviso en varios cursos a la vez: marca las casillas de los cursos o 'Todos los cursos'. Cada curso recibe su copia, firmada por su maestro." }
+  { id: "avisos-multi-curso", date: "2026-11-27", audience: "maestros", title: "Avisos a varios cursos a la vez", text: "Ahora puedes publicar un aviso en varios cursos a la vez: marca las casillas de los cursos o 'Todos los cursos'. Cada curso recibe su copia, firmada por su maestro." },
+  { id: "notificaciones-tiempo-real", date: "2026-11-27", audience: "ambos", title: "Avisos en vivo, sin recargar", text: "Cuando llega un comprobante, una pregunta o un aviso nuevo, aparece solo en tu pantalla con una ventanita abajo a la derecha y un sonido suave; pulsa la ventanita para ir a esa sección. El sonido se apaga en Mi cuenta." },
+  { id: "pagos-por-adelantado", date: "2026-11-28", audience: "ambos", title: "Paga por adelantado y ve si vas al corriente", text: "En Mis pagos ya ves si te faltan semanas por pagar, si vas al corriente o si vas adelantado; además puedes pagar hasta 4 semanas por adelantado: en la lista salen marcadas 'por adelantado'." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -598,6 +608,240 @@ function teacherContact(course, st) {
 function classMeetUrlOf(st) {
   return (st && st.classMeetUrl ? String(st.classMeetUrl) : "").trim();
 }
+// ---------- Notificaciones en vivo (tiempo real + ventanita + sonido) ----------
+// La página "escucha" la base de datos con onSnapshot: cuando llega una
+// respuesta a tu pregunta, se confirma o rechaza tu pago, o hay un aviso
+// nuevo, salta una ventanita abajo a la derecha (como las de Facebook)
+// y suena un "ding" suave. Las lecturas de una vez (.get()) se quedan
+// como carga inicial; la escucha solo avisa de lo nuevo y refresca la
+// lista si está en pantalla y no estás llenando el formulario (para no
+// borrarte lo elegido).
+// Reglas: el primer disparo de cada escucha es la foto inicial y NUNCA
+// avisa; solo avisan los cambios que llegan después. Tampoco se avisa
+// de las acciones del propio alumno (preguntar, subir un comprobante).
+// Sin cambios en reglas ni en funciones: las escuchas usan las mismas
+// consultas que ya se hacen con .get().
+// El sonido solo suena después de que la persona ya hizo al menos un
+// clic o pulsó una tecla en la página (regla del navegador); antes de
+// ese primer gesto, la ventanita sale sin sonido.
+const NOTIF_TOAST_MS = 6000;   // la ventanita se cierra sola a los 6 s
+const NOTIF_MAX_VISIBLE = 3;   // si llegan más, se quita la más vieja
+let liveUnsubs = {};           // clave -> función para cancelar la escucha
+let livePrimed = {};           // clave -> true cuando llegó la foto inicial
+let liveToastedGroups = {};    // groupId de aviso -> true (un aviso a varios cursos avisa una sola vez)
+let liveQAnswered = {};       // preguntaId -> true si ya estaba respondida
+let livePayStatus = {};       // pagoId -> último status visto
+let notifAudioCtx = null;
+let notifUserGestured = false;
+["pointerdown", "keydown"].forEach(ev => window.addEventListener(ev, () => { notifUserGestured = true; }, { passive: true }));
+function notifSoundKey() {
+  return "gecatechNotifSoundAlumnos:" + (myUid || "anon");
+}
+function notifSoundEnabled() {
+  try { return localStorage.getItem(notifSoundKey()) !== "0"; } catch (e) { return true; }
+}
+function setNotifSoundEnabled(on) {
+  try { localStorage.setItem(notifSoundKey(), on ? "1" : "0"); } catch (e) {}
+}
+// Dos tonos suaves (la + re#): sin archivo de audio, solo el oscilador
+// del navegador. La lista [frecuencia, inicio en segundos] es pura y se
+// prueba en Node.
+function notifToneSchedule() { return [[880, 0], [1174.66, 0.12]]; }
+function playNotifSound() {
+  if (!notifSoundEnabled() || !notifUserGestured) return false;
+  try {
+    if (!notifAudioCtx) notifAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (notifAudioCtx.state === "suspended") notifAudioCtx.resume();
+    const t0 = notifAudioCtx.currentTime + 0.02;
+    notifToneSchedule().forEach(([freq, off]) => {
+      const o = notifAudioCtx.createOscillator();
+      const g = notifAudioCtx.createGain();
+      o.type = "sine";
+      o.frequency.value = freq;
+      const t = t0 + off;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.12, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+      o.connect(g);
+      g.connect(notifAudioCtx.destination);
+      o.start(t);
+      o.stop(t + 0.3);
+    });
+    return true;
+  } catch (e) { return false; }
+}
+function notifToastClose(el) {
+  if (!el) return;
+  if (el._notifTimer) { clearTimeout(el._notifTimer); el._notifTimer = null; }
+  if (el.parentNode) el.parentNode.removeChild(el);
+}
+function showNotifToast(title, text, onOpen) {
+  const box = document.getElementById("notif-toasts");
+  if (!box) return null;
+  const el = document.createElement("div");
+  el.className = "notif-toast";
+  el.setAttribute("role", "status");
+  const body = document.createElement("div");
+  body.className = "notif-body";
+  const t = document.createElement("div");
+  t.className = "notif-title";
+  t.textContent = title;
+  const x = document.createElement("div");
+  x.className = "notif-text";
+  x.textContent = text;
+  body.appendChild(t);
+  body.appendChild(x);
+  const btn = document.createElement("button");
+  btn.className = "notif-x";
+  btn.type = "button";
+  btn.setAttribute("aria-label", "Cerrar notificación");
+  btn.textContent = "✕";
+  el.appendChild(body);
+  el.appendChild(btn);
+  btn.addEventListener("click", (e) => { e.stopPropagation(); notifToastClose(el); });
+  el.addEventListener("click", () => { notifToastClose(el); if (typeof onOpen === "function") onOpen(); });
+  box.appendChild(el);
+  while (box.children.length > NOTIF_MAX_VISIBLE) box.removeChild(box.firstChild);
+  el._notifTimer = setTimeout(() => notifToastClose(el), NOTIF_TOAST_MS);
+  playNotifSound();
+  return el;
+}
+// Escucha con foto inicial: el primer disparo solo marca la escucha como
+// lista; los siguientes procesan los cambios. Si la escucha falla (p. ej.
+// sin permiso), no se rompe nada: la carga inicial con .get() sigue ahí.
+function liveSubscribe(key, query, onChange) {
+  if (liveUnsubs[key]) return;
+  livePrimed[key] = false;
+  liveUnsubs[key] = query.onSnapshot((snap) => {
+    if (!livePrimed[key]) { livePrimed[key] = true; onChange(snap, true); return; }
+    onChange(snap, false);
+  }, () => {});
+}
+function stopLiveListeners() {
+  Object.keys(liveUnsubs).forEach(k => { try { liveUnsubs[k](); } catch (e) {} });
+  liveUnsubs = {};
+  livePrimed = {};
+  liveToastedGroups = {};
+  liveQAnswered = {};
+  livePayStatus = {};
+}
+// Lista de avisos de un curso (los 5 más recientes ya ordenados): la
+// misma función pinta la carga inicial y el refresco en vivo, para que
+// no se repita el marcado en dos sitios.
+function announcementsHtmlForCourse(avs) {
+  if (!avs || !avs.length) return `<p class="muted">No hay avisos por ahora.</p>`;
+  return avs.map(a => {
+    const ms = tsMillis(a.createdAt);
+    const isNew = ms && (Date.now() - ms) < 7 * 24 * 60 * 60 * 1000;
+    return `<p><strong>${esc(a.title || "Aviso")}</strong>${isNew ? ` <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#c9a227;color:#fff">Nuevo</span>` : ""} <span class="muted">${fmtAvDate(a.createdAt)}</span><br>${esc(a.text || "")}</p>`;
+  }).join("");
+}
+// Ir a la caja de la notificación: si existe se baja hasta ella; si no
+// (se está en Mi cuenta), se vuelve a cargar la página de cursos y se
+// intenta de nuevo.
+function liveGoToBox(boxId) {
+  const el = document.getElementById(boxId);
+  if (el) { el.scrollIntoView({ behavior: "auto", block: "start" }); return; }
+  enterApp();
+  setTimeout(() => { const e2 = document.getElementById(boxId); if (e2) e2.scrollIntoView({ behavior: "auto", block: "start" }); }, 900);
+  setTimeout(() => { const e3 = document.getElementById(boxId); if (e3) e3.scrollIntoView({ behavior: "auto", block: "start" }); }, 2000);
+}
+// Refrescar los avisos de un curso (misma consulta que la carga inicial).
+function refreshAnnouncementsForCourse(st) {
+  const box = document.getElementById("av-list-" + st.id);
+  if (!box) return;
+  db.collection("announcements").where("courseId", "==", st.courseId).where("active", "==", true).get().then(snap => {
+    const arr = []; snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
+    arr.sort((a, b) => tsMillis(b.createdAt) - tsMillis(a.createdAt));
+    box.innerHTML = `<h3>Avisos del maestro</h3>` + announcementsHtmlForCourse(arr.slice(0, 5));
+  }).catch(() => {});
+}
+// Refrescar Mis pagos de un curso: si el alumno está llenando el
+// formulario (semanas marcadas o escribiendo), solo se actualiza la
+// lista para no borrarle lo elegido; si no, se refresca todo el bloque
+// (la semana confirmada ya no se ofrece para pagar).
+function liveRefreshPaymentsBlock(st) {
+  const form = document.getElementById("pay-form-" + st.id);
+  const dirty = form && (form.querySelector("input:checked") || form.querySelector("input:focus, textarea:focus, select:focus"));
+  if (!dirty) setupPaymentsBlock(st, coursesById[st.courseId] || {});
+  else loadStudentPayments(st, coursesById[st.courseId] || {});
+}
+function startLiveListenersAlumnos() {
+  if (!myUid) return;
+  // Preguntas: una sola escucha por cuenta (las reglas exigen filtrar
+  // por studentAuthUid, como en loadStudentQuestions). Una pregunta nueva
+  // es del propio alumno (no avisa); lo que avisa es que el maestro la
+  // responda (cambio de pendiente a respondida).
+  const qk = "questions";
+  if (!liveUnsubs[qk]) {
+    liveSubscribe(qk, db.collection("questions").where("studentAuthUid", "==", myUid), (snap, isInitial) => {
+      const refreshIds = [];
+      snap.docChanges().forEach(ch => {
+        const q = ch.doc.data() || {};
+        const wasAnswered = !!liveQAnswered[ch.doc.id];
+        const isAnswered = q.status === "respondida";
+        if (isInitial) { liveQAnswered[ch.doc.id] = isAnswered; return; }
+        if (ch.type === "removed") { delete liveQAnswered[ch.doc.id]; return; }
+        if (q.studentId) refreshIds.push(q.studentId);
+        if (ch.type === "modified" && isAnswered && !wasAnswered) {
+          const st = (myEnrollments || []).find(e => e.id === q.studentId);
+          const courseName = (st && coursesById[st.courseId] && coursesById[st.courseId].name) || "";
+          showNotifToast("Nueva respuesta de tu maestro", (q.text || "Tu pregunta") + (courseName ? " · " + courseName : ""), () => liveGoToBox("q-list-" + q.studentId));
+        }
+        liveQAnswered[ch.doc.id] = isAnswered;
+      });
+      if (!isInitial) [...new Set(refreshIds)].forEach(sid => { const st = (myEnrollments || []).find(e => e.id === sid); if (st) loadStudentQuestions(st); });
+    });
+  }
+  (myEnrollments || []).forEach(st => {
+    // Pagos de esta inscripción: el alta es del propio alumno (no
+    // avisa), salvo un pago manual del maestro (ya confirmado); lo que
+    // avisa es que un pago en revisión se confirme o se rechace.
+    const pk = "pay:" + st.id;
+    if (!liveUnsubs[pk]) {
+      liveSubscribe(pk, db.collection("students").doc(st.id).collection("payments"), (snap, isInitial) => {
+        let changed = false;
+        snap.docChanges().forEach(ch => {
+          const p = ch.doc.data() || {};
+          const prev = livePayStatus[ch.doc.id];
+          if (isInitial) { livePayStatus[ch.doc.id] = p.status || ""; return; }
+          if (ch.type === "removed") { delete livePayStatus[ch.doc.id]; return; }
+          if (ch.type === "added" && p.manual === true && p.status === "confirmado") {
+            showNotifToast("Pago registrado por tu maestro", "Semanas " + ((p.weeks || []).join(", ") || "—") + " · $" + (p.amount || 0), () => liveGoToBox("pay-list-" + st.id));
+            changed = true;
+          } else if (ch.type === "modified" && prev === "pendiente" && p.status === "confirmado") {
+            showNotifToast("Tu pago fue confirmado", "Semanas " + ((p.weeks || []).join(", ") || "—") + " · $" + (p.amount || 0), () => liveGoToBox("pay-list-" + st.id));
+            changed = true;
+          } else if (ch.type === "modified" && prev === "pendiente" && p.status === "rechazado") {
+            showNotifToast("Tu pago fue rechazado", (p.rejectReason ? "Motivo: " + p.rejectReason : "Revisa el motivo en Mis pagos."), () => liveGoToBox("pay-list-" + st.id));
+            changed = true;
+          }
+          livePayStatus[ch.doc.id] = p.status || "";
+        });
+        if (!isInitial && changed) liveRefreshPaymentsBlock(st);
+      });
+    }
+    // Avisos de este curso (misma consulta que la carga inicial).
+    if (st.courseId) {
+      const ak = "av:" + st.courseId;
+      if (!liveUnsubs[ak]) {
+        liveSubscribe(ak, db.collection("announcements").where("courseId", "==", st.courseId).where("active", "==", true), (snap, isInitial) => {
+          if (isInitial) return;
+          snap.docChanges().forEach(ch => {
+            if (ch.type !== "added") return;
+            const a = ch.doc.data() || {};
+            if (a.groupId) { if (liveToastedGroups[a.groupId]) return; liveToastedGroups[a.groupId] = true; }
+            const courseName = (coursesById[st.courseId] && coursesById[st.courseId].name) || "";
+            showNotifToast("Nuevo aviso", (a.title || "Aviso") + (courseName ? " · " + courseName : ""), () => liveGoToBox("av-list-" + st.id));
+          });
+          if (!isInitial) refreshAnnouncementsForCourse(st);
+        });
+      }
+    }
+  });
+}
+// ---------- Fin de notificaciones en vivo ----------
+
 async function enterApp() {
   stopCountdown();
   $("view-login").classList.add("hidden");
@@ -688,11 +932,7 @@ async function enterApp() {
     });
     // Avisos del maestro de este curso (los 5 más recientes).
     const avs = announcementsByCourse[st.courseId] || [];
-    const avHtml = `<div style="margin-top:10px"><h3>Avisos del maestro</h3>` + (avs.length ? avs.map(a => {
-      const ms = tsMillis(a.createdAt);
-      const isNew = ms && (Date.now() - ms) < 7 * 24 * 60 * 60 * 1000;
-      return `<p><strong>${esc(a.title || "Aviso")}</strong>${isNew ? ` <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#c9a227;color:#fff">Nuevo</span>` : ""} <span class="muted">${fmtAvDate(a.createdAt)}</span><br>${esc(a.text || "")}</p>`;
-    }).join("") : `<p class="muted">No hay avisos por ahora.</p>`) + `</div>`;
+    const avHtml = `<div style="margin-top:10px" id="av-list-${st.id}"><h3>Avisos del maestro</h3>` + announcementsHtmlForCourse(avs) + `</div>`;
     // Mis diplomados: solo si el curso tiene visible la sección y el alumno
     // tiene diplomados registrados. Si no, no se muestra nada.
     const myDiplomas = st.diplomas || {};
@@ -766,6 +1006,7 @@ async function enterApp() {
   // y después solo cuando hay algo nuevo.
   const pending = guidePendingNews();
   if (pending.unseen.length) showGuideOverlay(pending.firstVisit ? null : pending.unseen);
+  startLiveListenersAlumnos();
 }
 
 // ---------- Mis diplomados (de pago) ----------
@@ -1330,6 +1571,10 @@ function renderAccount() {
     <p class="muted">Último cambio de contraseña: ${fmtPassDate(lastChange)}.</p>
     ${must ? `<p class="err" style="font-weight:600">Tu contraseña fue restablecida por el administrador. Cámbiala ahora por una contraseña tuya.</p>` : ""}
   </div>
+  <div class="card"><h2>Notificaciones</h2>
+    <p class="hint">Cuando llega un comprobante, una pregunta o un aviso nuevo, salta una ventanita abajo a la derecha con un sonido suave. Pulsa la ventanita para ir a esa sección.</p>
+    <label style="font-weight:600"><input type="checkbox" id="notif-sound" style="width:auto"${notifSoundEnabled() ? " checked" : ""}> Sonido de notificación</label>
+  </div>
   <div class="card"><h2>Cambiar mi contraseña</h2>
     <p class="hint">Tu contraseña solo la sabes tú: el administrador no puede verla, solo puede restablecerla si la olvidas.</p>
     <div class="row">
@@ -1341,6 +1586,8 @@ function renderAccount() {
     <div id="pw-msg" class="okmsg"></div><div id="pw-err" class="err"></div>
   </div>`;
   $("btn-back-courses").addEventListener("click", () => enterApp());
+  const snd = $("notif-sound");
+  if (snd) snd.addEventListener("change", () => setNotifSoundEnabled(snd.checked));
   $("btn-change-pass").addEventListener("click", async () => {
     const cur = $("pw-cur").value;
     const nw = $("pw-new").value;
@@ -1454,15 +1701,15 @@ function setupPaymentInfoBlock(st) {
 //  - Tope de semanas: el portal del alumno ya no deriva el calendario
 //    del curso (el temario vive en courses/{id}/private/config, sin
 //    acceso para el alumno): las semanas pagables son las que tienen
-//    fecha de clase hasta hoy, sin tope de calendario en el portal. El
-//    servidor (createStudentPayment) valida que cada semana elegida sí
-//    se pueda pagar y rechaza las que no.
-//  - Semanas pagables: las que tienen fecha de clase hasta hoy, desde la
-//    semana de ingreso del alumno (la primera cuya fecha cae en o después
-//    de su startDate), excluyendo las ya pagadas o en revisión. Se derivan
-//    solo de fechas: al alumno NUNCA se le muestra en qué semana va el
-//    curso; las semanas aparecen solo como opciones de pago con su fecha
-//    y su precio.
+//    fecha de clase hasta hoy + 28 días (4 semanas por adelantado), sin
+//    tope de calendario en el portal. El servidor (createStudentPayment)
+//    valida que cada semana elegida sí se pueda pagar y rechaza las que no.
+//  - Semanas pagables: las que tienen fecha de clase hasta hoy + 28 días,
+//    desde la semana de ingreso del alumno (la primera cuya fecha cae en
+//    o después de su startDate), excluyendo las ya pagadas o en revisión.
+//    Se derivan solo de fechas: al alumno NUNCA se le muestra en qué
+//    semana va el curso; las semanas aparecen solo como opciones de pago
+//    con su fecha y su precio.
 //  - El comprobante por sí solo NO verifica que el dinero llegó a la
 //    cuenta: eso lo confirma el maestro con su estado de cuenta (el portal
 //    lo dice en el formulario y en la cola del maestro).
@@ -1508,9 +1755,11 @@ function priceForWeekDate(ymd) {
   return ymd < "2027-01-01" ? 90 : 100;
 }
 function todayYMD() { return fmtYMD(new Date()); }
-// Semanas que el alumno puede pagar ahora: [{week, date, price}].
+// Semanas que el alumno puede pagar ahora: [{week, date, price, future}].
 // o: {courseStart, totalWeeks (0 = sin tope de calendario), studentStart,
 //     today ("YYYY-MM-DD"), blockedWeeks (números ya pagados o en revisión)}.
+// Se pueden pagar las semanas con fecha hasta hoy + 28 días (4 semanas
+// por adelantado); las futuras llevan future: true para marcarlas en la lista.
 function payableWeeks(o) {
   const courseStart = String(o.courseStart || "").slice(0, 10);
   const studentStart = String(o.studentStart || "").slice(0, 10);
@@ -1526,11 +1775,12 @@ function payableWeeks(o) {
     const ms = parseYMD(studentStart) - parseYMD(courseStart);
     n = 1 + Math.ceil(ms / (7 * 24 * 60 * 60 * 1000));
   }
+  const maxDate = addDaysYMD(today, 28); // 28 días = 4 semanas por adelantado
   for (; ; n++) {
     if (total > 0 && n > total) break;
     const d = weekDate(courseStart, n);
-    if (!d || d > today) break;
-    if (!blocked.has(n)) out.push({ week: n, date: d, price: priceForWeekDate(d) });
+    if (!d || d > maxDate) break;
+    if (!blocked.has(n)) out.push({ week: n, date: d, price: priceForWeekDate(d), future: d > today });
   }
   return out;
 }
@@ -1612,15 +1862,48 @@ function paymentStatusChip(p) {
   if (p.status === "rechazado") return `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#fbe3e1;color:#d41c14">Rechazado</span>`;
   return `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#c9a227;color:#fff">En revisión</span>`;
 }
-// Resumen de pagos: semanas pagadas, en revisión y rechazadas con motivo.
-function renderPaymentsHtml(list) {
-  if (!list.length) return `<p class="muted">Aún no has enviado comprobantes en este curso.</p>`;
+// Línea de estado de pagos (pura). Prioridad: 1) lo que se debe con
+// fecha de clase hasta hoy (sin contar pagadas ni en revisión); 2) si
+// no se debe nada, las semanas futuras confirmadas (pagadas por
+// adelantado); 3) si tampoco hay futuras, al corriente. Los números de
+// semana son etiquetas de pago, como en "Semanas pagadas": no se muestra
+// en qué semana va el curso ni cuántas tiene en total.
+// o: {paidWeeks, pendingWeeks, courseStart, studentStart, today}.
+function paymentStatusLine(o) {
+  const courseStart = String((o && o.courseStart) || "").slice(0, 10);
+  const studentStart = String((o && o.studentStart) || "").slice(0, 10);
+  const today = (o && o.today) || "";
+  const paid = new Set((o && o.paidWeeks) || []);
+  const pending = new Set((o && o.pendingWeeks) || []);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(courseStart) || !today) return "";
+  let n = 1;
+  if (studentStart && studentStart > courseStart) {
+    const ms = parseYMD(studentStart) - parseYMD(courseStart);
+    n = 1 + Math.ceil(ms / (7 * 24 * 60 * 60 * 1000));
+  }
+  const missing = [];
+  for (; ; n++) {
+    const d = weekDate(courseStart, n);
+    if (!d || d > today) break;
+    if (!paid.has(n) && !pending.has(n)) missing.push(n);
+  }
+  if (missing.length) return `<p><strong>Te faltan ${missing.length === 1 ? "1 semana" : missing.length + " semanas"} por pagar:</strong> ${esc(missing.join(", "))}</p>`;
+  const futurePaid = [...paid].filter(w => { const d = weekDate(courseStart, w); return d && d > today; }).sort((a, b) => a - b);
+  if (futurePaid.length) return `<p><strong>Vas adelantado:</strong> tienes ${futurePaid.length === 1 ? "1 semana" : futurePaid.length + " semanas"} pagada${futurePaid.length === 1 ? "" : "s"} por adelantado (hasta la semana ${futurePaid[futurePaid.length - 1]}).</p>`;
+  return `<p><strong>Vas al corriente:</strong> no debes ninguna semana hasta hoy.</p>`;
+}
+// Resumen de pagos: línea de estado, semanas pagadas, en revisión y
+// rechazadas con motivo. o (opcional): {courseStart, studentStart,
+// today} para la línea de estado; sin o no se muestra la línea.
+function renderPaymentsHtml(list, o) {
   const paid = [], pending = [], rejected = [];
   list.forEach(p => { (p.status === "confirmado" ? paid : p.status === "rechazado" ? rejected : pending).push(p); });
   const weeksOf = arr => arr.flatMap(p => p.weeks || []).sort((a, b) => a - b);
   const paidWeeks = weeksOf(paid);
   const pendingWeeks = weeksOf(pending);
-  let html = `<p><strong>Semanas pagadas:</strong> ${paidWeeks.length ? esc(paidWeeks.join(", ")) : "ninguna todavía"}</p>`;
+  const line = paymentStatusLine({ paidWeeks, pendingWeeks, courseStart: o && o.courseStart, studentStart: o && o.studentStart, today: o && o.today });
+  if (!list.length) return line + `<p class="muted">Aún no has enviado comprobantes en este curso.</p>`;
+  let html = line + `<p><strong>Semanas pagadas:</strong> ${paidWeeks.length ? esc(paidWeeks.join(", ")) : "ninguna todavía"}</p>`;
   if (pendingWeeks.length) html += `<p><strong>En revisión:</strong> semanas ${esc(pendingWeeks.join(", "))} — tu maestro está revisando tu comprobante.</p>`;
   html += list.map(p => {
     const weeks = (p.weeks || []).slice().sort((a, b) => a - b);
@@ -1628,7 +1911,7 @@ function renderPaymentsHtml(list) {
   }).join("");
   return html;
 }
-async function loadStudentPayments(st) {
+async function loadStudentPayments(st, course) {
   const box = $("pay-list-" + st.id);
   if (!box) return [];
   try {
@@ -1637,7 +1920,8 @@ async function loadStudentPayments(st) {
     const snap = await db.collection("students").doc(st.id).collection("payments").get();
     const arr = []; snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
     const sorted = sortPaymentsDesc(arr);
-    box.innerHTML = renderPaymentsHtml(sorted);
+    const c = course || {};
+    box.innerHTML = renderPaymentsHtml(sorted, { courseStart: (c && c.startDate) || st.startDate || "", studentStart: st.startDate || "", today: todayYMD() });
     return sorted;
   } catch (e) {
     box.innerHTML = `<p class="err">No se pudieron cargar tus pagos. Inténtalo de nuevo.</p>`;
@@ -1648,13 +1932,13 @@ async function setupPaymentsBlock(st, course) {
   const box = $("pay-list-" + st.id);
   const form = $("pay-form-" + st.id);
   if (!box || !form) return;
-  const payments = await loadStudentPayments(st);
+  const payments = await loadStudentPayments(st, course);
   const blocked = new Set();
   payments.forEach(p => { if (p.status === "confirmado" || p.status === "pendiente") (p.weeks || []).forEach(w => blocked.add(w)); });
   // Sin tope de calendario en el portal del alumno: el temario vive en
   // courses/{id}/private/config (sin acceso para el alumno), así que
-  // totalWeeks es 0 (sin tope; solo manda la fecha, hasta hoy). El
-  // servidor valida que cada semana elegida sí se pueda pagar.
+  // totalWeeks es 0 (sin tope; solo manda la fecha, hasta hoy + 28 días).
+  // El servidor valida que cada semana elegida sí se pueda pagar.
   const weeks = payableWeeks({ courseStart: (course && course.startDate) || st.startDate || "", totalWeeks: 0, studentStart: st.startDate || "", today: todayYMD(), blockedWeeks: [...blocked] });
   const listEl = $("pay-weeks-" + st.id);
   const totalEl = $("pay-total-" + st.id);
@@ -1665,14 +1949,14 @@ async function setupPaymentsBlock(st, course) {
     return sel;
   };
   if (!weeks.length) {
-    listEl.innerHTML = `<p class="muted">Por ahora no hay semanas por pagar en este curso: las semanas con fecha hasta hoy ya están pagadas o en revisión, o el curso aún no tiene fecha de inicio registrada.</p>`;
+    listEl.innerHTML = `<p class="muted">Por ahora no hay semanas por pagar en este curso: las semanas con fecha hasta dentro de 4 semanas ya están pagadas o en revisión, o el curso aún no tiene fecha de inicio registrada.</p>`;
   } else {
-    listEl.innerHTML = weeks.map(w => `<label style="display:block;font-weight:400;color:var(--text);margin:6px 0"><input type="checkbox" style="width:auto" data-pay-week="${w.week}" data-pay-date="${w.date}" data-pay-price="${w.price}"> Semana ${w.week} — ${fmtRecDate(w.date)} — $${w.price}</label>`).join("");
+    listEl.innerHTML = weeks.map(w => `<label style="display:block;font-weight:400;color:var(--text);margin:6px 0"><input type="checkbox" style="width:auto" data-pay-week="${w.week}" data-pay-date="${w.date}" data-pay-price="${w.price}"> Semana ${w.week} — ${fmtRecDate(w.date)} — $${w.price}${w.future ? " · por adelantado" : ""}</label>`).join("");
     listEl.querySelectorAll("input[data-pay-week]").forEach(cb => cb.addEventListener("change", updateTotal));
   }
   updateTotal();
   const btn = $("btn-pay-" + st.id);
-  if (btn) btn.addEventListener("click", () => sendStudentPayment(st, { getSelected, refresh: () => setupPaymentsBlock(st, course) }));
+  if (btn) btn.addEventListener("click", () => sendStudentPayment(st, { getSelected, refresh: () => setupPaymentsBlock(st, course), course }));
 }
 // Traduce un error del servidor (createStudentPayment) a los mismos
 // mensajes que ya mostraba la validación en el portal. El servidor
@@ -1693,6 +1977,7 @@ function paymentServerErrorMessage(e, total) {
   }
   if (has("futura", "future")) return "La fecha de la transferencia no puede ser futura.";
   if (has("monto", "amount", "total")) return "El monto no coincide: las semanas elegidas suman $" + total + ". Revisa el monto de tu transferencia.";
+  if (has("adelantado")) return "Solo se pueden pagar hasta 4 semanas por adelantado. Vuelve a cargar y elige otras semanas.";
   if (code.includes("failed-precondition") || has("semana", "week", "pagable", "payable")) return "Una de las semanas elegidas ya no se puede pagar (ya está pagada o en revisión). Vuelve a cargar y elige otras semanas.";
   return "No se pudo enviar tu comprobante. Inténtalo de nuevo.";
 }
@@ -1719,7 +2004,7 @@ async function sendStudentPayment(st, ctx) {
     // revisión, ni haberse enviado 3 veces hoy: se compara su huella
     // con los pagos que ya tiene esta ficha.
     const hash = await receiptHashOf(file);
-    const existing = await loadStudentPayments(st);
+    const existing = await loadStudentPayments(st, ctx.course);
     const reuse = checkReceiptReuse(existing, hash, dayYMDChihuahua(Date.now()));
     if (!reuse.ok) { showErr(errEl, reuse.error); return; }
     // Ruta PLANA bajo alumnos/{teacherId}/{studentId}/ (sin subcarpeta):
@@ -1807,5 +2092,6 @@ async function renderDocs(box, st) {
   }
 }
 </script>
+  <div id="notif-toasts" aria-live="polite"></div>
 </body>
 </html>
