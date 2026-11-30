@@ -1121,7 +1121,8 @@ const PORTAL_NEWS = [
   { id: "tareas-por-correo", date: "2026-11-26", audience: "ambos", title: "Tus tareas se vinculan por tu correo", text: "Aunque tu nombre en Classroom sea distinto al del portal, tus tareas y calificaciones se encuentran por tu correo electrónico (Classroom) de tu ficha." },
   { id: "avisos-multi-curso", date: "2026-11-27", audience: "maestros", title: "Avisos a varios cursos a la vez", text: "Ahora puedes publicar un aviso en varios cursos a la vez: marca las casillas de los cursos o 'Todos los cursos'. Cada curso recibe su copia, firmada por su maestro." },
   { id: "notificaciones-tiempo-real", date: "2026-11-27", audience: "ambos", title: "Avisos en vivo, sin recargar", text: "Cuando llega un comprobante, una pregunta o un aviso nuevo, aparece solo en tu pantalla con una ventanita abajo a la derecha y un sonido suave; pulsa la ventanita para ir a esa sección. El sonido se apaga en Mi cuenta." },
-  { id: "pagos-por-adelantado", date: "2026-11-28", audience: "ambos", title: "Paga por adelantado y ve si vas al corriente", text: "En Mis pagos ya ves si te faltan semanas por pagar, si vas al corriente o si vas adelantado; además puedes pagar hasta 4 semanas por adelantado: en la lista salen marcadas 'por adelantado'." }
+  { id: "pagos-por-adelantado", date: "2026-11-28", audience: "ambos", title: "Paga por adelantado y ve si vas al corriente", text: "En Mis pagos ya ves si te faltan semanas por pagar, si vas al corriente o si vas adelantado; además puedes pagar hasta 4 semanas por adelantado: en la lista salen marcadas 'por adelantado'." },
+  { id: "nombre-archivo-asistencia", date: "2026-11-30", audience: "maestros", title: "Tú eliges el nombre del archivo de asistencia", text: "Al exportar la lista de asistencia en Excel, el portal te pregunta el nombre del archivo antes de descargar: ya viene con tu nombre, el curso y el mes, y lo puedes cambiar." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -6369,12 +6370,14 @@ async function renderStudents() {
   if (btnDriveConnect) btnDriveConnect.addEventListener("click", connectDrive);
   const btnDriveDisconnect = $("btn-drive-disconnect");
   if (btnDriveDisconnect) btnDriveDisconnect.addEventListener("click", disconnectDrive);
-  $("btn-export").addEventListener("click", async () => {
-    try {
-      showErr($("exp-err"), "");
-      await exportAttendance(course, teacherObj, shownStudents, false, selClassShort);
-      showOk($("exp-msg"), "Lista exportada.");
-    } catch (e) { showErr($("exp-err"), "No se pudo exportar: " + (e.message || e)); }
+  $("btn-export").addEventListener("click", () => {
+    showErr($("exp-err"), "");
+    askAttendanceFileName(suggestedAttendanceFileName(course, teacherObj), async (fileName) => {
+      try {
+        await exportAttendance(course, teacherObj, shownStudents, false, selClassShort, fileName);
+        showOk($("exp-msg"), "Lista exportada.");
+      } catch (e) { showErr($("exp-err"), "No se pudo exportar: " + (e.message || e)); }
+    });
   });
   $("btn-blank").addEventListener("click", async () => {
     try {
@@ -6985,7 +6988,68 @@ async function fetchLogoBase64() {
   } catch (e) { return ""; }
 }
 
-async function exportAttendance(course, teacher, students, blank, classLabel) {
+// ---------- Nombre del archivo de asistencia ----------
+// Al exportar la lista, el maestro elige el nombre del archivo en una
+// ventanita de la página (NO confirm() del navegador). El nombre
+// sugerido lleva maestro + curso + mes; se puede editar libremente.
+// El teacher es el del curso (si el admin o la gestora descargan la
+// lista de otra maestra, el nombre lleva el nombre de ESA maestra).
+function attendanceFilePart(s) {
+  return (s || "").replace(/[^A-Za-z0-9]+/g, "_");
+}
+function attendanceStamp() {
+  const now = new Date();
+  return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+}
+function suggestedAttendanceFileName(course, teacher) {
+  const teacherSlug = attendanceFilePart(teacher && teacher.name) || "maestro";
+  const courseSlug = attendanceFilePart(course && course.name) || "curso";
+  return "Lista_asistencia_" + teacherSlug + "_" + courseSlug + "_" + attendanceStamp() + ".xlsx";
+}
+// Limpia un nombre tecleado: quita caracteres inválidos para archivos,
+// colapsa guiones bajos repetidos y asegura una sola terminación .xlsx.
+// Si queda vacío, devuelve el nombre sugerido.
+function cleanAttendanceFileName(name, fallback) {
+  let n = String(name || "").trim().replace(/[\\/:*?"<>|]/g, "");
+  n = n.replace(/_+/g, "_").trim();
+  n = n.replace(/(\.xlsx)+$/i, "");
+  n = n.replace(/\.+$/g, "").trim();
+  if (!n) return fallback;
+  return n + ".xlsx";
+}
+// Ventana en la página para elegir el nombre del archivo (NO confirm()
+// nativo: el navegador automatizado lo descarta solo). Reutiliza el
+// patrón de la guía (.guide-overlay).
+function askAttendanceFileName(suggested, onConfirm) {
+  if ($("att-name-overlay")) return;
+  const ov = document.createElement("div");
+  ov.className = "guide-overlay";
+  ov.id = "att-name-overlay";
+  ov.innerHTML = `<div class="card"><h2>Nombre del archivo</h2>
+    <p class="hint">Así se va a descargar la lista de asistencia. Puedes cambiar el nombre si quieres.</p>
+    <input type="text" id="att-name-input" value="${esc(suggested)}" autocomplete="off">
+    <div style="margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="gold" type="button" id="btn-att-download">Descargar</button>
+      <button class="ghost" type="button" id="btn-att-cancel">Cancelar</button>
+    </div>
+    <div id="att-name-err" class="err"></div>
+  </div>`;
+  document.body.appendChild(ov);
+  const input = $("att-name-input");
+  input.focus();
+  input.select();
+  const close = () => ov.remove();
+  $("btn-att-cancel").addEventListener("click", close);
+  const confirm = () => {
+    const name = cleanAttendanceFileName(input.value, suggested);
+    close();
+    if (onConfirm) onConfirm(name);
+  };
+  $("btn-att-download").addEventListener("click", confirm);
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); confirm(); } });
+}
+
+async function exportAttendance(course, teacher, students, blank, classLabel, customFileName) {
   await ensureExcelJS();
   const wb = new ExcelJS.Workbook();
   let imageId = null;
@@ -7019,7 +7083,7 @@ async function exportAttendance(course, teacher, students, blank, classLabel) {
   const stamp = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
   const courseSlug = (course.name || "curso").replace(/[^A-Za-z0-9]+/g, "_");
   a.href = URL.createObjectURL(blob);
-  a.download = blank ? "Plantilla_lista_asistencia_en_blanco.xlsx" : ("Lista_asistencia_" + courseSlug + "_" + stamp + ".xlsx");
+  a.download = blank ? "Plantilla_lista_asistencia_en_blanco.xlsx" : (customFileName || ("Lista_asistencia_" + courseSlug + "_" + stamp + ".xlsx"));
   document.body.appendChild(a);
   a.click();
   a.remove();
