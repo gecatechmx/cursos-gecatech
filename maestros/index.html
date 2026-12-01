@@ -258,6 +258,13 @@ const CLASSROOM_SCOPES = [
   "https://www.googleapis.com/auth/classroom.courseworkmaterials.readonly",
   "https://www.googleapis.com/auth/classroom.topics.readonly",
   "https://www.googleapis.com/auth/classroom.announcements.readonly",
+  // Lectura de Drive (v42.15, vista previa por el servidor): descargar
+  // el contenido de los archivos de entregas para mostrarlo dentro del
+  // portal sin el visor de Drive (que pide cookies en cada apertura).
+  // Sin este alcance el servidor no puede leer los archivos: cada
+  // maestra debe desconectar y volver a conectar Classroom UNA SOLA VEZ
+  // (igual que en v42.2 con los alcances de Material/Tema).
+  "https://www.googleapis.com/auth/drive.readonly",
   // Escritura: calificar y devolver tareas, crear tareas, avisos, materiales y temas.
   "https://www.googleapis.com/auth/classroom.coursework.students",
   "https://www.googleapis.com/auth/classroom.announcements",
@@ -1276,7 +1283,8 @@ const PORTAL_NEWS = [
   { id: "app-instalable", date: "2026-12-01", audience: "ambos", title: "Instala el portal como app en tu teléfono", text: "Desde el navegador, 'Instalar app' o 'Agregar a inicio': te queda el ícono de Gecatech en la pantalla y el portal abre directo, sin la barra del navegador, con tu misma cuenta." },
   { id: "notificaciones-push", date: "2026-12-01", audience: "ambos", title: "Avisos en tu teléfono aunque el portal esté cerrado", text: "Actívalas en Mi cuenta, en Notificaciones: te avisan cuando llega un comprobante, se publica un aviso o se confirma tu pago. En iPhone hay que instalar el portal en inicio y tener iOS 16.4 o más." },
   { id: "asistente-para-todos", date: "2026-12-01", audience: "ambos", title: "El asistente del portal ya es para todos", text: "En Inicio, en 'Pregúntame del portal', pregunta cómo se hace algo y el asistente te contesta con la guía. Las maestras también pueden preguntar quiénes deben y preparar avisos; cada alumno solo ve su propia deuda. Nada se publica sin que lo confirmes." },
-  { id: "classroom-carga-perezosa", date: "2026-12-01", audience: "maestros", title: "Classroom abre más rápido", text: "Al abrir Classroom ya no se cargan todas las entregas de una vez: cada tarea carga las suyas al pulsar Ver quiénes, y el portal ya no te sube hasta arriba. El conteo de pendientes de calificar se va completando conforme revisas cada tarea." }
+  { id: "classroom-carga-perezosa", date: "2026-12-01", audience: "maestros", title: "Classroom abre más rápido", text: "Al abrir Classroom ya no se cargan todas las entregas de una vez: cada tarea carga las suyas al pulsar Ver quiénes, y el portal ya no te sube hasta arriba. El conteo de pendientes de calificar se va completando conforme revisas cada tarea." },
+  { id: "vista-previa-sin-cookies", date: "2026-12-01", audience: "maestros", title: "La vista previa de entregas ya no pide cookies", text: "Al abrir Vista previa en una entrega, la foto o el PDF se ve directo dentro del portal, sin pedir cookies. Para que funcione hay que ampliar los permisos: desconecta y vuelve a conectar Classroom en Mis clases, una sola vez." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -2767,6 +2775,58 @@ function crSubAttachments(sub) {
 function crSubAttachmentLinks(sub) {
   return crSubAttachments(sub).map(a => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.label)}</a>`);
 }
+// Qué vista previa le toca a un archivo según su tipo (v42.15, pura,
+// para pruebas): "image" y "pdf" se muestran con el contenido que baja
+// el servidor; "drive" (documentos de Google y otros) sigue con el
+// visor de Drive por iframe, como hasta ahora.
+function crPreviewKind(mimeType) {
+  const m = String(mimeType || "").toLowerCase();
+  if (m.indexOf("image/") === 0) return "image";
+  if (m === "application/pdf") return "pdf";
+  return "drive";
+}
+// Convierte el contenido en base64 a una URL de blob del mismo origen
+// (sin cookies ni otro sitio): para el PDF incrustado.
+function crBase64ToBlobUrl(base64, mimeType) {
+  const bin = atob(base64 || "");
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return URL.createObjectURL(new Blob([bytes], { type: mimeType || "application/octet-stream" }));
+}
+// Pide el contenido de un archivo de entrega al servidor (callable
+// getSubmissionFile, v42.15). Devuelve la respuesta tal cual: { ok,
+// name, mimeType, size, contentBase64 } o { ok: false, reason, message }.
+async function crGetSubmissionFile(fileId, courseId) {
+  await loadFunctionsScript();
+  const fn = firebase.functions().httpsCallable("getSubmissionFile");
+  const r = await fn({ fileId: fileId, courseId: courseId });
+  return (r && r.data) || {};
+}
+// Contenido de la caja de vista previa según lo que devolvió el
+// servidor (v42.15, pura salvo el blob del PDF, para pruebas):
+// imagen -> <img> con el contenido; PDF -> <embed> con blob URL;
+// documento de Google u otro tipo (reason "drive-viewer") -> iframe
+// del visor de Drive, como hasta ahora; error -> mensaje en español
+// con el enlace para abrirlo en Drive.
+function crPreviewHtmlForFile(res, file) {
+  const label = (file && file.label) || "";
+  const url = (file && file.url) || "";
+  const driveId = (file && file.driveId) || "";
+  if (res && res.ok) {
+    const kind = crPreviewKind(res.mimeType);
+    if (kind === "image") return `<img src="data:${esc(res.mimeType)};base64,${esc(res.contentBase64 || "")}" alt="${esc(label)}" style="max-width:100%;border:1px solid var(--line);border-radius:12px">`;
+    if (kind === "pdf") {
+      let src = "data:application/pdf;base64," + (res.contentBase64 || "");
+      try { src = crBase64ToBlobUrl(res.contentBase64 || "", "application/pdf"); } catch (e) { /* sin blob: queda la data URL */ }
+      return `<embed src="${esc(src)}" type="application/pdf" style="width:100%;height:480px;border:1px solid var(--line);border-radius:12px">`;
+    }
+  }
+  if (res && res.reason === "drive-viewer") {
+    return `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(driveId)}/preview" style="width:100%;height:480px;border:1px solid var(--line);border-radius:12px" allowfullscreen></iframe>`;
+  }
+  const msg = (res && res.message) || "No se pudo cargar la vista previa.";
+  return `<p class="err">${esc(msg)}</p>` + (url ? `<p><a href="${esc(url)}" target="_blank" rel="noopener">Abrir en Drive</a></p>` : "");
+}
 function crRenderTaskSubs(courseId, work) {
   const c = crCache[courseId];
   if (!c) return;
@@ -2812,26 +2872,43 @@ function crRenderTaskSubs(courseId, work) {
       const links = crSubAttachmentLinks(x);
       const previews = crSubAttachments(x).filter(a => a.driveId).map((a, k) => {
         const key = x.id + "-" + k;
-        return `<button class="small" type="button" data-cr-preview="${esc(key)}" data-cr-drive="${esc(a.driveId)}" data-cr-label="${esc(a.label)}">Vista previa: ${esc(a.label)}</button><div id="cr-prev-${esc(key)}" class="hidden" style="margin-top:8px"></div>`;
+        return `<button class="small" type="button" data-cr-preview="${esc(key)}" data-cr-drive="${esc(a.driveId)}" data-cr-label="${esc(a.label)}" data-cr-url="${esc(a.url)}">Vista previa: ${esc(a.label)}</button><div id="cr-prev-${esc(key)}" class="hidden" style="margin-top:8px"></div>`;
       }).join("");
       const ans = ((x.shortAnswerSubmission || {}).answer || "").trim();
       return `<div class="docline" style="margin:6px 0"><span>${crPhotoHtml(p, p.name)} ${esc(crStudentLabel(c, x.userId))}${links.length ? `<br>` + links.join(" · ") : ""}${previews ? `<br>` + previews : ""}${ans ? `<br><span class="muted">Respuesta: ${esc(ans)}</span>` : ""}</span>${x.alternateLink ? `<a class="btn small" href="${esc(x.alternateLink)}" target="_blank" rel="noopener">Abrir en Classroom</a>` : ""}</div>`;
     }).join("");
   }
   namesBox.innerHTML = html;
-  // Vista previa de entregas: el visor de Drive se crea solo al abrirlo
-  // (un iframe por archivo sería muy pesado) y se reutiliza al cerrarlo.
-  namesBox.querySelectorAll("[data-cr-preview]").forEach(b => b.addEventListener("click", () => {
+  // Vista previa de entregas POR EL SERVIDOR (v42.15): el visor de Drive
+  // en iframe pedía "Permitir cookies" en CADA apertura (Drive es otro
+  // sitio y el navegador bloquea sus cookies), así que ahora el servidor
+  // descarga el contenido (callable getSubmissionFile) y el portal lo
+  // muestra dentro: foto como <img>, PDF incrustado con blob URL. Los
+  // documentos de Google y otros tipos siguen con el visor de Drive por
+  // iframe, como hasta ahora. El contenido se pide solo al abrirlo por
+  // primera vez y se reutiliza al cerrarlo y reabrirlo.
+  namesBox.querySelectorAll("[data-cr-preview]").forEach(b => b.addEventListener("click", async () => {
     const key = b.getAttribute("data-cr-preview");
     const box = $("cr-prev-" + key);
     if (!box) return;
+    const label = b.getAttribute("data-cr-label") || "";
+    const file = { label: label, url: b.getAttribute("data-cr-url") || "", driveId: b.getAttribute("data-cr-drive") || "" };
     const show = box.classList.contains("hidden");
-    if (show && !box.dataset.loaded) {
-      box.innerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(b.getAttribute("data-cr-drive") || "")}/preview" style="width:100%;height:480px;border:1px solid var(--line);border-radius:12px" allowfullscreen></iframe>`;
-      box.dataset.loaded = "1";
+    if (show) {
+      box.classList.remove("hidden");
+      b.textContent = "Ocultar vista previa: " + label;
+      if (!box.dataset.loaded) {
+        box.innerHTML = '<p class="muted">Cargando vista previa…</p>';
+        let res;
+        try { res = await crGetSubmissionFile(file.driveId, courseId); }
+        catch (e) { res = { ok: false, reason: "unavailable", message: "No se pudo hablar con el servidor. Revisa tu conexión e intenta de nuevo." }; }
+        box.innerHTML = crPreviewHtmlForFile(res, file);
+        box.dataset.loaded = "1";
+      }
+    } else {
+      box.classList.add("hidden");
+      b.textContent = "Vista previa: " + label;
     }
-    box.classList.toggle("hidden", !show);
-    b.textContent = (show ? "Ocultar vista previa: " : "Vista previa: ") + (b.getAttribute("data-cr-label") || "");
   }));
   namesBox.querySelectorAll("[data-grade-save]").forEach(b => b.addEventListener("click", async () => {
     const parts = b.getAttribute("data-grade-save").split("|");
