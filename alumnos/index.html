@@ -495,7 +495,8 @@ const PORTAL_NEWS = [
   { id: "resumen-cobros-inicio", date: "2026-11-30", audience: "maestros", title: "Resumen de cobros en Inicio", text: "En Inicio ya ves cuánto se cobró este mes, quiénes deben, quiénes van al corriente y quiénes van adelantados, con los pagos que ya tiene el portal." },
   { id: "pago-manual-sin-cuenta", date: "2026-11-30", audience: "maestros", title: "Pago manual aunque el alumno no tenga cuenta", text: "Ya se puede registrar un pago manual para un alumno que aún no tiene cuenta vinculada en el portal; antes se bloqueaba con un error genérico. Y si un pago manual falla, el portal ahora muestra el motivo real." },
   { id: "app-instalable", date: "2026-12-01", audience: "ambos", title: "Instala el portal como app en tu teléfono", text: "Desde el navegador, 'Instalar app' o 'Agregar a inicio': te queda el ícono de Gecatech en la pantalla y el portal abre directo, sin la barra del navegador, con tu misma cuenta." },
-  { id: "notificaciones-push", date: "2026-12-01", audience: "ambos", title: "Avisos en tu teléfono aunque el portal esté cerrado", text: "Actívalas en Mi cuenta, en Notificaciones: te avisan cuando llega un comprobante, se publica un aviso o se confirma tu pago. En iPhone hay que instalar el portal en inicio y tener iOS 16.4 o más." }
+  { id: "notificaciones-push", date: "2026-12-01", audience: "ambos", title: "Avisos en tu teléfono aunque el portal esté cerrado", text: "Actívalas en Mi cuenta, en Notificaciones: te avisan cuando llega un comprobante, se publica un aviso o se confirma tu pago. En iPhone hay que instalar el portal en inicio y tener iOS 16.4 o más." },
+  { id: "asistente-para-todos", date: "2026-12-01", audience: "ambos", title: "El asistente del portal ya es para todos", text: "En Inicio, en 'Pregúntame del portal', pregunta cómo se hace algo y el asistente te contesta con la guía. Las maestras también pueden preguntar quiénes deben y preparar avisos; cada alumno solo ve su propia deuda. Nada se publica sin que lo confirmes." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -1243,13 +1244,12 @@ async function enterApp() {
   </div>`;
   // Asistente del portal (v42.6 fase 1: solo contesta; v42.8 fase 2: también hace). Historial solo
   // en pantalla: no se guarda nada.
-  // SOLO EL ADMINISTRADOR por ahora (30 nov 2026, v42.6b): ningún
-  // alumno es admin, así que la tarjeta no se muestra en este portal.
-  // Para abrirlo a los alumnos, poner ASSISTANT_VISIBLE_TO_STUDENTS
-  // en true (y quitar el rechazo de no-admin en la callable).
-  const ASSISTANT_VISIBLE_TO_STUDENTS = false;
+  // Abierto para todos (1 dic 2026, v42.12): la tarjeta se muestra en
+  // Inicio para cada alumno. Lo que cada quien puede hacer lo limita
+  // el servidor según su alcance (el alumno solo ve su propia deuda).
+  const ASSISTANT_VISIBLE_TO_STUDENTS = true;
   const assistantSlot = ASSISTANT_VISIBLE_TO_STUDENTS ? `<div class="card" id="assistant-card"><h2>Pregúntame del portal</h2>
-    <p class="hint">Pregunta cómo se hace algo en el portal y te contesta con la guía. También busca cuánto debes y prepara avisos: nada se publica sin que lo confirmes.</p>
+    <p class="hint">Pregunta cómo se hace algo en el portal y te contesta con la guía. También te dice cuánto debes.</p>
     <p><input id="assistant-q" type="text" maxlength="500" placeholder="Ej. ¿cómo subo mi INE?" style="width:100%;max-width:520px"> <button class="small" type="button" id="assistant-ask">Preguntar</button></p>
     <div id="assistant-a" class="muted"></div>
   </div>` : "";

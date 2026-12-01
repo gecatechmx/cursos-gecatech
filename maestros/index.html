@@ -1274,7 +1274,8 @@ const PORTAL_NEWS = [
   { id: "resumen-cobros-inicio", date: "2026-11-30", audience: "maestros", title: "Resumen de cobros en Inicio", text: "En Inicio ya ves cuánto se cobró este mes, quiénes deben, quiénes van al corriente y quiénes van adelantados, con los pagos que ya tiene el portal." },
   { id: "pago-manual-sin-cuenta", date: "2026-11-30", audience: "maestros", title: "Pago manual aunque el alumno no tenga cuenta", text: "Ya se puede registrar un pago manual para un alumno que aún no tiene cuenta vinculada en el portal; antes se bloqueaba con un error genérico. Y si un pago manual falla, el portal ahora muestra el motivo real." },
   { id: "app-instalable", date: "2026-12-01", audience: "ambos", title: "Instala el portal como app en tu teléfono", text: "Desde el navegador, 'Instalar app' o 'Agregar a inicio': te queda el ícono de Gecatech en la pantalla y el portal abre directo, sin la barra del navegador, con tu misma cuenta." },
-  { id: "notificaciones-push", date: "2026-12-01", audience: "ambos", title: "Avisos en tu teléfono aunque el portal esté cerrado", text: "Actívalas en Mi cuenta, en Notificaciones: te avisan cuando llega un comprobante, se publica un aviso o se confirma tu pago. En iPhone hay que instalar el portal en inicio y tener iOS 16.4 o más." }
+  { id: "notificaciones-push", date: "2026-12-01", audience: "ambos", title: "Avisos en tu teléfono aunque el portal esté cerrado", text: "Actívalas en Mi cuenta, en Notificaciones: te avisan cuando llega un comprobante, se publica un aviso o se confirma tu pago. En iPhone hay que instalar el portal en inicio y tener iOS 16.4 o más." },
+  { id: "asistente-para-todos", date: "2026-12-01", audience: "ambos", title: "El asistente del portal ya es para todos", text: "En Inicio, en 'Pregúntame del portal', pregunta cómo se hace algo y el asistente te contesta con la guía. Las maestras también pueden preguntar quiénes deben y preparar avisos; cada alumno solo ve su propia deuda. Nada se publica sin que lo confirmes." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -1658,10 +1659,10 @@ function questionsCardHtml(pendingQuestions, loading) {
 function inicioHtml(who, d) {
   const loading = !!d.loading;
   const newsLatest = newsForAudience(PORTAL_NEWS, "maestros").slice(0, 3);
-  // Asistente del portal (v42.6b): SOLO el administrador lo ve por
-  // ahora (los gastos van por su cuenta). Para abrirlo a los demás,
-  // quitar el isAdmin de aquí y el rechazo en la callable.
-  const assistantCard = isAdmin ? `<article class="home-card" id="home-assistant"><span class="home-kicker">Pregúntame del portal</span><strong class="home-num">Asistente del portal</strong><span class="home-txt">Pregunta cómo se hace algo en el portal y te contesta con la guía. También busca quiénes deben y prepara avisos: nada se publica sin que lo confirmes.</span><div class="home-actions" style="flex-wrap:wrap"><input id="assistant-q" type="text" maxlength="500" placeholder="Ej. ¿quiénes deben en Industrial?" style="flex:1;min-width:180px"><button class="small" type="button" id="assistant-ask">Preguntar</button></div><div id="assistant-a" class="home-txt" style="margin-top:8px"></div></article>` : "";
+  // Asistente del portal (v42.12): abierto para todos (administrador,
+  // gestora y maestras). Lo que cada quien puede hacer lo limita el
+  // servidor según su alcance.
+  const assistantCard = `<article class="home-card" id="home-assistant"><span class="home-kicker">Pregúntame del portal</span><strong class="home-num">Asistente del portal</strong><span class="home-txt">Pregunta cómo se hace algo en el portal y te contesta con la guía. También busca quiénes deben y prepara avisos: nada se publica sin que lo confirmes.</span><div class="home-actions" style="flex-wrap:wrap"><input id="assistant-q" type="text" maxlength="500" placeholder="Ej. ¿quiénes deben en Industrial?" style="flex:1;min-width:180px"><button class="small" type="button" id="assistant-ask">Preguntar</button></div><div id="assistant-a" class="home-txt" style="margin-top:8px"></div></article>`;
   return `
   <div class="home-band"><h2 class="home-head">Inicio</h2><p class="home-sub">Hola, ${esc(me.name || "")} (${esc(who)}): tu día de un vistazo, sin buscar en cada sección.</p></div>
   <div class="home-grid">
