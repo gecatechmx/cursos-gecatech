@@ -251,9 +251,11 @@ const CLASSROOM_SCOPES = [
   "https://www.googleapis.com/auth/classroom.courseworkmaterials.readonly",
   "https://www.googleapis.com/auth/classroom.topics.readonly",
   "https://www.googleapis.com/auth/classroom.announcements.readonly",
-  // Escritura: calificar y devolver tareas, crear tareas y avisos.
+  // Escritura: calificar y devolver tareas, crear tareas, avisos, materiales y temas.
   "https://www.googleapis.com/auth/classroom.coursework.students",
-  "https://www.googleapis.com/auth/classroom.announcements"
+  "https://www.googleapis.com/auth/classroom.announcements",
+  "https://www.googleapis.com/auth/classroom.courseworkmaterials",
+  "https://www.googleapis.com/auth/classroom.topics"
 ];
 
 // ---------- Respaldo automático en Google Drive ----------
@@ -1122,7 +1124,8 @@ const PORTAL_NEWS = [
   { id: "avisos-multi-curso", date: "2026-11-27", audience: "maestros", title: "Avisos a varios cursos a la vez", text: "Ahora puedes publicar un aviso en varios cursos a la vez: marca las casillas de los cursos o 'Todos los cursos'. Cada curso recibe su copia, firmada por su maestro." },
   { id: "notificaciones-tiempo-real", date: "2026-11-27", audience: "ambos", title: "Avisos en vivo, sin recargar", text: "Cuando llega un comprobante, una pregunta o un aviso nuevo, aparece solo en tu pantalla con una ventanita abajo a la derecha y un sonido suave; pulsa la ventanita para ir a esa sección. El sonido se apaga en Mi cuenta." },
   { id: "pagos-por-adelantado", date: "2026-11-28", audience: "ambos", title: "Paga por adelantado y ve si vas al corriente", text: "En Mis pagos ya ves si te faltan semanas por pagar, si vas al corriente o si vas adelantado; además puedes pagar hasta 4 semanas por adelantado: en la lista salen marcadas 'por adelantado'." },
-  { id: "nombre-archivo-asistencia", date: "2026-11-30", audience: "maestros", title: "Tú eliges el nombre del archivo de asistencia", text: "Al exportar la lista de asistencia en Excel, el portal te pregunta el nombre del archivo antes de descargar: ya viene con tu nombre, el curso y el mes, y lo puedes cambiar." }
+  { id: "nombre-archivo-asistencia", date: "2026-11-30", audience: "maestros", title: "Tú eliges el nombre del archivo de asistencia", text: "Al exportar la lista de asistencia en Excel, el portal te pregunta el nombre del archivo antes de descargar: ya viene con tu nombre, el curso y el mes, y lo puedes cambiar." },
+  { id: "crear-classroom-opciones", date: "2026-11-30", audience: "maestros", title: "Crea tareas, preguntas, material y temas desde el portal", text: "En Classroom ya no solo se crean tareas: ahora también puedes crear una tarea con cuestionario, una pregunta, material, reutilizar una publicación y crear temas para agrupar el trabajo. Para crear material y temas hay que ampliar los permisos: desconecta y vuelve a conectar Classroom." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -2716,8 +2719,14 @@ function crLocalToIso(v) {
 // Construye el cuerpo POST a /courseWork. mode: "publish" | "schedule" | "draft".
 // assignee: {mode:"ALL_STUDENTS"} o {mode:"INDIVIDUAL_STUDENTS", studentIds:[...]}.
 // dueDate "YYYY-MM-DD" (fecha local, como ya se hacía) y dueTime "HH:MM".
+// workType: "ASSIGNMENT" (tarea), "SHORT_ANSWER_QUESTION" o
+// "MULTIPLE_CHOICE_QUESTION" (preguntas). formUrl: enlace a un Formulario
+// de Google que se adjunta como formulario (tarea con cuestionario).
 function crBuildCourseWorkBody(o) {
-  const body = { title: o.title, description: o.description || "", maxPoints: o.maxPoints, workType: "ASSIGNMENT" };
+  const body = { title: o.title, description: o.description || "", maxPoints: o.maxPoints, workType: o.workType || "ASSIGNMENT" };
+  if (body.workType === "MULTIPLE_CHOICE_QUESTION" && o.choices && o.choices.length) {
+    body.multipleChoiceQuestion = { choices: o.choices.slice() };
+  }
   if (o.mode === "draft") body.state = "DRAFT";
   else if (o.mode === "schedule") { body.state = "DRAFT"; if (o.scheduledTime) body.scheduledTime = o.scheduledTime; }
   else body.state = "PUBLISHED";
@@ -2733,7 +2742,67 @@ function crBuildCourseWorkBody(o) {
     body.individualStudentsOptions = { studentIds: o.assignee.studentIds };
   }
   if (o.materials && o.materials.length) body.materials = o.materials.slice(0, 20);
+  if (o.formUrl) {
+    body.materials = (body.materials || []).slice(0, 19);
+    body.materials.push({ form: { formUrl: o.formUrl } });
+  }
   return body;
+}
+// Construye el cuerpo POST a /courseWorkMaterials. mode: "publish" |
+// "schedule" | "draft". El material no lleva puntos, fecha de entrega
+// ni alumnos asignados (Classroom no los pide para material).
+function crBuildCourseWorkMaterialBody(o) {
+  const body = { title: o.title, description: o.description || "" };
+  if (o.mode === "draft") body.state = "DRAFT";
+  else if (o.mode === "schedule") { body.state = "DRAFT"; if (o.scheduledTime) body.scheduledTime = o.scheduledTime; }
+  else body.state = "PUBLISHED";
+  if (o.topicId) body.topicId = o.topicId;
+  if (o.materials && o.materials.length) body.materials = o.materials.slice(0, 20);
+  return body;
+}
+// Cuerpo POST a /topics: solo el nombre.
+function crBuildTopicBody(name) {
+  return { name: (name || "").trim() };
+}
+// Limpia los adjuntos que devuelve Classroom para volver a enviarlos en
+// una copia: solo quedan los campos que acepta la creación (un adjunto
+// leído trae campos de solo lectura que la creación rechazaría).
+function crSanitizeMaterials(materials) {
+  const out = [];
+  (materials || []).forEach(m => {
+    if (!m) return;
+    if (m.link && m.link.url) out.push({ link: { url: m.link.url } });
+    else if (m.youtubeVideo && m.youtubeVideo.id) out.push({ youtubeVideo: { id: m.youtubeVideo.id } });
+    else if (m.driveFile && m.driveFile.driveFile && m.driveFile.driveFile.id) out.push({ driveFile: { driveFile: { id: m.driveFile.driveFile.id }, shareMode: m.driveFile.shareMode || "VIEW" } });
+    else if (m.form && m.form.formUrl) out.push({ form: { formUrl: m.form.formUrl } });
+  });
+  return out.slice(0, 20);
+}
+// Opciones para copiar una tarea o pregunta (src, tal como la devuelve
+// Classroom): título, instrucciones, puntos, tipo, opciones y adjuntos.
+// La fecha de entrega vuelve como "YYYY-MM-DD" y "HH:MM" para el formulario.
+function crCourseWorkCopyOptions(src) {
+  const o = {
+    title: src.title || "", description: src.description || "",
+    maxPoints: (src.maxPoints != null ? src.maxPoints : 100),
+    workType: src.workType || "ASSIGNMENT",
+    materials: crSanitizeMaterials(src.materials || []),
+    topicId: src.topicId || ""
+  };
+  if (src.multipleChoiceQuestion && src.multipleChoiceQuestion.choices) o.choices = src.multipleChoiceQuestion.choices.slice();
+  if (src.dueDate) {
+    o.dueDate = [src.dueDate.year, String(src.dueDate.month || 1).padStart(2, "0"), String(src.dueDate.day || 1).padStart(2, "0")].join("-");
+    o.dueTime = String((src.dueTime && src.dueTime.hours != null) ? src.dueTime.hours : 23).padStart(2, "0") + ":" + String((src.dueTime && src.dueTime.minutes != null) ? src.dueTime.minutes : 59).padStart(2, "0");
+  }
+  return o;
+}
+// Opciones para copiar un material (src, tal como lo devuelve Classroom).
+function crMaterialCopyOptions(src) {
+  return {
+    title: src.title || "", description: src.description || "",
+    materials: crSanitizeMaterials(src.materials || []),
+    topicId: src.topicId || ""
+  };
 }
 
 async function showCourseWork(courseId) {
@@ -2808,20 +2877,50 @@ async function showCourseWork(courseId) {
     <div class="row" style="margin:8px 0;flex-wrap:wrap">
       <button class="small" id="cr-grades-btn-${esc(courseId)}">Ver calificaciones</button>
       <button class="small" id="cr-export-btn-${esc(courseId)}">Exportar entregas en Excel</button>
-      <button class="small" id="cr-newwork-btn-${esc(courseId)}">Nueva tarea</button>
+      <button class="small" id="cr-newwork-btn-${esc(courseId)}">Crear en Classroom</button>
       <button class="small" id="cr-newann-btn-${esc(courseId)}">Nuevo aviso</button>
       <span class="err" id="cr-export-msg-${esc(courseId)}"></span>
     </div>
     <p class="muted" id="cr-pending-total-${esc(courseId)}">Contando pendientes de calificar…</p>
     <div id="cr-grades-${esc(courseId)}" class="hidden"></div>
     <div id="cr-newwork-${esc(courseId)}" class="hidden card" style="margin:10px 0">
-      <h3 style="font-size:15px">Nueva tarea</h3>
-      <p class="muted">Como en Classroom: escribe la tarea, adjunta material y elige a quién va y cuándo se publica.</p>
+      <h3 style="font-size:15px">Crear en Classroom</h3>
+      <p class="muted">Como en Classroom: elige qué quieres crear y publícalo sin salir del portal.</p>
+      <div><label>Qué quieres crear</label>
+        <select id="cr-nw-kind-${esc(courseId)}">
+          <option value="task">Tarea</option>
+          <option value="quiz">Tarea con cuestionario</option>
+          <option value="question">Pregunta</option>
+          <option value="material">Material</option>
+          <option value="reuse">Reutilizar publicación</option>
+          <option value="topic">Tema</option>
+        </select>
+        <p class="muted" id="cr-nw-kind-hint-${esc(courseId)}">Como en Classroom: escribe la tarea, adjunta material y elige a quién va y cuándo se publica.</p>
+      </div>
+      <div id="cr-nw-reuse-${esc(courseId)}" class="hidden">
+        <div><label>Publicación a reutilizar</label>
+          <select id="cr-nw-reuse-sel-${esc(courseId)}"></select>
+          <p class="muted">Se copia con su título, instrucciones y archivos; abajo puedes cambiar la fecha, el tema y a quién va dirigida.</p></div>
+      </div>
+      <div id="cr-nw-topicnew-${esc(courseId)}" class="hidden">
+        <div><label>Nombre del tema</label><input id="cr-nw-topic-name-${esc(courseId)}" type="text" placeholder="Ejemplo: Semana 12 — Lean Manufacturing"></div>
+        <p class="muted">El tema sirve para agrupar las tareas en Classroom. Al crearlo aparece en la lista de temas de este curso.</p>
+      </div>
       <div class="nw-grid">
         <div>
-          <div><label>Título</label><input id="cr-nw-title-${esc(courseId)}" type="text" placeholder="Nombre de la tarea"></div>
-          <div><label>Instrucciones</label><textarea id="cr-nw-desc-${esc(courseId)}" rows="6" placeholder="Instrucciones para los alumnos (opcional)"></textarea></div>
-          <div><label>Adjuntar material (opcional, máximo 20)</label>
+          <div id="cr-nw-sec-title-${esc(courseId)}"><label>Título</label><input id="cr-nw-title-${esc(courseId)}" type="text" placeholder="Nombre de la tarea"></div>
+          <div id="cr-nw-sec-desc-${esc(courseId)}"><label>Instrucciones</label><textarea id="cr-nw-desc-${esc(courseId)}" rows="6" placeholder="Instrucciones para los alumnos (opcional)"></textarea></div>
+          <div id="cr-nw-quiz-${esc(courseId)}" class="hidden"><label>Formulario de Google (cuestionario)</label>
+            <input id="cr-nw-form-url-${esc(courseId)}" type="text" placeholder="Pega el enlace del formulario…">
+            <p class="muted">Pega el enlace del Formulario de Google (docs.google.com/forms o forms.gle). La calificación automática se configura en el formulario mismo, no en el portal.</p></div>
+          <div id="cr-nw-question-${esc(courseId)}" class="hidden">
+            <div><label>Tipo de respuesta</label>
+              <label class="radio"><input type="radio" name="cr-nw-qtype-${esc(courseId)}" value="short" checked> Respuesta corta</label>
+              <label class="radio"><input type="radio" name="cr-nw-qtype-${esc(courseId)}" value="choice"> Opción múltiple</label></div>
+            <div id="cr-nw-choices-${esc(courseId)}" class="hidden"><label>Opciones (una por línea, mínimo 2)</label>
+              <textarea id="cr-nw-choices-text-${esc(courseId)}" rows="4" placeholder="Opción 1&#10;Opción 2&#10;Opción 3"></textarea></div>
+          </div>
+          <div id="cr-nw-sec-att-${esc(courseId)}"><label>Adjuntar material (opcional, máximo 20)</label>
             <div class="row">
               <select id="cr-nw-att-type-${esc(courseId)}" style="max-width:170px">
                 <option value="link">Enlace</option>
@@ -2837,28 +2936,32 @@ async function showCourseWork(courseId) {
           </div>
         </div>
         <div class="nw-side">
-          <div><label>Para</label>
+          <div id="cr-nw-sec-who-${esc(courseId)}"><label>Para</label>
             <label class="radio"><input type="radio" name="cr-nw-who-${esc(courseId)}" value="all" checked> Todos los alumnos</label>
             ${rosterEntries.length ? `<label class="radio"><input type="radio" name="cr-nw-who-${esc(courseId)}" value="some"> Solo algunos alumnos</label>
             <div id="cr-nw-who-list-${esc(courseId)}" class="hidden">${rosterEntries.map(([uid, r]) => `<label class="check"><input type="checkbox" value="${esc(uid)}"> ${esc(crStudentLabel(crCache[courseId], uid))}</label>`).join("")}</div>` : `<p class="muted">No se pudo cargar la lista de alumnos: la tarea irá para todos.</p>`}
           </div>
-          <div><label>Puntos</label>
+          <div id="cr-nw-sec-points-${esc(courseId)}"><label>Puntos</label>
             <div class="row"><input id="cr-nw-points-${esc(courseId)}" type="number" min="0" value="100" style="width:90px"><label class="check"><input type="checkbox" id="cr-nw-nograde-${esc(courseId)}"> Sin calificar</label></div>
           </div>
-          <div><label>Fecha de entrega (opcional)</label>
+          <div id="cr-nw-sec-due-${esc(courseId)}"><label>Fecha de entrega (opcional)</label>
             <div class="row"><input id="cr-nw-due-${esc(courseId)}" type="date"><input id="cr-nw-due-time-${esc(courseId)}" type="time" value="23:59"></div>
           </div>
-          <div><label>Tema (opcional)</label><select id="cr-nw-topic-${esc(courseId)}"><option value="">Sin tema</option>${topicOptions}</select>
+          <div id="cr-nw-sec-topic-${esc(courseId)}"><label>Tema (opcional)</label><select id="cr-nw-topic-${esc(courseId)}"><option value="">Sin tema</option>${topicOptions}</select>
             <p class="muted">Si solo aparece "Sin tema", desconecta y vuelve a conectar Classroom para que el portal vea los temas.</p></div>
-          <div><label>Publicar programada (solo para Programar)</label>
+          <div id="cr-nw-sec-sched-${esc(courseId)}"><label>Publicar programada (solo para Programar)</label>
             <div class="row"><input id="cr-nw-sched-${esc(courseId)}" type="date"><input id="cr-nw-sched-time-${esc(courseId)}" type="time"></div>
             <p class="muted">La tarea se publica sola en Classroom a esa fecha y hora.</p></div>
         </div>
       </div>
-      <div class="row" style="margin-top:14px">
+      <p class="err hidden" id="cr-nw-scope-${esc(courseId)}">Para crear este tipo hay que ampliar los permisos de Classroom: desconecta y vuelve a conectar Classroom y acepta los permisos nuevos. Si no, al guardar dará error.</p>
+      <div class="row" style="margin-top:14px" id="cr-nw-sec-buttons-${esc(courseId)}">
         <button class="small gold" id="cr-nw-save-${esc(courseId)}">Publicar tarea</button>
         <button class="small" id="cr-nw-sched-btn-${esc(courseId)}">Programar</button>
         <button class="small ghost" id="cr-nw-draft-${esc(courseId)}">Guardar borrador</button>
+      </div>
+      <div class="row hidden" style="margin-top:14px" id="cr-nw-sec-topicbtn-${esc(courseId)}">
+        <button class="small gold" id="cr-nw-topic-save-${esc(courseId)}">Crear tema</button>
       </div>
       <div id="cr-nw-msg-${esc(courseId)}" class="okmsg"></div><div id="cr-nw-err-${esc(courseId)}" class="err"></div>
     </div>
@@ -2892,7 +2995,7 @@ async function showCourseWork(courseId) {
     if (nwBtn && nwForm) nwBtn.addEventListener("click", () => {
       const show = nwForm.classList.contains("hidden");
       nwForm.classList.toggle("hidden", !show);
-      nwBtn.textContent = show ? "Ocultar nueva tarea" : "Nueva tarea";
+      nwBtn.textContent = show ? "Ocultar" : "Crear en Classroom";
     });
     const naBtn = $("cr-newann-btn-" + courseId);
     const naForm = $("cr-newann-" + courseId);
@@ -2942,6 +3045,123 @@ async function showCourseWork(courseId) {
       renderNwAttList();
     });
     renderNwAttList();
+    // Tipo de publicación: muestra solo los campos de ese tipo.
+    const nwKind = $("cr-nw-kind-" + courseId);
+    const nwKindHint = $("cr-nw-kind-hint-" + courseId);
+    const nwScopeNote = $("cr-nw-scope-" + courseId);
+    const nwKindHints = {
+      task: "Como en Classroom: escribe la tarea, adjunta material y elige a quién va y cuándo se publica.",
+      quiz: "Tarea con un cuestionario de Google Forms: los alumnos responden el formulario y la tarea se califica como siempre.",
+      question: "Una pregunta para tus alumnos, con respuesta corta o de opción múltiple. Se califica como una tarea.",
+      material: "Material de clase (guía, video o documento) sin fecha de entrega ni calificación, como en Trabajo de clase.",
+      reuse: "Elige una publicación ya hecha en este curso y se copia como nueva, con su título, instrucciones y archivos.",
+      topic: "Un tema nuevo para agrupar las tareas de este curso en Classroom."
+    };
+    const nwKindLabels = { task: "Publicar tarea", quiz: "Publicar tarea", question: "Publicar pregunta", material: "Publicar material", reuse: "Publicar copia" };
+    function crNwToggle(id, on) { const el = $(id); if (el) el.classList.toggle("hidden", !on); }
+    // Publicación elegida para reutilizar (null si no hay o no se eligió).
+    function crNwReuseSource() {
+      const sel = $("cr-nw-reuse-sel-" + courseId);
+      if (!sel || !sel.value) return null;
+      const parts = sel.value.split(":");
+      const cache = crCache[courseId] || {};
+      if (parts[0] === "work") { const w = (cache.works || []).find(x => x.id === parts[1]); return w ? { isWork: true, src: w } : null; }
+      const m = (cache.materials || []).find(x => x.id === parts[1]);
+      return m ? { isWork: false, src: m } : null;
+    }
+    function crNwReuseIsWork() {
+      const s = crNwReuseSource();
+      return !!(s && s.isWork);
+    }
+    // Lista de publicaciones del curso para reutilizar.
+    function crNwFillReuse() {
+      const sel = $("cr-nw-reuse-sel-" + courseId);
+      if (!sel) return;
+      const cache = crCache[courseId] || {};
+      const list = [];
+      (cache.works || []).forEach(w => list.push({ key: "work:" + w.id, label: "Tarea: " + (w.title || "Sin título") + (w.state === "DRAFT" ? " (borrador)" : "") }));
+      (cache.materials || []).forEach(m => list.push({ key: "material:" + m.id, label: "Material: " + (m.title || "Sin título") }));
+      const prev = sel.value;
+      sel.innerHTML = list.length ? list.map(o => `<option value="${esc(o.key)}">${esc(o.label)}</option>`).join("") : `<option value="">No hay publicaciones en este curso</option>`;
+      if (prev && list.some(o => o.key === prev)) sel.value = prev;
+      crNwApplyReuseSource();
+    }
+    // Rellena el formulario con la publicación elegida: título,
+    // instrucciones, puntos y fecha de la original (se pueden cambiar).
+    // Si es un material, se ocultan Para, Puntos y Fecha de entrega.
+    function crNwApplyReuseSource() {
+      const src = crNwReuseSource();
+      if (!src) return;
+      if (src.isWork) {
+        const o = crCourseWorkCopyOptions(src.src);
+        $("cr-nw-title-" + courseId).value = o.title;
+        $("cr-nw-desc-" + courseId).value = o.description;
+        $("cr-nw-points-" + courseId).value = o.maxPoints;
+        $("cr-nw-due-" + courseId).value = o.dueDate || "";
+        $("cr-nw-due-time-" + courseId).value = o.dueTime || "23:59";
+        $("cr-nw-topic-" + courseId).value = o.topicId || "";
+        crNwToggle("cr-nw-sec-who-" + courseId, true);
+        crNwToggle("cr-nw-sec-points-" + courseId, true);
+        crNwToggle("cr-nw-sec-due-" + courseId, true);
+      } else {
+        const o = crMaterialCopyOptions(src.src);
+        $("cr-nw-title-" + courseId).value = o.title;
+        $("cr-nw-desc-" + courseId).value = o.description;
+        $("cr-nw-topic-" + courseId).value = o.topicId || "";
+        crNwToggle("cr-nw-sec-who-" + courseId, false);
+        crNwToggle("cr-nw-sec-points-" + courseId, false);
+        crNwToggle("cr-nw-sec-due-" + courseId, false);
+      }
+    }
+    function crNwApplyKind() {
+      const kind = nwKind ? nwKind.value : "task";
+      crNwToggle("cr-nw-sec-title-" + courseId, kind !== "topic");
+      crNwToggle("cr-nw-sec-desc-" + courseId, kind !== "topic");
+      crNwToggle("cr-nw-quiz-" + courseId, kind === "quiz");
+      crNwToggle("cr-nw-question-" + courseId, kind === "question");
+      crNwToggle("cr-nw-reuse-" + courseId, kind === "reuse");
+      crNwToggle("cr-nw-topicnew-" + courseId, kind === "topic");
+      crNwToggle("cr-nw-sec-att-" + courseId, kind !== "topic");
+      crNwToggle("cr-nw-sec-who-" + courseId, kind === "task" || kind === "quiz" || kind === "question" || kind === "reuse");
+      crNwToggle("cr-nw-sec-points-" + courseId, kind === "task" || kind === "quiz" || kind === "question" || kind === "reuse");
+      crNwToggle("cr-nw-sec-due-" + courseId, kind === "task" || kind === "quiz" || kind === "question" || kind === "reuse");
+      crNwToggle("cr-nw-sec-topic-" + courseId, kind !== "topic");
+      crNwToggle("cr-nw-sec-sched-" + courseId, kind !== "topic");
+      crNwToggle("cr-nw-sec-buttons-" + courseId, kind !== "topic");
+      crNwToggle("cr-nw-sec-topicbtn-" + courseId, kind === "topic");
+      // Material y tema necesitan permisos que el portal aún no pidió
+      // (ver CLASSROOM_SCOPES): se avisa aquí y el error de Classroom
+      // pedirá desconectar y volver a conectar para aceptarlos.
+      if (nwScopeNote) nwScopeNote.classList.toggle("hidden", kind !== "material" && kind !== "topic");
+      if (nwKindHint) nwKindHint.textContent = nwKindHints[kind] || nwKindHints.task;
+      if (nwSave) nwSave.textContent = nwKindLabels[kind] || "Publicar";
+      if (kind === "reuse") crNwFillReuse();
+    }
+    if (nwKind) nwKind.addEventListener("change", crNwApplyKind);
+    const nwReuseSel = $("cr-nw-reuse-sel-" + courseId);
+    if (nwReuseSel) nwReuseSel.addEventListener("change", crNwApplyReuseSource);
+    // Tipo de respuesta de la pregunta: las opciones solo si es múltiple.
+    document.querySelectorAll(`input[name="cr-nw-qtype-${courseId}"]`).forEach(r => r.addEventListener("change", () => {
+      const box = $("cr-nw-choices-" + courseId);
+      if (box) box.classList.toggle("hidden", document.querySelector(`input[name="cr-nw-qtype-${courseId}"]:checked`)?.value !== "choice");
+    }));
+    // Crear un tema nuevo en el curso.
+    const nwTopicSave = $("cr-nw-topic-save-" + courseId);
+    if (nwTopicSave) nwTopicSave.addEventListener("click", async () => {
+      const name = $("cr-nw-topic-name-" + courseId).value.trim();
+      const msgEl = $("cr-nw-msg-" + courseId), errEl = $("cr-nw-err-" + courseId);
+      showErr(errEl, ""); showOk(msgEl, "");
+      if (!name) { showErr(errEl, "Escribe el nombre del tema."); return; }
+      nwTopicSave.disabled = true;
+      try {
+        await classroomWrite("/courses/" + encodeURIComponent(courseId) + "/topics", "POST", crBuildTopicBody(name));
+        showOk(msgEl, "Tema creado en Classroom.");
+        setTimeout(() => showCourseWork(courseId), 900);
+      } catch (e) {
+        showErr(errEl, "No se pudo crear el tema: " + (e.message || e));
+      } finally { nwTopicSave.disabled = false; }
+    });
+    crNwApplyKind();
     // Mostrar/ocultar la lista de alumnos según "Para".
     document.querySelectorAll(`input[name="cr-nw-who-${courseId}"]`).forEach(r => r.addEventListener("change", () => {
       const list = $("cr-nw-who-list-" + courseId);
@@ -2951,6 +3171,7 @@ async function showCourseWork(courseId) {
     const nwNograde = $("cr-nw-nograde-" + courseId);
     if (nwNograde) nwNograde.addEventListener("change", () => { const p = $("cr-nw-points-" + courseId); if (p) p.disabled = nwNograde.checked; });
     async function saveNewWork(mode) {
+      const kind = ($("cr-nw-kind-" + courseId) && $("cr-nw-kind-" + courseId).value) || "task";
       const title = $("cr-nw-title-" + courseId).value.trim();
       const desc = $("cr-nw-desc-" + courseId).value.trim();
       const nograde = $("cr-nw-nograde-" + courseId) && $("cr-nw-nograde-" + courseId).checked;
@@ -2962,8 +3183,12 @@ async function showCourseWork(courseId) {
       const schedTimeVal = $("cr-nw-sched-time-" + courseId).value;
       const msgEl = $("cr-nw-msg-" + courseId), errEl = $("cr-nw-err-" + courseId);
       showErr(errEl, ""); showOk(msgEl, "");
-      if (!title) { showErr(errEl, "Escribe el título de la tarea."); return; }
-      if (!nograde && points < 1) { showErr(errEl, "Los puntos máximos deben ser al menos 1 (o marca Sin calificar)."); return; }
+      const kindName = { task: "tarea", quiz: "tarea", question: "pregunta", material: "material", reuse: "copia" }[kind] || "publicación";
+      if (!title) { showErr(errEl, "Escribe el título de la " + kindName + "."); return; }
+      // Puntos y fecha solo aplican a tareas, cuestionarios, preguntas y
+      // copias de tareas: el material no se califica ni tiene entrega.
+      const needsPoints = kind === "task" || kind === "quiz" || kind === "question" || (kind === "reuse" && crNwReuseIsWork());
+      if (needsPoints && !nograde && points < 1) { showErr(errEl, "Los puntos máximos deben ser al menos 1 (o marca Sin calificar)."); return; }
       let schedIso = "";
       if (mode === "schedule") {
         if (!schedVal || !schedTimeVal) { showErr(errEl, "Para programar, elige la fecha y la hora de publicación."); return; }
@@ -2977,16 +3202,62 @@ async function showCourseWork(courseId) {
         const ids = [...document.querySelectorAll(`#cr-nw-who-list-${courseId} input[type="checkbox"]:checked`)].map(c => c.value);
         if (ids.length) assignee = { mode: "INDIVIDUAL_STUDENTS", studentIds: ids };
       }
-      const body = crBuildCourseWorkBody({
-        title, description: desc, maxPoints: points, mode, scheduledTime: schedIso,
-        dueDate: dueVal, dueTime: dueTimeVal, topicId, assignee,
-        materials: ((crCache[courseId] && crCache[courseId].nwMaterials) || []).map(it => it.material)
-      });
+      const manualMaterials = ((crCache[courseId] && crCache[courseId].nwMaterials) || []).map(it => it.material);
+      let endpoint = "/courseWork", body = null, okMsg = "";
+      if (kind === "material") {
+        // Material: sin puntos, fecha ni alumnos; otro endpoint de Classroom.
+        body = crBuildCourseWorkMaterialBody({ title, description: desc, mode, scheduledTime: schedIso, topicId, materials: manualMaterials });
+        endpoint = "/courseWorkMaterials";
+        okMsg = mode === "publish" ? "Material publicado en Classroom." : (mode === "schedule" ? "Material programado en Classroom para " + fmtDateTimeEs(schedIso) + "." : "Borrador de material guardado en Classroom.");
+      } else if (kind === "reuse") {
+        const src = crNwReuseSource();
+        if (!src) { showErr(errEl, "Elige la publicación a reutilizar."); return; }
+        if (src.isWork) {
+          const copy = crCourseWorkCopyOptions(src.src);
+          body = crBuildCourseWorkBody({
+            title, description: desc, maxPoints: points, mode, scheduledTime: schedIso,
+            dueDate: dueVal, dueTime: dueTimeVal, topicId, assignee,
+            workType: copy.workType, choices: copy.choices,
+            materials: crSanitizeMaterials(copy.materials).concat(manualMaterials).slice(0, 20)
+          });
+          endpoint = "/courseWork";
+        } else {
+          const copy = crMaterialCopyOptions(src.src);
+          body = crBuildCourseWorkMaterialBody({ title, description: desc, mode, scheduledTime: schedIso, topicId, materials: crSanitizeMaterials(copy.materials).concat(manualMaterials).slice(0, 20) });
+          endpoint = "/courseWorkMaterials";
+        }
+        okMsg = mode === "publish" ? "Copia publicada en Classroom." : (mode === "schedule" ? "Copia programada en Classroom para " + fmtDateTimeEs(schedIso) + "." : "Borrador de la copia guardado en Classroom.");
+      } else {
+        // Tarea, tarea con cuestionario y pregunta: mismo endpoint.
+        let workType = "ASSIGNMENT", choices = null, formUrl = "";
+        if (kind === "question") {
+          const qtype = document.querySelector(`input[name="cr-nw-qtype-${courseId}"]:checked`);
+          if (qtype && qtype.value === "choice") {
+            workType = "MULTIPLE_CHOICE_QUESTION";
+            choices = $("cr-nw-choices-text-" + courseId).value.split("\n").map(s => s.trim()).filter(Boolean);
+            if (choices.length < 2) { showErr(errEl, "La pregunta de opción múltiple necesita al menos 2 opciones."); return; }
+          } else {
+            workType = "SHORT_ANSWER_QUESTION";
+          }
+        } else if (kind === "quiz") {
+          formUrl = $("cr-nw-form-url-" + courseId).value.trim();
+          if (!formUrl) { showErr(errEl, "Pega el enlace del Formulario de Google para la tarea con cuestionario."); return; }
+          if (!/^https:\/\//i.test(formUrl) || !/(docs\.google\.com\/forms|forms\.gle)/i.test(formUrl)) { showErr(errEl, "Ese enlace no parece de un Formulario de Google: debe ser docs.google.com/forms o forms.gle."); return; }
+        }
+        body = crBuildCourseWorkBody({
+          title, description: desc, maxPoints: points, mode, scheduledTime: schedIso,
+          dueDate: dueVal, dueTime: dueTimeVal, topicId, assignee,
+          workType, choices, formUrl, materials: manualMaterials
+        });
+        endpoint = "/courseWork";
+        const what = kind === "question" ? "Pregunta" : "Tarea";
+        okMsg = mode === "publish" ? what + " publicada en Classroom." : (mode === "schedule" ? what + " programada en Classroom para " + fmtDateTimeEs(schedIso) + "." : "Borrador guardado en Classroom.");
+      }
       const btn = mode === "publish" ? nwSave : (mode === "schedule" ? nwSchedBtn : nwDraftBtn);
       if (btn) btn.disabled = true;
       try {
-        await classroomWrite("/courses/" + encodeURIComponent(courseId) + "/courseWork", "POST", body);
-        showOk(msgEl, mode === "publish" ? "Tarea publicada en Classroom." : (mode === "schedule" ? "Tarea programada en Classroom para " + fmtDateTimeEs(schedIso) + "." : "Borrador guardado en Classroom."));
+        await classroomWrite("/courses/" + encodeURIComponent(courseId) + endpoint, "POST", body);
+        showOk(msgEl, okMsg);
         setTimeout(() => showCourseWork(courseId), 900);
       } catch (e) {
         showErr(errEl, "No se pudo guardar: " + (e.message || e));
