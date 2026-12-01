@@ -1008,6 +1008,34 @@ function startLiveListenersAlumnos() {
 }
 // ---------- Fin de notificaciones en vivo ----------
 
+// Asistente del portal (v42.6, fase 1: solo contesta). Historial solo
+// en pantalla: no se guarda nada. La respuesta llega como texto plano
+// (textContent) para que nunca se interprete como HTML.
+async function askAssistant() {
+  const input = document.getElementById("assistant-q");
+  const out = document.getElementById("assistant-a");
+  const btn = document.getElementById("assistant-ask");
+  if (!input || !out) return;
+  const q = (input.value || "").trim();
+  if (!q) { out.textContent = "Escribe tu pregunta primero."; return; }
+  out.textContent = "Preguntando…";
+  if (btn) btn.disabled = true;
+  try {
+    const fn = firebase.functions().httpsCallable("askPortalAssistant");
+    const res = await fn({ question: q });
+    out.textContent = (res && res.data && res.data.answer) || "No llegó respuesta. Inténtalo de nuevo.";
+  } catch (e) {
+    out.textContent = (e && e.message) || "No se pudo preguntar ahora. Inténtalo de nuevo.";
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+function bindAssistantCard(scope) {
+  const btn = (scope || document).getElementById("assistant-ask");
+  const input = (scope || document).getElementById("assistant-q");
+  if (btn) btn.addEventListener("click", askAssistant);
+  if (input) input.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); askAssistant(); } });
+}
 async function enterApp() {
   stopCountdown();
   $("view-login").classList.add("hidden");
@@ -1073,7 +1101,19 @@ async function enterApp() {
     <p class="hint">Qué hacer primero al entrar y cómo usar cada función del portal.</p>
     ${guideStepsHtmlAlumnos()}
   </div>`;
-  s.innerHTML = heroSlot + newsSlot + guideSlot + list.map(st => {
+  // Asistente del portal (v42.6, fase 1: solo contesta). Historial solo
+  // en pantalla: no se guarda nada.
+  // SOLO EL ADMINISTRADOR por ahora (30 nov 2026, v42.6b): ningún
+  // alumno es admin, así que la tarjeta no se muestra en este portal.
+  // Para abrirlo a los alumnos, poner ASSISTANT_VISIBLE_TO_STUDENTS
+  // en true (y quitar el rechazo de no-admin en la callable).
+  const ASSISTANT_VISIBLE_TO_STUDENTS = false;
+  const assistantSlot = ASSISTANT_VISIBLE_TO_STUDENTS ? `<div class="card" id="assistant-card"><h2>Pregúntame del portal</h2>
+    <p class="hint">Pregunta cómo se hace algo en el portal y te contesta con la guía. Por ahora solo contesta, no hace cambios.</p>
+    <p><input id="assistant-q" type="text" maxlength="500" placeholder="Ej. ¿cómo subo mi INE?" style="width:100%;max-width:520px"> <button class="small" type="button" id="assistant-ask">Preguntar</button></p>
+    <div id="assistant-a" class="muted"></div>
+  </div>` : "";
+  s.innerHTML = heroSlot + newsSlot + guideSlot + assistantSlot + list.map(st => {
     const course = courses[st.courseId] || {};
     const contact = teacherContact(course, st);
     const teacherLabel = contact ? contact.label : "Tu maestro/a";
@@ -1174,6 +1214,8 @@ async function enterApp() {
   });
   // Los botones de la guía de Inicio (ir a cada sección).
   wireGuideButtonsAlumnos(s);
+  // El chat del asistente del portal (solo contesta).
+  bindAssistantCard(s);
   // La guía se abre sola solo cuando hay novedades nuevas para este
   // usuario (ids no vistos): en la primera entrada se muestra una vez
   // y después solo cuando hay algo nuevo.

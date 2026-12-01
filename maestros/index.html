@@ -1508,6 +1508,10 @@ function questionsCardHtml(pendingQuestions, loading) {
 function inicioHtml(who, d) {
   const loading = !!d.loading;
   const newsLatest = newsForAudience(PORTAL_NEWS, "maestros").slice(0, 3);
+  // Asistente del portal (v42.6b): SOLO el administrador lo ve por
+  // ahora (los gastos van por su cuenta). Para abrirlo a los demás,
+  // quitar el isAdmin de aquí y el rechazo en la callable.
+  const assistantCard = isAdmin ? `<article class="home-card" id="home-assistant"><span class="home-kicker">Pregúntame del portal</span><strong class="home-num">Asistente del portal</strong><span class="home-txt">Pregunta cómo se hace algo en el portal y te contesta con la guía. Por ahora solo contesta, no hace cambios.</span><div class="home-actions" style="flex-wrap:wrap"><input id="assistant-q" type="text" maxlength="500" placeholder="Ej. ¿cómo subo un comprobante?" style="flex:1;min-width:180px"><button class="small" type="button" id="assistant-ask">Preguntar</button></div><div id="assistant-a" class="home-txt" style="margin-top:8px"></div></article>` : "";
   return `
   <div class="home-band"><h2 class="home-head">Inicio</h2><p class="home-sub">Hola, ${esc(me.name || "")} (${esc(who)}): tu día de un vistazo, sin buscar en cada sección.</p></div>
   <div class="home-grid">
@@ -1519,6 +1523,7 @@ function inicioHtml(who, d) {
     <article class="home-card" id="home-questions">${questionsCardHtml(d.pendingQuestions !== undefined ? d.pendingQuestions : null, loading)}</article>
     <article class="home-card"><span class="home-kicker">Novedades del portal</span><strong class="home-num">${newsLatest.length ? esc(newsLatest[0].title) : "Sin novedades"}</strong>${newsLatest.length && isNewsNew(newsLatest[0].date) ? ` <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#c9a227;color:#fff">Nuevo</span>` : ""}<span class="home-txt">${newsLatest.length > 1 ? esc(newsLatest.slice(1).map(n => n.title).join(" · ")) : (newsLatest.length ? "Solo hay una novedad por ahora." : "Aún no hay novedades publicadas.")}</span><div class="home-actions"><button class="small" type="button" data-goto="avisos" data-scroll="news-block">Ver todas las novedades</button></div></article>
     <article class="home-card"><span class="home-kicker">Guía rápida</span><strong class="home-num">Primeros pasos</strong><span class="home-txt">Qué hacer primero al entrar y cómo usar cada función del portal.</span><div class="home-actions"><button class="small" type="button" data-goto="guia">Ver la guía</button></div></article>
+    ${assistantCard}
   </div>`;
 }
 async function renderInicio() {
@@ -1534,11 +1539,40 @@ async function renderInicio() {
   if (cachedGrading !== null && cachedGrading !== undefined) data.pendingTasks = cachedGrading;
   s.innerHTML = inicioHtml(who, data);
   bindHomeGoto(s);
+  bindAssistantCard(s);
   // Refrescar en segundo plano; cada tarjeta se actualiza sola.
   refreshInicio(myCourseIds).catch(() => {});
 }
 function bindHomeGoto(scope) {
   scope.querySelectorAll("[data-goto]").forEach(b => b.addEventListener("click", () => { const scroll = b.getAttribute("data-scroll"); if (scroll) scrollToAfterNav = scroll; currentTab = b.getAttribute("data-goto"); enterApp(); }));
+}
+// Asistente del portal (v42.6, fase 1: solo contesta). Historial solo
+// en pantalla: no se guarda nada. La respuesta llega como texto plano
+// (textContent) para que nunca se interprete como HTML.
+async function askAssistant() {
+  const input = document.getElementById("assistant-q");
+  const out = document.getElementById("assistant-a");
+  const btn = document.getElementById("assistant-ask");
+  if (!input || !out) return;
+  const q = (input.value || "").trim();
+  if (!q) { out.textContent = "Escribe tu pregunta primero."; return; }
+  out.textContent = "Preguntando…";
+  if (btn) btn.disabled = true;
+  try {
+    const fn = firebase.functions().httpsCallable("askPortalAssistant");
+    const res = await fn({ question: q });
+    out.textContent = (res && res.data && res.data.answer) || "No llegó respuesta. Inténtalo de nuevo.";
+  } catch (e) {
+    out.textContent = (e && e.message) || "No se pudo preguntar ahora. Inténtalo de nuevo.";
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+function bindAssistantCard(scope) {
+  const btn = (scope || document).getElementById("assistant-ask");
+  const input = (scope || document).getElementById("assistant-q");
+  if (btn) btn.addEventListener("click", askAssistant);
+  if (input) input.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); askAssistant(); } });
 }
 function setHomeCard(id, html) {
   const card = document.getElementById(id);
