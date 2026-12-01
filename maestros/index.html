@@ -3813,6 +3813,24 @@ function displayModuleName(title) {
 // con esa materia, o el título de la materia si ningún tema casa con
 // ella. Para clasificar, cada material puede traer classifyTitle (su
 // título original sin prefijos como "Tarea: "); si no, se usa title.
+// Orden dentro de una materia: por el número del tema al inicio del
+// título (1.1, 1.2...; numérico, para que 3.10 quede después de 3.9),
+// luego por el título completo. Sin número, por título. Espejo del
+// materialTitleCompare del servidor (groupStudentMaterials): sin esto
+// los materiales salían en el orden de llegada de Classroom, revueltos
+// (1 dic 2026).
+function materialTitleCompare(a, b) {
+  const na = topicNumberOf(a);
+  const nb = topicNumberOf(b);
+  if (na && nb && na !== nb) {
+    const pa = na.split(".").map(Number);
+    const pb = nb.split(".").map(Number);
+    return (pa[0] - pb[0]) || (pa[1] - pb[1]);
+  }
+  if (na && !nb) return -1;
+  if (!na && nb) return 1;
+  return String(a || "").localeCompare(String(b || ""), "es");
+}
 function groupMaterialsByModule(items, topics, syllabus) {
   const modules = (Array.isArray(syllabus) ? syllabus : []).map(x => (x && x.title) || "");
   const hasSyllabus = modules.some(t => t);
@@ -3877,6 +3895,12 @@ function groupMaterialsByModule(items, topics, syllabus) {
     groupByKey[key].items.push(m);
   });
   groups.sort((a, b) => a.ord - b.ord);
+  // Orden dentro de cada materia y en general: por número de tema y
+  // título (materialTitleCompare). Las tareas se ordenan por su título
+  // original (classifyTitle, sin el prefijo "Tarea: ").
+  const byTitle = (x, y) => materialTitleCompare((x && x.classifyTitle) || (x && x.title), (y && y.classifyTitle) || (y && y.title));
+  groups.forEach(g => g.items.sort(byTitle));
+  general.sort(byTitle);
   return { groups, general };
 }
 // Filtro de material para un alumno: { syllabus, entryModuleIdx,
