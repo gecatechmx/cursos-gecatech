@@ -363,7 +363,8 @@ const PORTAL_NEWS = [
   { id: "pagos-por-adelantado", date: "2026-11-28", audience: "ambos", title: "Paga por adelantado y ve si vas al corriente", text: "En Mis pagos ya ves si te faltan semanas por pagar, si vas al corriente o si vas adelantado; además puedes pagar hasta 4 semanas por adelantado: en la lista salen marcadas 'por adelantado'." },
   { id: "nombre-archivo-asistencia", date: "2026-11-30", audience: "maestros", title: "Tú eliges el nombre del archivo de asistencia", text: "Al exportar la lista de asistencia en Excel, el portal te pregunta el nombre del archivo antes de descargar: ya viene con tu nombre, el curso y el mes, y lo puedes cambiar." },
   { id: "crear-classroom-opciones", date: "2026-11-30", audience: "maestros", title: "Crea tareas, preguntas, material y temas desde el portal", text: "En Classroom ya no solo se crean tareas: ahora también puedes crear una tarea con cuestionario, una pregunta, material, reutilizar una publicación y crear temas para agrupar el trabajo. Para crear material y temas hay que ampliar los permisos: desconecta y vuelve a conectar Classroom." },
-  { id: "documentos-tipo-lista-control", date: "2026-11-30", audience: "ambos", title: "Documentos con tipo, lista de control y visor", text: "Al subir un documento ahora eliges cuál es (INE, CURP, acta de nacimiento, comprobante de domicilio o comprobante de estudios) y ves una lista con los que ya están entregados y los que faltan. Además cada documento tiene botón Ver para verlo en el portal sin descargarlo." }
+  { id: "documentos-tipo-lista-control", date: "2026-11-30", audience: "ambos", title: "Documentos con tipo, lista de control y visor", text: "Al subir un documento ahora eliges cuál es (INE, CURP, acta de nacimiento, comprobante de domicilio o comprobante de estudios) y ves una lista con los que ya están entregados y los que faltan. Además cada documento tiene botón Ver para verlo en el portal sin descargarlo." },
+  { id: "semana-automatica", date: "2026-11-30", audience: "ambos", title: "La semana actual ya se calcula sola", text: "La semana actual del curso se calcula sola por fecha: ya no hay que marcarla a mano. En tu material ves tu semana actual y las que ya pasaron desde que entraste; las futuras aún no aparecen. Si una clase se recorre, tu maestro puede corregir la semana." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -398,7 +399,7 @@ function newsItemHtml(n, nowMs) {
 const GUIDE_KEY_ALUMNOS = "gecatechGuideSeenAlumnos";
 const GUIDE_STEPS_ALUMNOS = [
   { title: "Ve tu próxima clase y entra", text: "Arriba ves tu próxima clase con su cuenta regresiva: pulsa Entrar a mi clase para unirte por Meet.", scroll: "Mi próxima clase" },
-  { title: "Ve el material por semana", text: "En tu curso pulsa Ver material de clase: ahí está el material desde la materia en la que entraste al curso, hacia adelante.", scroll: "Material de clase" },
+  { title: "Ve el material por semana", text: "En tu curso pulsa Ver material de clase: ahí está el material desde la materia en la que entraste al curso, hacia adelante, hasta tu semana actual. Ahí ves en qué semana vas.", scroll: "Material de clase" },
   { title: "Ve tus tareas y calificaciones", text: "En tu curso pulsa Ver mis tareas: ves tus tareas, si ya las entregaste y tu calificación. Si tu nombre en Classroom es distinto, se vinculan por tu correo. También ves los archivos que entregaste en cada tarea.", scroll: "Mis tareas" },
   { title: "Sube tu comprobante de pago", text: "En Mis pagos elige las semanas que pagas, escribe el monto y la fecha de la transferencia, y sube la foto de tu comprobante. Si te lo rechazan, puedes volver a enviarlo; si lo envías 3 veces en el mismo día, espera al día siguiente. Copia los datos de tu maestro en Datos para pagar, junto a Mis pagos.", scroll: "Mis pagos" },
   { title: "Pregunta a tu maestro", text: "En Preguntar a mi maestro escribe tu duda: tu maestro te responde ahí mismo.", scroll: "Preguntar a mi maestro" },
@@ -1183,13 +1184,17 @@ async function renderMyDiplomas() {
 // el navegador nunca habla directo con classroom.googleapis.com y nunca
 // recibe calificaciones ni entregas, solo temas y materiales. El material
 // llega ya filtrado por materia de entrada desde el servidor: cada alumno
-// ve solo desde la materia en la que entró, hacia adelante; lo anterior
+// ve solo desde la materia en la que entró, hacia adelante, hasta la
+// semana actual del curso (que se calcula sola por fecha en el servidor;
+// el maestro solo la corrige a mano si una clase se recorre). Lo anterior
 // queda oculto y lo nuevo aparece conforme se publica. El portal del
-// alumno no lee el temario ni la semana del curso (viven en
-// courses/{id}/private/config, sin acceso para el alumno). Las
-// presentaciones que el maestro publica en Classroom como material (Drive,
-// enlace o video) llegan aquí igual que cualquier material: no hay que
-// subirlas en el portal.
+// alumno no lee el temario (vive en courses/{id}/private/config, sin
+// acceso para el alumno), pero SÍ ve su semana actual: el servidor
+// devuelve currentWeek/totalWeeks y arriba del material se muestra
+// "Vas en la semana N de M". Las semanas futuras no aparecen y el
+// temario completo sigue oculto. Las presentaciones que el maestro
+// publica en Classroom como material (Drive, enlace o video) llegan aquí
+// igual que cualquier material: no hay que subirlas en el portal.
 // El botón queda siempre visible para reintentar tras un error.
 function materialLinksOf(m) {
   const out = [];
@@ -1269,7 +1274,12 @@ function renderMaterialsResult(st, d) {
     box.innerHTML = `<p class="muted">${d.reason === "no-classroom" ? "Este curso aún no tiene Classroom enlazado. Pídele a tu maestro que lo enlace." : "Tu maestro aún no conectó su Classroom."}</p>`;
     return;
   }
-  box.innerHTML = renderMaterialsHtml(d);
+  // Tu semana actual (la calcula el servidor por fecha; el temario
+  // completo sigue oculto y las semanas futuras no aparecen).
+  const weekLine = (d.currentWeek != null && d.totalWeeks != null)
+    ? `<p><strong>Vas en la semana ${esc(String(d.currentWeek))} de ${esc(String(d.totalWeeks))}</strong></p>`
+    : "";
+  box.innerHTML = weekLine + renderMaterialsHtml(d);
 }
 function renderMaterialsError(st, code) {
   const box = $("mat-box-" + st.id);
@@ -1291,7 +1301,10 @@ function renderMaterialsError(st, code) {
 // maestro conecta) y un error se guarda aparte, 5 minutos.
 async function fetchMaterials(st) {
   const fn = firebase.functions().httpsCallable("getStudentCourseMaterials");
-  const r = await fn({ studentId: st.id });
+  // Se manda la fecha local de hoy: el servidor la usa para calcular
+  // la semana actual (la misma fecha que usa el portal de maestros) y
+  // la limita a su propia fecha, así nadie puede pedir semanas futuras.
+  const r = await fn({ studentId: st.id, todayYMD: todayYMD() });
   const d = r.data || {};
   if (d.connected) cacheSet("mat-" + st.id, d);
   return d;
@@ -1710,9 +1723,9 @@ function setupPaymentInfoBlock(st) {
 //  - Semanas pagables: las que tienen fecha de clase hasta hoy + 28 días,
 //    desde la semana de ingreso del alumno (la primera cuya fecha cae en
 //    o después de su startDate), excluyendo las ya pagadas o en revisión.
-//    Se derivan solo de fechas: al alumno NUNCA se le muestra en qué
-//    semana va el curso; las semanas aparecen solo como opciones de pago
-//    con su fecha y su precio.
+//    Se derivan solo de fechas: en esta lista las semanas aparecen solo
+//    como opciones de pago con su fecha y su precio; en qué semana va el
+//    curso lo ves arriba de tu material de clase ("Vas en la semana N de M").
 //  - El comprobante por sí solo NO verifica que el dinero llegó a la
 //    cuenta: eso lo confirma el maestro con su estado de cuenta (el portal
 //    lo dice en el formulario y en la cola del maestro).
