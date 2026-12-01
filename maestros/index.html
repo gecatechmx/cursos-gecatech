@@ -1275,7 +1275,8 @@ const PORTAL_NEWS = [
   { id: "pago-manual-sin-cuenta", date: "2026-11-30", audience: "maestros", title: "Pago manual aunque el alumno no tenga cuenta", text: "Ya se puede registrar un pago manual para un alumno que aún no tiene cuenta vinculada en el portal; antes se bloqueaba con un error genérico. Y si un pago manual falla, el portal ahora muestra el motivo real." },
   { id: "app-instalable", date: "2026-12-01", audience: "ambos", title: "Instala el portal como app en tu teléfono", text: "Desde el navegador, 'Instalar app' o 'Agregar a inicio': te queda el ícono de Gecatech en la pantalla y el portal abre directo, sin la barra del navegador, con tu misma cuenta." },
   { id: "notificaciones-push", date: "2026-12-01", audience: "ambos", title: "Avisos en tu teléfono aunque el portal esté cerrado", text: "Actívalas en Mi cuenta, en Notificaciones: te avisan cuando llega un comprobante, se publica un aviso o se confirma tu pago. En iPhone hay que instalar el portal en inicio y tener iOS 16.4 o más." },
-  { id: "asistente-para-todos", date: "2026-12-01", audience: "ambos", title: "El asistente del portal ya es para todos", text: "En Inicio, en 'Pregúntame del portal', pregunta cómo se hace algo y el asistente te contesta con la guía. Las maestras también pueden preguntar quiénes deben y preparar avisos; cada alumno solo ve su propia deuda. Nada se publica sin que lo confirmes." }
+  { id: "asistente-para-todos", date: "2026-12-01", audience: "ambos", title: "El asistente del portal ya es para todos", text: "En Inicio, en 'Pregúntame del portal', pregunta cómo se hace algo y el asistente te contesta con la guía. Las maestras también pueden preguntar quiénes deben y preparar avisos; cada alumno solo ve su propia deuda. Nada se publica sin que lo confirmes." },
+  { id: "classroom-carga-perezosa", date: "2026-12-01", audience: "maestros", title: "Classroom abre más rápido", text: "Al abrir Classroom ya no se cargan todas las entregas de una vez: cada tarea carga las suyas al pulsar Ver quiénes, y el portal ya no te sube hasta arriba. El conteo de pendientes de calificar se va completando conforme revisas cada tarea." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -2534,7 +2535,7 @@ async function disconnectCalendar() {
 }
 
 // ---------- Classroom: datos por curso (caché en memoria) ----------
-let crCache = {}; // courseId -> {works, roster, teachers, subsByWork, topics, announcements, materials, subsReady}
+let crCache = {}; // courseId -> {works, roster, teachers, subsByWork, topics, announcements, materials, nwMaterials}
 
 // Foto redonda del alumno (o círculo con su inicial si no tiene foto).
 function crPhotoHtml(profile, name) {
@@ -2638,11 +2639,77 @@ function crPendingCount(c) {
   });
   return n;
 }
+// Total de pendientes de calificar del curso, contado SOLO con las
+// entregas ya cargadas (v42.13: la pestaña ya no precarga las entregas
+// de todas las tareas al abrir). Si aún no se abrió ninguna tarea, el
+// total no se puede saber y se dice así; conforme se abren tareas, el
+// conteo se va completando. Nunca se inventa un total sin datos.
 function crUpdatePendingTotal(courseId) {
   const el = $("cr-pending-total-" + courseId);
   const c = crCache[courseId];
   if (!el || !c) return;
-  el.textContent = "Pendientes de calificar en este curso: " + crPendingCount(c);
+  const loaded = Object.keys(c.subsByWork || {}).length;
+  const total = (c.works || []).length;
+  if (!loaded) {
+    el.textContent = "Pendientes de calificar en este curso: todavía sin contar. Abre Ver quiénes en una tarea.";
+    return;
+  }
+  const n = crPendingCount(c);
+  el.textContent = loaded < total
+    ? "Pendientes de calificar en este curso: " + n + " (solo de las tareas ya revisadas)."
+    : "Pendientes de calificar en este curso: " + n;
+}
+
+// Posición de scroll guardada antes de re-dibujar la pestaña Classroom:
+// al pulsar "Ver tareas" la sección se vuelve a dibujar entera y el
+// navegador pierde la posición; se guarda aquí y se restaura al final
+// de showCourseWork (al abrir) o tras renderSection (al cerrar).
+let crScrollRestoreY = null;
+// Lee la posición actual de scroll (0 fuera del navegador, en pruebas).
+function crSaveScroll() { return (typeof window !== "undefined" && typeof window.scrollY === "number") ? window.scrollY : 0; }
+// Vuelve a la posición guardada, si la página sigue ahí; si no, no hace nada.
+function crRestoreScroll(y) {
+  if (typeof window === "undefined" || typeof window.scrollTo !== "function") return;
+  if (typeof y !== "number") return;
+  if (window.scrollY !== y) window.scrollTo(0, y);
+}
+// Carga las entregas de UNA tarea (v42.13, carga perezosa): solo se
+// llama al abrir "Ver quiénes" en esa tarea o cuando algo necesita
+// todas las entregas (Ver calificaciones, Exportar). Guarda el resultado
+// en caché (crCache.subsByWork) para no volver a pedirlo al reabrir.
+// Devuelve true si quedaron cargadas, false si falló (en ese caso no se
+// guarda nada, para que reabrir lo reintente; el error ya se muestra en
+// la tarea). NO dibuja nada: el que llama decide si re-dibujar.
+async function crLoadTaskSubs(courseId, workId) {
+  const c = crCache[courseId];
+  if (!c) return false;
+  if (workId in (c.subsByWork || {})) return true;
+  try {
+    const subs = await classroomFetch("/courses/" + encodeURIComponent(courseId) + "/courseWork/" + encodeURIComponent(workId) + "/studentSubmissions?pageSize=100");
+    c.subsByWork[workId] = subs.studentSubmissions || [];
+  } catch (e) {
+    const el = $("cr-count-" + workId);
+    if (el) el.textContent = "No se pudo contar las entregas.";
+    const namesBox = $("cr-names-" + workId);
+    if (namesBox) namesBox.textContent = "No se pudieron cargar los nombres.";
+    return false;
+  }
+  return true;
+}
+// Carga las entregas de TODAS las tareas del curso que falten (solo las
+// que faltan, en paralelo): solo se usa cuando algo las necesita todas a
+// la vez (Ver calificaciones, Exportar entregas). Al terminar actualiza
+// el conteo de cada tarea y el total de pendientes.
+async function crEnsureAllSubs(courseId) {
+  const c = crCache[courseId];
+  if (!c) return;
+  const missing = (c.works || []).filter(w => !(w.id in (c.subsByWork || {})));
+  if (!missing.length) return;
+  await Promise.allSettled(missing.map(async w => {
+    const ok = await crLoadTaskSubs(courseId, w.id);
+    if (ok) crRenderTaskSubs(courseId, w);
+  }));
+  crUpdatePendingTotal(courseId);
 }
 
 // Vuelve a cargar las entregas de una tarea y actualiza su conteo, su
@@ -2650,6 +2717,7 @@ function crUpdatePendingTotal(courseId) {
 async function crReloadTask(courseId, workId) {
   const c = crCache[courseId];
   if (!c) return;
+  const y = crSaveScroll();
   try {
     const subs = await classroomFetch("/courses/" + encodeURIComponent(courseId) + "/courseWork/" + encodeURIComponent(workId) + "/studentSubmissions?pageSize=100");
     c.subsByWork[workId] = subs.studentSubmissions || [];
@@ -2658,6 +2726,7 @@ async function crReloadTask(courseId, workId) {
   }
   const work = (c.works || []).find(w => w.id === workId);
   if (work) crRenderTaskSubs(courseId, work);
+  crRestoreScroll(y);
 }
 
 // Renderiza el conteo y la zona "Ver quiénes" de una tarea con las
@@ -2837,8 +2906,12 @@ async function crExportGrades(courseId) {
   const course = (classroomCourses || []).find(x => x.id === courseId);
   const msgEl = $("cr-export-msg-" + courseId);
   try {
-    await (c && c.subsReady ? c.subsReady : Promise.resolve());
     if (!c) throw new Error("Abre las tareas del curso primero.");
+    // Las entregas ya no se precargan al abrir (v42.13): se cargan ahora,
+    // solo las que falten, antes de armar el Excel.
+    if (msgEl) msgEl.textContent = "Cargando entregas…";
+    await crEnsureAllSubs(courseId);
+    if (msgEl) msgEl.textContent = "";
     await ensureExcelJS();
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet("Entregas");
@@ -2961,7 +3034,7 @@ function crTaskHtml(courseId, w) {
   const draft = crDraftLabel(w);
   const draftBadge = draft ? ` <span class="badge admin">${esc(draft)}</span>` : "";
   return `<div class="docline"><span><b>${esc(w.title || "Tarea")}</b>${due ? ` <span class="muted">· Entrega: ${esc(due)}</span>` : ""}${badge}${draftBadge}</span>
-    <span class="muted" id="cr-count-${esc(w.id)}">Contando entregas…</span></div>
+    <span class="muted" id="cr-count-${esc(w.id)}">Sin contar</span></div>
     <div><button class="small ghost" id="cr-who-${esc(w.id)}">Ver quiénes</button>${w.alternateLink ? ` <a class="btn small" href="${esc(w.alternateLink)}" target="_blank" rel="noopener">Abrir en Classroom</a>` : ""}
     <div id="cr-names-${esc(w.id)}" class="muted hidden">Cargando nombres…</div></div>`;
 }
@@ -3084,6 +3157,11 @@ function crMaterialCopyOptions(src) {
 async function showCourseWork(courseId) {
   const box = $("cr-work-" + courseId);
   if (!box) return;
+  // La posición de scroll se guarda antes de re-dibujar: si quien llama
+  // ya guardó una (al pulsar "Ver tareas", antes de que la sección se
+  // volviera a dibujar), se usa esa; si no, la actual. Al final se
+  // restaura para que el portal no suba hasta arriba.
+  const scrollY = (crScrollRestoreY != null) ? crScrollRestoreY : crSaveScroll();
   box.innerHTML = `<p class="muted">Cargando tareas…</p>`;
   try {
     const data = await classroomFetch(crCourseWorkListUrl(courseId));
@@ -3146,7 +3224,7 @@ async function showCourseWork(courseId) {
     let materials = null;
     const mData = await classroomFetchSoft("/courses/" + encodeURIComponent(courseId) + "/courseWorkMaterials?pageSize=50");
     if (mData) materials = mData.courseWorkMaterial || [];
-    crCache[courseId] = { works, roster, teachers, portalByUid, subsByWork: {}, topics, announcements, materials, subsReady: null, nwMaterials: [] };
+    crCache[courseId] = { works, roster, teachers, portalByUid, subsByWork: {}, topics, announcements, materials, nwMaterials: [] };
     const topicOptions = (topics || []).map(t => `<option value="${esc(t.topicId)}">${esc(t.name)}</option>`).join("");
     const rosterEntries = Object.entries(roster).sort((a, b) => (a[1].name || "").localeCompare(b[1].name || "", "es"));
     box.innerHTML = `
@@ -3157,7 +3235,7 @@ async function showCourseWork(courseId) {
       <button class="small" id="cr-newann-btn-${esc(courseId)}">Nuevo aviso</button>
       <span class="err" id="cr-export-msg-${esc(courseId)}"></span>
     </div>
-    <p class="muted" id="cr-pending-total-${esc(courseId)}">Contando pendientes de calificar…</p>
+    <p class="muted" id="cr-pending-total-${esc(courseId)}">Pendientes de calificar en este curso: —.</p>
     <div id="cr-grades-${esc(courseId)}" class="hidden"></div>
     <div id="cr-newwork-${esc(courseId)}" class="hidden card" style="margin:10px 0">
       <h3 style="font-size:15px">Crear en Classroom</h3>
@@ -3260,8 +3338,12 @@ async function showCourseWork(courseId) {
       gradesBtn.textContent = "Ocultar calificaciones";
       gradesBox.classList.remove("hidden");
       gradesBox.innerHTML = `<p class="muted">Cargando calificaciones…</p>`;
-      await (crCache[courseId].subsReady || Promise.resolve());
+      // Las entregas ya no se precargan al abrir (v42.13): se cargan
+      // ahora, solo las que falten, antes de dibujar la tabla.
+      const y = crSaveScroll();
+      await crEnsureAllSubs(courseId);
       renderCrGrades(courseId);
+      crRestoreScroll(y);
     });
     const expBtn = $("cr-export-btn-" + courseId);
     if (expBtn) expBtn.addEventListener("click", () => crExportGrades(courseId));
@@ -3579,35 +3661,39 @@ async function showCourseWork(courseId) {
         works.forEach((w) => {
           const btn = $("cr-who-" + w.id);
           const namesBox = $("cr-names-" + w.id);
-          if (btn && namesBox) btn.addEventListener("click", () => {
+          if (btn && namesBox) btn.addEventListener("click", async () => {
             const show = namesBox.classList.contains("hidden");
             namesBox.classList.toggle("hidden", !show);
             btn.textContent = show ? "Ocultar" : "Ver quiénes";
+            if (!show) return;
+            // Carga perezosa (v42.13): las entregas de esta tarea se
+            // piden solo la primera vez que se abre "Ver quiénes";
+            // después quedan en caché y reabrir no vuelve a pedirlas.
+            // Así abrir la pestaña ya no espera a todas las tareas.
+            let ok = true;
+            if (!(w.id in (crCache[courseId].subsByWork || {}))) {
+              namesBox.textContent = "Cargando entregas…";
+              const y = crSaveScroll();
+              ok = await crLoadTaskSubs(courseId, w.id);
+              crRestoreScroll(y);
+            }
+            if (ok) crRenderTaskSubs(courseId, w);
           });
         });
       }
     }
-    // Entregas por tarea (en paralelo): al llegar cada una, se actualiza
-    // su conteo, su zona "Ver quiénes" y el total de pendientes.
-    const subsPromises = works.map(async (w) => {
-      try {
-        const subs = await classroomFetch("/courses/" + encodeURIComponent(courseId) + "/courseWork/" + encodeURIComponent(w.id) + "/studentSubmissions?pageSize=100");
-        crCache[courseId].subsByWork[w.id] = subs.studentSubmissions || [];
-      } catch (e) {
-        crCache[courseId].subsByWork[w.id] = [];
-        const el = $("cr-count-" + w.id);
-        if (el) el.textContent = "No se pudo contar las entregas.";
-        const namesBox = $("cr-names-" + w.id);
-        if (namesBox) namesBox.textContent = "No se pudieron cargar los nombres.";
-        return;
-      }
-      crRenderTaskSubs(courseId, w);
-    });
-    crCache[courseId].subsReady = Promise.allSettled(subsPromises);
+    // Ya NO se precargan las entregas de todas las tareas (v42.13: eso
+    // era lo que tardaba al abrir): cada tarea carga las suyas al pulsar
+    // "Ver quiénes", y Ver calificaciones / Exportar las cargan todas
+    // cuando se usan. El total de pendientes arranca sin contar y se va
+    // completando conforme se abren tareas.
     crUpdatePendingTotal(courseId);
   } catch (e) {
     box.innerHTML = `<p class="err">${esc(e.message || "No se pudieron cargar las tareas.")}</p>`;
   }
+  // La sección ya quedó dibujada: volver a donde estaba el usuario.
+  crRestoreScroll(scrollY);
+  crScrollRestoreY = null;
 }
 
 async function renderClassroom() {
@@ -3675,10 +3761,16 @@ async function renderClassroom() {
   </div>`;
   $("btn-cr-disconnect").addEventListener("click", disconnectClassroom);
   s.querySelectorAll("[data-cr-open]").forEach(b => b.addEventListener("click", () => window.open(b.getAttribute("data-cr-open"), "_blank")));
-  s.querySelectorAll("[data-cr-course]").forEach(b => b.addEventListener("click", () => {
+  s.querySelectorAll("[data-cr-course]").forEach(b => b.addEventListener("click", async () => {
     const id = b.getAttribute("data-cr-course");
     classroomOpenCourse = (classroomOpenCourse === id) ? "" : id;
-    renderSection();
+    // Se guarda la posición ANTES de que la sección se vuelva a dibujar:
+    // al re-dibujar, el navegador pierde el scroll y subiría hasta arriba.
+    crScrollRestoreY = crSaveScroll();
+    await renderSection();
+    // Al cerrar no hay showCourseWork que restaure: se restaura aquí.
+    // Al abrir, showCourseWork restaura al terminar de dibujar el curso.
+    if (!classroomOpenCourse && crScrollRestoreY != null) { crRestoreScroll(crScrollRestoreY); crScrollRestoreY = null; }
   }));
   if (classroomOpenCourse) showCourseWork(classroomOpenCourse);
 }
