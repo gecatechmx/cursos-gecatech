@@ -1131,7 +1131,8 @@ const PORTAL_NEWS = [
   { id: "nombre-archivo-asistencia", date: "2026-11-30", audience: "maestros", title: "Tú eliges el nombre del archivo de asistencia", text: "Al exportar la lista de asistencia en Excel, el portal te pregunta el nombre del archivo antes de descargar: ya viene con tu nombre, el curso y el mes, y lo puedes cambiar." },
   { id: "crear-classroom-opciones", date: "2026-11-30", audience: "maestros", title: "Crea tareas, preguntas, material y temas desde el portal", text: "En Classroom ya no solo se crean tareas: ahora también puedes crear una tarea con cuestionario, una pregunta, material, reutilizar una publicación y crear temas para agrupar el trabajo. Para crear material y temas hay que ampliar los permisos: desconecta y vuelve a conectar Classroom." },
   { id: "documentos-tipo-lista-control", date: "2026-11-30", audience: "ambos", title: "Documentos con tipo, lista de control y visor", text: "Al subir un documento ahora eliges cuál es (INE, CURP, acta de nacimiento, comprobante de domicilio o comprobante de estudios) y ves una lista con los que ya están entregados y los que faltan. Además cada documento tiene botón Ver para verlo en el portal sin descargarlo." },
-  { id: "semana-automatica", date: "2026-11-30", audience: "ambos", title: "La semana actual ya se calcula sola", text: "La semana actual del curso se calcula sola por fecha: ya no hay que marcarla a mano. En tu material ves tu semana actual y las que ya pasaron desde que entraste; las futuras aún no aparecen. Si una clase se recorre, tu maestro puede corregir la semana." }
+  { id: "semana-automatica", date: "2026-11-30", audience: "ambos", title: "La semana actual ya se calcula sola", text: "La semana actual del curso se calcula sola por fecha: ya no hay que marcarla a mano. En tu material ves tu semana actual y las que ya pasaron desde que entraste; las futuras aún no aparecen. Si una clase se recorre, tu maestro puede corregir la semana." },
+  { id: "semana-zona-horaria-clase", date: "2026-11-30", audience: "ambos", title: "La semana y la hora van en la zona de tu clase", text: "Cada clase guarda su zona horaria: la semana actual se calcula a medianoche de la zona de esa clase, así maestro y alumno cambian de semana a la misma hora. En tu portal la hora de clase se muestra convertida a tu zona horaria, junto al horario de tu maestro. Cada maestra pone la zona al registrar su clase y la puede corregir en el administrador de clases." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -1166,7 +1167,7 @@ function newsItemHtml(n, nowMs) {
 const GUIDE_KEY_MAESTROS = "gecatechGuideSeenMaestros";
 const GUIDE_STEPS_MAESTROS = [
   { title: "Conecta Classroom, Drive y Calendario", text: "En Mi cuenta conecta tus cuentas de Google: Classroom para las tareas y el material, Drive para respaldar los documentos y Calendario para generar los enlaces de Meet.", goto: "cuenta" },
-  { title: "Genera el enlace de Meet de tu clase", text: "En Alumnos elige el curso y en la tarjeta de tu clase pulsa Generar enlace fijo: se crea un enlace fijo en tu calendario de Google y tus alumnos entran con él cada semana. En esa misma tarjeta pulsa Ver material para ver el material por semana que ven tus alumnos. La semana actual se calcula sola por fecha. La materia actual del curso la marcas tú en esa misma tarjeta (o el administrador en Cursos y Diplomados) solo si una clase se recorre: los alumnos ven el material desde la materia en la que entraron hasta la semana actual.", goto: "alumnos" },
+  { title: "Genera el enlace de Meet de tu clase", text: "En Alumnos elige el curso y en la tarjeta de tu clase pulsa Generar enlace fijo: se crea un enlace fijo en tu calendario de Google y tus alumnos entran con él cada semana. En esa misma tarjeta pulsa Ver material para ver el material por semana que ven tus alumnos. La semana actual se calcula sola por fecha, en la zona horaria de la clase. La materia actual del curso la marcas tú en esa misma tarjeta (o el administrador en Cursos y Diplomados) solo si una clase se recorre: los alumnos ven el material desde la materia en la que entraron hasta la semana actual.", goto: "alumnos" },
   { title: "Da de alta a tus alumnos", text: "En Mis alumnos pulsa Dar de alta y escribe sus datos; el portal ya te pone el siguiente ID (GEC-…) en automático, solo confírmalo al guardar. El correo de Classroom sirve para vincular sus tareas aunque su nombre en Classroom sea distinto.", goto: "alumnos" },
   { title: "Vincula la cuenta de un alumno", text: "En la ficha del alumno pulsa Vincular cuenta existente y confirma el correo y el curso: así entra a su portal y ve todos sus cursos con un solo inicio de sesión. Si te equivocas, puedes desvincularla desde la misma ficha.", goto: "alumnos" },
   { title: "Revisa preguntas y comprobantes", text: "En Mis alumnos están las preguntas de tus alumnos (respóndelas ahí) y los comprobantes por revisar: confirma cada pago con tu estado de cuenta. En Inicio ves cuántos hay pendientes. Captura tus datos para recibir pagos en Mi cuenta (Mis datos para recibir pagos): banco, titular, número de tarjeta y CLABE; tus alumnos los copian desde su portal para pagarte. Si un alumno te pagó sin subir comprobante, regístralo tú desde su ficha, en Pagos.", goto: "alumnos" },
@@ -4260,26 +4261,26 @@ function renderSylEditor(courseId) {
   const def = DEFAULT_SYLLABUS[courseId];
   const initialText = syllabusToText(hasSyl ? cfg.syllabus : (def || []));
   const calendar = buildWeekCalendar(courseId, cfg.syllabus || []);
-  const curWeek = courseEffectiveWeekIdx(c, cfg, calendar, manualFmtYMD(new Date()));
+  const curWeek = courseEffectiveWeekIdx(c, cfg, calendar, courseWeekTodayYMD(c.id, myClasses));
   const weekSrc = courseWeekSource(cfg);
   const curModuleIdx = moduleIndexOfWeek(calendar, curWeek);
   const weekSrcText = (src, wk) => src === "manual"
     ? `Semana actual: <strong>corregida a mano</strong> (semana ${wk == null ? "—" : wk + 1} de ${calendar.length}).`
-    : `Semana actual: <strong>automática</strong> (se calcula sola por fecha) — semana ${wk == null ? "—" : wk + 1} de ${calendar.length}.`;
+    : `Semana actual: <strong>automática</strong> (se calcula sola por fecha, en la zona horaria de la clase) — semana ${wk == null ? "—" : wk + 1} de ${calendar.length}.`;
   box.innerHTML = `
   <div class="card" style="margin-top:12px"><h3>Temario — ${esc(c.name)}</h3>
     <p class="hint">Un tema por línea. Las líneas que empiezan con # son el nombre del módulo o materia. ${def && !hasSyl ? "Abajo viene el temario de la planeación: revísalo y toca Guardar temario." : "El maestro elige en qué semana va cada alumno y el portal muestra las que le faltan."}</p>
     <p id="syl-week-src" class="muted">${weekSrcText(weekSrc, curWeek)}</p>
     <div class="row"><div><label>Semana actual del curso (la que estás dando)</label>
       <select id="syl-current" ${calendar.length ? "" : "disabled"}>
-        <option value="">Automática (se calcula sola por fecha)</option>
+        <option value="">Automática (se calcula sola por fecha, en la zona horaria de la clase)</option>
         ${weekOptionsHtml(calendar, curWeek)}
       </select></div></div>
     <div class="row"><div><label>Materia actual del curso (la que estás dando)</label>
       <select id="syl-module" ${calendar.length ? "" : "disabled"}>
-        <option value="">Automática (se calcula sola por fecha)</option>
+        <option value="">Automática (se calcula sola por fecha, en la zona horaria de la clase)</option>
         ${moduleOptionsHtml(calendar, curModuleIdx)}
-      </select><br><span class="muted">Si eliges una materia, corriges la semana actual a su primera semana; si no eliges nada, la semana se calcula sola por fecha. Los alumnos ven el material desde la materia en la que entraron hasta la semana actual.</span></div></div>
+      </select><br><span class="muted">Si eliges una materia, corriges la semana actual a su primera semana; si no eliges nada, la semana se calcula sola por fecha, en la zona horaria de la clase. Los alumnos ven el material desde la materia en la que entraron hasta la semana actual.</span></div></div>
     <div style="margin-top:8px"><button class="small ghost" id="syl-auto" style="display:${weekSrc === "manual" ? "" : "none"}">Volver a automática</button></div>
     <div id="syl-course-progress" style="margin-top:8px">${progressCourseHtml(calendar, curWeek)}</div>
     <div style="margin-top:12px"><label>Temario (un tema por línea; # = módulo o materia)</label>
@@ -4290,7 +4291,7 @@ function renderSylEditor(courseId) {
   const updateWeekSrc = () => {
     const el = $("syl-week-src"); if (!el) return;
     const cfgNow = courseConfig(courseId);
-    const wk = courseEffectiveWeekIdx(c, cfgNow, calendar, manualFmtYMD(new Date()));
+    const wk = courseEffectiveWeekIdx(c, cfgNow, calendar, courseWeekTodayYMD(c.id, myClasses));
     el.innerHTML = weekSrcText(courseWeekSource(cfgNow), wk);
     const ab = $("syl-auto"); if (ab) ab.style.display = courseWeekSource(cfgNow) === "manual" ? "" : "none";
   };
@@ -4302,11 +4303,11 @@ function renderSylEditor(courseId) {
       if (v === "") {
         await courseConfigRef(courseId).set({ manualWeek: firebase.firestore.FieldValue.delete() }, { merge: true });
         delete courseConfigs[courseId].manualWeek;
-        const nw = courseEffectiveWeekIdx(c, courseConfig(courseId), calendar, manualFmtYMD(new Date()));
+        const nw = courseEffectiveWeekIdx(c, courseConfig(courseId), calendar, courseWeekTodayYMD(c.id, myClasses));
         $("syl-course-progress").innerHTML = progressCourseHtml(calendar, nw);
         const sm = $("syl-module"); if (sm) sm.value = String(moduleIndexOfWeek(calendar, nw));
         updateWeekSrc();
-        showOk($("syl-msg"), "Semana actual automática: se calcula sola por fecha.");
+        showOk($("syl-msg"), "Semana actual automática: se calcula sola por fecha, en la zona horaria de la clase.");
       } else {
         const idx = parseInt(v, 10);
         await courseConfigRef(courseId).set({ manualWeek: idx }, { merge: true });
@@ -4324,12 +4325,12 @@ function renderSylEditor(courseId) {
     try {
       await courseConfigRef(courseId).set({ manualWeek: firebase.firestore.FieldValue.delete() }, { merge: true });
       delete courseConfigs[courseId].manualWeek;
-      const nw = courseEffectiveWeekIdx(c, courseConfig(courseId), calendar, manualFmtYMD(new Date()));
+      const nw = courseEffectiveWeekIdx(c, courseConfig(courseId), calendar, courseWeekTodayYMD(c.id, myClasses));
       $("syl-course-progress").innerHTML = progressCourseHtml(calendar, nw);
       const ss = $("syl-current"); if (ss) ss.value = nw == null ? "" : String(nw);
       const sm = $("syl-module"); if (sm) sm.value = String(moduleIndexOfWeek(calendar, nw));
       updateWeekSrc();
-      showOk($("syl-msg"), "Semana actual automática: se calcula sola por fecha.");
+      showOk($("syl-msg"), "Semana actual automática: se calcula sola por fecha, en la zona horaria de la clase.");
     } catch (e) { showErr($("syl-err"), manualWeekSaveErr(e)); }
   });
   // Selector de materia: corrige la semana actual a la primera semana
@@ -4343,11 +4344,11 @@ function renderSylEditor(courseId) {
       if (v === "") {
         await courseConfigRef(courseId).set({ manualWeek: firebase.firestore.FieldValue.delete() }, { merge: true });
         delete courseConfigs[courseId].manualWeek;
-        const nw = courseEffectiveWeekIdx(c, courseConfig(courseId), calendar, manualFmtYMD(new Date()));
+        const nw = courseEffectiveWeekIdx(c, courseConfig(courseId), calendar, courseWeekTodayYMD(c.id, myClasses));
         $("syl-course-progress").innerHTML = progressCourseHtml(calendar, nw);
         if (sylSel) sylSel.value = nw == null ? "" : String(nw);
         updateWeekSrc();
-        showOk($("syl-msg"), "Semana actual automática: se calcula sola por fecha.");
+        showOk($("syl-msg"), "Semana actual automática: se calcula sola por fecha, en la zona horaria de la clase.");
       } else {
         const wk = firstWeekIdxOfModule(calendar, parseInt(v, 10));
         if (wk == null) return;
@@ -5501,6 +5502,40 @@ async function renderDiplomas() {
 // (maestro, curso), y la semana del curso es la semana de esa clase por
 // defecto. No se reescribe nada en Firestore para migrar.
 const DAYS_ES = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+// Zona horaria de una clase (v42.5): cada clase guarda la suya en
+// classes/{id}.timezone (IANA, ej. "America/Chihuahua" o
+// "America/Ciudad_Juarez"); se captura sola del navegador de la
+// maestra al registrar la clase y se puede corregir en el
+// administrador de clases. Las clases viejas sin el campo usan
+// America/Chihuahua. La zona vive en la clase, no en el perfil de la
+// maestra: el horario está en la clase. La semana actual se calcula a
+// medianoche de la zona de la clase.
+const DEFAULT_CLASS_TIMEZONE = "America/Chihuahua";
+const CLASS_TIMEZONES = ["America/Chihuahua", "America/Ciudad_Juarez", "America/Mexico_City", "America/Monterrey", "America/Mazatlan", "America/Hermosillo", "America/Tijuana", "America/Cancun", "America/Merida", "America/Guadalajara"];
+function isValidTimeZone(tz) {
+  if (typeof tz !== "string" || !tz.trim()) return false;
+  try { new Intl.DateTimeFormat("en-US", { timeZone: tz.trim() }); return true; }
+  catch (e) { return false; }
+}
+function classTimezoneOf(cl) {
+  const tz = cl && typeof cl.timezone === "string" ? cl.timezone.trim() : "";
+  return isValidTimeZone(tz) ? tz : DEFAULT_CLASS_TIMEZONE;
+}
+// Día (YYYY-MM-DD) de un instante en una zona horaria dada.
+function dayYMDInZone(ms, tz) {
+  if (!ms) return "";
+  const zone = isValidTimeZone(tz) ? tz.trim() : DEFAULT_CLASS_TIMEZONE;
+  try {
+    return new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms));
+  } catch (e) { return ""; }
+}
+// Fecha de hoy en la zona horaria de la clase por defecto del curso
+// (la más antigua de la lista); si no hay clase, America/Chihuahua.
+// La semana del curso sigue a esa clase por defecto.
+function courseWeekTodayYMD(courseId, list) {
+  const def = defaultClassFor(list || [], courseId);
+  return dayYMDInZone(Date.now(), classTimezoneOf(def));
+}
 function classScheduleText(days, startTime, endTime) {
   // Días ordenados empezando el lunes: "Martes y Jueves 19:00–21:00".
   const sorted = [...(Array.isArray(days) ? days : [])].filter(d => d >= 0 && d <= 6)
@@ -5552,7 +5587,7 @@ function classEffectiveWeekIdx(cl, list, course) {
   if (!calendar.length) return null;
   if (cl.currentClass !== undefined && cl.currentClass !== null) return storedToWeekIdx(calendar, cl.currentClass);
   const def = defaultClassFor(list, cl.courseId);
-  if (def && def.id === cl.id) return courseEffectiveWeekIdx(course, cfg, calendar, manualFmtYMD(new Date()));
+  if (def && def.id === cl.id) return courseEffectiveWeekIdx(course, cfg, calendar, dayYMDInZone(Date.now(), classTimezoneOf(cl)));
   return null;
 }
 async function countStudentsInClass(teacherId, courseId, classId, list) {
@@ -5727,9 +5762,9 @@ function classManagerHtml(teacher, list, ctx) {
     // la maestra cambiar currentClass en los cursos que imparte, así
     // que en cursos ajenos no aparece (y la corrección manual aún
     // necesita que la regla admita manualWeek).
-    const curModuleIdx = calendar.length ? moduleIndexOfWeek(calendar, courseEffectiveWeekIdx(course, cfg, calendar, manualFmtYMD(new Date()))) : null;
+    const curModuleIdx = calendar.length ? moduleIndexOfWeek(calendar, courseEffectiveWeekIdx(course, cfg, calendar, courseWeekTodayYMD(c.courseId, list))) : null;
     const moduleSel = (calendar.length && ctx.scope !== "maestros" && canMarkModule(c, me, isAdmin))
-      ? `<div style="margin-top:6px"><label style="font-weight:normal">Materia actual del curso</label><select data-course-module="${c.courseId}" style="max-width:260px"><option value="">Automática (se calcula sola por fecha)</option>${moduleOptionsHtml(calendar, curModuleIdx)}</select> <span class="muted">Si eliges una materia, corriges la semana actual a su primera semana; vacío = la semana se calcula sola por fecha. Los alumnos ven el material desde la materia en la que entraron hasta la semana actual.</span></div>`
+      ? `<div style="margin-top:6px"><label style="font-weight:normal">Materia actual del curso</label><select data-course-module="${c.courseId}" style="max-width:260px"><option value="">Automática (se calcula sola por fecha, en la zona horaria de la clase)</option>${moduleOptionsHtml(calendar, curModuleIdx)}</select> <span class="muted">Si eliges una materia, corriges la semana actual a su primera semana; vacío = la semana se calcula sola por fecha, en la zona horaria de la clase. Los alumnos ven el material desde la materia en la que entraron hasta la semana actual.</span></div>`
       : "";
     // Enlace de Meet de la clase: se escribe a mano o se genera fijo en el
     // calendario de la maestra. El enlace viaja a las fichas de sus alumnos.
@@ -5739,7 +5774,7 @@ function classManagerHtml(teacher, list, ctx) {
       : `<div style="margin-top:6px"><label style="font-weight:normal">Enlace de Meet</label><div class="row"><input type="url" data-meet-input="${c.id}" placeholder="Pega el enlace de Meet de esta clase…" style="flex:1"><button class="small" data-meet-save="${c.id}">Guardar enlace</button><button class="small gold" data-meet-generate="${c.id}">Generar enlace fijo</button></div><span class="muted">O genera el enlace fijo en tu calendario de Google (conéctalo en Mi cuenta).</span></div>`;
     // Material por semana de la clase: lo mismo que ven los alumnos.
     const matHtml = `<div style="margin-top:6px"><button class="small gold" type="button" data-class-material="${c.id}" data-course-id="${esc(c.courseId || "")}" data-teacher-id="${esc(c.teacherId || teacher.uid || "")}">Ver material</button><div id="mat-box-${c.id}" style="margin-top:8px"></div></div>`;
-    return `<div class="docline" style="align-items:flex-start"><div style="flex:1"><strong>${esc(c.label || classFullLabel(c.courseId, c.days, c.startTime, c.endTime))}</strong>${count !== null ? ` <span class="muted">· ${count} alumno${count === 1 ? "" : "s"}</span>` : ""}<br><span class="muted">${effWk !== null && calendar.length ? esc("Va en: Semana " + (effWk + 1) + " de " + calendar.length) : "Semana actual sin definir"}</span>${weekSel}${moduleSel}${meetHtml}${matHtml}</div><div><button class="small ghost" data-edit-class="${c.id}">Editar</button> <button class="small ghost" data-del-class="${c.id}" style="color:var(--err)">Eliminar</button></div></div>`;
+    return `<div class="docline" style="align-items:flex-start"><div style="flex:1"><strong>${esc(c.label || classFullLabel(c.courseId, c.days, c.startTime, c.endTime))}</strong>${count !== null ? ` <span class="muted">· ${count} alumno${count === 1 ? "" : "s"}</span>` : ""}<br><span class="muted">Zona horaria: ${esc(classTimezoneOf(c))}</span><br><span class="muted">${effWk !== null && calendar.length ? esc("Va en: Semana " + (effWk + 1) + " de " + calendar.length) : "Semana actual sin definir"}</span>${weekSel}${moduleSel}${meetHtml}${matHtml}</div><div><button class="small ghost" data-edit-class="${c.id}">Editar</button> <button class="small ghost" data-del-class="${c.id}" style="color:var(--err)">Eliminar</button></div></div>`;
   }).join("");
   const dayChecks = [1, 2, 3, 4, 5, 6, 0].map(d => `<label style="display:inline-block;margin:4px 10px 4px 0;font-weight:400;color:var(--text)"><input type="checkbox" class="cls-day" value="${d}" style="width:auto"> ${DAYS_ES[d]}</label>`).join("");
   return `
@@ -5750,6 +5785,7 @@ function classManagerHtml(teacher, list, ctx) {
     <div class="row"><div><label>Curso</label><select id="cls-course">${courseOpts ? `<optgroup label="${esc(assignedLabel)}">${courseOpts}</optgroup>` : ""}${otherOpts ? `<optgroup label="Otros cursos">${otherOpts}</optgroup>` : ""}</select><br><span id="cls-new-course-hint" class="muted hidden">Este curso se añadirá a tus cursos.</span></div></div>
     <div><label>Días de clase</label><div>${dayChecks}</div></div>
     <div class="row"><div><label>Hora de inicio</label><input id="cls-start" type="time"></div><div><label>Hora de fin</label><input id="cls-end" type="time"></div></div>
+    <div class="row"><div><label>Zona horaria de la clase</label><input id="cls-timezone" list="tz-list" autocomplete="off" placeholder="America/Chihuahua"><datalist id="tz-list">${CLASS_TIMEZONES.map(z => `<option value="${z}">`).join("")}</datalist><br><span class="muted">Se toma sola de tu navegador; si no es la correcta, cámbiala. La semana actual y la hora de clase se calculan en esta zona.</span></div></div>
     <div style="margin-top:14px"><button id="btn-save-class" class="gold">${editingClassId ? "Guardar cambios" : "Registrar clase"}</button>${editingClassId ? ` <button id="btn-cancel-class" class="ghost">Cancelar</button>` : ""}</div>
     <div id="cls-msg" class="okmsg"></div><div id="cls-err" class="err"></div>
   </div>`;
@@ -5767,6 +5803,18 @@ function bindClassManager(box, teacher, list, ctx) {
       box.querySelectorAll(".cls-day").forEach(cb => { cb.checked = (cl.days || []).includes(parseInt(cb.value, 10)); });
       const st = box.querySelector("#cls-start"); if (st) st.value = cl.startTime || "";
       const en = box.querySelector("#cls-end"); if (en) en.value = cl.endTime || "";
+      // La zona de la clase ya guardada (las viejas sin zona muestran
+      // America/Chihuahua, el valor por defecto).
+      const tz = box.querySelector("#cls-timezone"); if (tz) tz.value = classTimezoneOf(cl);
+    }
+  } else {
+    // Al registrar, la zona se toma sola del navegador de la maestra:
+    // ella pone su clase de acuerdo a su zona horaria.
+    const tz = box.querySelector("#cls-timezone");
+    if (tz) {
+      let detected = "";
+      try { detected = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { detected = ""; }
+      tz.value = isValidTimeZone(detected) ? detected : DEFAULT_CLASS_TIMEZONE;
     }
   }
   const cancelBtn = box.querySelector("#btn-cancel-class");
@@ -5873,7 +5921,8 @@ function bindClassManager(box, teacher, list, ctx) {
     try {
       await loadFunctionsScript();
       const fn = firebase.functions().httpsCallable("createClassMeetEvent");
-      const r = await fn({ classId: id, force });
+      // El evento se crea en la zona horaria de la clase (v42.5).
+      const r = await fn({ classId: id, force, timezone: classTimezoneOf(cl) });
       const url = (r.data && r.data.meetUrl) || "";
       await ctx.onChanged();
       const m = document.querySelector("#cls-msg");
@@ -5937,8 +5986,10 @@ function bindClassManager(box, teacher, list, ctx) {
         return;
       }
       // El mismo filtro que ven los alumnos: desde la materia en la que
-      // entró este alumno hasta la materia actual del curso.
-      const filter = materialFilterFor(courseId, courses[courseId] || {}, student || {});
+      // entró este alumno hasta la materia actual del curso. La semana
+      // se calcula en la zona horaria de esta clase (v42.5).
+      const classDoc = (list || []).find(x => x.id === classId) || null;
+      const filter = materialFilterFor(courseId, courses[courseId] || {}, student || {}, dayYMDInZone(Date.now(), classTimezoneOf(classDoc)));
       const who = student && student.name ? esc(student.name) : "este alumno";
       if (filter) {
         mbox.innerHTML = `<p class="muted">Vista de ${who}: material desde la materia ${esc(filter.entryModuleTitle)} hasta ${esc(filter.currentModuleTitle)}.</p>` + renderMaterialsHtml(d, filter);
@@ -5972,19 +6023,24 @@ function bindClassManager(box, teacher, list, ctx) {
     if (!days.length) { showErr(box.querySelector("#cls-err"), "Elige al menos un día de clase."); return; }
     if (!startTime || !endTime) { showErr(box.querySelector("#cls-err"), "Escribe la hora de inicio y de fin."); return; }
     if (startTime >= endTime) { showErr(box.querySelector("#cls-err"), "La hora de inicio debe ser antes que la de fin."); return; }
+    // Zona horaria de la clase (IANA): si viene vacía, America/Chihuahua;
+    // si viene escrita y no es válida, se avisa en vez de guardar mal.
+    const tzRaw = ((box.querySelector("#cls-timezone") || {}).value || "").trim();
+    if (tzRaw && !isValidTimeZone(tzRaw)) { showErr(box.querySelector("#cls-err"), "La zona horaria no es válida. Usa una como America/Chihuahua o America/Ciudad_Juarez."); return; }
+    const timezone = tzRaw || DEFAULT_CLASS_TIMEZONE;
     saveBtn.disabled = true;
     try {
       const label = classFullLabel(courseId, days, startTime, endTime);
       const shortLabel = classScheduleText(days, startTime, endTime);
       if (editingClassId) {
-        // En edición solo cambian días y horario (el curso no se cambia).
-        await db.collection("classes").doc(editingClassId).update({ days, startTime, endTime, label });
+        // En edición solo cambian días, horario y zona (el curso no se cambia).
+        await db.collection("classes").doc(editingClassId).update({ days, startTime, endTime, label, timezone });
         await propagateClassLabel(editingClassId, shortLabel);
         editingClassId = null;
         await ctx.onChanged();
         const m = document.querySelector("#cls-msg"); if (m) showOk(m, "Clase actualizada.");
       } else {
-        await db.collection("classes").add({ teacherId: teacher.uid, courseId, days, startTime, endTime, label, active: true, createdAt: Date.now() });
+        await db.collection("classes").add({ teacherId: teacher.uid, courseId, days, startTime, endTime, label, timezone, active: true, createdAt: Date.now() });
         // Si el curso es nuevo para el maestro, se añade a su lista de cursos.
         if (!(teacher.courses || []).includes(courseId)) {
           const newCourses = [...(teacher.courses || []), courseId];

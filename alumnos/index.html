@@ -326,16 +326,6 @@ function fmtAvDate(v) {
   if (!ms) return "";
   return new Date(ms).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" });
 }
-// ¿Hoy es día de clase de este curso? Busca el día de la semana en el horario
-// ("Martes 8-10 p. m.", "Lunes y Miércoles…"). "Varios horarios" no tiene un
-// único día, así que no muestra la banda.
-function isClassToday(schedule) {
-  const days = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
-  const norm = String(schedule || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const found = norm.match(/\b(domingo|lunes|martes|miercoles|jueves|viernes|sabado)\b/g) || [];
-  return found.includes(days[new Date().getDay()]);
-}
-
 // ---------- Novedades del portal ----------
 // Las novedades viven EN EL CÓDIGO, no en Firestore: cada vez que se
 // publica una versión nueva con funciones, se agregan las entradas aquí
@@ -364,7 +354,8 @@ const PORTAL_NEWS = [
   { id: "nombre-archivo-asistencia", date: "2026-11-30", audience: "maestros", title: "Tú eliges el nombre del archivo de asistencia", text: "Al exportar la lista de asistencia en Excel, el portal te pregunta el nombre del archivo antes de descargar: ya viene con tu nombre, el curso y el mes, y lo puedes cambiar." },
   { id: "crear-classroom-opciones", date: "2026-11-30", audience: "maestros", title: "Crea tareas, preguntas, material y temas desde el portal", text: "En Classroom ya no solo se crean tareas: ahora también puedes crear una tarea con cuestionario, una pregunta, material, reutilizar una publicación y crear temas para agrupar el trabajo. Para crear material y temas hay que ampliar los permisos: desconecta y vuelve a conectar Classroom." },
   { id: "documentos-tipo-lista-control", date: "2026-11-30", audience: "ambos", title: "Documentos con tipo, lista de control y visor", text: "Al subir un documento ahora eliges cuál es (INE, CURP, acta de nacimiento, comprobante de domicilio o comprobante de estudios) y ves una lista con los que ya están entregados y los que faltan. Además cada documento tiene botón Ver para verlo en el portal sin descargarlo." },
-  { id: "semana-automatica", date: "2026-11-30", audience: "ambos", title: "La semana actual ya se calcula sola", text: "La semana actual del curso se calcula sola por fecha: ya no hay que marcarla a mano. En tu material ves tu semana actual y las que ya pasaron desde que entraste; las futuras aún no aparecen. Si una clase se recorre, tu maestro puede corregir la semana." }
+  { id: "semana-automatica", date: "2026-11-30", audience: "ambos", title: "La semana actual ya se calcula sola", text: "La semana actual del curso se calcula sola por fecha: ya no hay que marcarla a mano. En tu material ves tu semana actual y las que ya pasaron desde que entraste; las futuras aún no aparecen. Si una clase se recorre, tu maestro puede corregir la semana." },
+  { id: "semana-zona-horaria-clase", date: "2026-11-30", audience: "ambos", title: "La semana y la hora van en la zona de tu clase", text: "Cada clase guarda su zona horaria: la semana actual se calcula a medianoche de la zona de esa clase, así maestro y alumno cambian de semana a la misma hora. En tu portal la hora de clase se muestra convertida a tu zona horaria, junto al horario de tu maestro. Cada maestra pone la zona al registrar su clase y la puede corregir en el administrador de clases." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -522,30 +513,196 @@ function parseSchedule(schedule) {
   if (ap === "pm" && h1 < 12) h1 += 12;
   if (ap === "am" && h1 === 12) h1 = 0;
   if (h1 > 23) return null;
-  return { days, hour: h1, minute: min1 };
+  let h2 = +m[4];
+  const min2 = m[5] ? +m[5] : 0;
+  const ap2 = m[6] || m[3] || null;
+  if (ap2 === "pm" && h2 < 12) h2 += 12;
+  if (ap2 === "am" && h2 === 12) h2 = 0;
+  if (h2 > 23) return null;
+  return { days, hour: h1, minute: min1, endHour: h2, endMinute: min2 };
 }
-// La siguiente fecha/hora en que toca clase según el horario, desde `from`.
-function nextOccurrence(sched, from) {
-  let best = null;
-  for (const d of sched.days) {
-    const t = new Date(from.getFullYear(), from.getMonth(), from.getDate(), sched.hour, sched.minute, 0);
-    t.setDate(t.getDate() + ((d - from.getDay() + 7) % 7));
-    if (t <= from) t.setDate(t.getDate() + 7);
-    if (!best || t < best) best = t;
+// ---------- Zona horaria de la clase y hora convertida (v42.5) ----------
+// Cada clase guarda su zona horaria en classes/{id}.timezone (IANA);
+// la ficha del alumno la lleva denormalizada (classTimezone). La fecha
+// de hoy se toma a medianoche de la zona de la clase, no en la fecha
+// local de quien mira. La hora de clase se convierte DESDE la
+// zona de la clase HACIA la zona del alumno (la de su teléfono o
+// navegador) y se muestra junto al horario original de la maestra.
+// Las clases viejas sin zona usan America/Chihuahua.
+const DEFAULT_CLASS_TIMEZONE = "America/Chihuahua";
+const STUDENT_TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || DEFAULT_CLASS_TIMEZONE; } catch (e) { return DEFAULT_CLASS_TIMEZONE; } })();
+const DAYS_ES_SHORT = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+function isValidTimeZone(tz) {
+  if (typeof tz !== "string" || !tz.trim()) return false;
+  try { new Intl.DateTimeFormat("en-US", { timeZone: tz.trim() }); return true; }
+  catch (e) { return false; }
+}
+function classTimezoneOf(st) {
+  const tz = st && typeof st.classTimezone === "string" ? st.classTimezone.trim() : "";
+  return isValidTimeZone(tz) ? tz : DEFAULT_CLASS_TIMEZONE;
+}
+// Día (YYYY-MM-DD) de un instante en una zona horaria dada.
+function dayYMDInZone(ms, tz) {
+  if (!ms) return "";
+  const zone = isValidTimeZone(tz) ? tz.trim() : DEFAULT_CLASS_TIMEZONE;
+  try {
+    return new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms));
+  } catch (e) { return ""; }
+}
+// Desfase (ms) de una zona horaria en un instante: el horario de
+// verano cambia con la fecha (Juárez usa el de EE. UU. y Chihuahua
+// ciudad no), así que el desfase se calcula siempre para la fecha
+// concreta, nunca fijo.
+function tzOffsetMs(timeZone, ms) {
+  const fmt = new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+  const p = {};
+  for (const part of fmt.formatToParts(new Date(ms))) p[part.type] = part.value;
+  const asUTC = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second);
+  return asUTC - Math.floor(ms / 1000) * 1000;
+}
+// Instante (ms) de una hora de pared (fecha + hora + minuto) en una zona.
+function zoneWallToInstant(ymd, hour, minute, timeZone) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd || "")) return null;
+  const [y, mo, d] = ymd.split("-").map(Number);
+  let guess = Date.UTC(y, mo - 1, d, hour, minute);
+  const off1 = tzOffsetMs(timeZone, guess);
+  const instant = guess - off1;
+  const off2 = tzOffsetMs(timeZone, instant);
+  return off1 === off2 ? instant : guess - off2;
+}
+// Próxima fecha (YYYY-MM-DD) en la zona de la clase en la que cae una
+// clase, a partir de `nowMs` (por defecto, ahora). Si hoy es día de
+// clase y aún no empieza, es hoy; si no, el próximo día de clase.
+function nextClassDateInZone(days, startTime, tz, nowMs) {
+  const valid = (Array.isArray(days) ? days : []).filter(d => Number.isInteger(d) && d >= 0 && d <= 6);
+  if (!valid.length || !/^\d{2}:\d{2}$/.test(startTime || "")) return "";
+  const zone = isValidTimeZone(tz) ? tz.trim() : DEFAULT_CLASS_TIMEZONE;
+  const now = new Date(nowMs == null ? Date.now() : nowMs);
+  const parts = {};
+  for (const p of new Intl.DateTimeFormat("en-US", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(now)) parts[p.type] = p.value;
+  const curY = +parts.year, curM = +parts.month, curD = +parts.day;
+  const curH = +parts.hour % 24, curMin = +parts.minute;
+  const [sh, sm] = startTime.split(":").map(Number);
+  for (let add = 0; add < 8; add++) {
+    const dt = new Date(Date.UTC(curY, curM - 1, curD + add));
+    if (!valid.includes(dt.getUTCDay())) continue;
+    if (add === 0 && (curH > sh || (curH === sh && curMin >= sm))) continue;
+    return dt.toISOString().slice(0, 10);
   }
-  return best;
+  return "";
+}
+// Hora en formato 12 h ("7:00 p. m.", "12:30 a. m.").
+function fmtHour12(h, m) {
+  const hh = ((h % 24) + 24) % 24;
+  const ap = hh < 12 ? "a. m." : "p. m.";
+  const h12 = hh % 12 === 0 ? 12 : hh % 12;
+  return h12 + ":" + String(m).padStart(2, "0") + " " + ap;
+}
+// Rango de horas en formato 12 h: el periodo se escribe una sola vez
+// si es el mismo ("7:00–9:00 p. m."), y en cada hora si cambia
+// ("11:00 p. m.–1:00 a. m."). Igual que el horario original de la
+// maestra ("8:00–10:00 p. m.").
+function fmtHourRange(h1, m1, h2, m2) {
+  const s1 = fmtHour12(h1, m1), s2 = fmtHour12(h2, m2);
+  const ap1 = s1.slice(-5), ap2 = s2.slice(-5);
+  if (ap1 === ap2) return s1.slice(0, -6) + "–" + s2;
+  return s1 + "–" + s2;
+}
+// Convierte el horario de una clase DESDE la zona de la clase HACIA la
+// zona del alumno, para la fecha refYMD (una fecha en la zona de la
+// clase en la que cae la clase). null si no se puede convertir.
+// Devuelve la hora local y en cuántos días se corre el día (dayShift:
+// -1, 0 o 1) cuando la conversión cruza la medianoche.
+function convertClassTimeToLocal(sched, fromZone, toZone, refYMD) {
+  if (!sched || !Array.isArray(sched.days) || !sched.days.length) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(refYMD || "")) return null;
+  const from = isValidTimeZone(fromZone) ? fromZone.trim() : DEFAULT_CLASS_TIMEZONE;
+  const to = isValidTimeZone(toZone) ? toZone.trim() : DEFAULT_CLASS_TIMEZONE;
+  const start = zoneWallToInstant(refYMD, sched.hour, sched.minute, from);
+  const endHour = sched.endHour == null ? sched.hour : sched.endHour;
+  const endMin = sched.endMinute == null ? sched.minute : sched.endMinute;
+  let end = zoneWallToInstant(refYMD, endHour, endMin, from);
+  if (start == null || end == null) return null;
+  if (end <= start) end += 86400000; // clases que terminan pasada la medianoche
+  const toParts = (ms) => {
+    const p = {};
+    for (const part of new Intl.DateTimeFormat("en-US", { timeZone: to, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date(ms))) p[part.type] = part.value;
+    return p;
+  };
+  const sp = toParts(start), ep = toParts(end);
+  const localYMD = sp.year + "-" + sp.month + "-" + sp.day;
+  const ref = new Date(refYMD + "T00:00:00Z");
+  const loc = new Date(localYMD + "T00:00:00Z");
+  const dayShift = Math.round((loc - ref) / 86400000);
+  return {
+    startHour: +sp.hour % 24, startMin: +sp.minute,
+    endHour: +ep.hour % 24, endMin: +ep.minute,
+    dayShift, sameZone: from === to, localYMD,
+  };
+}
+// Texto del horario con la hora convertida a la zona del alumno:
+// "Miércoles 8:00–10:00 p. m. (7:00–9:00 p. m. en tu hora)". Si el
+// alumno está en la misma zona, o el horario no se puede convertir,
+// se muestra el horario tal cual (sin paréntesis).
+function scheduleLocalText(scheduleText, fromZone, toZone, refYMD) {
+  const text = String(scheduleText || "").trim();
+  const sched = parseSchedule(text);
+  if (!sched) return text;
+  const conv = convertClassTimeToLocal(sched, fromZone, toZone, refYMD);
+  if (!conv || conv.sameZone) return text;
+  const dayName = conv.dayShift !== 0 ? DAYS_ES_SHORT[new Date(conv.localYMD + "T00:00:00Z").getUTCDay()] + " " : "";
+  return text + " (" + dayName + fmtHourRange(conv.startHour, conv.startMin, conv.endHour, conv.endMin) + " en tu hora)";
+}
+// ¿Tiene clase hoy el alumno, evaluado con la hora CONVERTIDA a su
+// zona? Una clase de la noche en la zona de la maestra puede caer en
+// la madrugada del día siguiente en la zona del alumno (o al revés):
+// se revisan las fechas de clase de ayer, hoy y mañana en la zona de
+// la clase y se ve si alguna cae hoy en la zona del alumno.
+function isClassTodayConverted(schedule, fromZone) {
+  const sched = parseSchedule(schedule);
+  if (!sched) return false;
+  const from = isValidTimeZone(fromZone) ? fromZone.trim() : DEFAULT_CLASS_TIMEZONE;
+  const todayLocal = dayYMDInZone(Date.now(), STUDENT_TZ);
+  const zoneToday = dayYMDInZone(Date.now(), from);
+  const base = new Date(zoneToday + "T00:00:00Z");
+  for (let add = -1; add <= 1; add++) {
+    const dt = new Date(base.getTime() + add * 86400000);
+    const ymd = dt.toISOString().slice(0, 10);
+    if (!sched.days.includes(dt.getUTCDay())) continue;
+    const instant = zoneWallToInstant(ymd, sched.hour, sched.minute, from);
+    if (instant != null && dayYMDInZone(instant, STUDENT_TZ) === todayLocal) return true;
+  }
+  return false;
+}
+// Instante (ms) de la próxima clase según el horario, en la zona de
+// la clase. Reemplaza el cálculo local de nextOccurrence: la clase
+// se evalúa en la zona de la clase, no en la del teléfono.
+function nextClassInstant(sched, fromZone, nowMs) {
+  if (!sched || !Array.isArray(sched.days) || !sched.days.length) return null;
+  const from = isValidTimeZone(fromZone) ? fromZone.trim() : DEFAULT_CLASS_TIMEZONE;
+  const startTime = String(sched.hour).padStart(2, "0") + ":" + String(sched.minute).padStart(2, "0");
+  const ymd = nextClassDateInZone(sched.days, startTime, from, nowMs);
+  if (!ymd) return null;
+  return zoneWallToInstant(ymd, sched.hour, sched.minute, from);
 }
 // La próxima clase entre todos los cursos del alumno (la más cercana).
+// El instante se calcula en la zona horaria de la clase (v42.5), no en
+// la del teléfono: una clase de las 20:00 en Chihuahua es las 19:00 en
+// Juárez, y la cuenta regresiva tiene que apuntar a ese instante.
 function buildNextClass(list, courses) {
-  const now = new Date();
+  const now = Date.now();
   let best = null;
   for (const st of list) {
     const course = courses[st.courseId] || {};
     const sched = parseSchedule((st.classLabel || "").trim() || course.schedule);
     if (!sched) continue;
-    const target = nextOccurrence(sched, now);
-    if (!target) continue;
-    if (!best || target < best.target) best = { st, course, sched, target };
+    const fromZone = classTimezoneOf(st);
+    const startTime = String(sched.hour).padStart(2, "0") + ":" + String(sched.minute).padStart(2, "0");
+    const nextDateYMD = nextClassDateInZone(sched.days, startTime, fromZone, now);
+    if (!nextDateYMD) continue;
+    const target = zoneWallToInstant(nextDateYMD, sched.hour, sched.minute, fromZone);
+    if (target == null) continue;
+    if (!best || target < best.target) best = { st, course, sched, target, fromZone, nextDateYMD };
   }
   return best;
 }
@@ -559,7 +716,9 @@ function tickCountdown() {
   if (!el("cd-d")) { stopCountdown(); return; }
   let diff = info.target - new Date();
   if (diff <= 0) { // la clase ya empezó: la cuenta regresiva pasa a la siguiente
-    info.target = nextOccurrence(info.sched, new Date());
+    const nt = nextClassInstant(info.sched, info.fromZone, Date.now());
+    if (nt == null) { stopCountdown(); return; }
+    info.target = nt;
     diff = info.target - new Date();
   }
   el("cd-d").textContent = Math.floor(diff / 864e5);
@@ -573,10 +732,13 @@ function renderNextClassHero() {
   if (!box || !info) return;
   const meetUrl = classMeetUrlOf(info.st);
   const scheduleText = ((info.st.classLabel || "").trim() || info.course.schedule || "");
+  // El horario tal como lo puso la maestra, con la hora convertida a
+  // la zona del alumno entre paréntesis (v42.5).
+  const scheduleDisplay = scheduleLocalText(scheduleText, info.fromZone, STUDENT_TZ, info.nextDateYMD || "");
   box.innerHTML = `<section class="hero-class">
     <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-2.8v8.6l-5-2.8"/></svg>Mi próxima clase</h2>
     <p class="hero-course">${esc(info.course.name || "Curso")}</p>
-    <p class="hero-meta">${esc(scheduleText)} · Clase en línea por Google Meet · Todas las clases se graban</p>
+    <p class="hero-meta">${esc(scheduleDisplay)} · Clase en línea por Google Meet · Todas las clases se graban</p>
     <div class="cd" aria-label="Cuenta regresiva para la próxima clase">
       <div><strong id="cd-d">–</strong><span>días</span></div>
       <div><strong id="cd-h">–</strong><span>horas</span></div>
@@ -947,10 +1109,17 @@ async function enterApp() {
           return `<p>${esc(diplomasCatalog[id])} <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#dcebf7;color:#0b2a4a">${label}</span></p>`;
         }).join("") + `</div>`
       : "";
+    // Horario de la clase: tal como lo puso la maestra, con la hora
+    // convertida a la zona del alumno entre paréntesis (v42.5). La
+    // banda "Hoy tienes clase" se evalúa con la hora convertida.
+    const scheduleText = (st.classLabel || "").trim() || course.schedule || "";
+    const schedForCard = parseSchedule(scheduleText);
+    const nextDateYMD = schedForCard ? nextClassDateInZone(schedForCard.days, String(schedForCard.hour).padStart(2, "0") + ":" + String(schedForCard.minute).padStart(2, "0"), classTimezoneOf(st), Date.now()) : "";
+    const scheduleDisplay = scheduleLocalText(scheduleText, classTimezoneOf(st), STUDENT_TZ, nextDateYMD);
     return `<div class="card">
       <h2>${esc(course.name || "Curso")}</h2>
-      ${isClassToday((st.classLabel || "").trim() || course.schedule) ? `<p style="background:#fdeecb;color:#7a5c00;border-radius:8px;padding:8px 10px;font-weight:600">Hoy tienes clase de ${esc(course.name || "este curso")}</p>` : ""}
-      <p class="hint">${esc((st.classLabel || "").trim() || course.schedule || "")}</p>
+      ${isClassTodayConverted(scheduleText, classTimezoneOf(st)) ? `<p style="background:#fdeecb;color:#7a5c00;border-radius:8px;padding:8px 10px;font-weight:600">Hoy tienes clase de ${esc(course.name || "este curso")}</p>` : ""}
+      <p class="hint">${esc(scheduleDisplay)}</p>
       <p>${teacherPhotoHtml(contact ? contact.photoUrl : "", teacherLabel)}<strong>Maestro/a:</strong> ${esc(teacherLabel)}</p>
       ${wa ? `<p><a class="btn gold" target="_blank" rel="noopener" href="https://wa.me/${wa.wa}?text=${encodeURIComponent(waText)}">WhatsApp con ${esc(contact ? contact.label : "informes generales")}</a> <span class="muted">${esc(wa.phone || "")}</span></p>` : ""}
       ${classroomUrl ? `<p><a class="btn" target="_blank" rel="noopener" href="${esc(classroomUrl)}">Entrar a mi Classroom</a></p>` : ""}
@@ -1301,11 +1470,15 @@ function renderMaterialsError(st, code) {
 // maestro conecta) y un error se guarda aparte, 5 minutos.
 async function fetchMaterials(st) {
   const fn = firebase.functions().httpsCallable("getStudentCourseMaterials");
-  // Se manda la fecha local de hoy: el servidor la usa para calcular
-  // la semana actual (la misma fecha que usa el portal de maestros) y
-  // la limita a su propia fecha, así nadie puede pedir semanas futuras.
+  // Se manda la fecha local de hoy por compatibilidad; el servidor ya
+  // no la usa: calcula él mismo la fecha de hoy en la zona horaria
+  // de la clase del alumno (v42.5), así nadie puede pedir semanas
+  // futuras ni adelantar la semana por estar en otra zona.
   const r = await fn({ studentId: st.id, todayYMD: todayYMD() });
   const d = r.data || {};
+  // La zona de la clase viaja en la respuesta: actualiza la ficha
+  // local para que la conversión de hora use la zona correcta.
+  if (d.classTimezone && typeof d.classTimezone === "string") st.classTimezone = d.classTimezone;
   if (d.connected) cacheSet("mat-" + st.id, d);
   return d;
 }
