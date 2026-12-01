@@ -173,6 +173,8 @@
   .mat-card .mat-links { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
   .mat-card .mat-links a { display:inline-block; border:1px solid var(--navy); color:var(--navy); border-radius:999px; padding:5px 12px; font-size:13px; font-weight:600; text-decoration:none; background:#fff; overflow-wrap:anywhere; word-break:break-word; max-width:100%; }
   .mat-card .mat-links a:hover { background:#eaf2f9; }
+  .mat-card.mat-material { border-left:4px solid var(--navy); }
+  .mat-card.mat-task { background:#eaf2f9; border-left:4px solid var(--blue); }
   .nw-grid { display:grid; grid-template-columns:1fr 280px; gap:18px; align-items:start; }
   .nw-side { background:#f8fafc; border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
   .radio, .check { display:flex; align-items:center; gap:6px; font-weight:400; color:var(--text); font-size:14px; margin:6px 0; }
@@ -2661,17 +2663,29 @@ async function crReloadTask(courseId, workId) {
 // entregas ya cargadas: nombres con foto, pendientes de calificar con
 // su campo de nota y su botón de devolver.
 // Enlaces de los archivos de una entrega de Classroom (mismo render que
-// crRenderMaterials para los materiales: Drive, enlace, YouTube, formulario).
+// la vista Materiales y tareas: Drive, enlace, YouTube, formulario).
 // No todas las entregas tienen assignmentSubmission (NEW/CREATED no lo tienen).
-function crSubAttachmentLinks(sub) {
+// Archivos adjuntos de una entrega de Classroom: [{ label, url, driveId }].
+// driveId solo existe para archivos de Drive (del campo id de la API, o
+// sacado del enlace /file/d/<id>/view): es lo que alimenta la vista previa
+// incrustada. Enlaces, YouTube y formularios no tienen vista previa.
+function crSubAttachments(sub) {
   const out = [];
   ((sub.assignmentSubmission || {}).attachments || []).forEach(mt => {
-    if (mt.link && mt.link.url) out.push(`<a href="${esc(mt.link.url)}" target="_blank" rel="noopener">${esc(mt.link.title || mt.link.url)}</a>`);
-    if (mt.driveFile && mt.driveFile.driveFile && mt.driveFile.driveFile.alternateLink) out.push(`<a href="${esc(mt.driveFile.driveFile.alternateLink)}" target="_blank" rel="noopener">${esc(mt.driveFile.driveFile.title || "Archivo de Drive")}</a>`);
-    if (mt.youtubeVideo && mt.youtubeVideo.alternateLink) out.push(`<a href="${esc(mt.youtubeVideo.alternateLink)}" target="_blank" rel="noopener">${esc(mt.youtubeVideo.title || "Video de YouTube")}</a>`);
-    if (mt.form && mt.form.formUrl) out.push(`<a href="${esc(mt.form.formUrl)}" target="_blank" rel="noopener">${esc(mt.form.title || "Formulario")}</a>`);
+    if (mt.link && mt.link.url) out.push({ label: mt.link.title || mt.link.url, url: mt.link.url, driveId: null });
+    if (mt.driveFile && mt.driveFile.driveFile && mt.driveFile.driveFile.alternateLink) {
+      const df = mt.driveFile.driveFile;
+      let driveId = df.id || "";
+      if (!driveId) { const m = String(df.alternateLink || "").match(/\/file\/d\/([^/?#]+)/); if (m) driveId = m[1]; }
+      out.push({ label: df.title || "Archivo de Drive", url: df.alternateLink, driveId: driveId || null });
+    }
+    if (mt.youtubeVideo && mt.youtubeVideo.alternateLink) out.push({ label: mt.youtubeVideo.title || "Video de YouTube", url: mt.youtubeVideo.alternateLink, driveId: null });
+    if (mt.form && mt.form.formUrl) out.push({ label: mt.form.title || "Formulario", url: mt.form.formUrl, driveId: null });
   });
   return out;
+}
+function crSubAttachmentLinks(sub) {
+  return crSubAttachments(sub).map(a => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.label)}</a>`);
 }
 function crRenderTaskSubs(courseId, work) {
   const c = crCache[courseId];
@@ -2706,18 +2720,39 @@ function crRenderTaskSubs(courseId, work) {
   // las entregas; aquí se muestran como enlaces (Drive, enlace, YouTube,
   // formulario) con el mismo render que los materiales, más la respuesta
   // corta si la hay y el enlace para abrir la entrega en Classroom.
-  // Las entregas en estado NEW o CREATED no tienen assignmentSubmission.
+  // Cada archivo de Drive lleva además un botón "Vista previa" que abre
+  // el documento incrustado en el portal (visor de Drive), para revisarlo
+  // sin ir a Classroom. Las entregas en estado NEW o CREATED no tienen
+  // assignmentSubmission.
   const withFiles = subs.filter(x => crIsTurned(x) && (((x.assignmentSubmission || {}).attachments || []).length || ((x.shortAnswerSubmission || {}).answer || "").trim()));
   if (withFiles.length) {
     html += `<br><b>Archivos entregados (${withFiles.length}):</b> `;
     html += withFiles.sort(byName).map(x => {
       const p = crPerson(c, x.userId);
       const links = crSubAttachmentLinks(x);
+      const previews = crSubAttachments(x).filter(a => a.driveId).map((a, k) => {
+        const key = x.id + "-" + k;
+        return `<button class="small" type="button" data-cr-preview="${esc(key)}" data-cr-drive="${esc(a.driveId)}" data-cr-label="${esc(a.label)}">Vista previa: ${esc(a.label)}</button><div id="cr-prev-${esc(key)}" class="hidden" style="margin-top:8px"></div>`;
+      }).join("");
       const ans = ((x.shortAnswerSubmission || {}).answer || "").trim();
-      return `<div class="docline" style="margin:6px 0"><span>${crPhotoHtml(p, p.name)} ${esc(crStudentLabel(c, x.userId))}${links.length ? `<br>` + links.join(" · ") : ""}${ans ? `<br><span class="muted">Respuesta: ${esc(ans)}</span>` : ""}</span>${x.alternateLink ? `<a class="btn small" href="${esc(x.alternateLink)}" target="_blank" rel="noopener">Abrir en Classroom</a>` : ""}</div>`;
+      return `<div class="docline" style="margin:6px 0"><span>${crPhotoHtml(p, p.name)} ${esc(crStudentLabel(c, x.userId))}${links.length ? `<br>` + links.join(" · ") : ""}${previews ? `<br>` + previews : ""}${ans ? `<br><span class="muted">Respuesta: ${esc(ans)}</span>` : ""}</span>${x.alternateLink ? `<a class="btn small" href="${esc(x.alternateLink)}" target="_blank" rel="noopener">Abrir en Classroom</a>` : ""}</div>`;
     }).join("");
   }
   namesBox.innerHTML = html;
+  // Vista previa de entregas: el visor de Drive se crea solo al abrirlo
+  // (un iframe por archivo sería muy pesado) y se reutiliza al cerrarlo.
+  namesBox.querySelectorAll("[data-cr-preview]").forEach(b => b.addEventListener("click", () => {
+    const key = b.getAttribute("data-cr-preview");
+    const box = $("cr-prev-" + key);
+    if (!box) return;
+    const show = box.classList.contains("hidden");
+    if (show && !box.dataset.loaded) {
+      box.innerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(b.getAttribute("data-cr-drive") || "")}/preview" style="width:100%;height:480px;border:1px solid var(--line);border-radius:12px" allowfullscreen></iframe>`;
+      box.dataset.loaded = "1";
+    }
+    box.classList.toggle("hidden", !show);
+    b.textContent = (show ? "Ocultar vista previa: " : "Vista previa: ") + (b.getAttribute("data-cr-label") || "");
+  }));
   namesBox.querySelectorAll("[data-grade-save]").forEach(b => b.addEventListener("click", async () => {
     const parts = b.getAttribute("data-grade-save").split("|");
     const workId = parts[0], subId = parts[1];
@@ -2850,48 +2885,15 @@ function crRenderAnnouncements(courseId) {
   }).join("") : `<p class="muted">No hay avisos todavía.</p>`);
 }
 
-// Materiales publicados del curso (si la llamada falló, no se muestra).
-// Agrupados por tema como las demás vistas de material: antes era una
-// lista plana en el orden de la API, así que dos materiales del mismo
-// tema podían salir separados (p. ej. los del 2.4 arriba y al final).
-// Solo muestra courseWorkMaterial (c.materials); los adjuntos de las
-// tareas aparecen únicamente en crRenderMyMaterials ("Mis materiales").
-function crRenderMaterials(courseId) {
-  const box = $("cr-mat-" + courseId);
-  const c = crCache[courseId];
-  if (!box || !c) return;
-  if (c.materials === null) { box.innerHTML = ""; return; }
-  const list = c.materials || [];
-  if (!list.length) { box.innerHTML = `<h3 style="font-size:15px;margin:12px 0 6px">Materiales</h3><p class="muted">No hay materiales publicados todavía.</p>`; return; }
-  // Grupo por MATERIA (módulo del temario): el número del título hace
-  // de respaldo cuando el material no trae tema en Classroom, así los
-  // 1.1/1.2/1.3/1.4 quedan juntos aunque unos traigan tema y otros no.
-  // Sin temario se agrupa como antes por nombre de tema normalizado.
-  const topics = c.topics || [];
-  const syllabus = courseConfig(portalCourseIdOfClassroomId(courseId)).syllabus || [];
-  const grouped = groupMaterialsByModule(list, topics, syllabus);
-  const groups = grouped.groups;
-  const general = grouped.general;
-  const matHtml = (m) => {
-    const links = [];
-    (m.materials || []).forEach(mt => {
-      if (mt.link && mt.link.url) links.push(`<a href="${esc(mt.link.url)}" target="_blank" rel="noopener">${esc(mt.link.title || mt.link.url)}</a>`);
-      if (mt.driveFile && mt.driveFile.driveFile && mt.driveFile.driveFile.alternateLink) links.push(`<a href="${esc(mt.driveFile.driveFile.alternateLink)}" target="_blank" rel="noopener">${esc(mt.driveFile.driveFile.title || "Archivo de Drive")}</a>`);
-      if (mt.youtubeVideo && mt.youtubeVideo.alternateLink) links.push(`<a href="${esc(mt.youtubeVideo.alternateLink)}" target="_blank" rel="noopener">${esc(mt.youtubeVideo.title || "Video de YouTube")}</a>`);
-      if (mt.form && mt.form.formUrl) links.push(`<a href="${esc(mt.form.formUrl)}" target="_blank" rel="noopener">${esc(mt.form.title || "Formulario")}</a>`);
-    });
-    return `<article class="mat-card"><div class="mat-title">${esc(m.title || "Material")}</div>${m.description ? `<div class="mat-desc muted">${esc(m.description)}</div>` : ""}${links.length ? `<div class="mat-links">${links.join("")}</div>` : ""}</article>`;
-  };
-  let html = `<h3 style="font-size:15px;margin:12px 0 6px">Materiales</h3>`;
-  groups.forEach(g => {
-    if (!g.items.length) return;
-    html += `<h3 style="font-size:15px">${esc(g.name)}</h3>` + g.items.map(matHtml).join("");
-  });
-  if (general.length) html += `<h3 style="font-size:15px">Material general</h3>` + general.map(matHtml).join("");
-  box.innerHTML = html;
-}
-
-// "Mis materiales": todo lo que el maestro publicó en Classroom para este
+// "Materiales y tareas": todo lo que el maestro publicó en Classroom para
+// este curso, agrupado por materia y sin el filtro de alumno: los materiales
+// (courseWorkMaterial) y los archivos adjuntos a las tareas (courseWork),
+// JUNTOS en cada materia para no ver la lista dos veces (antes había dos
+// secciones seguidas: "Materiales" y "Mis materiales").
+// Las fichas llevan color distinto: materiales blancas con borde azul
+// marino, tareas con fondo azul claro y borde azul. Reutiliza los datos
+// ya descargados en crCache; los enlaces salen de materialLinksOf.
+// El portal no publica material, solo lo muestra.
 // curso, agrupado por tema y sin el filtro de alumno: los materiales
 // (courseWorkMaterial) y los archivos adjuntos a las tareas (courseWork).
 // Reutiliza los datos ya descargados en crCache; los enlaces salen de
@@ -2904,14 +2906,14 @@ function crRenderMyMaterials(courseId) {
   const items = [];
   (c.materials || []).forEach(m => items.push({ title: m.title || "Material", description: m.description || "", topicId: m.topicId || "", updateTime: m.updateTime || "", materials: m.materials || [] }));
   (c.works || []).forEach(w => {
-    if ((w.materials || []).length) items.push({ title: "Tarea: " + (w.title || "Tarea"), classifyTitle: w.title || "", description: "", topicId: w.topicId || "", updateTime: w.creationTime || "", materials: w.materials || [] });
+    if ((w.materials || []).length) items.push({ title: "Tarea: " + (w.title || "Tarea"), classifyTitle: w.title || "", description: "", topicId: w.topicId || "", updateTime: w.creationTime || "", materials: w.materials || [], isTask: true });
   });
   const courseLink = (classroomCourses.find(x => x.id === courseId) || {}).alternateLink || "";
   if (!items.length) {
-    box.innerHTML = `<h3 style="font-size:15px;margin:12px 0 6px">Mis materiales</h3><p class="muted">No hay materiales ni archivos de tareas publicados todavía.</p>`;
+    box.innerHTML = `<h3 style="font-size:15px;margin:12px 0 6px">Materiales y tareas</h3><p class="muted">No hay materiales ni archivos de tareas publicados todavía.</p>`;
     return;
   }
-  // Grupo por MATERIA (mismo que crRenderMaterials): el número del
+  // Grupo por MATERIA (igual que la vista de materiales): el número del
   // título hace de respaldo cuando no hay tema; las tareas se
   // clasifican por su título original (classifyTitle, sin el prefijo
   // "Tarea: "). Sin temario se agrupa como antes por nombre de tema.
@@ -2921,9 +2923,9 @@ function crRenderMyMaterials(courseId) {
   const general = grouped.general;
   const matHtml = (m) => {
     const links = materialLinksOf(m);
-    return `<article class="mat-card"><div class="mat-title">${esc(m.title || "Material")}</div>${m.updateTime ? `<div class="muted">${fmtAvDate(m.updateTime)}</div>` : ""}${m.description ? `<div class="mat-desc">${esc(m.description)}</div>` : ""}${links.length ? `<div class="mat-links">${links.map(l => `<a target="_blank" rel="noopener" href="${esc(l.url)}">${esc(l.label)}</a>`).join("")}</div>` : ""}</article>`;
+    return `<article class="mat-card ${m.isTask ? "mat-task" : "mat-material"}"><div class="mat-title">${esc(m.title || "Material")}</div>${m.updateTime ? `<div class="muted">${fmtAvDate(m.updateTime)}</div>` : ""}${m.description ? `<div class="mat-desc">${esc(m.description)}</div>` : ""}${links.length ? `<div class="mat-links">${links.map(l => `<a target="_blank" rel="noopener" href="${esc(l.url)}">${esc(l.label)}</a>`).join("")}</div>` : ""}</article>`;
   };
-  let html = `<h3 style="font-size:15px;margin:12px 0 6px">Mis materiales</h3>`;
+  let html = `<h3 style="font-size:15px;margin:12px 0 6px">Materiales y tareas</h3>`;
   if (courseLink) html += `<p><a class="btn small" href="${esc(courseLink)}" target="_blank" rel="noopener">Abrir en Classroom</a></p>`;
   groups.forEach(g => {
     if (!g.items.length) return;
@@ -3246,7 +3248,6 @@ async function showCourseWork(courseId) {
       <div id="cr-na-msg-${esc(courseId)}" class="okmsg"></div><div id="cr-na-err-${esc(courseId)}" class="err"></div>
     </div>
     <div id="cr-ann-${esc(courseId)}"></div>
-    <div id="cr-mat-${esc(courseId)}"></div>
     <div id="cr-mymat-${esc(courseId)}"></div>
     <div id="cr-tasks-${esc(courseId)}"></div>`;
     // Botones del curso.
@@ -3555,7 +3556,6 @@ async function showCourseWork(courseId) {
       } finally { naSave.disabled = false; }
     });
     crRenderAnnouncements(courseId);
-    crRenderMaterials(courseId);
     crRenderMyMaterials(courseId);
     // Tareas, agrupadas por tema cuando se pudieron cargar los temas.
     // Si la lista de temas llegó vacía o incompleta, las tareas con tema
