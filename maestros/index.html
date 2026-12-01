@@ -1132,7 +1132,10 @@ const PORTAL_NEWS = [
   { id: "crear-classroom-opciones", date: "2026-11-30", audience: "maestros", title: "Crea tareas, preguntas, material y temas desde el portal", text: "En Classroom ya no solo se crean tareas: ahora también puedes crear una tarea con cuestionario, una pregunta, material, reutilizar una publicación y crear temas para agrupar el trabajo. Para crear material y temas hay que ampliar los permisos: desconecta y vuelve a conectar Classroom." },
   { id: "documentos-tipo-lista-control", date: "2026-11-30", audience: "ambos", title: "Documentos con tipo, lista de control y visor", text: "Al subir un documento ahora eliges cuál es (INE, CURP, acta de nacimiento, comprobante de domicilio o comprobante de estudios) y ves una lista con los que ya están entregados y los que faltan. Además cada documento tiene botón Ver para verlo en el portal sin descargarlo." },
   { id: "semana-automatica", date: "2026-11-30", audience: "ambos", title: "La semana actual ya se calcula sola", text: "La semana actual del curso se calcula sola por fecha: ya no hay que marcarla a mano. En tu material ves tu semana actual y las que ya pasaron desde que entraste; las futuras aún no aparecen. Si una clase se recorre, tu maestro puede corregir la semana." },
-  { id: "semana-zona-horaria-clase", date: "2026-11-30", audience: "ambos", title: "La semana y la hora van en la zona de tu clase", text: "Cada clase guarda su zona horaria: la semana actual se calcula a medianoche de la zona de esa clase, así maestro y alumno cambian de semana a la misma hora. En tu portal la hora de clase se muestra convertida a tu zona horaria, junto al horario de tu maestro. Cada maestra pone la zona al registrar su clase y la puede corregir en el administrador de clases." }
+  { id: "semana-zona-horaria-clase", date: "2026-11-30", audience: "ambos", title: "La semana y la hora van en la zona de tu clase", text: "Cada clase guarda su zona horaria: la semana actual se calcula a medianoche de la zona de esa clase, así maestro y alumno cambian de semana a la misma hora. En tu portal la hora de clase se muestra convertida a tu zona horaria, junto al horario de tu maestro. Cada maestra pone la zona al registrar su clase y la puede corregir en el administrador de clases." },
+  { id: "vision-comprobantes", date: "2026-11-30", audience: "maestros", title: "El portal revisa tus comprobantes con Vision", text: "Cuando un alumno sube su comprobante, el portal lo lee y te marca si el monto y la fecha de la foto cuadran con lo que escribió: 'Coincide', 'No coincide' o 'Revisar a mano'. Tú sigues confirmando solo con tu estado de cuenta; una foto editada con los números correctos no se detecta." },
+  { id: "resumen-cobros-inicio", date: "2026-11-30", audience: "maestros", title: "Resumen de cobros en Inicio", text: "En Inicio ya ves cuánto se cobró este mes, quiénes deben, quiénes van al corriente y quiénes van adelantados, con los pagos que ya tiene el portal." },
+  { id: "pago-manual-sin-cuenta", date: "2026-11-30", audience: "maestros", title: "Pago manual aunque el alumno no tenga cuenta", text: "Ya se puede registrar un pago manual para un alumno que aún no tiene cuenta vinculada en el portal; antes se bloqueaba con un error genérico. Y si un pago manual falla, el portal ahora muestra el motivo real." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -1494,6 +1497,14 @@ function gradingCardHtml(pendingTasks, loading) {
 function paymentsCardHtml(pendingPayments, loading) {
   return `<span class="home-kicker">Comprobantes por revisar</span><strong class="home-num">${loading ? "…" : pendingPayments === null ? "—" : "Comprobantes por revisar: " + pendingPayments}</strong><span class="home-txt">${loading ? "Cargando…" : pendingPayments === null ? "No se pudieron contar los comprobantes en este momento." : pendingPayments === 0 ? "No hay comprobantes pendientes de revisión." : "Tus alumnos esperan que confirmes sus pagos."}</span><div class="home-actions"><button class="small" type="button" data-goto="alumnos">Revisar comprobantes</button></div>`;
 }
+// Resumen de cobros de este mes (v42.7): cuánto se cobró (montos
+// confirmados guardados), cuántos deben, cuántos van al corriente y
+// cuántos van adelantados. d: lo que devuelve summarizeCobros.
+function cobrosCardHtml(d, loading) {
+  if (loading || !d) return `<span class="home-kicker">Cobros de este mes</span><strong class="home-num">…</strong><span class="home-txt">${loading ? "Cargando…" : "No se pudo cargar el resumen de cobros en este momento."}</span>`;
+  const names = d.deben.slice(0, 5).join(", ") + (d.deben.length > 5 ? " y " + (d.deben.length - 5) + " más" : "");
+  return `<span class="home-kicker">Cobros de este mes</span><strong class="home-num">$${d.total}</strong><span class="home-txt">Deben: ${d.deben.length} · Al corriente: ${d.corriente.length} · Adelantados: ${d.adelantados.length}${names ? `<br>Deben: ${esc(names)}` : ""}</span><div class="home-actions"><button class="small" type="button" data-goto="alumnos">Ver en Mis alumnos</button></div>`;
+}
 function avisosCardHtml(avTotal, latestAv, loading) {
   // latestAv: { title, date } con la fecha ya formateada (así sobrevive
   // a la caché); en el refresco se convierte desde el documento.
@@ -1519,6 +1530,7 @@ function inicioHtml(who, d) {
     <article class="home-card" id="home-students">${studentsCardHtml(d.studentCount !== undefined ? d.studentCount : null, loading)}</article>
     <article class="home-card" id="home-grading">${gradingCardHtml(d.pendingTasks !== undefined ? d.pendingTasks : null, loading)}</article>
     <article class="home-card" id="home-payments">${paymentsCardHtml(d.pendingPayments !== undefined ? d.pendingPayments : null, loading)}</article>
+    <article class="home-card" id="home-cobros">${cobrosCardHtml(d.cobros !== undefined ? d.cobros : null, loading)}</article>
     <article class="home-card" id="home-avisos">${avisosCardHtml(d.avTotal !== undefined ? d.avTotal : 0, d.latestAv || null, loading)}</article>
     <article class="home-card" id="home-questions">${questionsCardHtml(d.pendingQuestions !== undefined ? d.pendingQuestions : null, loading)}</article>
     <article class="home-card"><span class="home-kicker">Novedades del portal</span><strong class="home-num">${newsLatest.length ? esc(newsLatest[0].title) : "Sin novedades"}</strong>${newsLatest.length && isNewsNew(newsLatest[0].date) ? ` <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#c9a227;color:#fff">Nuevo</span>` : ""}<span class="home-txt">${newsLatest.length > 1 ? esc(newsLatest.slice(1).map(n => n.title).join(" · ")) : (newsLatest.length ? "Solo hay una novedad por ahora." : "Aún no hay novedades publicadas.")}</span><div class="home-actions"><button class="small" type="button" data-goto="avisos" data-scroll="news-block">Ver todas las novedades</button></div></article>
@@ -1569,8 +1581,8 @@ async function askAssistant() {
   }
 }
 function bindAssistantCard(scope) {
-  const btn = (scope || document).getElementById("assistant-ask");
-  const input = (scope || document).getElementById("assistant-q");
+  const btn = (scope || document).querySelector("#assistant-ask");
+  const input = (scope || document).querySelector("#assistant-q");
   if (btn) btn.addEventListener("click", askAssistant);
   if (input) input.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); askAssistant(); } });
 }
@@ -1605,6 +1617,7 @@ async function refreshInicio(myCourseIds) {
     withTimeout(loadRecentAnnouncements(myCourseIds), 8000, "avisos"),
     withTimeout(countPendingQuestions(), 8000, "preguntas"),
     withTimeout(countPendingPayments(), 8000, "pagos"),
+    withTimeout(fetchCobrosSummary(), 8000, "cobros"),
   ]);
   const fresh = {};
   if (jobs[0].status === "fulfilled") {
@@ -1636,6 +1649,12 @@ async function refreshInicio(myCourseIds) {
     setHomeCard("home-payments", paymentsCardHtml(fresh.pendingPayments, false));
   } else {
     setHomeCard("home-payments", paymentsCardHtml(null, false));
+  }
+  if (jobs[5].status === "fulfilled") {
+    fresh.cobros = jobs[5].value;
+    setHomeCard("home-cobros", cobrosCardHtml(fresh.cobros, false));
+  } else {
+    setHomeCard("home-cobros", cobrosCardHtml(null, false));
   }
   cacheSet("inicio", Object.assign({}, prev, fresh));
   // Classroom es lo más lento (muchas llamadas a Google): se refresca
@@ -6171,6 +6190,35 @@ async function countPendingPayments() {
     return n;
   } catch (e) { return null; }
 }
+// Resumen de cobros de Inicio (v42.7): usa solo los alumnos visibles
+// (los mismos que ya cuentan los comprobantes) y sus pagos; sin
+// lecturas nuevas fuera de ese alcance. Los archivados no cuentan.
+async function fetchCobrosSummary() {
+  try {
+    const ids = await fetchVisibleStudentDocIds();
+    if (!ids) return null;
+    const today = manualFmtYMD(new Date());
+    const students = [];
+    await Promise.all(ids.map(async (id) => {
+      try {
+        const stSnap = await db.collection("students").doc(id).get();
+        if (!stSnap.exists) return;
+        const st = stSnap.data() || {};
+        if (st.archived === true) return;
+        const paySnap = await db.collection("students").doc(id).collection("payments").get();
+        const payments = [];
+        paySnap.forEach(d => payments.push(d.data() || {}));
+        students.push({
+          name: st.name || "",
+          courseStart: (courses[st.courseId] && courses[st.courseId].startDate) || st.startDate || "",
+          studentStart: st.startDate || "",
+          payments,
+        });
+      } catch (e) {}
+    }));
+    return summarizeCobros(students, today);
+  } catch (e) { return null; }
+}
 function questionItemHtml(q, answererNames) {
   const courseName = (courses[q.courseId] && courses[q.courseId].name) || q.courseId || "—";
   const pending = q.status !== "respondida";
@@ -6239,11 +6287,29 @@ function sortPaymentsForTeacher(list) {
     return tsMillis(b.createdAt) - tsMillis(a.createdAt);
   });
 }
+// Marca de Vision en un comprobante (v42.7): lo que leyó el servidor
+// en la foto del comprobante. Nunca decide nada: el maestro sigue
+// confirmando con su estado de cuenta. Sin visionCheck aún no hay
+// marca (la revisión es asíncrona y tarda unos segundos).
+function visionBadgeHtml(p) {
+  const v = (p && p.visionCheck) || null;
+  if (!v || !v.status) return "";
+  if (v.status === "coincide") return ` <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#e8f3e8;color:#256029">Vision: coincide</span>`;
+  if (v.status === "no-coincide") {
+    const det = [];
+    if (v.amountFound !== null && v.amountFound !== undefined) det.push("monto en foto $" + esc(v.amountFound));
+    if (v.dateFound) det.push("fecha en foto " + esc(v.dateFound));
+    return ` <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#fdeecb;color:#7a5c00">Vision: no coincide — revisar${det.length ? " (" + det.join(", ") + ")" : ""}</span>`;
+  }
+  // no-legible
+  const why = v.reason === "pdf" ? " (PDF: revisar a mano)" : "";
+  return ` <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#eee;color:#555">Vision: revisar a mano${why}</span>`;
+}
 // Un comprobante pendiente en la cola: alumno, curso, semanas, monto,
 // fecha del comprobante y enlace para verlo, con Confirmar y Rechazar.
 function paymentItemHtml(p, studentName, courseName) {
   const weeks = (p.weeks || []).slice().sort((a, b) => a - b);
-  return `<div class="docline" style="align-items:flex-start"><div style="flex:1"><strong>${esc(studentName || p.studentName || "Alumno/a")}</strong> · ${esc(courseName)} ${paymentStatusChip(p)} <span class="muted">${fmtAvDate(p.createdAt)}</span><br>Semanas: ${weeks.length ? esc(weeks.join(", ")) : "—"} · Monto: $${esc(p.amount)} · Fecha de la transferencia: ${esc(p.receiptDate || "—")}${p.receiptPath ? ` <button type="button" class="small" data-receipt="${esc(p.receiptPath)}">Ver comprobante</button>` : ""}</div></div>`
+  return `<div class="docline" style="align-items:flex-start"><div style="flex:1"><strong>${esc(studentName || p.studentName || "Alumno/a")}</strong> · ${esc(courseName)} ${paymentStatusChip(p)}${visionBadgeHtml(p)} <span class="muted">${fmtAvDate(p.createdAt)}</span><br>Semanas: ${weeks.length ? esc(weeks.join(", ")) : "—"} · Monto: $${esc(p.amount)} · Fecha de la transferencia: ${esc(p.receiptDate || "—")}${p.receiptPath ? ` <button type="button" class="small" data-receipt="${esc(p.receiptPath)}">Ver comprobante</button>` : ""}</div></div>`
     + `<div style="margin-top:8px"><button class="small gold" data-confirm-payment="${esc(p.studentId)}|${esc(p.id)}">Confirmar pago</button> <button class="small ghost" data-reject-payment="${esc(p.studentId)}|${esc(p.id)}">Rechazar</button></div>`;
 }
 // Línea de estado de pagos de la ficha (pura): la misma que ve el
@@ -6277,6 +6343,67 @@ function paymentStatusLine(o) {
   if (futurePaid.length) return `<p><strong>Vas adelantado:</strong> tienes ${futurePaid.length === 1 ? "1 semana" : futurePaid.length + " semanas"} pagada${futurePaid.length === 1 ? "" : "s"} por adelantado (hasta la semana ${futurePaid[futurePaid.length - 1]}).</p>`;
   return `<p><strong>Vas al corriente:</strong> no debes ninguna semana hasta hoy.</p>`;
 }
+// Semanas que le faltan por pagar a un alumno hasta hoy (puro): la misma
+// cuenta que usa paymentStatusLine, sin el texto. Sirve para el resumen
+// de cobros de Inicio. o: {paidWeeks, pendingWeeks, courseStart,
+// studentStart, today}.
+function missingPayWeeks(o) {
+  const courseStart = String((o && o.courseStart) || "").slice(0, 10);
+  const studentStart = String((o && o.studentStart) || "").slice(0, 10);
+  const today = (o && o.today) || "";
+  const paid = new Set((o && o.paidWeeks) || []);
+  const pending = new Set((o && o.pendingWeeks) || []);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(courseStart) || !today) return [];
+  let n = 1;
+  if (studentStart && studentStart > courseStart) {
+    const ms = manualParseYMD(studentStart) - manualParseYMD(courseStart);
+    n = 1 + Math.ceil(ms / (7 * 24 * 60 * 60 * 1000));
+  }
+  const missing = [];
+  for (; ; n++) {
+    const d = manualWeekDate(courseStart, n);
+    if (!d || d > today) break;
+    if (!paid.has(n) && !pending.has(n)) missing.push(n);
+  }
+  return missing;
+}
+// Semanas futuras ya pagadas (por adelantado) de un alumno. Puro.
+function futurePaidWeeks(o) {
+  const courseStart = String((o && o.courseStart) || "").slice(0, 10);
+  const today = (o && o.today) || "";
+  const paid = new Set((o && o.paidWeeks) || []);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(courseStart) || !today) return [];
+  return [...paid].filter(w => { const d = manualWeekDate(courseStart, w); return d && d > today; }).sort((a, b) => a - b);
+}
+// Resumen de cobros de los alumnos visibles (puro, para Inicio): cuánto
+// se cobró en el mes (suma de montos CONFIRMADOS, los guardados, no
+// recalculados — hay pagos a $90 y a $100 según la fecha), quiénes deben
+// (les falta al menos una semana hasta hoy), quiénes van al corriente y
+// quiénes van adelantados. students: [{name, courseStart, studentStart,
+// payments: [{status, amount, weeks, confirmedAt, createdAt}]}]; today:
+// "YYYY-MM-DD" local.
+function summarizeCobros(students, today) {
+  const month = String(today || "").slice(0, 7);
+  let total = 0;
+  const deben = [], corriente = [], adelantados = [];
+  (students || []).forEach(st => {
+    const paidWeeks = [], pendingWeeks = [];
+    (st.payments || []).forEach(p => {
+      if (p.status === "confirmado") {
+        (p.weeks || []).forEach(w => paidWeeks.push(w));
+        const when = p.confirmedAt || p.createdAt;
+        const ym = when ? manualFmtYMD(new Date(tsMillis(when))).slice(0, 7) : "";
+        if (ym === month) total += Number(p.amount) || 0;
+      } else if (p.status === "pendiente") (p.weeks || []).forEach(w => pendingWeeks.push(w));
+    });
+    const o = { paidWeeks, pendingWeeks, courseStart: st.courseStart || "", studentStart: st.studentStart || "", today };
+    const missing = missingPayWeeks(o);
+    if (missing.length) deben.push(st.name || "Alumno/a");
+    else if (futurePaidWeeks(o).length) adelantados.push(st.name || "Alumno/a");
+    else corriente.push(st.name || "Alumno/a");
+  });
+  return { month, total, deben, corriente, adelantados };
+}
 // Lista de solo lectura para la ficha del alumno (sin botones): las
 // semanas quedan "Pagado" en ambos portales cuando se confirman.
 // o (opcional): {courseStart, studentStart, today} para la línea de estado.
@@ -6290,7 +6417,7 @@ function renderStudentPaymentsHtml(list, o) {
   if (!list.length) return line + `<p class="muted">Aún no hay pagos registrados para este alumno.</p>`;
   return line + list.map(p => {
     const weeks = (p.weeks || []).slice().sort((a, b) => a - b);
-    return `<p><strong>Semanas ${weeks.length ? esc(weeks.join(", ")) : "—"}</strong> ${paymentStatusChip(p)}${p.manual ? ` <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#e8f3e8;color:#256029">Manual</span>` : ""} <span class="muted">${fmtAvDate(p.createdAt)}</span><br>Monto: $${esc(p.amount)} · ${p.manual ? "Fecha del pago" : "Fecha de la transferencia"}: ${esc(p.receiptDate || "—")}${p.manual && p.method ? ` · ${esc(p.method)}` : ""}${p.manual && p.note ? `<br>Nota: ${esc(p.note)}` : ""}${p.status === "rechazado" && p.rejectReason ? `<br>Motivo del rechazo: ${esc(p.rejectReason)}` : ""}${p.receiptPath ? `<br><button type="button" class="small" data-receipt="${esc(p.receiptPath)}">Ver comprobante</button>` : ""}</p>`;
+    return `<p><strong>Semanas ${weeks.length ? esc(weeks.join(", ")) : "—"}</strong> ${paymentStatusChip(p)}${visionBadgeHtml(p)}${p.manual ? ` <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#e8f3e8;color:#256029">Manual</span>` : ""} <span class="muted">${fmtAvDate(p.createdAt)}</span><br>Monto: $${esc(p.amount)} · ${p.manual ? "Fecha del pago" : "Fecha de la transferencia"}: ${esc(p.receiptDate || "—")}${p.manual && p.method ? ` · ${esc(p.method)}` : ""}${p.manual && p.note ? `<br>Nota: ${esc(p.note)}` : ""}${p.status === "rechazado" && p.rejectReason ? `<br>Motivo del rechazo: ${esc(p.rejectReason)}` : ""}${p.receiptPath ? `<br><button type="button" class="small" data-receipt="${esc(p.receiptPath)}">Ver comprobante</button>` : ""}</p>`;
   }).join("");
 }
 // Pagos pendientes de los alumnos visibles: NO se usa collectionGroup;
@@ -6405,6 +6532,17 @@ function manualPayableWeeks(o) {
   }
   return out;
 }
+// Motivo real de un pago manual fallido (v42.7, Pendientes 37): antes
+// siempre decía el genérico "No se pudo registrar el pago", que escondía
+// el motivo (antes, que el alumno no tenía cuenta vinculada; ahora la
+// regla ya lo permite). El código y el mensaje técnico van recortados.
+function manualPaymentErrorMessage(e) {
+  const code = String((e && e.code) || "");
+  const msg = String((e && e.message) || "").slice(0, 120);
+  if (code.includes("permission-denied")) return "Sin permiso para registrar este pago. Si el alumno no tiene cuenta vinculada, avisa al administrador.";
+  if (code.includes("unavailable")) return "Sin conexión. Revisa tu internet e inténtalo de nuevo.";
+  return "No se pudo registrar el pago" + (code ? " (" + code + ")" : "") + (msg ? ": " + msg : "") + ". Inténtalo de nuevo.";
+}
 async function renderStudentPaymentsBox(box, student, course, calendar) {
   const studentId = student.id;
   box.innerHTML = `<p class="muted">Cargando pagos…</p>`;
@@ -6482,7 +6620,7 @@ async function renderStudentPaymentsBox(box, student, course, calendar) {
           const okEl = $("mp-msg-" + studentId);
           if (okEl) showOk(okEl, "Pago manual registrado. Las semanas quedan marcadas como pagadas para el alumno y para ti.");
         } catch (e) {
-          showErr(errEl, "No se pudo registrar el pago. Inténtalo de nuevo.");
+          showErr(errEl, manualPaymentErrorMessage(e));
           saveBtn.disabled = false;
         }
       });

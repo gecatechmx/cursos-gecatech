@@ -355,7 +355,10 @@ const PORTAL_NEWS = [
   { id: "crear-classroom-opciones", date: "2026-11-30", audience: "maestros", title: "Crea tareas, preguntas, material y temas desde el portal", text: "En Classroom ya no solo se crean tareas: ahora también puedes crear una tarea con cuestionario, una pregunta, material, reutilizar una publicación y crear temas para agrupar el trabajo. Para crear material y temas hay que ampliar los permisos: desconecta y vuelve a conectar Classroom." },
   { id: "documentos-tipo-lista-control", date: "2026-11-30", audience: "ambos", title: "Documentos con tipo, lista de control y visor", text: "Al subir un documento ahora eliges cuál es (INE, CURP, acta de nacimiento, comprobante de domicilio o comprobante de estudios) y ves una lista con los que ya están entregados y los que faltan. Además cada documento tiene botón Ver para verlo en el portal sin descargarlo." },
   { id: "semana-automatica", date: "2026-11-30", audience: "ambos", title: "La semana actual ya se calcula sola", text: "La semana actual del curso se calcula sola por fecha: ya no hay que marcarla a mano. En tu material ves tu semana actual y las que ya pasaron desde que entraste; las futuras aún no aparecen. Si una clase se recorre, tu maestro puede corregir la semana." },
-  { id: "semana-zona-horaria-clase", date: "2026-11-30", audience: "ambos", title: "La semana y la hora van en la zona de tu clase", text: "Cada clase guarda su zona horaria: la semana actual se calcula a medianoche de la zona de esa clase, así maestro y alumno cambian de semana a la misma hora. En tu portal la hora de clase se muestra convertida a tu zona horaria, junto al horario de tu maestro. Cada maestra pone la zona al registrar su clase y la puede corregir en el administrador de clases." }
+  { id: "semana-zona-horaria-clase", date: "2026-11-30", audience: "ambos", title: "La semana y la hora van en la zona de tu clase", text: "Cada clase guarda su zona horaria: la semana actual se calcula a medianoche de la zona de esa clase, así maestro y alumno cambian de semana a la misma hora. En tu portal la hora de clase se muestra convertida a tu zona horaria, junto al horario de tu maestro. Cada maestra pone la zona al registrar su clase y la puede corregir en el administrador de clases." },
+  { id: "vision-comprobantes", date: "2026-11-30", audience: "maestros", title: "El portal revisa tus comprobantes con Vision", text: "Cuando un alumno sube su comprobante, el portal lo lee y te marca si el monto y la fecha de la foto cuadran con lo que escribió: 'Coincide', 'No coincide' o 'Revisar a mano'. Tú sigues confirmando solo con tu estado de cuenta; una foto editada con los números correctos no se detecta." },
+  { id: "resumen-cobros-inicio", date: "2026-11-30", audience: "maestros", title: "Resumen de cobros en Inicio", text: "En Inicio ya ves cuánto se cobró este mes, quiénes deben, quiénes van al corriente y quiénes van adelantados, con los pagos que ya tiene el portal." },
+  { id: "pago-manual-sin-cuenta", date: "2026-11-30", audience: "maestros", title: "Pago manual aunque el alumno no tenga cuenta", text: "Ya se puede registrar un pago manual para un alumno que aún no tiene cuenta vinculada en el portal; antes se bloqueaba con un error genérico. Y si un pago manual falla, el portal ahora muestra el motivo real." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -1031,8 +1034,8 @@ async function askAssistant() {
   }
 }
 function bindAssistantCard(scope) {
-  const btn = (scope || document).getElementById("assistant-ask");
-  const input = (scope || document).getElementById("assistant-q");
+  const btn = (scope || document).querySelector("#assistant-ask");
+  const input = (scope || document).querySelector("#assistant-q");
   if (btn) btn.addEventListener("click", askAssistant);
   if (input) input.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); askAssistant(); } });
 }
