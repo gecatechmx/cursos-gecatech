@@ -2739,15 +2739,25 @@ async function crReloadTask(courseId, workId) {
 // driveId solo existe para archivos de Drive (del campo id de la API, o
 // sacado del enlace /file/d/<id>/view): es lo que alimenta la vista previa
 // incrustada. Enlaces, YouTube y formularios no tienen vista previa.
+// Adjuntos de una entrega (v42.14): Classroom devuelve el archivo de
+// Drive en UN SOLO NIVEL en las entregas (forma Attachment:
+// mt.driveFile con id/title/alternateLink directos) y en DOBLE NIVEL
+// en los materiales (forma Material: mt.driveFile.driveFile). Antes
+// solo se aceptaba el doble nivel y las entregas reales de la 3.1
+// (1 dic 2026, Lethy y Guadalupe) se descartaban: no salían ni los
+// enlaces ni el botón "Vista previa".
 function crSubAttachments(sub) {
   const out = [];
   ((sub.assignmentSubmission || {}).attachments || []).forEach(mt => {
     if (mt.link && mt.link.url) out.push({ label: mt.link.title || mt.link.url, url: mt.link.url, driveId: null });
-    if (mt.driveFile && mt.driveFile.driveFile && mt.driveFile.driveFile.alternateLink) {
-      const df = mt.driveFile.driveFile;
-      let driveId = df.id || "";
-      if (!driveId) { const m = String(df.alternateLink || "").match(/\/file\/d\/([^/?#]+)/); if (m) driveId = m[1]; }
-      out.push({ label: df.title || "Archivo de Drive", url: df.alternateLink, driveId: driveId || null });
+    if (mt.driveFile) {
+      const df = (mt.driveFile.driveFile && typeof mt.driveFile.driveFile === "object") ? mt.driveFile.driveFile : mt.driveFile;
+      if (df && (df.id || df.alternateLink)) {
+        let driveId = df.id || "";
+        if (!driveId) { const m = String(df.alternateLink || "").match(/\/file\/d\/([^/?#]+)/); if (m) driveId = m[1]; }
+        const url = df.alternateLink || (driveId ? "https://drive.google.com/file/d/" + driveId + "/view" : "");
+        if (url) out.push({ label: df.title || "Archivo de Drive", url: url, driveId: driveId || null });
+      }
     }
     if (mt.youtubeVideo && mt.youtubeVideo.alternateLink) out.push({ label: mt.youtubeVideo.title || "Video de YouTube", url: mt.youtubeVideo.alternateLink, driveId: null });
     if (mt.form && mt.form.formUrl) out.push({ label: mt.form.title || "Formulario", url: mt.form.formUrl, driveId: null });
