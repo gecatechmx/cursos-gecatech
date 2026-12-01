@@ -362,7 +362,8 @@ const PORTAL_NEWS = [
   { id: "notificaciones-tiempo-real", date: "2026-11-27", audience: "ambos", title: "Avisos en vivo, sin recargar", text: "Cuando llega un comprobante, una pregunta o un aviso nuevo, aparece solo en tu pantalla con una ventanita abajo a la derecha y un sonido suave; pulsa la ventanita para ir a esa sección. El sonido se apaga en Mi cuenta." },
   { id: "pagos-por-adelantado", date: "2026-11-28", audience: "ambos", title: "Paga por adelantado y ve si vas al corriente", text: "En Mis pagos ya ves si te faltan semanas por pagar, si vas al corriente o si vas adelantado; además puedes pagar hasta 4 semanas por adelantado: en la lista salen marcadas 'por adelantado'." },
   { id: "nombre-archivo-asistencia", date: "2026-11-30", audience: "maestros", title: "Tú eliges el nombre del archivo de asistencia", text: "Al exportar la lista de asistencia en Excel, el portal te pregunta el nombre del archivo antes de descargar: ya viene con tu nombre, el curso y el mes, y lo puedes cambiar." },
-  { id: "crear-classroom-opciones", date: "2026-11-30", audience: "maestros", title: "Crea tareas, preguntas, material y temas desde el portal", text: "En Classroom ya no solo se crean tareas: ahora también puedes crear una tarea con cuestionario, una pregunta, material, reutilizar una publicación y crear temas para agrupar el trabajo. Para crear material y temas hay que ampliar los permisos: desconecta y vuelve a conectar Classroom." }
+  { id: "crear-classroom-opciones", date: "2026-11-30", audience: "maestros", title: "Crea tareas, preguntas, material y temas desde el portal", text: "En Classroom ya no solo se crean tareas: ahora también puedes crear una tarea con cuestionario, una pregunta, material, reutilizar una publicación y crear temas para agrupar el trabajo. Para crear material y temas hay que ampliar los permisos: desconecta y vuelve a conectar Classroom." },
+  { id: "documentos-tipo-lista-control", date: "2026-11-30", audience: "ambos", title: "Documentos con tipo, lista de control y visor", text: "Al subir un documento ahora eliges cuál es (INE, CURP, acta de nacimiento, comprobante de domicilio o comprobante de estudios) y ves una lista con los que ya están entregados y los que faltan. Además cada documento tiene botón Ver para verlo en el portal sin descargarlo." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -2036,24 +2037,96 @@ async function sendStudentPayment(st, ctx) {
 }
 
 // ---------- Mis documentos ----------
+// Normaliza un nombre para clasificarlo: minúsculas, sin acentos, sin
+// extensión .pdf, solo letras y números separados por un espacio.
+function docNorm(s) {
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\.pdf$/i, "").replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
+}
+// ¿De qué tipo es un documento? Por su campo `type` si lo tiene; si no,
+// por su nombre. null = no coincide con ningún tipo requerido.
+function docTypeOf(doc) {
+  if (!doc) return null;
+  if (doc.type) {
+    const hit = DOC_TYPES.find(x => docNorm(x) === docNorm(doc.type));
+    if (hit) return hit;
+  }
+  const n = docNorm(doc.name);
+  if (!n) return null;
+  const exact = DOC_TYPES.find(x => docNorm(x) === n);
+  if (exact) return exact;
+  // El nombre empieza por el tipo ("INE (copia)") o es el inicio
+  // inequívoco de un solo tipo ("acta" → "Acta de nacimiento").
+  const byPrefix = DOC_TYPES.filter(x => n.indexOf(docNorm(x)) === 0 || docNorm(x).indexOf(n) === 0);
+  if (byPrefix.length === 1 && n.length >= 3) return byPrefix[0];
+  return null;
+}
+// Lista de control de los 5 documentos: por cada tipo, cuántos docs hay
+// de ese tipo; los que no coinciden con ningún tipo van a `others`.
+function docChecklist(docs) {
+  const byType = {};
+  const others = [];
+  (docs || []).forEach(d => {
+    const t = docTypeOf(d);
+    if (t) byType[t] = (byType[t] || 0) + 1; else others.push(d);
+  });
+  return { items: DOC_TYPES.map(t => ({ type: t, count: byType[t] || 0, done: (byType[t] || 0) > 0 })), others };
+}
+// Filas de la lista de control: ✓ Entregado / ✗ Falta por cada tipo.
+function docChecklistHtml(check) {
+  const missing = check.items.filter(i => !i.done).length;
+  return `<div style="margin:6px 0 10px"><div class="muted" style="margin-bottom:4px">${missing === 0 ? "Ya están los 5 documentos." : "Faltan " + missing + " de 5 documentos."}</div>${check.items.map(it => `<div class="docline"><span>${it.done ? "✓" : "✗"} ${esc(it.type)}</span><span class="muted">${it.done ? "Entregado" + (it.count > 1 ? " (" + it.count + ")" : "") : "Falta"}</span></div>`).join("")}</div>`;
+}
+// Visor de PDF dentro del portal: abre el documento en una ventana con el
+// PDF incrustado (iframe). Si el navegador no lo muestra, hay enlace para
+// abrirlo en una pestaña nueva. Reutiliza el patrón de la guía (.guide-overlay).
+function openDocViewer(name, url) {
+  if ($("doc-viewer-overlay")) return;
+  const ov = document.createElement("div");
+  ov.className = "guide-overlay";
+  ov.id = "doc-viewer-overlay";
+  ov.innerHTML = `<div class="card" style="max-width:900px"><h2>${esc(name)}</h2>
+    <iframe src="${esc(url)}" style="width:100%;height:65vh;border:1px solid var(--line);border-radius:8px" title="${esc(name)}"></iframe>
+    <p class="hint">Si no ves el documento aquí, <a href="${esc(url)}" target="_blank" rel="noopener">ábrelo en una pestaña nueva</a>.</p>
+    <div style="margin-top:12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="gold" type="button" id="btn-doc-viewer-dl">Descargar</button>
+      <button class="ghost" type="button" id="btn-doc-viewer-close">Cerrar</button>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);
+  $("btn-doc-viewer-dl").addEventListener("click", () => window.open(url, "_blank"));
+  $("btn-doc-viewer-close").addEventListener("click", () => ov.remove());
+  ov.addEventListener("click", (e) => { if (e.target === ov) ov.remove(); });
+}
 async function renderDocs(box, st) {
   if (!box) return;
   box.innerHTML = `<p class="muted">Cargando documentos…</p>`;
   try {
     const snap = await db.collection("students").doc(st.id).collection("docs").orderBy("uploadedAt").get();
     const docs = []; snap.forEach(d => docs.push({ id: d.id, ...d.data() }));
+    const check = docChecklist(docs);
+    const typed = docs.filter(d => docTypeOf(d));
+    const rowHtml = d => `<div class="docline"><span>${esc(d.type || d.name)}</span><span class="muted">${d.uploadedAt ? new Date(d.uploadedAt).toLocaleDateString("es-MX") : ""}${d.size ? " · " + Math.round(d.size / 1024) + " KB" : ""}</span>
+        <button type="button" class="small ghost" data-view-doc="${d.id}" data-path="${esc(d.path)}" data-name="${esc(d.type || d.name)}">Ver</button>
+        <button type="button" class="small ghost" data-dl="${d.id}" data-path="${esc(d.path)}">Descargar</button>
+        <button type="button" class="small ghost" data-del-doc="${d.id}" data-path="${esc(d.path)}" style="color:var(--err)">Eliminar</button></div>`;
     box.innerHTML = `
       <h3>Mis documentos</h3>
-      ${docs.map(d => `<div class="docline"><span>${esc(d.name)}</span><span class="muted">${d.uploadedAt ? new Date(d.uploadedAt).toLocaleDateString("es-MX") : ""}${d.size ? " · " + Math.round(d.size / 1024) + " KB" : ""}</span>
-        <button type="button" class="small ghost" data-dl="${d.id}" data-path="${esc(d.path)}">Descargar</button>
-        <button type="button" class="small ghost" data-del-doc="${d.id}" data-path="${esc(d.path)}" style="color:var(--err)">Eliminar</button></div>`).join("") || `<p class="muted">Aún no has subido documentos. Sube tu INE, CURP, acta de nacimiento y comprobantes en PDF.</p>`}
+      ${docChecklistHtml(check)}
+      ${typed.map(rowHtml).join("")}
+      ${check.others.length ? `<h4>Otros documentos</h4>${check.others.map(rowHtml).join("")}` : ""}
+      ${!docs.length ? `<p class="muted">Aún no has subido documentos. Sube tu INE, CURP, acta de nacimiento y comprobantes en PDF.</p>` : ""}
       <div class="row">
-        <div><label>Nombre del documento</label><input id="doc-name-${st.id}" list="doc-types-${st.id}" placeholder="Ej. INE, CURP, acta…"></div>
+        <div><label>¿Qué documento es?</label><select id="doc-type-${st.id}"><option value="">Elige qué documento es…</option>${DOC_TYPES.map(t => `<option value="${t}">${t}</option>`).join("")}</select></div>
         <div><label>Archivo PDF (máx. ${MAX_FILE_MB} MB)</label><input id="up-${st.id}" type="file" accept="application/pdf"></div>
       </div>
-      <datalist id="doc-types-${st.id}">${DOC_TYPES.map(t => `<option value="${t}">`).join("")}</datalist>
+      <div id="doc-dup-${st.id}" class="hint"></div>
       <div style="margin-top:10px"><button class="small gold" id="btn-up-${st.id}">Subir documento</button></div>
       <div id="up-msg-${st.id}" class="okmsg"></div><div id="up-err-${st.id}" class="err"></div>`;
+    box.querySelectorAll("[data-view-doc]").forEach(a => a.addEventListener("click", async (e) => {
+      e.preventDefault();
+      try { const url = await storage.ref(a.getAttribute("data-path")).getDownloadURL(); openDocViewer(a.getAttribute("data-name") || "Documento", url); }
+      catch (err) { showErr($("up-err-" + st.id), "No se pudo abrir el documento."); }
+    }));
     box.querySelectorAll("[data-dl]").forEach(a => a.addEventListener("click", async (e) => {
       e.preventDefault();
       try { const url = await storage.ref(a.getAttribute("data-path")).getDownloadURL(); window.open(url, "_blank"); }
@@ -2068,11 +2141,19 @@ async function renderDocs(box, st) {
         renderDocs(box, st);
       } catch (err) { showErr($("up-err-" + st.id), "No se pudo eliminar."); }
     }));
+    const typeSel = $("doc-type-" + st.id);
+    const updateDupHint = () => {
+      const t = typeSel.value;
+      const hint = $("doc-dup-" + st.id);
+      if (hint) hint.textContent = (t && check.items.find(i => i.type === t && i.done)) ? "Ya hay un(a) " + t + " subido(a). Si subes otro, quedará como uno más." : "";
+    };
+    typeSel.addEventListener("change", updateDupHint);
     $("btn-up-" + st.id).addEventListener("click", async () => {
       const input = $("up-" + st.id);
       const file = input.files[0];
-      const docName = $("doc-name-" + st.id).value.trim() || (file ? file.name : "");
+      const docType = typeSel.value;
       showErr($("up-err-" + st.id), ""); showOk($("up-msg-" + st.id), "");
+      if (!docType) { showErr($("up-err-" + st.id), "Elige qué documento es (INE, CURP, acta…) antes de subir."); return; }
       if (!file) { showErr($("up-err-" + st.id), "Elige un archivo PDF primero."); return; }
       // Solo PDF: se valida aquí en el portal (las reglas de Storage no pueden
       // comprobar el tipo de contenido de forma fiable).
@@ -2082,7 +2163,7 @@ async function renderDocs(box, st) {
       try {
         const path = "alumnos/" + st.teacherId + "/" + st.id + "/" + Date.now() + "_" + file.name.replace(/[^A-Za-z0-9._-]/g, "_");
         await storage.ref(path).put(file);
-        await db.collection("students").doc(st.id).collection("docs").add({ name: docName, path, size: file.size, uploadedAt: Date.now(), uploadedBy: myUid });
+        await db.collection("students").doc(st.id).collection("docs").add({ name: docType, type: docType, path, size: file.size, uploadedAt: Date.now(), uploadedBy: myUid });
         showOk($("up-msg-" + st.id), "Documento subido.");
         renderDocs(box, st);
       } catch (err) {
