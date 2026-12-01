@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b2a4a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest-maestros.json">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <title>Portal Maestros — Gecatech</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -286,6 +291,136 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 const storage = firebase.storage();
+
+// ---------- App instalable y avisos push (PWA, v42.8) ----------
+// El portal se instala como app desde el navegador (manifest) y, si la
+// maestra ACEPTA el permiso en Mi cuenta, recibe avisos en el teléfono
+// con Firebase Cloud Messaging aunque el portal esté cerrado (comprobante
+// subido, aviso publicado, pago confirmado). El registro es solo con un
+// toque del usuario, nunca al entrar.
+// La llave VAPID (pública, se genera en la consola de Firebase:
+// Cloud Messaging > Certificados de inserción web) va en FCM_VAPID_KEY;
+// vacía = avisos apagados hasta que el administrador la ponga.
+// iPhone: la push web solo funciona si la app está instalada en inicio
+// y el iOS es 16.4 o más; en Android funciona desde Chrome con el permiso.
+const FCM_VAPID_KEY = "BIVtg3uD66EVO7bfLOujJLF8VqgVb_pRkEMpkd5ysKdlW0u67hwCkSVLntIJ11FFjlLWc_qFB1XAccGlUgHVVnU";
+const PUSH_SW_URL = "/firebase-messaging-sw.js";
+
+// Registra el service worker (desde la raíz del repo, alcance "/"): sin
+// él no hay app instalable ni push. Silencioso: si falla, el portal
+// sigue igual y Mi cuenta lo dice.
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register(PUSH_SW_URL).catch(() => {});
+}
+function loadMessagingScript() {
+  return new Promise((resolve, reject) => {
+    if (window.firebase && firebase.messaging) return resolve();
+    const s = document.createElement("script");
+    s.src = "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js";
+    s.async = true;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error("No se pudo cargar el servicio de avisos. Revisa tu conexión e intenta de nuevo."));
+    document.head.appendChild(s);
+  });
+}
+// sha256 en hex de un token (el ID del documento en fcmTokens).
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+function pushUid() {
+  return (typeof me !== "undefined" && me && me.uid) || (auth.currentUser && auth.currentUser.uid) || "";
+}
+function pushSupported() {
+  return ("serviceWorker" in navigator) && ("PushManager" in window) && ("Notification" in window) && !!window.crypto && !!crypto.subtle;
+}
+// Estado de los avisos en este teléfono: "on" | "off" | "denied" |
+// "unsupported" | "unconfigured" (sin llave VAPID). "on" solo si el
+// token de este teléfono está guardado en fcmTokens (no basta con el
+// permiso: el registro pudo borrarse).
+async function pushStatus() {
+  if (!FCM_VAPID_KEY) return "unconfigured";
+  if (!pushSupported()) return "unsupported";
+  if (Notification.permission === "denied") return "denied";
+  if (Notification.permission !== "granted") return "off";
+  try {
+    await loadMessagingScript();
+    const reg = await navigator.serviceWorker.ready;
+    const token = await firebase.messaging().getToken({ vapidKey: FCM_VAPID_KEY, serviceWorkerRegistration: reg });
+    if (!token) return "off";
+    const uid = pushUid();
+    if (!uid) return "off";
+    const doc = await db.collection("fcmTokens").doc(uid).collection("tokens").doc(await sha256Hex(token)).get();
+    return doc.exists ? "on" : "off";
+  } catch (e) { return "off"; }
+}
+function pushStatusText(st) {
+  return { on: "Activados en este teléfono.", off: "Desactivados en este teléfono.", denied: "Bloqueados en este navegador: actívalos en los ajustes del navegador.", unsupported: "Este navegador no admite avisos push.", unconfigured: "Aún no configurados por el administrador." }[st] || "";
+}
+async function refreshPushSection() {
+  const statusEl = $("push-status");
+  const btnOn = $("push-enable");
+  const btnOff = $("push-disable");
+  if (!statusEl) return;
+  statusEl.textContent = "Revisando…";
+  const st = await pushStatus();
+  statusEl.textContent = pushStatusText(st);
+  if (btnOn) btnOn.style.display = st === "on" ? "none" : "";
+  if (btnOff) btnOff.style.display = st === "on" ? "" : "none";
+  if (btnOn) btnOn.disabled = (st === "unconfigured" || st === "unsupported" || st === "denied");
+}
+async function enablePush() {
+  const msg = $("push-msg"), err = $("push-err");
+  if (msg) msg.textContent = "";
+  if (err) err.textContent = "";
+  try {
+    if (!FCM_VAPID_KEY) throw new Error("Los avisos aún no están configurados por el administrador.");
+    await loadMessagingScript();
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") throw new Error("No se dio el permiso de avisos en este teléfono.");
+    const reg = await navigator.serviceWorker.ready;
+    const messaging = firebase.messaging();
+    const token = await messaging.getToken({ vapidKey: FCM_VAPID_KEY, serviceWorkerRegistration: reg });
+    if (!token) throw new Error("No se pudo registrar este teléfono. Inténtalo de nuevo.");
+    const uid = pushUid();
+    if (!uid) throw new Error("No se pudo identificar tu sesión. Vuelve a entrar.");
+    await db.collection("fcmTokens").doc(uid).collection("tokens").doc(await sha256Hex(token)).set({ token, platform: "web", createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+    // Con el portal abierto, el aviso también salta como ventanita.
+    messaging.onMessage((payload) => {
+      const n = (payload && payload.notification) || {};
+      if (typeof showNotifToast === "function") showNotifToast(n.title || "Portal Gecatech", n.body || "");
+    });
+    if (msg) msg.textContent = "Avisos activados en este teléfono.";
+    refreshPushSection();
+  } catch (e) {
+    if (err) err.textContent = (e && e.message) || "No se pudieron activar los avisos.";
+  }
+}
+async function disablePush() {
+  const msg = $("push-msg"), err = $("push-err");
+  if (msg) msg.textContent = "";
+  if (err) err.textContent = "";
+  try {
+    await loadMessagingScript();
+    const messaging = firebase.messaging();
+    let token = "";
+    try { token = await messaging.getToken({ vapidKey: FCM_VAPID_KEY }); } catch (e) { /* sin token no hay nada que borrar */ }
+    try { await messaging.deleteToken(); } catch (e) { /* igual se borra el registro */ }
+    const uid = pushUid();
+    if (uid && token) await db.collection("fcmTokens").doc(uid).collection("tokens").doc(await sha256Hex(token)).delete();
+    if (msg) msg.textContent = "Avisos desactivados en este teléfono.";
+    refreshPushSection();
+  } catch (e) {
+    if (err) err.textContent = (e && e.message) || "No se pudieron desactivar los avisos.";
+  }
+}
+function bindPushSection() {
+  const btnOn = $("push-enable");
+  const btnOff = $("push-disable");
+  if (btnOn) btnOn.addEventListener("click", enablePush);
+  if (btnOff) btnOff.addEventListener("click", disablePush);
+  refreshPushSection();
+}
 
 const MONTHS_ES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
 const $ = (id) => document.getElementById(id);
@@ -1135,7 +1270,9 @@ const PORTAL_NEWS = [
   { id: "semana-zona-horaria-clase", date: "2026-11-30", audience: "ambos", title: "La semana y la hora van en la zona de tu clase", text: "Cada clase guarda su zona horaria: la semana actual se calcula a medianoche de la zona de esa clase, así maestro y alumno cambian de semana a la misma hora. En tu portal la hora de clase se muestra convertida a tu zona horaria, junto al horario de tu maestro. Cada maestra pone la zona al registrar su clase y la puede corregir en el administrador de clases." },
   { id: "vision-comprobantes", date: "2026-11-30", audience: "maestros", title: "El portal revisa tus comprobantes con Vision", text: "Cuando un alumno sube su comprobante, el portal lo lee y te marca si el monto y la fecha de la foto cuadran con lo que escribió: 'Coincide', 'No coincide' o 'Revisar a mano'. Tú sigues confirmando solo con tu estado de cuenta; una foto editada con los números correctos no se detecta." },
   { id: "resumen-cobros-inicio", date: "2026-11-30", audience: "maestros", title: "Resumen de cobros en Inicio", text: "En Inicio ya ves cuánto se cobró este mes, quiénes deben, quiénes van al corriente y quiénes van adelantados, con los pagos que ya tiene el portal." },
-  { id: "pago-manual-sin-cuenta", date: "2026-11-30", audience: "maestros", title: "Pago manual aunque el alumno no tenga cuenta", text: "Ya se puede registrar un pago manual para un alumno que aún no tiene cuenta vinculada en el portal; antes se bloqueaba con un error genérico. Y si un pago manual falla, el portal ahora muestra el motivo real." }
+  { id: "pago-manual-sin-cuenta", date: "2026-11-30", audience: "maestros", title: "Pago manual aunque el alumno no tenga cuenta", text: "Ya se puede registrar un pago manual para un alumno que aún no tiene cuenta vinculada en el portal; antes se bloqueaba con un error genérico. Y si un pago manual falla, el portal ahora muestra el motivo real." },
+  { id: "app-instalable", date: "2026-12-01", audience: "ambos", title: "Instala el portal como app en tu teléfono", text: "Desde el navegador, 'Instalar app' o 'Agregar a inicio': te queda el ícono de Gecatech en la pantalla y el portal abre directo, sin la barra del navegador, con tu misma cuenta." },
+  { id: "notificaciones-push", date: "2026-12-01", audience: "ambos", title: "Avisos en tu teléfono aunque el portal esté cerrado", text: "Actívalas en Mi cuenta, en Notificaciones: te avisan cuando llega un comprobante, se publica un aviso o se confirma tu pago. En iPhone hay que instalar el portal en inicio y tener iOS 16.4 o más." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -1522,7 +1659,7 @@ function inicioHtml(who, d) {
   // Asistente del portal (v42.6b): SOLO el administrador lo ve por
   // ahora (los gastos van por su cuenta). Para abrirlo a los demás,
   // quitar el isAdmin de aquí y el rechazo en la callable.
-  const assistantCard = isAdmin ? `<article class="home-card" id="home-assistant"><span class="home-kicker">Pregúntame del portal</span><strong class="home-num">Asistente del portal</strong><span class="home-txt">Pregunta cómo se hace algo en el portal y te contesta con la guía. Por ahora solo contesta, no hace cambios.</span><div class="home-actions" style="flex-wrap:wrap"><input id="assistant-q" type="text" maxlength="500" placeholder="Ej. ¿cómo subo un comprobante?" style="flex:1;min-width:180px"><button class="small" type="button" id="assistant-ask">Preguntar</button></div><div id="assistant-a" class="home-txt" style="margin-top:8px"></div></article>` : "";
+  const assistantCard = isAdmin ? `<article class="home-card" id="home-assistant"><span class="home-kicker">Pregúntame del portal</span><strong class="home-num">Asistente del portal</strong><span class="home-txt">Pregunta cómo se hace algo en el portal y te contesta con la guía. También busca quiénes deben y prepara avisos: nada se publica sin que lo confirmes.</span><div class="home-actions" style="flex-wrap:wrap"><input id="assistant-q" type="text" maxlength="500" placeholder="Ej. ¿quiénes deben en Industrial?" style="flex:1;min-width:180px"><button class="small" type="button" id="assistant-ask">Preguntar</button></div><div id="assistant-a" class="home-txt" style="margin-top:8px"></div></article>` : "";
   return `
   <div class="home-band"><h2 class="home-head">Inicio</h2><p class="home-sub">Hola, ${esc(me.name || "")} (${esc(who)}): tu día de un vistazo, sin buscar en cada sección.</p></div>
   <div class="home-grid">
@@ -1558,9 +1695,13 @@ async function renderInicio() {
 function bindHomeGoto(scope) {
   scope.querySelectorAll("[data-goto]").forEach(b => b.addEventListener("click", () => { const scroll = b.getAttribute("data-scroll"); if (scroll) scrollToAfterNav = scroll; currentTab = b.getAttribute("data-goto"); enterApp(); }));
 }
-// Asistente del portal (v42.6, fase 1: solo contesta). Historial solo
-// en pantalla: no se guarda nada. La respuesta llega como texto plano
-// (textContent) para que nunca se interprete como HTML.
+// Asistente del portal (v42.6 fase 1: solo contesta; v42.8 fase 2:
+// también HACE: lista deudores, prepara avisos y cuenta alumnos).
+// Historial solo en pantalla: no se guarda nada. La respuesta llega
+// como texto plano (textContent) para que nunca se interprete como HTML.
+// Las acciones se pintan con nodos DOM (nunca innerHTML con datos de
+// alumnos) y el borrador de aviso solo se publica con el toque de
+// "Publicar aviso" (sin ese toque no se publica nada).
 async function askAssistant() {
   const input = document.getElementById("assistant-q");
   const out = document.getElementById("assistant-a");
@@ -1573,11 +1714,83 @@ async function askAssistant() {
   try {
     const fn = firebase.functions().httpsCallable("askPortalAssistant");
     const res = await fn({ question: q });
-    out.textContent = (res && res.data && res.data.answer) || "No llegó respuesta. Inténtalo de nuevo.";
+    renderAssistantAnswer(out, (res && res.data) || {});
   } catch (e) {
     out.textContent = (e && e.message) || "No se pudo preguntar ahora. Inténtalo de nuevo.";
   } finally {
     if (btn) btn.disabled = false;
+  }
+}
+function renderAssistantAnswer(out, data) {
+  out.textContent = "";
+  const p = document.createElement("p");
+  p.style.margin = "0 0 8px";
+  p.textContent = data.answer || "No llegó respuesta. Inténtalo de nuevo.";
+  out.appendChild(p);
+  const action = data.action;
+  if (!action) return;
+  if (action.kind === "debtors" && Array.isArray(action.debtors) && action.debtors.length) {
+    const ul = document.createElement("ul");
+    ul.style.margin = "0";
+    action.debtors.slice(0, 10).forEach(d => {
+      const li = document.createElement("li");
+      li.textContent = d.name + " (" + d.courseName + "): semanas " + (d.missingWeeks || []).join(", ") + " ($" + d.amount + ")";
+      ul.appendChild(li);
+    });
+    out.appendChild(ul);
+    if (action.count > 10) {
+      const more = document.createElement("p");
+      more.className = "muted";
+      more.textContent = "Y " + (action.count - 10) + " más.";
+      out.appendChild(more);
+    }
+  }
+  if (action.kind === "draft_notice" && action.needsConfirmation && action.draft) {
+    const box = document.createElement("div");
+    box.style.cssText = "border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;background:#fff";
+    const t = document.createElement("strong");
+    t.textContent = action.draft.title || "Aviso";
+    box.appendChild(t);
+    const txt = document.createElement("p");
+    txt.style.margin = "6px 0";
+    txt.textContent = action.draft.text || "";
+    box.appendChild(txt);
+    const meta = document.createElement("p");
+    meta.className = "muted";
+    meta.style.margin = "0 0 8px";
+    meta.textContent = "Para: " + (action.draft.courseNames || []).join(", ");
+    box.appendChild(meta);
+    const row = document.createElement("div");
+    row.style.display = "flex";
+    row.style.gap = "8px";
+    const pub = document.createElement("button");
+    pub.type = "button";
+    pub.className = "gold";
+    pub.textContent = "Publicar aviso";
+    pub.addEventListener("click", () => confirmAssistantDraft(action.draftId, out));
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "ghost";
+    cancel.textContent = "Descartar";
+    cancel.addEventListener("click", () => { out.textContent = "Borrador descartado: no se publicó nada."; });
+    row.appendChild(pub);
+    row.appendChild(cancel);
+    box.appendChild(row);
+    out.appendChild(box);
+  }
+}
+// Publica el borrador del asistente (fase 2): solo con el toque de
+// "Publicar aviso" de arriba. Sin ese toque no se publica nada.
+async function confirmAssistantDraft(draftId, out) {
+  if (!draftId || !out) return;
+  out.textContent = "Publicando aviso…";
+  try {
+    const fn = firebase.functions().httpsCallable("assistantConfirmAction");
+    const res = await fn({ draftId });
+    const data = (res && res.data) || {};
+    out.textContent = "Aviso publicado en " + (data.count || 0) + ((data.count || 0) === 1 ? " curso" : " cursos") + ": " + ((data.courseNames || []).join(", ") || "") + ".";
+  } catch (e) {
+    out.textContent = (e && e.message) || "No se pudo publicar el aviso. Inténtalo de nuevo.";
   }
 }
 function bindAssistantCard(scope) {
@@ -4850,6 +5063,13 @@ async function renderAccount() {
   <div class="card"><h2>Notificaciones</h2>
     <p class="hint">Cuando llega un comprobante, una pregunta o un aviso nuevo, salta una ventanita abajo a la derecha con un sonido suave. Pulsa la ventanita para ir a esa sección.</p>
     <label style="font-weight:600"><input type="checkbox" id="notif-sound" style="width:auto"${notifSoundEnabled() ? " checked" : ""}> Sonido de notificación</label>
+    <div id="push-box" style="margin-top:14px">
+      <p class="hint" style="margin-bottom:6px"><strong>Avisos en este teléfono:</strong> <span id="push-status">Revisando…</span></p>
+      <p class="hint">Te avisan aunque el portal esté cerrado: cuando un alumno sube su comprobante, se publica un aviso o se confirma un pago. En iPhone hay que instalar el portal en inicio y tener iOS 16.4 o más.</p>
+      <button id="push-enable" class="gold" type="button">Activar avisos en este teléfono</button>
+      <button id="push-disable" class="ghost" type="button" style="display:none">Desactivar avisos en este teléfono</button>
+      <div id="push-msg" class="okmsg"></div><div id="push-err" class="err"></div>
+    </div>
   </div>
   <div class="card"><h2>Mi foto</h2>
     <div style="display:flex;align-items:center;gap:14px"><span id="my-photo-preview">${teacherPhotoHtml(me.photoUrl, me.name, 96)}</span>
@@ -4981,6 +5201,8 @@ async function renderAccount() {
   // guardado por usuario en este navegador (encendido por defecto).
   const snd = $("notif-sound");
   if (snd) snd.addEventListener("change", () => setNotifSoundEnabled(snd.checked));
+  // Avisos push en el teléfono (PWA, v42.8): se activan con un toque.
+  bindPushSection();
   // Mi calendario de Google: conectar y desconectar (tarjeta de arriba).
   const btnCalConnect = $("btn-cal-connect");
   if (btnCalConnect) btnCalConnect.addEventListener("click", connectCalendar);
