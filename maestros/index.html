@@ -2901,7 +2901,13 @@ function crRenderTaskSubs(courseId, work) {
         box.innerHTML = '<p class="muted">Cargando vista previa…</p>';
         let res;
         try { res = await crGetSubmissionFile(file.driveId, courseId); }
-        catch (e) { res = { ok: false, reason: "unavailable", message: "No se pudo hablar con el servidor. Revisa tu conexión e intenta de nuevo." }; }
+        catch (e) {
+          // v42.16: el mensaje del servidor (HttpsError) dice la causa real
+          // ("Falta el archivo de Drive.", "Falta el curso."...); el genérico
+          // solo queda cuando el servidor no dio mensaje.
+          const m = (e && typeof e.message === "string" && e.message.trim()) ? e.message.trim() : "";
+          res = { ok: false, reason: "unavailable", message: m || "No se pudo hablar con el servidor. Revisa tu conexión e intenta de nuevo." };
+        }
         box.innerHTML = crPreviewHtmlForFile(res, file);
         box.dataset.loaded = "1";
       }
