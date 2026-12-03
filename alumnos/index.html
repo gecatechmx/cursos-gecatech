@@ -84,6 +84,25 @@
   .notif-toast .notif-text { font-size:13px; color:#d7e6f2; margin-top:2px; overflow-wrap:anywhere; }
   .notif-toast .notif-x { background:transparent; border:0; color:#cfe0ee; font-size:16px; line-height:1; padding:2px 6px; box-shadow:none; cursor:pointer; flex:none; }
   .notif-toast .notif-x:hover { color:#fff; background:transparent; }
+  /* ---------- Asistente del portal, burbuja flotante (v42.18) ---------- */
+  /* El botón y el panel viven fuera de #section (que es lo único que
+     cambia al navegar), así que están en TODAS las pantallas. Las
+     ventanitas de notificación (#notif-toasts, z-index 2600) quedan por
+     encima y se cierran solas a los 6 s: solo tapan la burbuja un momento.
+     En el teléfono el panel no cubre toda la pantalla y su respuesta
+     tiene su propio scroll. */
+  #assistant-fab { position:fixed; right:14px; bottom:14px; z-index:2500; width:56px; height:56px; border-radius:50%; border:3px solid var(--gold); background:linear-gradient(160deg,#022741 0%,var(--navy) 55%,var(--navy2) 100%); color:#fff; font-size:26px; line-height:1; padding:0; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 22px rgba(2,32,56,.45); cursor:pointer; }
+  #assistant-fab:hover { filter:brightness(1.15); }
+  #assistant-panel { position:fixed; right:14px; bottom:82px; z-index:2550; width:min(380px,calc(100vw - 28px)); max-height:min(70vh,560px); background:#fff; border:1px solid #d7e2ec; border-radius:16px; box-shadow:0 16px 40px rgba(2,32,56,.35); display:flex; flex-direction:column; overflow:hidden; }
+  #assistant-panel .assistant-panel-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; background:linear-gradient(160deg,#022741 0%,var(--navy) 55%,var(--navy2) 100%); color:#fff; }
+  #assistant-panel .assistant-panel-head strong { font-size:15px; font-family:"Nunito","Segoe UI",system-ui,sans-serif; }
+  #assistant-close { background:transparent; border:0; color:#cfe0ee; font-size:16px; line-height:1; padding:4px 8px; box-shadow:none; cursor:pointer; flex:none; }
+  #assistant-close:hover { color:#fff; background:transparent; }
+  .assistant-panel-hint { margin:0; padding:10px 12px 0; font-size:13px; color:var(--muted); }
+  #assistant-a { flex:1; min-height:60px; overflow-y:auto; padding:12px; font-size:14px; color:var(--muted); }
+  #assistant-a p { margin:0 0 8px; }
+  .assistant-panel-input { display:flex; gap:8px; padding:10px 12px; border-top:1px solid var(--line); }
+  .assistant-panel-input input { flex:1; min-width:0; font-size:16px; }
   .hero-class { background:linear-gradient(130deg,#022741 0%,var(--navy) 50%,var(--navy2) 100%); color:#fff; border-radius:20px; padding:26px 28px; margin:16px 0; box-shadow:var(--shadow); border-bottom:4px solid var(--gold); }
   .hero-class h2 { color:#fff; font-size:24px; margin:0 0 2px; font-weight:900; }
   .hero-class h2 .ic { color:var(--gold); }
@@ -137,6 +156,18 @@
   </header>
   <div class="wrap">
     <div id="section"></div>
+  </div>
+  <!-- Asistente del portal, burbuja flotante (v42.18): está dentro de
+       #view-app (no se ve en la pantalla de inicio de sesión) y fuera de
+       #section, así que no desaparece al cambiar de sección. Usa los
+       mismos ids de siempre (#assistant-q, #assistant-ask, #assistant-a)
+       para que askAssistant() siga funcionando sin cambios. -->
+  <button id="assistant-fab" type="button" aria-label="Abrir el asistente del portal" title="Asistente del portal" aria-expanded="false">💬</button>
+  <div id="assistant-panel" class="hidden" role="dialog" aria-label="Asistente del portal">
+    <div class="assistant-panel-head"><strong>Asistente del portal</strong><button id="assistant-close" type="button" aria-label="Cerrar el asistente">✕</button></div>
+    <p class="assistant-panel-hint">Pregunta cómo se hace algo en el portal y te contesta con la guía. También te dice cuánto debes.</p>
+    <div id="assistant-a"></div>
+    <div class="assistant-panel-input"><input id="assistant-q" type="text" maxlength="500" placeholder="Ej. ¿cómo subo mi INE?"><button class="small" type="button" id="assistant-ask">Preguntar</button></div>
   </div>
 </div>
 
@@ -389,6 +420,11 @@ $("link-reset").addEventListener("click", async (e) => {
 $("btn-logout").addEventListener("click", async () => { stopLiveListeners(); await auth.signOut(); location.reload(); });
 $("btn-account").addEventListener("click", () => renderAccount());
 $("btn-guide").addEventListener("click", () => showGuideOverlay());
+// Burbuja flotante del asistente (v42.18): se liga una sola vez al cargar
+// la página (el botón y el panel son estáticos, fuera de #section).
+// bindAssistantBubble es una declaración de función, así que existe
+// aunque su definición esté más abajo en este mismo script.
+bindAssistantBubble();
 
 // Restaurar la sesión guardada al cargar la página: si el navegador
 // guardó el inicio de sesión, se entra directo sin pedir correo y
@@ -499,7 +535,8 @@ const PORTAL_NEWS = [
   { id: "asistente-para-todos", date: "2026-12-01", audience: "ambos", title: "El asistente del portal ya es para todos", text: "En Inicio, en 'Pregúntame del portal', pregunta cómo se hace algo y el asistente te contesta con la guía. Las maestras también pueden preguntar quiénes deben y preparar avisos; cada alumno solo ve su propia deuda. Nada se publica sin que lo confirmes." },
   { id: "classroom-carga-perezosa", date: "2026-12-01", audience: "maestros", title: "Classroom abre más rápido", text: "Al abrir Classroom ya no se cargan todas las entregas de una vez: cada tarea carga las suyas al pulsar Ver quiénes, y el portal ya no te sube hasta arriba. El conteo de pendientes de calificar se va completando conforme revisas cada tarea." },
   { id: "vista-previa-sin-cookies", date: "2026-12-01", audience: "maestros", title: "La vista previa de entregas ya no pide cookies", text: "Al abrir Vista previa en una entrega, la foto o el PDF se ve directo dentro del portal, sin pedir cookies. Para que funcione hay que ampliar los permisos: desconecta y vuelve a conectar Classroom en Mis clases, una sola vez." },
-  { id: "archivar-alumnos-maestras", date: "2026-12-02", audience: "maestros", title: "Las maestras ya pueden archivar a sus alumnos", text: "En la ficha del alumno, cada maestra puede archivar a sus propios alumnos cuando se dan de baja, y restaurarlos si regresan. La gestora también puede archivar alumnos de cualquier curso. Archivar no borra nada: la ficha, los pagos y los documentos se conservan." }
+  { id: "archivar-alumnos-maestras", date: "2026-12-02", audience: "maestros", title: "Las maestras ya pueden archivar a sus alumnos", text: "En la ficha del alumno, cada maestra puede archivar a sus propios alumnos cuando se dan de baja, y restaurarlos si regresan. La gestora también puede archivar alumnos de cualquier curso. Archivar no borra nada: la ficha, los pagos y los documentos se conservan." },
+  { id: "asistente-flotante", date: "2026-12-03", audience: "ambos", title: "El asistente ahora es una burbuja en todas las pantallas", text: "El asistente del portal ya no vive solo en Inicio: ahora es una burbuja abajo a la derecha, en todas las pantallas. Tócala y pregunta cómo se hace algo, quiénes deben o cuánto debes; las maestras también pueden preparar avisos. Nada se publica sin que lo confirmes." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -1174,9 +1211,25 @@ async function askAssistant() {
     if (btn) btn.disabled = false;
   }
 }
-function bindAssistantCard(scope) {
-  const btn = (scope || document).querySelector("#assistant-ask");
-  const input = (scope || document).querySelector("#assistant-q");
+// Burbuja flotante del asistente (v42.18): el botón y el panel son
+// estáticos (fuera de #section), así que esto se liga UNA sola vez al
+// cargar la página, no en cada render de Inicio. askAssistant() no
+// cambia: busca #assistant-q / #assistant-a en todo el documento.
+function bindAssistantBubble() {
+  const fab = document.querySelector("#assistant-fab");
+  const panel = document.querySelector("#assistant-panel");
+  const closeBtn = document.querySelector("#assistant-close");
+  const btn = document.querySelector("#assistant-ask");
+  const input = document.querySelector("#assistant-q");
+  if (fab && panel) {
+    fab.addEventListener("click", () => {
+      const opening = panel.classList.contains("hidden");
+      panel.classList.toggle("hidden");
+      fab.setAttribute("aria-expanded", opening ? "true" : "false");
+      if (opening && input) input.focus();
+    });
+  }
+  if (closeBtn && panel) closeBtn.addEventListener("click", () => { panel.classList.add("hidden"); if (fab) fab.setAttribute("aria-expanded", "false"); });
   if (btn) btn.addEventListener("click", askAssistant);
   if (input) input.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); askAssistant(); } });
 }
@@ -1245,18 +1298,13 @@ async function enterApp() {
     <p class="hint">Qué hacer primero al entrar y cómo usar cada función del portal.</p>
     ${guideStepsHtmlAlumnos()}
   </div>`;
-  // Asistente del portal (v42.6 fase 1: solo contesta; v42.8 fase 2: también hace). Historial solo
-  // en pantalla: no se guarda nada.
-  // Abierto para todos (1 dic 2026, v42.12): la tarjeta se muestra en
-  // Inicio para cada alumno. Lo que cada quien puede hacer lo limita
-  // el servidor según su alcance (el alumno solo ve su propia deuda).
-  const ASSISTANT_VISIBLE_TO_STUDENTS = true;
-  const assistantSlot = ASSISTANT_VISIBLE_TO_STUDENTS ? `<div class="card" id="assistant-card"><h2>Pregúntame del portal</h2>
-    <p class="hint">Pregunta cómo se hace algo en el portal y te contesta con la guía. También te dice cuánto debes.</p>
-    <p><input id="assistant-q" type="text" maxlength="500" placeholder="Ej. ¿cómo subo mi INE?" style="width:100%;max-width:520px"> <button class="small" type="button" id="assistant-ask">Preguntar</button></p>
-    <div id="assistant-a" class="muted"></div>
-  </div>` : "";
-  s.innerHTML = heroSlot + newsSlot + guideSlot + assistantSlot + list.map(st => {
+  // Asistente del portal (v42.6 fase 1: solo contesta; v42.8 fase 2:
+  // también hace). Historial solo en pantalla: no se guarda nada.
+  // Abierto para todos (1 dic 2026, v42.12). Desde v42.18 ya no es una
+  // tarjeta en Inicio: es la burbuja flotante abajo a la derecha, en
+  // todas las pantallas (fuera de #section, se liga una sola vez al
+  // cargar la página en bindAssistantBubble()).
+  s.innerHTML = heroSlot + newsSlot + guideSlot + list.map(st => {
     const course = courses[st.courseId] || {};
     const contact = teacherContact(course, st);
     const teacherLabel = contact ? contact.label : "Tu maestro/a";
@@ -1357,8 +1405,9 @@ async function enterApp() {
   });
   // Los botones de la guía de Inicio (ir a cada sección).
   wireGuideButtonsAlumnos(s);
-  // El chat del asistente del portal (fase 2: también hace).
-  bindAssistantCard(s);
+  // La burbuja del asistente ya no se liga aquí: es estática (fuera de
+  // #section) y se liga una sola vez al cargar la página, en
+  // bindAssistantBubble().
   // La guía se abre sola solo cuando hay novedades nuevas para este
   // usuario (ids no vistos): en la primera entrada se muestra una vez
   // y después solo cuando hay algo nuevo.
