@@ -88,7 +88,7 @@
   .notif-toast .notif-text { font-size:13px; color:#d7e6f2; margin-top:2px; overflow-wrap:anywhere; }
   .notif-toast .notif-x { background:transparent; border:0; color:#cfe0ee; font-size:16px; line-height:1; padding:2px 6px; box-shadow:none; cursor:pointer; flex:none; }
   .notif-toast .notif-x:hover { color:#fff; background:transparent; }
-  /* ---------- Asistente del portal, burbuja flotante (v42.18) ---------- */
+  /* ---------- Asistente del portal, burbuja flotante (v42.18; mejoras v42.19) ---------- */
   /* El botón y el panel viven fuera de #section (que es lo único que
      cambia al navegar), así que están en TODAS las pantallas. Las
      ventanitas de notificación (#notif-toasts, z-index 2600) quedan por
@@ -107,6 +107,12 @@
   #assistant-a p { margin:0 0 8px; }
   .assistant-panel-input { display:flex; gap:8px; padding:10px 12px; border-top:1px solid var(--line); }
   .assistant-panel-input input { flex:1; min-width:0; font-size:16px; }
+  #assistant-mic { flex:none; width:38px; height:38px; border-radius:50%; border:1px solid var(--line); background:#eef3f8; color:var(--navy); font-size:18px; line-height:1; padding:0; cursor:pointer; }
+  #assistant-mic.listening { background:#fbe3e1; border-color:#d41c14; }
+  .assistant-msg { margin:0 0 8px; }
+  .assistant-msg-user { text-align:right; }
+  .assistant-msg-user span { display:inline-block; background:#e3eefb; border-radius:12px 12px 4px 12px; padding:6px 10px; color:#0b2a4a; }
+  .assistant-msg-assistant span { display:inline-block; background:#f2f5f8; border-radius:12px 12px 12px 4px; padding:6px 10px; }
   .home-next { grid-column:span 2; background:linear-gradient(130deg,#022741 0%,var(--navy) 50%,var(--navy2) 100%); color:#fff; border:0; border-bottom:3px solid var(--gold); flex-direction:row; align-items:center; gap:14px; flex-wrap:wrap; }
   .home-next .home-body { flex:1; min-width:200px; display:flex; flex-direction:column; gap:2px; }
   .home-next .home-kicker { color:var(--gold); }
@@ -245,7 +251,7 @@
       <div class="portal-main"><div id="section"></div></div>
     </div>
   </div>
-  <!-- Asistente del portal, burbuja flotante (v42.18): está dentro de
+  <!-- Asistente del portal, burbuja flotante (v42.18; mejoras v42.19): está dentro de
        #view-app (no se ve en la pantalla de inicio de sesión) y fuera de
        #section, así que no desaparece al cambiar de sección. Usa los
        mismos ids de siempre (#assistant-q, #assistant-ask, #assistant-a)
@@ -254,9 +260,9 @@
   <button id="assistant-fab" type="button" aria-label="Abrir el asistente del portal" title="Asistente del portal" aria-expanded="false">💬</button>
   <div id="assistant-panel" class="hidden" role="dialog" aria-label="Asistente del portal">
     <div class="assistant-panel-head"><strong>Asistente del portal</strong><button id="assistant-close" type="button" aria-label="Cerrar el asistente">✕</button></div>
-    <p class="assistant-panel-hint">Pregunta cómo se hace algo en el portal y te contesta con la guía. También busca quiénes deben y prepara avisos: nada se publica sin que lo confirmes.</p>
+    <p class="assistant-panel-hint">Pregunta cómo se hace algo en el portal y te contesta con la guía. También busca quiénes deben y prepara avisos: nada se publica sin que lo confirmes. Recuerda lo que le preguntaste y puedes dictarle con el micrófono.</p>
     <div id="assistant-a"></div>
-    <div class="assistant-panel-input"><input id="assistant-q" type="text" maxlength="500" placeholder="Ej. ¿quiénes deben en Industrial?"><button class="small" type="button" id="assistant-ask">Preguntar</button></div>
+    <div class="assistant-panel-input"><input id="assistant-q" type="text" maxlength="500" placeholder="Ej. ¿quiénes deben en Industrial?"><button class="small" type="button" id="assistant-mic" aria-label="Dictar por voz" title="Dictar por voz">🎙️</button><button class="small" type="button" id="assistant-ask">Preguntar</button></div>
   </div>
 </div>
 
@@ -1323,7 +1329,8 @@ const PORTAL_NEWS = [
   { id: "classroom-carga-perezosa", date: "2026-12-01", audience: "maestros", title: "Classroom abre más rápido", text: "Al abrir Classroom ya no se cargan todas las entregas de una vez: cada tarea carga las suyas al pulsar Ver quiénes, y el portal ya no te sube hasta arriba. El conteo de pendientes de calificar se va completando conforme revisas cada tarea." },
   { id: "vista-previa-sin-cookies", date: "2026-12-01", audience: "maestros", title: "La vista previa de entregas ya no pide cookies", text: "Al abrir Vista previa en una entrega, la foto o el PDF se ve directo dentro del portal, sin pedir cookies. Para que funcione hay que ampliar los permisos: desconecta y vuelve a conectar Classroom en Mis clases, una sola vez." },
   { id: "archivar-alumnos-maestras", date: "2026-12-02", audience: "maestros", title: "Las maestras ya pueden archivar a sus alumnos", text: "En la ficha del alumno, cada maestra puede archivar a sus propios alumnos cuando se dan de baja, y restaurarlos si regresan. La gestora también puede archivar alumnos de cualquier curso. Archivar no borra nada: la ficha, los pagos y los documentos se conservan." },
-  { id: "asistente-flotante", date: "2026-12-03", audience: "ambos", title: "El asistente ahora es una burbuja en todas las pantallas", text: "El asistente del portal ya no vive solo en Inicio: ahora es una burbuja abajo a la derecha, en todas las pantallas. Tócala y pregunta cómo se hace algo, quiénes deben o cuánto debes; las maestras también pueden preparar avisos. Nada se publica sin que lo confirmes." }
+  { id: "asistente-flotante", date: "2026-12-03", audience: "ambos", title: "El asistente ahora es una burbuja en todas las pantallas", text: "El asistente del portal ya no vive solo en Inicio: ahora es una burbuja abajo a la derecha, en todas las pantallas. Tócala y pregunta cómo se hace algo, quiénes deben o cuánto debes; las maestras también pueden preparar avisos. Nada se publica sin que lo confirmes." },
+  { id: "asistente-mejoras", date: "2026-12-03", audience: "ambos", title: "El asistente ahora contesta con datos en vivo", text: "El asistente ya te dice qué tema toca esta semana, cuándo es tu próxima clase y quiénes van al corriente, con los datos reales del portal. Las maestras también pueden avisar a todo un curso y pedirle que sugiera respuestas a las preguntas de sus alumnos (siempre las revisan antes de enviarlas). Además recuerda lo que le preguntaste y puedes dictarle con el micrófono." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -1746,39 +1753,67 @@ function bindHomeGoto(scope) {
   scope.querySelectorAll("[data-goto]").forEach(b => b.addEventListener("click", () => { const scroll = b.getAttribute("data-scroll"); if (scroll) scrollToAfterNav = scroll; currentTab = b.getAttribute("data-goto"); enterApp(); }));
 }
 // Asistente del portal (v42.6 fase 1: solo contesta; v42.8 fase 2:
-// también HACE: lista deudores, prepara avisos y cuenta alumnos).
-// Historial solo en pantalla: no se guarda nada. La respuesta llega
+// también HACE: lista deudores, prepara avisos y cuenta alumnos;
+// v42.19: datos en vivo, avisos generales, memoria y voz).
+// La charla se muestra como hilo en el panel y la memoria (últimas 6
+// preguntas con sus respuestas) se manda con cada pregunta para que el
+// asistente entienda referencias ("¿y la siguiente?"). La memoria
+// vive solo en esta página: no se guarda nada. La respuesta llega
 // como texto plano (textContent) para que nunca se interprete como HTML.
 // Las acciones se pintan con nodos DOM (nunca innerHTML con datos de
 // alumnos) y el borrador de aviso solo se publica con el toque de
 // "Publicar aviso" (sin ese toque no se publica nada).
+let assistantHistory = []; // [{q, a}] — solo de esta charla
+let assistantRec = null; // reconocimiento de voz en curso (o null)
+function assistantHistoryForServer() {
+  return assistantHistory.slice(-6).map(h => ({ q: h.q, a: h.a }));
+}
+function assistantAppendMsg(role, text) {
+  const out = document.getElementById("assistant-a");
+  if (!out) return null;
+  const div = document.createElement("div");
+  div.className = "assistant-msg assistant-msg-" + (role === "user" ? "user" : "assistant");
+  const span = document.createElement("span");
+  span.textContent = text;
+  div.appendChild(span);
+  out.appendChild(div);
+  out.scrollTop = out.scrollHeight;
+  return div;
+}
 async function askAssistant() {
   const input = document.getElementById("assistant-q");
   const out = document.getElementById("assistant-a");
   const btn = document.getElementById("assistant-ask");
   if (!input || !out) return;
   const q = (input.value || "").trim();
-  if (!q) { out.textContent = "Escribe tu pregunta primero."; return; }
-  out.textContent = "Preguntando…";
+  if (!q) { assistantAppendMsg("assistant", "Escribe tu pregunta primero."); return; }
+  assistantAppendMsg("user", q);
+  input.value = "";
+  const typing = assistantAppendMsg("assistant", "Preguntando…");
   if (btn) btn.disabled = true;
   try {
     const fn = firebase.functions().httpsCallable("askPortalAssistant");
-    const res = await fn({ question: q });
+    const res = await fn({ question: q, history: assistantHistoryForServer() });
+    if (typing) typing.remove();
     renderAssistantAnswer(out, (res && res.data) || {});
+    assistantHistory.push({ q, a: (res && res.data && res.data.answer) || "" });
+    if (assistantHistory.length > 6) assistantHistory = assistantHistory.slice(-6);
   } catch (e) {
-    out.textContent = (e && e.message) || "No se pudo preguntar ahora. Inténtalo de nuevo.";
+    if (typing) typing.remove();
+    assistantAppendMsg("assistant", (e && e.message) || "No se pudo preguntar ahora. Inténtalo de nuevo.");
   } finally {
     if (btn) btn.disabled = false;
   }
 }
 function renderAssistantAnswer(out, data) {
-  out.textContent = "";
+  const div = document.createElement("div");
+  div.className = "assistant-msg assistant-msg-assistant";
   const p = document.createElement("p");
   p.style.margin = "0 0 8px";
   p.textContent = data.answer || "No llegó respuesta. Inténtalo de nuevo.";
-  out.appendChild(p);
+  div.appendChild(p);
   const action = data.action;
-  if (!action) return;
+  if (action) {
   if (action.kind === "debtors" && Array.isArray(action.debtors) && action.debtors.length) {
     const ul = document.createElement("ul");
     ul.style.margin = "0";
@@ -1787,12 +1822,12 @@ function renderAssistantAnswer(out, data) {
       li.textContent = d.name + " (" + d.courseName + "): semanas " + (d.missingWeeks || []).join(", ") + " ($" + d.amount + ")";
       ul.appendChild(li);
     });
-    out.appendChild(ul);
+    div.appendChild(ul);
     if (action.count > 10) {
       const more = document.createElement("p");
       more.className = "muted";
       more.textContent = "Y " + (action.count - 10) + " más.";
-      out.appendChild(more);
+      div.appendChild(more);
     }
   }
   if (action.kind === "draft_notice" && action.needsConfirmation && action.draft) {
@@ -1817,30 +1852,39 @@ function renderAssistantAnswer(out, data) {
     pub.type = "button";
     pub.className = "gold";
     pub.textContent = "Publicar aviso";
-    pub.addEventListener("click", () => confirmAssistantDraft(action.draftId, out));
+    pub.addEventListener("click", () => confirmAssistantDraft(action.draftId, out, box));
     const cancel = document.createElement("button");
     cancel.type = "button";
     cancel.className = "ghost";
     cancel.textContent = "Descartar";
-    cancel.addEventListener("click", () => { out.textContent = "Borrador descartado: no se publicó nada."; });
+    cancel.addEventListener("click", () => {
+      assistantAppendMsg("assistant", "Borrador descartado: no se publicó nada.");
+      box.querySelectorAll("button").forEach(b => { b.disabled = true; });
+    });
     row.appendChild(pub);
     row.appendChild(cancel);
     box.appendChild(row);
-    out.appendChild(box);
+    div.appendChild(box);
   }
+  }
+  out.appendChild(div);
+  out.scrollTop = out.scrollHeight;
 }
 // Publica el borrador del asistente (fase 2): solo con el toque de
 // "Publicar aviso" de arriba. Sin ese toque no se publica nada.
-async function confirmAssistantDraft(draftId, out) {
+async function confirmAssistantDraft(draftId, out, box) {
   if (!draftId || !out) return;
-  out.textContent = "Publicando aviso…";
+  const status = assistantAppendMsg("assistant", "Publicando aviso…");
   try {
     const fn = firebase.functions().httpsCallable("assistantConfirmAction");
     const res = await fn({ draftId });
     const data = (res && res.data) || {};
-    out.textContent = "Aviso publicado en " + (data.count || 0) + ((data.count || 0) === 1 ? " curso" : " cursos") + ": " + ((data.courseNames || []).join(", ") || "") + ".";
+    if (status) status.remove();
+    assistantAppendMsg("assistant", "Aviso publicado en " + (data.count || 0) + ((data.count || 0) === 1 ? " curso" : " cursos") + ": " + ((data.courseNames || []).join(", ") || "") + ".");
+    if (box) box.querySelectorAll("button").forEach(b => { b.disabled = true; });
   } catch (e) {
-    out.textContent = (e && e.message) || "No se pudo publicar el aviso. Inténtalo de nuevo.";
+    if (status) status.remove();
+    assistantAppendMsg("assistant", (e && e.message) || "No se pudo publicar el aviso. Inténtalo de nuevo.");
   }
 }
 // Burbuja flotante del asistente (v42.18): el botón y el panel son
@@ -1865,6 +1909,46 @@ function bindAssistantBubble() {
   if (closeBtn && panel) closeBtn.addEventListener("click", () => { panel.classList.add("hidden"); if (fab) fab.setAttribute("aria-expanded", "false"); });
   if (btn) btn.addEventListener("click", askAssistant);
   if (input) input.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); askAssistant(); } });
+  // Dictado por voz (v42.19): Web Speech API en español (es-MX). Si el
+  // navegador no lo trae (Firefox, Safari), el botón se esconde solo y
+  // no se rompe nada. Lo dictado cae en el campo para revisarlo antes
+  // de enviar: nunca se pregunta solo. Un segundo toque para el
+  // reconocimiento en curso (assistantRec).
+  const mic = document.querySelector("#assistant-mic");
+  if (mic) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      mic.style.display = "none";
+    } else {
+      mic.addEventListener("click", () => {
+        if (assistantRec) { try { assistantRec.stop(); } catch (e) {} return; }
+        let rec;
+        try { rec = new SR(); } catch (e) { return; }
+        rec.lang = "es-MX";
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        mic.dataset.listening = "1";
+        mic.classList.add("listening");
+        mic.textContent = "⏺️";
+        mic.setAttribute("aria-label", "Escuchando… toca para parar");
+        const stopMic = () => {
+          assistantRec = null;
+          mic.dataset.listening = "";
+          mic.classList.remove("listening");
+          mic.textContent = "🎙️";
+          mic.setAttribute("aria-label", "Dictar por voz");
+        };
+        rec.onresult = (ev) => {
+          const t = ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript;
+          if (t && input) { input.value = String(t).trim().slice(0, 500); input.focus(); }
+        };
+        rec.onerror = () => { assistantAppendMsg("assistant", "No se pudo escuchar: revisa el permiso de micrófono."); };
+        rec.onend = stopMic;
+        assistantRec = rec;
+        try { rec.start(); } catch (e) { stopMic(); }
+      });
+    }
+  }
 }
 function setHomeCard(id, html) {
   const card = document.getElementById(id);
@@ -6714,7 +6798,7 @@ function questionItemHtml(q, answererNames) {
     : `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#dcebf7;color:#0b2a4a">Respondida</span>`;
   const answerer = (!pending && q.answeredBy) ? ((answererNames && answererNames[q.answeredBy]) || "Tu maestro/a") : "";
   return `<div class="docline" style="align-items:flex-start"><div style="flex:1"><strong>${esc(q.studentName || "Alumno/a")}</strong> · ${esc(courseName)} ${chip} <span class="muted">${fmtAvDate(q.createdAt)}</span><br>${esc(q.text || "")}${pending ? "" : `<br><strong>Respuesta${answerer ? " de " + esc(answerer) : ""}:</strong> ${esc(q.answer || "")}${q.answeredAt ? ` <span class="muted">${fmtAvDate(q.answeredAt)}</span>` : ""}`}</div></div>`
-    + (pending ? `<div class="row"><div><label>Tu respuesta</label><textarea id="q-ans-${q.id}" rows="2" placeholder="Escribe tu respuesta…"></textarea></div></div><div style="margin-top:8px"><button class="small gold" data-answer-q="${q.id}">Responder</button></div><div id="q-ans-err-${q.id}" class="err"></div>` : "");
+    + (pending ? `<div class="row"><div><label>Tu respuesta</label><textarea id="q-ans-${q.id}" rows="2" placeholder="Escribe tu respuesta…"></textarea></div></div><div style="margin-top:8px"><button class="small gold" data-answer-q="${q.id}">Responder</button> <button class="small" type="button" data-suggest-q="${q.id}">Sugerir respuesta</button></div><div id="q-ans-err-${q.id}" class="err"></div>` : "");
 }
 async function renderQuestionsBox() {
   const box = $("questions-box");
@@ -6754,6 +6838,28 @@ async function renderQuestionsBox() {
         await renderQuestionsBox();
       } catch (e) {
         if (errEl) showErr(errEl, "No se pudo enviar tu respuesta. Inténtalo de nuevo.");
+      } finally { b.disabled = false; }
+    }));
+    // Sugerir respuesta (v42.19): el asistente redacta un borrador y
+    // lo deja en el cuadro para que la maestra lo revise, lo edite y
+    // lo publique con Responder. El asistente NUNCA publica solo.
+    box.querySelectorAll("[data-suggest-q]").forEach(b => b.addEventListener("click", async () => {
+      const id = b.getAttribute("data-suggest-q");
+      const ta = $("q-ans-" + id);
+      const errEl = $("q-ans-err-" + id);
+      if (!ta) return;
+      if (errEl) showErr(errEl, "");
+      showErr($("q-teacher-err"), ""); showOk($("q-teacher-msg"), "");
+      b.disabled = true;
+      try {
+        const fn = firebase.functions().httpsCallable("suggestQuestionAnswer");
+        const res = await fn({ questionId: id });
+        const draft = (res && res.data && res.data.draft) || "";
+        if (!draft) { if (errEl) showErr(errEl, "No se pudo sugerir una respuesta. Inténtalo de nuevo."); return; }
+        ta.value = draft;
+        ta.focus();
+      } catch (e) {
+        if (errEl) showErr(errEl, (e && e.message) || "No se pudo sugerir una respuesta. Inténtalo de nuevo.");
       } finally { b.disabled = false; }
     }));
   } catch (e) {
