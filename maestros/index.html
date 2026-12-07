@@ -296,6 +296,14 @@ const CLASSROOM_SCOPES = [
   "https://www.googleapis.com/auth/classroom.coursework.me.readonly",
   "https://www.googleapis.com/auth/classroom.coursework.students.readonly",
   "https://www.googleapis.com/auth/classroom.rosters.readonly",
+  // Inscribir alumnos en Classroom al darlos de alta (v42.23): el
+  // alcance de escritura cubre al de solo lectura. Los tokens guardados
+  // ANTES de v42.23 NO lo tienen: cada maestra debe desconectar y volver
+  // a conectar Classroom UNA SOLA VEZ (igual que con drive.readonly en
+  // v42.15). Si el token no lo trae, el servidor devuelve el error
+  // pidiendo la reconexión y la ficha muestra el motivo con el botón
+  // "Agregar a Classroom" para reintentarlo.
+  "https://www.googleapis.com/auth/classroom.rosters",
   // Lectura extra: materiales publicados, temas y avisos del curso.
   "https://www.googleapis.com/auth/classroom.courseworkmaterials.readonly",
   "https://www.googleapis.com/auth/classroom.topics.readonly",
@@ -1334,7 +1342,8 @@ const PORTAL_NEWS = [
   { id: "vista-previa-sin-cookies", date: "2026-12-01", audience: "maestros", title: "La vista previa de entregas ya no pide cookies", text: "Al abrir Vista previa en una entrega, la foto o el PDF se ve directo dentro del portal, sin pedir cookies. Para que funcione hay que ampliar los permisos: desconecta y vuelve a conectar Classroom en Mis clases, una sola vez." },
   { id: "archivar-alumnos-maestras", date: "2026-12-02", audience: "maestros", title: "Las maestras ya pueden archivar a sus alumnos", text: "En la ficha del alumno, cada maestra puede archivar a sus propios alumnos cuando se dan de baja, y restaurarlos si regresan. La gestora también puede archivar alumnos de cualquier curso. Archivar no borra nada: la ficha, los pagos y los documentos se conservan." },
   { id: "asistente-flotante", date: "2026-12-03", audience: "ambos", title: "El asistente ahora es una burbuja en todas las pantallas", text: "El asistente del portal ya no vive solo en Inicio: ahora es una burbuja abajo a la derecha, en todas las pantallas. Tócala y pregunta cómo se hace algo, quiénes deben o cuánto debes; las maestras también pueden preparar avisos. Nada se publica sin que lo confirmes." },
-  { id: "asistente-mejoras", date: "2026-12-03", audience: "ambos", title: "El asistente ahora contesta con datos en vivo", text: "El asistente ya te dice qué tema toca esta semana, cuándo es tu próxima clase y quiénes van al corriente, con los datos reales del portal. Las maestras también pueden avisar a todo un curso y pedirle que sugiera respuestas a las preguntas de sus alumnos (siempre las revisan antes de enviarlas). Además recuerda lo que le preguntaste y puedes dictarle con el micrófono." }
+  { id: "asistente-mejoras", date: "2026-12-03", audience: "ambos", title: "El asistente ahora contesta con datos en vivo", text: "El asistente ya te dice qué tema toca esta semana, cuándo es tu próxima clase y quiénes van al corriente, con los datos reales del portal. Las maestras también pueden avisar a todo un curso y pedirle que sugiera respuestas a las preguntas de sus alumnos (siempre las revisan antes de enviarlas). Además recuerda lo que le preguntaste y puedes dictarle con el micrófono." },
+  { id: "alta-inscribe-en-classroom", date: "2026-12-06", audience: "maestros", title: "Al dar de alta, el alumno también queda en Classroom", text: "Cuando das de alta a un alumno, el portal también lo inscribe en el curso de Classroom de su maestra. Si algo falla, la ficha avisa el motivo y tiene el botón 'Agregar a Classroom' para reintentarlo. Además, en Classroom solo se ven los cursos activos, no los antiguos. Para inscribir alumnos hay que ampliar los permisos: desconecta y vuelve a conectar Classroom en Mis clases, una sola vez." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -1641,7 +1650,7 @@ async function countPendingGrading() {
   try {
     if (!classroomConnected) { await refreshClassroomToken(); }
     if (!classroomConnected) return null;
-    const data = await classroomFetch("/courses?teacherId=me&pageSize=50");
+    const data = await classroomFetch("/courses?teacherId=me&pageSize=50&courseStates=ACTIVE");
     const crs = (data.courses || []).slice(0, 10);
     const workLists = await Promise.allSettled(crs.map(c =>
       classroomFetch("/courses/" + encodeURIComponent(c.id) + "/courseWork?pageSize=50&courseWorkStates=PUBLISHED")));
@@ -3960,7 +3969,7 @@ async function renderClassroom() {
       <p class="hint">Conecta tu cuenta de Google para ver aquí mismo tus clases de Classroom, tus tareas y cuántos alumnos ya entregaron, sin salir del portal.</p>
       <p class="muted">Se lee tu información de Classroom (tus clases, tareas, avisos y materiales) y, con tu permiso, también se puede calificar y crear tareas desde el portal. Tu conexión queda guardada de forma protegida en el servidor para que no tengas que conectar de nuevo al recargar, y puedes desconectar cuando quieras.</p>
       <button class="gold" id="btn-cr-connect">Conectar con Google Classroom</button>
-      <p class="muted">Al conectar se pedirán los permisos nuevos (ver avisos y materiales, calificar y crear tareas).</p>
+      <p class="muted">Al conectar se pedirán los permisos nuevos (ver avisos y materiales, calificar y crear tareas, e inscribir alumnos en Classroom).</p>
       <div id="cr-err" class="err"></div>
     </div>`;
     $("btn-cr-connect").addEventListener("click", connectClassroom);
@@ -3969,7 +3978,7 @@ async function renderClassroom() {
   if (!classroomCourses.length) {
     s.innerHTML = `<div class="card"><h2>Classroom</h2><p class="muted">Cargando tus clases…</p></div>`;
     try {
-      const data = await classroomFetch("/courses?teacherId=me&pageSize=50");
+      const data = await classroomFetch("/courses?teacherId=me&pageSize=50&courseStates=ACTIVE");
       classroomCourses = data.courses || [];
     } catch (e) {
       s.innerHTML = `<div class="card"><h2>Classroom</h2><p class="err">${esc(e.message || "No se pudieron cargar tus clases.")}</p>
@@ -3983,6 +3992,7 @@ async function renderClassroom() {
   <div class="card"><h2>Classroom</h2>
     <p class="hint">Tus clases de Google Classroom. Toca "Ver tareas" para ver el trabajo de cada clase, las calificaciones, los avisos y quiénes entregaron.</p>
     ${classroomEmail ? `<p>Conectado como <b>${esc(classroomEmail)}</b></p>` : ""}
+    <p class="muted">Para que al dar de alta a un alumno también quede inscrito en Classroom, tu conexión debe tener el permiso nuevo: si el portal te dice que falta el permiso, desconecta y vuelve a conectar Classroom una sola vez.</p>
     <div style="margin-bottom:10px"><button class="ghost small" id="btn-cr-disconnect">Desconectar</button></div>
     ${classroomCourses.length ? classroomCourses.map(c => `
       <div class="card" style="margin:10px 0">
@@ -4555,10 +4565,43 @@ function progressCourseHtml(calendar, weekIdx) {
   <p><strong>En curso:</strong> ${esc(weekFullLabel(p.current, p.total))}</p>
   <p><strong>Faltan por dar:</strong> ${a} semana${a === 1 ? "" : "s"}${a ? ` <details><summary>Ver las que faltan</summary>${p.after.map(w => esc(weekFullLabel(w, p.total))).join("<br>")}</details>` : " — temario completo."}</p>`;
 }
-function studentProgressCell(st, calendar) {
-  const cur = storedToWeekIdx(calendar, st.currentClass);
+// BEGIN-V42-23-AVANCE-AUTO-HELPERS
+// Avance automático (v42.23): la ficha sigue SOLA a la semana del curso.
+// El desplegable Avance solo marca ATRASO con el campo behindWeek
+// (índice 0-based de semana; ausente = sin marca, sigue al curso).
+// currentClass ya NO decide lo que muestra la ficha: queda como registro
+// de la semana de entrada (lo escribe el alta) y el filtro de material
+// no lo usa (deriva la entrada de startDate con entryWeek1Based).
+// Semana que muestra la ficha: la marca si es anterior a la del curso;
+// si no hay marca, o la marca ya la alcanzó el curso, la del curso.
+function studentDisplayWeekIdx(behindWeek, courseWeekIdx, totalWeeks) {
+  if (typeof courseWeekIdx !== "number" || isNaN(courseWeekIdx)) return null;
+  if (typeof behindWeek === "number" && !isNaN(behindWeek)) {
+    const b = Math.max(0, Math.min(Math.max(1, totalWeeks || 1) - 1, Math.floor(behindWeek)));
+    if (b < courseWeekIdx) return b;
+  }
+  return courseWeekIdx;
+}
+// ¿Qué escribe el desplegable Avance? "" (Sin asignar) o la semana del
+// curso (o una posterior) -> borrar la marca (vuelve a seguir sola);
+// una semana anterior -> marca de atraso.
+function behindWeekUpdateForSelection(value, courseWeekIdx) {
+  if (value === "" || value == null) return { op: "clear" };
+  const idx = parseInt(value, 10);
+  if (isNaN(idx)) return { op: "clear" };
+  if (typeof courseWeekIdx === "number" && !isNaN(courseWeekIdx) && idx >= courseWeekIdx) return { op: "clear" };
+  return { op: "set", week: idx };
+}
+// END-V42-23-AVANCE-AUTO-HELPERS
+function studentProgressCell(st, calendar, courseWeekIdx) {
+  // Avance automático (v42.23): la ficha sigue SOLA a la semana del
+  // curso salvo marca de atraso (behindWeek). El desplegable muestra la
+  // semana que va el alumno (la marca o la del curso).
+  const cur = studentDisplayWeekIdx(st.behindWeek, courseWeekIdx, calendar.length);
+  const behind = cur != null && courseWeekIdx != null && typeof st.behindWeek === "number" && cur !== courseWeekIdx;
   return `<select data-prog-student="${st.id}" style="max-width:220px"><option value="">Sin asignar</option>${weekOptionsHtml(calendar, cur)}</select>` +
-    `<div id="prog-text-${st.id}" style="margin-top:6px">${progressStudentHtml(calendar, cur)}</div>`;
+    `<div id="prog-text-${st.id}" style="margin-top:6px">${progressStudentHtml(calendar, cur)}${behind ? `<br><span class="muted">Marcado como atrasado: el curso va en la semana ${courseWeekIdx + 1}.</span>` : ""}</div>` +
+    `<p class="muted" style="margin-top:6px">Si el alumno va atrasado, elige aquí su semana; si no, déjalo en la semana del curso y el avance sigue solo.</p>`;
 }
 // ---------- Calendario de la escuela ----------
 // Vista semanal con todas las clases: curso, maestro, horario y enlace
@@ -5773,6 +5816,28 @@ async function createStudentOnServer(fields) {
     return { docId: d.docId || "", studentId: d.studentId, requested: d.requested || "", skipped: !!d.skipped };
   } catch (e) { return null; }
 }
+// BEGIN-V42-23-ADD-STUDENT-TO-CLASSROOM-CLIENT
+// Inscripción en Classroom al dar de alta (v42.23, mejor esfuerzo): la
+// callable addStudentToClassroom inscribe al alumno en el curso de
+// Classroom de su maestra con el correo de la ficha. Devuelve
+// { ok: true, alreadyEnrolled } o { ok: false, message }. NUNCA lanza:
+// un fallo aquí no debe impedir el alta (la ficha ya quedó creada; el
+// motivo queda guardado en la ficha y el botón "Agregar a Classroom"
+// reintenta). Se prueba en Node en
+// test-v42-23-classroom-autoenroll.js extrayendo este bloque tal cual.
+async function addStudentToClassroomOnServer(docId) {
+  try {
+    await loadFunctionsScript();
+    const fn = firebase.functions().httpsCallable("addStudentToClassroom");
+    const res = await fn({ studentId: docId });
+    const d = res && res.data ? res.data : null;
+    if (!d || d.ok !== true) return { ok: false, message: "El servidor no respondió." };
+    return { ok: true, alreadyEnrolled: !!d.alreadyEnrolled, email: d.email || "" };
+  } catch (e) {
+    return { ok: false, message: (e && e.message) || String(e) };
+  }
+}
+// END-V42-23-ADD-STUDENT-TO-CLASSROOM-CLIENT
 // Carga masiva (mejora 7): UNA llamada con todas las filas leídas del
 // .xlsx. Devuelve { ok: true, data } o { ok: false, code, message,
 // details }: el código "functions/already-exists" es la re-subida
@@ -7285,6 +7350,10 @@ async function renderStudents() {
   // el siguiente disponible para asignárselo. Al editar uno con ID: su ID.
   const formStudentId = editingSt ? (editingSt.studentId || suggestedStudentId) : suggestedStudentId;
   const calendar = buildWeekCalendar(selCourse, courseConfig(selCourse).syllabus || []);
+  // Semana del curso para el Avance automático (v42.23): en la zona
+  // horaria de la clase por defecto del curso, igual que el resto del
+  // portal (courseWeekTodayYMD). null si no se puede calcular.
+  const courseWeekForAvance = () => calendar.length ? courseEffectiveWeekIdx(course, courseConfig(selCourse), calendar, courseWeekTodayYMD(selCourse, myClasses)) : null;
   const courseClasses = classesOfCourse(myClasses, selCourse);
   const defClass = defaultClassFor(myClasses, selCourse);
   const classTeacher = seeAll() ? teacherObj : me;
@@ -7347,7 +7416,7 @@ async function renderStudents() {
       <div class="st-account">${st.authUid ? `<span class="badge teacher">Con cuenta${st.accountEmail ? " · " + esc(st.accountEmail) : ""}</span> <button class="small ghost" data-unlink="${st.id}">Quitar acceso</button>` : `<button class="small" data-account="${st.id}">Crear cuenta</button>`}</div>
       <div class="st-actions"><button class="small" data-edit="${st.id}">Editar</button>${isAdmin && st.authUid ? ` <button class="small ghost" data-reset-student-pass="${st.id}">Restablecer</button>` : ""} <button class="small ghost" data-ficha="${st.id}">Ver ficha</button></div>
       <div id="ficha-${st.id}" class="st-ficha hidden">
-        ${calendar.length ? `<div class="st-ficha-sec"><h4>Avance</h4>${studentProgressCell(st, calendar)}</div>` : ""}
+        ${calendar.length ? `<div class="st-ficha-sec"><h4>Avance</h4>${studentProgressCell(st, calendar, courseWeekForAvance())}</div>` : ""}
         <div class="st-ficha-sec"><h4>Documentos</h4>
           ${(isAdmin || st.teacherId === me.uid) ? `<button class="small ghost" data-docs="${st.id}">Ver / subir</button>` : `<span class="muted">—</span>`}
           <div id="docs-row-${st.id}" class="hidden"><div id="docs-box-${st.id}"></div></div>
@@ -7361,6 +7430,13 @@ async function renderStudents() {
           <div id="acct-row-${st.id}" class="${st.authUid ? "hidden" : ""}"><div class="row"><div><label>Correo para la cuenta del alumno</label><input id="acct-email-${st.id}" type="email" placeholder="correo@ejemplo.com"></div><div><label>Contraseña inicial</label><input id="acct-pass-${st.id}" type="text" placeholder="Mínimo 6 caracteres"></div></div><div style="margin-top:10px"><button class="small gold" data-create-account="${st.id}">Crear cuenta de acceso</button></div><div id="acct-msg-${st.id}" class="okmsg"></div><div id="acct-err-${st.id}" class="err"></div><p class="muted">El alumno entrará al Portal Alumnos con este correo y contraseña. Si le quitas el acceso, su cuenta queda sin vincular (la cuenta de acceso no se borra desde aquí).</p><hr><p><strong>O vincular una cuenta que ya existe</strong></p><div class="row"><div><label>Correo de la cuenta que ya existe</label><input id="link-email-${st.id}" type="email" placeholder="correo@ejemplo.com"></div></div><div style="margin-top:10px"><button class="small gold" data-link-account="${st.id}">Vincular cuenta</button></div><div id="link-msg-${st.id}" class="okmsg"></div><div id="link-err-${st.id}" class="err"></div><p class="muted">Úsalo cuando el alumno ya tiene cuenta en el portal (por ejemplo, una maestra que también es alumna): se vincula su cuenta actual a esta ficha, sin crear otra cuenta ni cambiar su contraseña.</p></div>
           <div id="unlink-row-${st.id}" class="${st.authUid ? "" : "hidden"}"><p>Cuenta vinculada: <strong>${st.accountEmail ? esc(st.accountEmail) : "sin correo guardado"}</strong></p><div style="margin-top:10px"><button class="small ghost" data-unlink-account="${st.id}" style="color:var(--err)">Desvincular cuenta</button></div><div id="unlink-msg-${st.id}" class="okmsg"></div><div id="unlink-err-${st.id}" class="err"></div><p class="muted">Al desvincular, el alumno dejará de ver este curso en su portal. Su cuenta seguirá existiendo y seguirá vinculada a sus otros cursos si los tiene.</p></div>
         </div>
+        ${(isAdmin || isManager || st.teacherId === me.uid) ? `<div class="st-ficha-sec"><h4>Classroom</h4>
+          ${st.classroomEnrolled ? `<p>✓ Inscrito en Classroom${st.classroomEnrolledEmail ? " con " + esc(st.classroomEnrolledEmail) : ""}.</p>` : `<p class="muted">Aún no está inscrito en el curso de Classroom de su maestra.</p>`}
+          ${st.classroomEnrollError ? `<p class="err">No quedó inscrito en Classroom: ${esc(st.classroomEnrollError)}</p>` : ""}
+          ${st.classroomEnrolled ? "" : `<div style="margin-top:10px"><button class="small gold" data-add-classroom="${st.id}">Agregar a Classroom</button></div>`}
+          <div id="cr-msg-${st.id}" class="okmsg"></div><div id="cr-err-${st.id}" class="err"></div>
+          <p class="muted">Al dar de alta a un alumno, el portal también lo inscribe en el curso de Classroom de su maestra. Si algo falla, aquí sale el motivo.</p>
+        </div>` : ""}
         ${(isAdmin || isManager || st.teacherId === me.uid) ? `<div class="st-ficha-sec"><h4>${st.archived === true ? "Archivado" : "Archivar"}</h4>
           ${st.archived === true ? `<p class="muted">Este alumno está archivado: no aparece en la lista y no puede entrar a su portal. Su ficha, pagos y documentos se conservan.</p><div style="margin-top:10px"><button class="small gold" data-restore="${st.id}">Restaurar alumno</button></div><div id="archive-msg-${st.id}" class="okmsg"></div><div id="archive-err-${st.id}" class="err"></div>` : `<p class="muted">Al archivar, el alumno deja de verse en la lista y no puede entrar a su portal, pero su ficha, pagos y documentos quedan guardados. Se puede restaurar después.</p><div id="archive-step1-${st.id}"><button class="small ghost" data-archive="${st.id}" style="color:var(--err)">Archivar alumno</button></div><div id="archive-step2-${st.id}" class="hidden"><p><strong>¿Seguro?</strong> El alumno dejará de verse en la lista y no podrá entrar a su portal, pero su ficha, pagos y documentos quedan guardados.</p><div style="margin-top:10px"><button class="small gold" data-archive-confirm="${st.id}">Sí, archivar</button> <button class="small ghost" data-archive-cancel="${st.id}">Cancelar</button></div></div><div id="archive-msg-${st.id}" class="okmsg"></div><div id="archive-err-${st.id}" class="err"></div>`}
         </div>` : ""}
@@ -7462,7 +7538,7 @@ async function renderStudents() {
     </div>
     <p class="hint">ID único del alumno (ej. GEC-0001): es la llave para jalar sus datos al generar una constancia u otro documento. No es la matrícula.</p>
     <div class="row"><div><label>Clase</label><select id="st-clase">${courseClasses.length ? courseClasses.map(c => { const wk = classEffectiveWeekIdx(c, myClasses, course); return `<option value="${c.id}" data-week="${wk === null ? "" : wk}"${c.id === formClassId ? " selected" : ""}>${esc(classScheduleText(c.days, c.startTime, c.endTime))}</option>`; }).join("") : `<option value="">Primero registra una clase para este curso</option>`}</select></div></div>
-    ${calendar.length ? `<div class="row"><div><label>Semana actual</label><select id="st-class"><option value="">Sin asignar</option>${weekOptionsHtml(calendar, formWeekIdx)}</select></div></div>` : ""}
+    ${calendar.length ? `<div class="row"><div><label>Semana de entrada</label><select id="st-class"><option value="">Sin asignar</option>${weekOptionsHtml(calendar, formWeekIdx)}</select></div></div>` : ""}
     <div style="margin-top:12px"><h3>Diplomados</h3>
     ${diplomasCatalog.length ? diplomasCatalog.map(dp => {
       const cur = (editingSt && editingSt.diplomas && editingSt.diplomas[dp.id]) || "pendiente";
@@ -7781,7 +7857,11 @@ async function renderStudents() {
         teacherNote = " (No se pudo guardar el maestro en su ficha, pero la cuenta sí quedó creada.)";
       }
       await db.collection("students").doc(id).update(update);
-      showOk($("acct-msg-" + id), "Cuenta de acceso creada para " + email + "." + teacherNote);
+      // Alta en Classroom (v42.23, mejor esfuerzo): con la cuenta ya
+      // creada, el correo de la ficha puede inscribirlo aunque al darlo
+      // de alta no tuviera correo.
+      const crAcct = await addStudentToClassroomOnServer(id);
+      showOk($("acct-msg-" + id), "Cuenta de acceso creada para " + email + "." + teacherNote + (crAcct && crAcct.ok ? (crAcct.alreadyEnrolled ? " Ya estaba inscrito en Classroom." : " También quedó inscrito en Classroom.") : (crAcct ? " No quedó inscrito en Classroom: " + crAcct.message : "")));
       renderStudents();
     } catch (e) {
       showErr($("acct-err-" + id), "No se pudo crear: " + (e.code === "auth/email-already-in-use" ? "ese correo ya tiene cuenta." : (e.message || e.code)));
@@ -7810,12 +7890,40 @@ async function renderStudents() {
       const d = r.data || {};
       let msg = "Cuenta vinculada: " + (d.email || email) + ".";
       if (d.isTeacher) msg += " Esta cuenta también es de maestra; podrá entrar a los dos portales con la misma contraseña.";
+      // Alta en Classroom (v42.23, mejor esfuerzo): igual que al crear
+      // la cuenta, por si al darlo de alta no quedó inscrito.
+      const crLink = await addStudentToClassroomOnServer(id);
+      if (crLink && crLink.ok) msg += crLink.alreadyEnrolled ? " Ya estaba inscrito en Classroom." : " También quedó inscrito en Classroom.";
+      else if (crLink) msg += " No quedó inscrito en Classroom: " + crLink.message;
       showOk($("link-msg-" + id), msg);
       // La tabla se vuelve a cargar con un poco de retraso para que el
       // mensaje de éxito se alcance a leer (el recargado borra la fila).
       setTimeout(renderStudents, 2500);
     } catch (e) {
       showErr($("link-err-" + id), "No se pudo vincular: " + (e.message || e.code || e));
+    } finally { b.disabled = false; }
+  }));
+  // Agregar a Classroom desde la ficha del alumno (v42.23): reintenta
+  // la inscripción en el curso de Classroom de su maestra (para alumnos
+  // dados de alta antes de v42.23, como Marlen, o cuando el alta
+  // automática falló). La callable devuelve el motivo en español cuando
+  // no se puede inscribir; si ya estaba inscrito, cuenta como éxito.
+  s.querySelectorAll("[data-add-classroom]").forEach(b => b.addEventListener("click", async () => {
+    const id = b.getAttribute("data-add-classroom");
+    showErr($("cr-err-" + id), ""); showOk($("cr-msg-" + id), "");
+    b.disabled = true;
+    try {
+      const r = await addStudentToClassroomOnServer(id);
+      if (r && r.ok) {
+        showOk($("cr-msg-" + id), r.alreadyEnrolled ? "Ya estaba inscrito en Classroom." : "Inscrito en Classroom.");
+        // La ficha se vuelve a cargar con un poco de retraso para que el
+        // mensaje se alcance a leer (el recargado borra la fila).
+        setTimeout(renderStudents, 1500);
+      } else {
+        showErr($("cr-err-" + id), (r && r.message) ? r.message : "No se pudo agregar a Classroom.");
+      }
+    } catch (e) {
+      showErr($("cr-err-" + id), "No se pudo agregar a Classroom: " + (e.message || e));
     } finally { b.disabled = false; }
   }));
   // Desvincular la cuenta de acceso desde la ficha del alumno (sección
@@ -7882,15 +7990,24 @@ async function renderStudents() {
     const id = sel.getAttribute("data-prog-student");
     const v = sel.value;
     const textEl = $("prog-text-" + id);
+    // Avance automático (v42.23): el desplegable solo marca atraso.
+    // "Sin asignar" o la semana del curso -> se borra la marca
+    // (behindWeek) y la ficha vuelve a seguir sola; otra semana -> marca
+    // de atraso. currentClass ya NO se toca aquí: queda como registro de
+    // la semana de entrada y el filtro de material no lo usa.
+    const cw = courseWeekForAvance();
+    const upd = behindWeekUpdateForSelection(v, cw);
     try {
-      if (v === "") {
-        await db.collection("students").doc(id).update({ currentClass: firebase.firestore.FieldValue.delete() });
-        if (textEl) textEl.innerHTML = progressStudentHtml(calendar, null);
+      if (upd.op === "clear") {
+        await db.collection("students").doc(id).update({ behindWeek: firebase.firestore.FieldValue.delete() });
       } else {
-        const idx = parseInt(v, 10);
-        await db.collection("students").doc(id).update({ currentClass: { week: idx } });
-        if (textEl) textEl.innerHTML = progressStudentHtml(calendar, idx);
+        await db.collection("students").doc(id).update({ behindWeek: upd.week });
       }
+      const disp = studentDisplayWeekIdx(upd.op === "set" ? upd.week : null, cw, calendar.length);
+      if (textEl) textEl.innerHTML = progressStudentHtml(calendar, disp) + (upd.op === "set" && cw != null ? `<br><span class="muted">Marcado como atrasado: el curso va en la semana ${cw + 1}.</span>` : "");
+      // El desplegable muestra la semana que va el alumno (la marca o la
+      // del curso), no "Sin asignar" cuando sigue al curso.
+      if (disp != null) sel.value = String(disp);
     } catch (e) { showErr($("exp-err"), "No se pudo guardar la semana actual: " + (e.message || e)); }
   }));
   const cancel = $("btn-cancel-edit");
@@ -7953,9 +8070,22 @@ async function renderStudents() {
       if (!editingStudentId) {
         const created = await createStudentOnServer({ desiredStudentId: studentId, name, curp, phone, email, startDate, generation, courseId: selCourse, teacherId: selTeacher, classId: classDoc.id, currentWeek: (classVal !== null && classVal !== "") ? parseInt(classVal, 10) : null, diplomas: diplomasMap });
         if (!created) { showErr($("st-err"), "No se pudo dar de alta: el servidor no respondió. Revisa tu conexión e inténtalo de nuevo."); return; }
-        showOk($("st-msg"), created.skipped ? studentIdSkippedNotice(created.requested || studentId, created.studentId) : "Alumno dado de alta.");
+        // Alta en Classroom (v42.23, mejor esfuerzo): la ficha YA quedó
+        // creada; si esto falla, el motivo queda guardado en la ficha y
+        // su sección Classroom muestra el botón para reintentarlo. El
+        // aviso visible vive en la ficha, que se abre sola abajo.
+        const cr = await addStudentToClassroomOnServer(created.docId);
+        showOk($("st-msg"), (created.skipped ? studentIdSkippedNotice(created.requested || studentId, created.studentId) : "Alumno dado de alta.") + (cr && cr.ok ? (cr.alreadyEnrolled ? " También quedó inscrito en Classroom (ya estaba inscrito)." : " También quedó inscrito en Classroom.") : (cr ? " No quedó inscrito en Classroom: " + cr.message : "")));
         editingStudentId = null;
-        renderStudents();
+        await renderStudents();
+        // Abrir la ficha del alumno nuevo para que el aviso de Classroom
+        // se vea sin tener que pulsar "Ver ficha".
+        const newCard = $("student-card-" + created.docId);
+        if (newCard) {
+          const newFicha = $("ficha-" + created.docId);
+          if (newFicha) newFicha.classList.remove("hidden");
+          newCard.scrollIntoView({ behavior: "auto", block: "start" });
+        }
         return;
       }
       // EDICIÓN: el ID es único en todo el portal. El servidor lo
