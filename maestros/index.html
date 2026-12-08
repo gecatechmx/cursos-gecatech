@@ -312,8 +312,13 @@ const CLASSROOM_SCOPES = [
   // pidiendo la reconexión y la tarjeta de la clase muestra el motivo
   // con el botón "Crear aula en Classroom" para reintentarlo.
   "https://www.googleapis.com/auth/classroom.courses",
-  "https://www.googleapis.com/auth/classroom.coursework.me.readonly",
-  "https://www.googleapis.com/auth/classroom.coursework.students.readonly",
+  // Lectura de entregas (v42.32): Google normaliza estos dos alcances en
+  // la pantalla de consentimiento a student-submissions.*.readonly (son
+  // los nombres reales para leer entregas); el alcance de escritura
+  // classroom.coursework.students de abajo sigue cubriendo la lectura
+  // de las tareas en sí. Se piden con el nombre que Google verifica.
+  "https://www.googleapis.com/auth/classroom.student-submissions.me.readonly",
+  "https://www.googleapis.com/auth/classroom.student-submissions.students.readonly",
   "https://www.googleapis.com/auth/classroom.rosters.readonly",
   // Inscribir alumnos en Classroom al darlos de alta (v42.23): el
   // alcance de escritura cubre al de solo lectura. Los tokens guardados
