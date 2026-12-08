@@ -293,6 +293,14 @@ const ADMIN_EMAIL = "anghelo.carrillo@gecatechmx.com";
 const CLASSROOM_CLIENT_ID = "874181432740-9qfurb924gtatf45oqig527iffht5277.apps.googleusercontent.com";
 const CLASSROOM_SCOPES = [
   "https://www.googleapis.com/auth/classroom.courses.readonly",
+  // Crear el aula en Classroom al registrar la clase (v42.26): el
+  // alcance de escritura cubre al de solo lectura. Los tokens guardados
+  // ANTES de v42.26 NO lo tienen: cada maestra debe desconectar y volver
+  // a conectar Classroom UNA SOLA VEZ (igual que con classroom.rosters
+  // en v42.23). Si el token no lo trae, el servidor devuelve el error
+  // pidiendo la reconexión y la tarjeta de la clase muestra el motivo
+  // con el botón "Crear aula en Classroom" para reintentarlo.
+  "https://www.googleapis.com/auth/classroom.courses",
   "https://www.googleapis.com/auth/classroom.coursework.me.readonly",
   "https://www.googleapis.com/auth/classroom.coursework.students.readonly",
   "https://www.googleapis.com/auth/classroom.rosters.readonly",
@@ -5838,6 +5846,29 @@ async function addStudentToClassroomOnServer(docId) {
   }
 }
 // END-V42-23-ADD-STUDENT-TO-CLASSROOM-CLIENT
+// BEGIN-V42-26-CREATE-CLASSROOM-COURSE-CLIENT
+// Crear el aula en Classroom al registrar la clase (v42.26, mejor
+// esfuerzo): la callable createClassroomCourse crea el aula con el
+// token de Classroom de la maestra (o adopta el enlace manual que ya
+// tenga la clase). Devuelve { ok: true, already|adopted } o
+// { ok: false, message }. NUNCA lanza: un fallo aquí no debe impedir
+// el registro de la clase (la clase ya quedó creada; el motivo queda
+// guardado en la clase y el botón "Crear aula en Classroom" reintenta).
+// Se prueba en Node en test-v42-26-classroom-create-course.js
+// extrayendo este bloque tal cual.
+async function createClassroomCourseOnServer(classId) {
+  try {
+    await loadFunctionsScript();
+    const fn = firebase.functions().httpsCallable("createClassroomCourse");
+    const res = await fn({ classId });
+    const d = res && res.data ? res.data : null;
+    if (!d || d.ok !== true) return { ok: false, message: "El servidor no respondió." };
+    return { ok: true, already: !!d.already, adopted: !!d.adopted, courseId: d.courseId || "", alternateLink: d.alternateLink || "", name: d.name || "" };
+  } catch (e) {
+    return { ok: false, message: (e && e.message) || String(e) };
+  }
+}
+// END-V42-26-CREATE-CLASSROOM-COURSE-CLIENT
 // Carga masiva (mejora 7): UNA llamada con todas las filas leídas del
 // .xlsx. Devuelve { ok: true, data } o { ok: false, code, message,
 // details }: el código "functions/already-exists" es la re-subida
@@ -6465,9 +6496,17 @@ function classManagerHtml(teacher, list, ctx) {
     const meetHtml = meet
       ? `<div style="margin-top:6px"><span class="muted">Meet:</span> <a class="btn gold small" href="${esc(meet)}" target="_blank" rel="noopener">Entrar a la clase</a> <button class="small ghost" data-meet-copy="${esc(meet)}">Copiar enlace</button> <button class="small ghost" data-meet-regen="${c.id}">Generar uno nuevo</button> <button class="small ghost" data-meet-delete="${c.id}" style="color:var(--err)">Eliminar evento de Meet</button></div>`
       : `<div style="margin-top:6px"><label style="font-weight:normal">Enlace de Meet</label><div class="row"><input type="url" data-meet-input="${c.id}" placeholder="Pega el enlace de Meet de esta clase…" style="flex:1"><button class="small" data-meet-save="${c.id}">Guardar enlace</button><button class="small gold" data-meet-generate="${c.id}">Generar enlace fijo</button></div><span class="muted">O genera el enlace fijo en tu calendario de Google (conéctalo en Mi cuenta).</span></div>`;
+    // Aula de Classroom de la clase (v42.26): se crea sola al registrar
+    // la clase; si falló, la tarjeta muestra el motivo y el botón para
+    // reintentarla. Las clases viejas sin aula también pueden crearla.
+    const crLink = (c.classroomLink || "").trim();
+    const crErr = (c.classroomCreateError || "").trim();
+    const classroomHtml = crLink
+      ? `<div style="margin-top:6px"><span class="muted">Classroom:</span> <a class="btn gold small" href="${esc(crLink)}" target="_blank" rel="noopener">Abrir aula</a></div>`
+      : `<div style="margin-top:6px">${crErr ? `<p class="err">No se creó el aula en Classroom: ${esc(crErr)}</p>` : `<p class="muted">Esta clase aún no tiene aula en Classroom.</p>`}<button class="small gold" type="button" data-create-classroom="${c.id}">Crear aula en Classroom</button></div>`;
     // Material por semana de la clase: lo mismo que ven los alumnos.
     const matHtml = `<div style="margin-top:6px"><button class="small gold" type="button" data-class-material="${c.id}" data-course-id="${esc(c.courseId || "")}" data-teacher-id="${esc(c.teacherId || teacher.uid || "")}">Ver material</button><div id="mat-box-${c.id}" style="margin-top:8px"></div></div>`;
-    return `<div class="docline" style="align-items:flex-start"><div style="flex:1"><strong>${esc(c.label || classFullLabel(c.courseId, c.days, c.startTime, c.endTime))}</strong>${count !== null ? ` <span class="muted">· ${count} alumno${count === 1 ? "" : "s"}</span>` : ""}<br><span class="muted">Zona horaria: ${esc(classTimezoneOf(c))}</span><br><span class="muted">${effWk !== null && calendar.length ? esc("Va en: Semana " + (effWk + 1) + " de " + calendar.length) : "Semana actual sin definir"}</span>${weekSel}${moduleSel}${meetHtml}${matHtml}</div><div><button class="small ghost" data-edit-class="${c.id}">Editar</button> <button class="small ghost" data-del-class="${c.id}" style="color:var(--err)">Eliminar</button></div></div>`;
+    return `<div class="docline" style="align-items:flex-start"><div style="flex:1"><strong>${esc(c.label || classFullLabel(c.courseId, c.days, c.startTime, c.endTime))}</strong>${count !== null ? ` <span class="muted">· ${count} alumno${count === 1 ? "" : "s"}</span>` : ""}<br><span class="muted">Zona horaria: ${esc(classTimezoneOf(c))}</span><br><span class="muted">${effWk !== null && calendar.length ? esc("Va en: Semana " + (effWk + 1) + " de " + calendar.length) : "Semana actual sin definir"}</span>${weekSel}${moduleSel}${meetHtml}${classroomHtml}${matHtml}</div><div><button class="small ghost" data-edit-class="${c.id}">Editar</button> <button class="small ghost" data-del-class="${c.id}" style="color:var(--err)">Eliminar</button></div></div>`;
   }).join("");
   const dayChecks = [1, 2, 3, 4, 5, 6, 0].map(d => `<label style="display:inline-block;margin:4px 10px 4px 0;font-weight:400;color:var(--text)"><input type="checkbox" class="cls-day" value="${d}" style="width:auto"> ${DAYS_ES[d]}</label>`).join("");
   return `
@@ -6638,6 +6677,22 @@ function bindClassManager(box, teacher, list, ctx) {
     } catch (e) { showErr(box.querySelector("#cls-err"), "No se pudo eliminar el evento de Meet: " + (e.message || e)); }
     finally { b.disabled = false; }
   }));
+  // Crear el aula en Classroom desde la tarjeta de la clase (v42.26):
+  // reintenta la creación cuando al registrar falló o la clase es vieja
+  // (sin aula). Espejo del botón "Agregar a Classroom" de la ficha.
+  box.querySelectorAll("[data-create-classroom]").forEach(b => b.addEventListener("click", async () => {
+    const id = b.getAttribute("data-create-classroom");
+    showErr(box.querySelector("#cls-err"), ""); showOk(box.querySelector("#cls-msg"), "");
+    b.disabled = true;
+    try {
+      const r = await createClassroomCourseOnServer(id);
+      await ctx.onChanged();
+      const m = document.querySelector("#cls-msg");
+      if (r.ok) { if (m) showOk(m, r.adopted ? "Aula de Classroom enlazada." : (r.already ? "Esta clase ya tenía su aula en Classroom." : "Aula de Classroom creada.")); }
+      else showErr(box.querySelector("#cls-err"), "No se pudo crear el aula en Classroom: " + (r.message || ""));
+    } catch (e) { showErr(box.querySelector("#cls-err"), "No se pudo crear el aula en Classroom: " + (e.message || e)); }
+    finally { b.disabled = false; }
+  }));
   // Material por semana de la clase: lo mismo que ven los alumnos,
   // agrupado por tema. Se pide con la ficha de un alumno del curso
   // (el material es del curso, no del alumno).
@@ -6733,7 +6788,7 @@ function bindClassManager(box, teacher, list, ctx) {
         await ctx.onChanged();
         const m = document.querySelector("#cls-msg"); if (m) showOk(m, "Clase actualizada.");
       } else {
-        await db.collection("classes").add({ teacherId: teacher.uid, courseId, days, startTime, endTime, label, timezone, active: true, createdAt: Date.now() });
+        const newClassRef = await db.collection("classes").add({ teacherId: teacher.uid, courseId, days, startTime, endTime, label, timezone, active: true, createdAt: Date.now() });
         // Si el curso es nuevo para el maestro, se añade a su lista de cursos.
         if (!(teacher.courses || []).includes(courseId)) {
           const newCourses = [...(teacher.courses || []), courseId];
@@ -6741,10 +6796,18 @@ function bindClassManager(box, teacher, list, ctx) {
           teacher.courses = newCourses;
           if (teacher.uid === me.uid) me.courses = newCourses;
         }
+        // Crear el aula en Classroom al registrar la clase (v42.26,
+        // mejor esfuerzo): si falla, la clase ya quedó creada y la
+        // tarjeta muestra el motivo con el botón "Crear aula en
+        // Classroom" para reintentarlo.
+        let classroomMsg = "";
+        const cr = await createClassroomCourseOnServer(newClassRef.id);
+        if (cr.ok) classroomMsg = cr.adopted ? " Aula de Classroom enlazada." : (cr.already ? " Esta clase ya tenía su aula en Classroom." : " Aula de Classroom creada.");
+        else classroomMsg = " No se pudo crear el aula en Classroom: " + (cr.message || "") + " Puedes reintentarlo con el botón en la tarjeta de la clase.";
         // Si la clase es de otro curso, cambiar el selector a ese curso.
         if (ctx.scope === "alumnos" && courseId !== selCourse) { selCourse = courseId; selClass = ""; studentSearch = ""; }
         await ctx.onChanged();
-        const m = document.querySelector("#cls-msg"); if (m) showOk(m, "Clase registrada: " + label + ".");
+        const m = document.querySelector("#cls-msg"); if (m) showOk(m, "Clase registrada: " + label + "." + classroomMsg);
       }
     } catch (e) { showErr(box.querySelector("#cls-err"), "No se pudo guardar la clase: " + (e.message || e)); }
     finally { saveBtn.disabled = false; }
