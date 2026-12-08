@@ -159,13 +159,24 @@
     .side-nav button .side-tag { display:inline-block; }
     body { padding-bottom:0; }
     .home-next { grid-column:span 1; }
+    /* Tablas anchas en pantallas angostas: letra y celdas más compactas
+       para que quepan sin deslizar de lado; los inputs de Classroom ya
+       son angostos y los botones de Maestros van en columna vertical. */
+    table { font-size:13px; }
+    th, td { padding:6px 4px; }
   }
   table { width:100%; border-collapse:collapse; font-size:14px; margin-top:10px; }
   .table-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; }
-  /* Maestros: las acciones (6-7 botones) se acomodan en varias líneas en
-     vez de estirar la tabla fuera de la pantalla; cada botón queda entero. */
-  .teacher-actions { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
-  .teacher-actions button { white-space:nowrap; }
+  /* Maestros: las acciones (6-7 botones) se apilan en vertical en una
+     columna angosta en vez de estirar la tabla fuera de la pantalla;
+     cada botón queda entero y ocupa el ancho de la columna. */
+  .teacher-actions { display:flex; flex-direction:column; align-items:stretch; gap:6px; }
+  .teacher-actions button { white-space:nowrap; width:100%; }
+  /* Código de la clase (v42.27): monoespaciado y copiable, en la
+     tarjeta de cada clase; la maestra lo pega SOLO en el campo Aula
+     de su aula en Classroom. */
+  .class-code { font-family:ui-monospace, Menlo, Consolas, monospace; font-weight:700; background:var(--gold-soft); border:1px solid var(--line); border-radius:6px; padding:2px 6px; }
+  .class-code-copy { margin-left:4px; }
   /* Calendario: tabla propia (no "students") para que la regla móvil de
      abajo, que oculta las columnas 2 y 3 de las tablas de alumnos, no le
      quite martes y miércoles; con ancho mínimo se desplaza lateralmente
@@ -177,7 +188,7 @@
     .students.show-all th:nth-child(2), .students.show-all td:nth-child(2),
     .students.show-all th:nth-child(3), .students.show-all td:nth-child(3) { display:table-cell; }
   }
-  th, td { border-bottom:1px solid var(--line); padding:8px 6px; text-align:left; vertical-align:top; }
+  th, td { border-bottom:1px solid var(--line); padding:8px 6px; text-align:left; vertical-align:top; overflow-wrap:anywhere; }
   th { color:var(--navy); font-size:12px; text-transform:uppercase; letter-spacing:.4px; }
   .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:600; }
   .badge.admin { background:var(--gold-soft); color:#6b5300; }
@@ -3996,9 +4007,38 @@ async function renderClassroom() {
       return;
     }
   }
+  // Vinculación por código (v42.27): si alguna clase del portal aún no
+  // tiene aula guardada y hay un aula de Classroom cuyo campo Aula es
+  // exactamente su código, se vincula sola. Si dos aulas tienen el
+  // mismo código, no se vincula ninguna y se avisa. Best-effort: si
+  // falla, la sección se dibuja igual.
+  let codeLinkNotice = "";
+  try {
+    const myCls = await fetchClasses(me.uid);
+    const res = await linkClassesByRoomCode(myCls, classroomCourses);
+    if (res.linked.length) {
+      // Inscripción automática (v42.27): los alumnos activos de las
+      // aulas recién vinculadas entran solos, sin esperar a que se
+      // abra Mis alumnos.
+      let autoTxt = "";
+      try {
+        for (const l of res.linked) {
+          const cls = myCls.find(c => c.id === l.classId);
+          if (!cls) continue;
+          const sts = await fetchStudents(cls.courseId, me.uid);
+          const sum = await sweepClassroomEnrollments(cls.id, sts, myCls);
+          const t = enrollSummaryText(sum);
+          if (t) autoTxt += " " + t;
+        }
+      } catch (e) { /* best-effort: el enlace ya quedó guardado */ }
+      codeLinkNotice += `<p class="okmsg">Se vinculó sola ${res.linked.length === 1 ? "tu aula" : res.linked.length + " aulas"} por código de clase: ${res.linked.map(l => esc(l.classCode)).join(", ")}.${autoTxt ? esc(autoTxt) : ""}</p>`;
+    }
+    if (res.ambiguous.length) codeLinkNotice += `<p class="err">Hay ${res.ambiguous.length === 1 ? "una clase" : res.ambiguous.length + " clases"} con el código repetido en Classroom (${res.ambiguous.map(a => esc(a.classCode)).join(", ")}): quita el código de una de las aulas para que el portal la vincule.</p>`;
+  } catch (e) { /* best-effort: sin aviso */ }
   s.innerHTML = `
   <div class="card"><h2>Classroom</h2>
     <p class="hint">Tus clases de Google Classroom. Toca "Ver tareas" para ver el trabajo de cada clase, las calificaciones, los avisos y quiénes entregaron.</p>
+    ${codeLinkNotice}
     ${classroomEmail ? `<p>Conectado como <b>${esc(classroomEmail)}</b></p>` : ""}
     <p class="muted">Para que al dar de alta a un alumno también quede inscrito en Classroom, tu conexión debe tener el permiso nuevo: si el portal te dice que falta el permiso, desconecta y vuelve a conectar Classroom una sola vez.</p>
     <div style="margin-bottom:10px"><button class="ghost small" id="btn-cr-disconnect">Desconectar</button></div>
@@ -4679,7 +4719,7 @@ async function renderCourses() {
     <tr><td>${esc(c.name)}</td><td>${esc(c.schedule || "")}</td>
     <td><input type="date" value="${esc(c.startDate || "")}" data-course="${id}" data-field="startDate" style="max-width:170px"></td>
     <td><input type="number" min="6" max="24" value="${c.durationMonths || 12}" data-course="${id}" data-field="durationMonths" style="max-width:80px"> meses</td>
-    <td><input type="url" value="${esc(c.classroomUrl || "")}" data-course="${id}" data-field="classroomUrl" placeholder="https://classroom.google.com/c/…" style="max-width:340px"></td>
+    <td><input type="url" value="${esc(c.classroomUrl || "")}" data-course="${id}" data-field="classroomUrl" placeholder="https://classroom.google.com/c/…" style="max-width:160px"></td>
     <td><button class="small ghost" data-rec-course="${id}">Grabaciones (${(c.recordings || []).length})</button></td>
     <td><button class="small ghost" data-syl-course="${id}">Temario (${flattenSyllabus(courseConfig(id).syllabus).length} temas)</button></td>
     <td><label style="font-weight:normal"><input type="checkbox" data-course="${id}" data-field="showDiplomas" ${c.showDiplomas ? "checked" : ""} style="width:auto"> Mostrar a los alumnos</label></td>
@@ -5087,7 +5127,7 @@ async function renderTeachers() {
     ${list.map(t => `<tr><td id="teacher-photo-${t.uid}">${teacherPhotoHtml(t.photoUrl, t.name, 40)}</td><td>${esc(t.name)}</td><td>${esc(t.email)}</td>
       <td><span class="badge ${t.role === "admin" ? "admin" : "teacher"}">${t.role === "admin" ? "Admin" : t.role === "manager" ? "Gestora" : "Maestro/a"}</span></td>
       <td>${(t.courses || []).map(id => esc(courses[id] ? courses[id].name : id)).join(", ")}</td>
-      <td>${(t.courses || []).map(id => `<div style="margin-bottom:6px"><small>${esc(courses[id] ? courses[id].name : id)}</small><br><input type="url" data-teacher="${t.uid}" data-course="${id}" data-field="classroomLink" value="${esc((t.classroomLinks || {})[id] || "")}" placeholder="https://classroom.google.com/c/…" style="max-width:240px"></div>`).join("")}</td>
+      <td>${(t.courses || []).map(id => `<div style="margin-bottom:6px"><small>${esc(courses[id] ? courses[id].name : id)}</small><br><input type="url" data-teacher="${t.uid}" data-course="${id}" data-field="classroomLink" value="${esc((t.classroomLinks || {})[id] || "")}" placeholder="https://classroom.google.com/c/…" style="max-width:150px"></div>`).join("")}</td>
       <td>${t.active === false ? '<span class="badge off">Desactivado</span>' : "Activo"}</td>
       <td>${t.passwordChangedAt ? "cambiada el " + fmtPassDate(t.passwordChangedAt) : "nunca"}</td>
       <td><span class="teacher-actions">${isAdmin && t.role !== "admin" ? `<button class="small ghost" data-toggle-user="${t.uid}" data-active="${t.active === false ? "1" : "0"}">${t.active === false ? "Activar" : "Desactivar"}</button>` : ""}${isAdmin ? ` <button class="small" data-save-classroom="${t.uid}">Guardar Classroom</button> <button class="small ghost" data-edit-teacher="${t.uid}">Editar</button> <button class="small ghost" data-pay-teacher="${t.uid}">Datos de pago</button> <button class="small ghost" data-reset-pass="${t.uid}">Restablecer</button>` : ""}${me.uid === OWNER_UID && t.uid !== me.uid ? ` <button class="small ghost" data-set-manager="${t.uid}">${t.role === "manager" ? "Quitar gestor" : "Hacer gestor"}</button>` : ""}${isAdmin ? ` <button class="small ghost" data-classes-teacher="${t.uid}">Clases</button>` : ""}</span></td></tr>`).join("")}
@@ -5220,7 +5260,18 @@ async function renderTeachers() {
         });
       }
       if (n) await batch.commit();
-      showOk($("nt-msg"), "Enlaces de Classroom guardados." + (n ? " Actualizados " + n + " alumno(s)." : ""));
+      // Inscripción automática (v42.27): las clases de los cursos con
+      // enlace nuevo inscriben solas a sus alumnos activos sin marca.
+      let autoTxt = "";
+      try {
+        const tClasses = await fetchClasses(uid);
+        const byCourse = {};
+        for (const cid of Object.keys(links)) byCourse[cid] = await fetchStudents(cid, uid);
+        const sums = await sweepLinkedClasses(tClasses, { uid, ...(tDoc.exists ? tDoc.data() : {}), classroomLinks: links }, byCourse, courses);
+        const texts = Object.values(sums).map(enrollSummaryText).filter(Boolean);
+        if (texts.length) autoTxt = " Inscripción automática: " + texts.join(" ");
+      } catch (e) { /* best-effort: los enlaces ya quedaron guardados */ }
+      showOk($("nt-msg"), "Enlaces de Classroom guardados." + (n ? " Actualizados " + n + " alumno(s)." : "") + autoTxt);
       renderTeachers();
     } catch (e) {
       showErr($("nt-err"), "No se pudo guardar: " + (e.message || e));
@@ -5885,6 +5936,148 @@ async function bulkCreateStudentsOnServer(payload) {
     return { ok: false, code: (e && e.code) || "", message: (e && e.message) || String(e), details: (e && e.details) || null };
   }
 }
+
+// BEGIN-V42-27-CLASS-CODES
+// Códigos de clase (v42.27): cada clase tiene un código corto único
+// (CLS-0001, secuencial como los GEC de los alumnos, nunca se reusa)
+// que la maestra pega SOLO en el campo "Aula" de su aula en
+// Classroom. El portal vincula el aula cuando el campo `room` del
+// curso de Classroom es EXACTAMENTE ese código (sin espacios
+// alrededor). "102 CLS-0001" NO vincula: el código va solo y
+// reemplaza lo que hubiera antes en Aula. Si dos aulas tienen el mismo
+// código exacto, no se vincula ninguna y se muestra un aviso.
+// La lógica pura (normalizar + coincidencia exacta) es la misma del
+// servidor; se prueba en Node en test-v42-27-class-codes.js.
+function normalizeClassCode(raw) {
+  const s = String(raw == null ? "" : raw).trim().toUpperCase();
+  if (!s) return "";
+  const m = s.match(/^CLS-?0*(\d+)$/) || s.match(/^0*(\d+)$/);
+  if (!m) return "";
+  return "CLS-" + m[1].padStart(4, "0");
+}
+function matchClassroomByRoomCode(classCode, courses) {
+  const code = String(classCode == null ? "" : classCode).trim();
+  if (!code) return { status: "none", courses: [] };
+  const hits = (courses || []).filter(c => c && String(c.room == null ? "" : c.room).trim() === code);
+  if (hits.length === 1) return { status: "matched", course: hits[0] };
+  if (hits.length > 1) return { status: "ambiguous", courses: hits };
+  return { status: "none", courses: [] };
+}
+// Pide al servidor que asigne códigos a las clases que no tienen
+// (backfill, en orden de creación). Solo se llama cuando el gestor
+// ve al menos una clase sin código; nunca reasigna uno existente.
+async function backfillClassCodesOnServer() {
+  if (typeof firebase === "undefined" || !firebase.functions) return { ok: false };
+  const fn = firebase.functions().httpsCallable("backfillClassCodes");
+  return fn({}).then(r => (r && r.data) || { ok: false }).catch(() => ({ ok: false }));
+}
+// Vincula por código las clases sin enlace guardado contra las aulas
+// de Classroom ya listadas (classroomCourses). Guarda classroomId +
+// classroomLink en el documento de la clase (la regla lo permite: la
+// maestra actualiza sus propias clases si teacherId no cambia).
+// Devuelve {linked: [{classId, classCode}], ambiguous: [{classId, classCode, count}]}.
+async function linkClassesByRoomCode(classes, classroomCourses) {
+  const out = { linked: [], ambiguous: [] };
+  const pending = (classes || []).filter(c => c && !String(c.classroomId || "").trim() && !String(c.classroomLink || "").trim() && normalizeClassCode(c.classCode));
+  for (const cls of pending) {
+    const res = matchClassroomByRoomCode(cls.classCode, classroomCourses);
+    if (res.status === "matched") {
+      const id = String(res.course.id || "");
+      const link = res.course.alternateLink || ("https://classroom.google.com/c/" + encodeURIComponent(id));
+      await db.collection("classes").doc(cls.id).update({ classroomId: id, classroomLink: link, classroomLinkedByCode: true, classroomLinkedAt: Date.now() });
+      cls.classroomId = id; cls.classroomLink = link;
+      out.linked.push({ classId: cls.id, classCode: cls.classCode });
+    } else if (res.status === "ambiguous") {
+      out.ambiguous.push({ classId: cls.id, classCode: cls.classCode, count: res.courses.length });
+    }
+  }
+  return out;
+}
+
+// Inscripción automática en Classroom al vincular el aula (v42.27):
+// recorre las fichas ACTIVAS (no archivadas) de una clase que ya tiene
+// enlace y llama a la callable addStudentToClassroom por cada alumno
+// SIN marca de inscripción exitosa (classroomEnrolledAt, que el
+// servidor guarda al inscribir y borra el error si lo había). El fallo
+// de un alumno no bloquea a los demás (el motivo queda en su ficha,
+// como siempre) y se devuelve un resumen corto {enrolled, failed: [{id,
+// name, reason}]}. Nunca lanza. La clase de cada alumno se resuelve
+// con resolveStudentClass (ficha sin classId = clase por defecto de su
+// curso). enrollFn es inyectable para pruebas (por defecto, el wrapper
+// addStudentToClassroomOnServer).
+async function sweepClassroomEnrollments(classId, students, classes, enrollFn) {
+  const call = enrollFn || addStudentToClassroomOnServer;
+  const resolve = (typeof resolveStudentClass === "function") ? resolveStudentClass : ((st) => (st && st.classId === classId) ? { id: classId } : null);
+  const pending = (students || []).filter(st => {
+    if (!st || st.active === false || st.archived || st.classroomEnrolledAt || st.classroomEnrolled) return false;
+    const rc = resolve(st, classes || []);
+    return rc && rc.id === classId;
+  });
+  const out = { enrolled: 0, failed: [] };
+  // De 3 en 3: más rápido que uno por uno sin saturar al servidor.
+  for (let i = 0; i < pending.length; i += 3) {
+    const chunk = pending.slice(i, i + 3);
+    const results = await Promise.all(chunk.map(st => call(st.id).catch(() => ({ ok: false, message: "No se pudo inscribir." }))));
+    results.forEach((r, j) => {
+      const st = chunk[j];
+      if (r && r.ok) out.enrolled++;
+      else out.failed.push({ id: st.id, name: st.name || st.studentId || st.id, reason: (r && r.message) || "No se pudo inscribir." });
+    });
+  }
+  return out;
+}
+// Motivo corto para el resumen de la tarjeta ("sin correo", "falta
+// permiso…"); si no se reconoce, las primeras palabras del motivo.
+function shortEnrollReason(reason) {
+  const s = String(reason || "").trim();
+  if (/correo/i.test(s)) return "sin correo";
+  if (/permiso/i.test(s)) return "falta permiso (reconectar Classroom)";
+  if (/enlazado/i.test(s)) return "sin enlace";
+  if (/Classroom rechazó/i.test(s)) return "Classroom rechazó la invitación";
+  return s.length > 48 ? s.slice(0, 48) + "…" : (s || "no se pudo inscribir");
+}
+// Resumen corto de un recorrido para la tarjeta de la clase, p. ej.
+// "8 inscritos, 1 con error: María (sin correo)." Vacío si no hizo nada.
+function enrollSummaryText(sum) {
+  if (!sum || (sum.enrolled <= 0 && !(sum.failed && sum.failed.length))) return "";
+  const parts = [];
+  if (sum.enrolled > 0) parts.push(sum.enrolled + (sum.enrolled === 1 ? " inscrito" : " inscritos"));
+  if (sum.failed && sum.failed.length) {
+    const shown = sum.failed.slice(0, 2).map(f => f.name + " (" + shortEnrollReason(f.reason) + ")");
+    if (sum.failed.length > 2) shown.push("y " + (sum.failed.length - 2) + " más");
+    parts.push(sum.failed.length + (sum.failed.length === 1 ? " con error: " : " con errores: ") + shown.join(", "));
+  }
+  return parts.join(", ") + ".";
+}
+// ¿La clase tiene enlace de Classroom resoluble? Primero el guardado
+// en la propia clase, luego el del maestro para el curso, luego el del
+// curso (mismo orden que addStudentToClassroom en el servidor).
+function classClassroomLink(cls, teacherObj, course) {
+  if (!cls) return "";
+  return String(cls.classroomLink || "").trim()
+    || String(((teacherObj && teacherObj.classroomLinks) || {})[cls.courseId] || "").trim()
+    || String((course && course.classroomUrl) || "").trim();
+}
+// Recorre las clases con enlace de una lista y las inscribe (mejor
+// esfuerzo). Devuelve { [classId]: {enrolled, failed} } solo con las
+// clases donde el recorrido hizo algo. studentsByCourse: { [courseId]:
+// [fichas] } para no volver a leer alumnos por clase. enrollFn se pasa
+// a sweepClassroomEnrollments (solo para pruebas).
+async function sweepLinkedClasses(classes, teacherObj, studentsByCourse, coursesById, enrollFn) {
+  const out = {};
+  for (const cls of (classes || [])) {
+    const course = (coursesById || {})[cls.courseId] || {};
+    if (!classClassroomLink(cls, teacherObj, course)) continue;
+    const sum = await sweepClassroomEnrollments(cls.id, (studentsByCourse || {})[cls.courseId] || [], classes, enrollFn);
+    if (sum.enrolled > 0 || sum.failed.length > 0) out[cls.id] = sum;
+  }
+  return out;
+}
+// END-V42-27-CLASS-CODES
+// Solo un intento de backfill por sesión (si falla, se reintenta al
+// recargar la página; si va bien, ya no hace falta volver a llamar).
+let classCodeBackfillDone = false;
+
 // ---------- Avisos del maestro ----------
 // createdAt puede ser Timestamp de servidor, número o null: normalizar a ms.
 function tsMillis(v) {
@@ -6499,14 +6692,30 @@ function classManagerHtml(teacher, list, ctx) {
     // Aula de Classroom de la clase (v42.26): se crea sola al registrar
     // la clase; si falló, la tarjeta muestra el motivo y el botón para
     // reintentarla. Las clases viejas sin aula también pueden crearla.
+    // Código de la clase (v42.27): la maestra lo pega SOLO en el campo
+    // Aula de su aula en Classroom; el portal vincula el aula cuando el
+    // campo Aula es exactamente ese código. Si la clase aún no tiene
+    // código (viene de antes de v42.27), se asigna solo al cargar el
+    // gestor; mientras tanto se muestra "Asignando…".
+    const code = normalizeClassCode(c.classCode);
     const crLink = (c.classroomLink || "").trim();
     const crErr = (c.classroomCreateError || "").trim();
     const classroomHtml = crLink
       ? `<div style="margin-top:6px"><span class="muted">Classroom:</span> <a class="btn gold small" href="${esc(crLink)}" target="_blank" rel="noopener">Abrir aula</a></div>`
-      : `<div style="margin-top:6px">${crErr ? `<p class="err">No se creó el aula en Classroom: ${esc(crErr)}</p>` : `<p class="muted">Esta clase aún no tiene aula en Classroom.</p>`}<button class="small gold" type="button" data-create-classroom="${c.id}">Crear aula en Classroom</button></div>`;
+      : `<div style="margin-top:6px">${crErr ? `<p class="err">No se creó el aula en Classroom: ${esc(crErr)}</p>` : `<p class="muted">Esta clase aún no tiene aula en Classroom.</p>`}<button class="small gold" type="button" data-create-classroom="${c.id}">Crear aula en Classroom</button>${code ? ` <span class="muted">O pega el código de la clase en el campo Aula de tu aula en Classroom y recarga: el portal la vincula sola.</span>` : ""}</div>`;
+    const codeHtml = code
+      ? `<div style="margin-top:6px"><span class="muted">Código de la clase:</span> <span class="class-code">${esc(code)}</span> <button class="small ghost class-code-copy" data-class-code-copy="${esc(code)}">Copiar código</button> <span class="muted">Pega SOLO este código en el campo Aula de tu aula en Classroom (reemplaza lo que hubiera, p. ej. "102"); el portal la vincula sola.</span></div>`
+      : `<div style="margin-top:6px"><span class="muted">Código de la clase: asignando…</span></div>`;
+    // Resumen de la inscripción automática en Classroom (v42.27): solo
+    // aparece cuando el recorrido inscribió a alguien o falló con
+    // alguien al cargar la vista; si no hizo nada, no se muestra nada.
+    const enr = (ctx.enrollSummary || {})[c.id];
+    const enrollHtml = enr && (enr.enrolled > 0 || (enr.failed && enr.failed.length))
+      ? `<div style="margin-top:6px"><span class="muted">Classroom (inscripción automática):</span> ${esc(enrollSummaryText(enr))}</div>`
+      : "";
     // Material por semana de la clase: lo mismo que ven los alumnos.
     const matHtml = `<div style="margin-top:6px"><button class="small gold" type="button" data-class-material="${c.id}" data-course-id="${esc(c.courseId || "")}" data-teacher-id="${esc(c.teacherId || teacher.uid || "")}">Ver material</button><div id="mat-box-${c.id}" style="margin-top:8px"></div></div>`;
-    return `<div class="docline" style="align-items:flex-start"><div style="flex:1"><strong>${esc(c.label || classFullLabel(c.courseId, c.days, c.startTime, c.endTime))}</strong>${count !== null ? ` <span class="muted">· ${count} alumno${count === 1 ? "" : "s"}</span>` : ""}<br><span class="muted">Zona horaria: ${esc(classTimezoneOf(c))}</span><br><span class="muted">${effWk !== null && calendar.length ? esc("Va en: Semana " + (effWk + 1) + " de " + calendar.length) : "Semana actual sin definir"}</span>${weekSel}${moduleSel}${meetHtml}${classroomHtml}${matHtml}</div><div><button class="small ghost" data-edit-class="${c.id}">Editar</button> <button class="small ghost" data-del-class="${c.id}" style="color:var(--err)">Eliminar</button></div></div>`;
+    return `<div class="docline" style="align-items:flex-start"><div style="flex:1"><strong>${esc(c.label || classFullLabel(c.courseId, c.days, c.startTime, c.endTime))}</strong>${count !== null ? ` <span class="muted">· ${count} alumno${count === 1 ? "" : "s"}</span>` : ""}<br><span class="muted">Zona horaria: ${esc(classTimezoneOf(c))}</span><br><span class="muted">${effWk !== null && calendar.length ? esc("Va en: Semana " + (effWk + 1) + " de " + calendar.length) : "Semana actual sin definir"}</span>${weekSel}${moduleSel}${meetHtml}${codeHtml}${classroomHtml}${enrollHtml}${matHtml}</div><div><button class="small ghost" data-edit-class="${c.id}">Editar</button> <button class="small ghost" data-del-class="${c.id}" style="color:var(--err)">Eliminar</button></div></div>`;
   }).join("");
   const dayChecks = [1, 2, 3, 4, 5, 6, 0].map(d => `<label style="display:inline-block;margin:4px 10px 4px 0;font-weight:400;color:var(--text)"><input type="checkbox" class="cls-day" value="${d}" style="width:auto"> ${DAYS_ES[d]}</label>`).join("");
   return `
@@ -6628,6 +6837,18 @@ function bindClassManager(box, teacher, list, ctx) {
       window.prompt("Copia el enlace de Meet:", url);
     }
   }));
+  // Código de la clase (v42.27): copiar para pegarlo SOLO en el campo
+  // Aula del aula en Classroom.
+  box.querySelectorAll("[data-class-code-copy]").forEach(b => b.addEventListener("click", async () => {
+    const code = b.getAttribute("data-class-code-copy") || "";
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(code);
+      else throw new Error("sin portapapeles");
+      showOk(box.querySelector("#cls-msg"), "Código " + code + " copiado. Pégalo SOLO en el campo Aula de tu aula en Classroom.");
+    } catch (e) {
+      window.prompt("Copia el código de la clase:", code);
+    }
+  }));
   box.querySelectorAll("[data-meet-save]").forEach(b => b.addEventListener("click", async () => {
     const id = b.getAttribute("data-meet-save");
     const input = box.querySelector(`[data-meet-input="${id}"]`);
@@ -6686,9 +6907,23 @@ function bindClassManager(box, teacher, list, ctx) {
     b.disabled = true;
     try {
       const r = await createClassroomCourseOnServer(id);
+      // Inscripción automática (v42.27): si la clase ya tenía alumnos
+      // (clase vieja sin aula), entran solos al enlazarla.
+      let autoTxt = "";
+      if (r.ok) {
+        try {
+          const clsDoc = (list || []).find(c => c.id === id);
+          if (clsDoc) {
+            const sts = await fetchStudents(clsDoc.courseId, teacher.uid);
+            const sum = await sweepClassroomEnrollments(id, sts, list);
+            const t = enrollSummaryText(sum);
+            if (t) autoTxt = " " + t;
+          }
+        } catch (e) { /* best-effort: el enlace ya quedó guardado */ }
+      }
       await ctx.onChanged();
       const m = document.querySelector("#cls-msg");
-      if (r.ok) { if (m) showOk(m, r.adopted ? "Aula de Classroom enlazada." : (r.already ? "Esta clase ya tenía su aula en Classroom." : "Aula de Classroom creada.")); }
+      if (r.ok) { if (m) showOk(m, (r.adopted ? "Aula de Classroom enlazada." : (r.already ? "Esta clase ya tenía su aula en Classroom." : "Aula de Classroom creada.")) + autoTxt); }
       else showErr(box.querySelector("#cls-err"), "No se pudo crear el aula en Classroom: " + (r.message || ""));
     } catch (e) { showErr(box.querySelector("#cls-err"), "No se pudo crear el aula en Classroom: " + (e.message || e)); }
     finally { b.disabled = false; }
@@ -6823,9 +7058,27 @@ async function openTeacherClasses(uid, name) {
     const tDoc = await db.collection("teachers").doc(uid).get();
     const teacher = tDoc.exists ? { uid, ...tDoc.data() } : { uid, name, courses: [] };
     const list = await fetchClasses(uid);
-    const ctx = { scope: "maestros", courseId: "", students: null, onChanged: async () => openTeacherClasses(uid, name) };
-    box.innerHTML = classManagerHtml(teacher, list, ctx);
-    bindClassManager(box, teacher, list, ctx);
+    // Códigos de clase (v42.27): si alguna no tiene código, el servidor
+    // le asigna uno (backfill, en orden de creación) y se recarga la
+    // lista una vez por sesión; nunca reasigna un código existente.
+    let shownList = list;
+    if (!classCodeBackfillDone && list.some(c => c && !normalizeClassCode(c.classCode))) {
+      classCodeBackfillDone = true;
+      const bf = await backfillClassCodesOnServer().catch(() => ({ ok: false }));
+      if (bf && bf.ok) shownList = await fetchClasses(uid);
+    }
+    // Inscripción automática (v42.27): como en Mis alumnos, las clases
+    // con enlace inscriben solas a sus alumnos activos sin marca al
+    // cargar la vista; el resumen va en la tarjeta de cada clase.
+    let enrollSummary = {};
+    try {
+      const byCourse = {};
+      for (const cid of [...new Set(shownList.map(c => c.courseId).filter(Boolean))]) byCourse[cid] = await fetchStudents(cid, uid);
+      enrollSummary = await sweepLinkedClasses(shownList, teacher, byCourse, courses);
+    } catch (e) { enrollSummary = {}; }
+    const ctx = { scope: "maestros", courseId: "", students: null, enrollSummary, onChanged: async () => openTeacherClasses(uid, name) };
+    box.innerHTML = classManagerHtml(teacher, shownList, ctx);
+    bindClassManager(box, teacher, shownList, ctx);
   } catch (e) {
     box.innerHTML = `<p class="err">No se pudieron cargar las clases: ${esc(e.message || e)}</p>`;
   }
@@ -7387,14 +7640,35 @@ async function renderStudents() {
   ]);
   driveConn = driveConnValue;
   myClasses = classesValue;
+  // Códigos de clase (v42.27): si alguna clase no tiene código, el
+  // servidor le asigna uno (backfill, en orden de creación) y se
+  // recarga la lista una vez por sesión. Nunca reasigna un código.
+  if (!classCodeBackfillDone && myClasses.some(c => c && !normalizeClassCode(c.classCode))) {
+    classCodeBackfillDone = true;
+    const bf = await backfillClassCodesOnServer().catch(() => ({ ok: false }));
+    if (bf && bf.ok) myClasses = await fetchClasses(selTeacher);
+  }
+  // Inscripción automática (v42.27, aclaración 7 dic 20:23): las clases
+  // del curso seleccionado que YA tienen enlace (por código, manual o
+  // creación automática) inscriben solas a sus alumnos activos sin
+  // marca de éxito al cargar la vista; el resumen va en la tarjeta de
+  // cada clase. Si no hay pendientes, no se llama a nada (mejor
+  // esfuerzo: un fallo aquí no impide que se dibuje la vista).
+  let enrollSummary = {};
+  try {
+    enrollSummary = await sweepLinkedClasses(classesOfCourse(myClasses, selCourse), teacherObj, { [selCourse]: students }, courses);
+  } catch (e) { enrollSummary = {}; }
   diplomasCatalog = diplomasValue;
   // Insignia "También en: …" del historial de avisos: cursos del grupo
   // de cada aviso (si tiene groupId). Si falla, el historial se muestra
   // sin insignia.
   const avGroupCourses = await avGroupCourseIdsFor(announcements).catch(() => ({}));
   if (isStale()) return;
-  // Enlace de Classroom del curso seleccionado: primero el propio del maestro, si no el del curso.
-  const classroomLink = ((teacherObj && teacherObj.classroomLinks) || {})[selCourse] || course.classroomUrl || "";
+  // Enlace de Classroom del curso seleccionado: PRIMERO el guardado en
+  // la clase por defecto (v42.27: por código de clase o por creación
+  // automática), luego el propio del maestro, luego el del curso.
+  const defaultCls = defaultClassFor(myClasses, selCourse);
+  const classroomLink = (defaultCls && (defaultCls.classroomLink || "")) || ((teacherObj && teacherObj.classroomLinks) || {})[selCourse] || course.classroomUrl || "";
   // Un maestro también imparte los cursos en los que tiene clases registradas
   // (por si su lista de cursos aún no incluye un curso nuevo).
   myCourseIds = [...new Set([...myCourseIds, ...myClasses.map(c => c.courseId)])];
@@ -7561,7 +7835,7 @@ async function renderStudents() {
     </div>
     <p class="hint">La generación del documento estará disponible cuando se suba la plantilla de la constancia. Por ahora solo se consultan los datos.</p>
   </div>` : ""}
-  ${classTeacher && canManageClasses ? `<div id="classes-card">${classManagerHtml(classTeacher, myClasses, { scope: "alumnos", courseId: selCourse, students })}</div>` : ""}
+  ${classTeacher && canManageClasses ? `<div id="classes-card">${classManagerHtml(classTeacher, myClasses, { scope: "alumnos", courseId: selCourse, students, enrollSummary })}</div>` : ""}
   <div class="card"><h2>Respaldo en Drive</h2>
     <p class="hint">Cada documento (PDF) que subas tú o tus alumnos se guarda en el portal y, si conectas tu Google Drive, también se copia automáticamente a una carpeta "Gecatech – Respaldo" en tu Drive. Conectar es opcional: sin conexión, tus archivos siguen guardados y visibles aquí.</p>
     ${DRIVE_CLIENT_ID === "PONER_CLIENT_ID_DRIVE_AQUI" ? `<p class="err">La conexión con Drive aún no está configurada (falta el ID de cliente de Google).</p>` : (driveConn ? `<p>Conectado como <b>${esc(driveConn.email || "tu cuenta de Google")}</b></p>` : ((isAdmin || selTeacher === me.uid) ? `<p class="muted">No conectado — tus archivos se guardan en el portal; la copia en Drive está desactivada.</p>` : `<p class="muted">No puedes ver si esta maestra conectó su Drive.</p>`))}
@@ -7676,7 +7950,7 @@ async function renderStudents() {
   const btnGotoClasses = $("btn-goto-classes");
   if (btnGotoClasses) btnGotoClasses.addEventListener("click", () => { const el = $("classes-card"); if (el) { el.scrollIntoView({ behavior: "auto", block: "start" }); fijarBarra(); const cs = $("cls-course"); if (cs) cs.focus(); } });
   const classesCard = $("classes-card");
-  if (classesCard && classTeacher && canManageClasses) bindClassManager(classesCard, classTeacher, myClasses, { scope: "alumnos", courseId: selCourse, students, onChanged: async () => { renderStudents(); } });
+  if (classesCard && classTeacher && canManageClasses) bindClassManager(classesCard, classTeacher, myClasses, { scope: "alumnos", courseId: selCourse, students, enrollSummary, onChanged: async () => { renderStudents(); } });
   const stClaseSel = $("st-clase");
   if (stClaseSel) stClaseSel.addEventListener("change", () => {
     const opt = stClaseSel.options[stClaseSel.selectedIndex];
