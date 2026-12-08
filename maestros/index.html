@@ -327,13 +327,9 @@ const CLASSROOM_SCOPES = [
   "https://www.googleapis.com/auth/classroom.courseworkmaterials.readonly",
   "https://www.googleapis.com/auth/classroom.topics.readonly",
   "https://www.googleapis.com/auth/classroom.announcements.readonly",
-  // Lectura de Drive (v42.15, vista previa por el servidor): descargar
-  // el contenido de los archivos de entregas para mostrarlo dentro del
-  // portal sin el visor de Drive (que pide cookies en cada apertura).
-  // Sin este alcance el servidor no puede leer los archivos: cada
-  // maestra debe desconectar y volver a conectar Classroom UNA SOLA VEZ
-  // (igual que en v42.2 con los alcances de Material/Tema).
-  "https://www.googleapis.com/auth/drive.readonly",
+  // Sin lectura de Drive (v42.31, Ruta A de la verificación de Google):
+  // el alcance drive.readonly es restringido y obligaba a una auditoría
+  // anual pagada; las entregas se abren en el visor de Drive.
   // Escritura: calificar y devolver tareas, crear tareas, avisos, materiales y temas.
   "https://www.googleapis.com/auth/classroom.coursework.students",
   "https://www.googleapis.com/auth/classroom.announcements",
@@ -1358,7 +1354,7 @@ const PORTAL_NEWS = [
   { id: "notificaciones-push", date: "2026-12-01", audience: "ambos", title: "Avisos en tu teléfono aunque el portal esté cerrado", text: "Actívalas en Mi cuenta, en Notificaciones: te avisan cuando llega un comprobante, se publica un aviso o se confirma tu pago. En iPhone hay que instalar el portal en inicio y tener iOS 16.4 o más." },
   { id: "asistente-para-todos", date: "2026-12-01", audience: "ambos", title: "El asistente del portal ya es para todos", text: "En Inicio, en 'Pregúntame del portal', pregunta cómo se hace algo y el asistente te contesta con la guía. Las maestras también pueden preguntar quiénes deben y preparar avisos; cada alumno solo ve su propia deuda. Nada se publica sin que lo confirmes." },
   { id: "classroom-carga-perezosa", date: "2026-12-01", audience: "maestros", title: "Classroom abre más rápido", text: "Al abrir Classroom ya no se cargan todas las entregas de una vez: cada tarea carga las suyas al pulsar Ver quiénes, y el portal ya no te sube hasta arriba. El conteo de pendientes de calificar se va completando conforme revisas cada tarea." },
-  { id: "vista-previa-sin-cookies", date: "2026-12-01", audience: "maestros", title: "La vista previa de entregas ya no pide cookies", text: "Al abrir Vista previa en una entrega, la foto o el PDF se ve directo dentro del portal, sin pedir cookies. Para que funcione hay que ampliar los permisos: desconecta y vuelve a conectar Classroom en Mis clases, una sola vez." },
+  { id: "vista-previa-sin-cookies", date: "2026-12-01", audience: "maestros", title: "Las entregas se abren en Drive", text: "Al revisar una entrega, pulsa 'Abrir en Drive' junto al archivo y se abre en el visor de Google Drive. La vista previa dentro del portal ya no está, porque el portal pide menos permisos a Google. Para los permisos nuevos, desconecta y vuelve a conectar Classroom en Mis clases, una sola vez." },
   { id: "archivar-alumnos-maestras", date: "2026-12-02", audience: "maestros", title: "Las maestras ya pueden archivar a sus alumnos", text: "En la ficha del alumno, cada maestra puede archivar a sus propios alumnos cuando se dan de baja, y restaurarlos si regresan. La gestora también puede archivar alumnos de cualquier curso. Archivar no borra nada: la ficha, los pagos y los documentos se conservan." },
   { id: "asistente-flotante", date: "2026-12-03", audience: "ambos", title: "El asistente ahora es una burbuja en todas las pantallas", text: "El asistente del portal ya no vive solo en Inicio: ahora es una burbuja abajo a la derecha, en todas las pantallas. Tócala y pregunta cómo se hace algo, quiénes deben o cuánto debes; las maestras también pueden preparar avisos. Nada se publica sin que lo confirmes." },
   { id: "asistente-mejoras", date: "2026-12-03", audience: "ambos", title: "El asistente ahora contesta con datos en vivo", text: "El asistente ya te dice qué tema toca esta semana, cuándo es tu próxima clase y quiénes van al corriente, con los datos reales del portal. Las maestras también pueden avisar a todo un curso y pedirle que sugiera respuestas a las preguntas de sus alumnos (siempre las revisan antes de enviarlas). Además recuerda lo que le preguntaste y puedes dictarle con el micrófono." },
@@ -2916,8 +2912,8 @@ async function crReloadTask(courseId, workId) {
 // No todas las entregas tienen assignmentSubmission (NEW/CREATED no lo tienen).
 // Archivos adjuntos de una entrega de Classroom: [{ label, url, driveId }].
 // driveId solo existe para archivos de Drive (del campo id de la API, o
-// sacado del enlace /file/d/<id>/view): es lo que alimenta la vista previa
-// incrustada. Enlaces, YouTube y formularios no tienen vista previa.
+// sacado del enlace /file/d/<id>/view): es el enlace para abrirlo en
+// Drive. Enlaces, YouTube y formularios no son archivos de Drive.
 // Adjuntos de una entrega (v42.14): Classroom devuelve el archivo de
 // Drive en UN SOLO NIVEL en las entregas (forma Attachment:
 // mt.driveFile con id/title/alternateLink directos) y en DOBLE NIVEL
@@ -2945,58 +2941,6 @@ function crSubAttachments(sub) {
 }
 function crSubAttachmentLinks(sub) {
   return crSubAttachments(sub).map(a => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.label)}</a>`);
-}
-// Qué vista previa le toca a un archivo según su tipo (v42.15, pura,
-// para pruebas): "image" y "pdf" se muestran con el contenido que baja
-// el servidor; "drive" (documentos de Google y otros) sigue con el
-// visor de Drive por iframe, como hasta ahora.
-function crPreviewKind(mimeType) {
-  const m = String(mimeType || "").toLowerCase();
-  if (m.indexOf("image/") === 0) return "image";
-  if (m === "application/pdf") return "pdf";
-  return "drive";
-}
-// Convierte el contenido en base64 a una URL de blob del mismo origen
-// (sin cookies ni otro sitio): para el PDF incrustado.
-function crBase64ToBlobUrl(base64, mimeType) {
-  const bin = atob(base64 || "");
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return URL.createObjectURL(new Blob([bytes], { type: mimeType || "application/octet-stream" }));
-}
-// Pide el contenido de un archivo de entrega al servidor (callable
-// getSubmissionFile, v42.15). Devuelve la respuesta tal cual: { ok,
-// name, mimeType, size, contentBase64 } o { ok: false, reason, message }.
-async function crGetSubmissionFile(fileId, courseId) {
-  await loadFunctionsScript();
-  const fn = firebase.functions().httpsCallable("getSubmissionFile");
-  const r = await fn({ fileId: fileId, courseId: courseId });
-  return (r && r.data) || {};
-}
-// Contenido de la caja de vista previa según lo que devolvió el
-// servidor (v42.15, pura salvo el blob del PDF, para pruebas):
-// imagen -> <img> con el contenido; PDF -> <embed> con blob URL;
-// documento de Google u otro tipo (reason "drive-viewer") -> iframe
-// del visor de Drive, como hasta ahora; error -> mensaje en español
-// con el enlace para abrirlo en Drive.
-function crPreviewHtmlForFile(res, file) {
-  const label = (file && file.label) || "";
-  const url = (file && file.url) || "";
-  const driveId = (file && file.driveId) || "";
-  if (res && res.ok) {
-    const kind = crPreviewKind(res.mimeType);
-    if (kind === "image") return `<img src="data:${esc(res.mimeType)};base64,${esc(res.contentBase64 || "")}" alt="${esc(label)}" style="max-width:100%;border:1px solid var(--line);border-radius:12px">`;
-    if (kind === "pdf") {
-      let src = "data:application/pdf;base64," + (res.contentBase64 || "");
-      try { src = crBase64ToBlobUrl(res.contentBase64 || "", "application/pdf"); } catch (e) { /* sin blob: queda la data URL */ }
-      return `<embed src="${esc(src)}" type="application/pdf" style="width:100%;height:480px;border:1px solid var(--line);border-radius:12px">`;
-    }
-  }
-  if (res && res.reason === "drive-viewer") {
-    return `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(driveId)}/preview" style="width:100%;height:480px;border:1px solid var(--line);border-radius:12px" allowfullscreen></iframe>`;
-  }
-  const msg = (res && res.message) || "No se pudo cargar la vista previa.";
-  return `<p class="err">${esc(msg)}</p>` + (url ? `<p><a href="${esc(url)}" target="_blank" rel="noopener">Abrir en Drive</a></p>` : "");
 }
 function crRenderTaskSubs(courseId, work) {
   const c = crCache[courseId];
@@ -3031,62 +2975,23 @@ function crRenderTaskSubs(courseId, work) {
   // las entregas; aquí se muestran como enlaces (Drive, enlace, YouTube,
   // formulario) con el mismo render que los materiales, más la respuesta
   // corta si la hay y el enlace para abrir la entrega en Classroom.
-  // Cada archivo de Drive lleva además un botón "Vista previa" que abre
-  // el documento incrustado en el portal (visor de Drive), para revisarlo
-  // sin ir a Classroom. Las entregas en estado NEW o CREATED no tienen
-  // assignmentSubmission.
+  // Cada archivo de Drive lleva además un enlace "Abrir en Drive" que
+  // abre el documento en el visor de Google Drive (v42.31: la vista
+  // previa dentro del portal ya no está, porque el permiso de lectura
+  // de Drive es restringido). Las entregas en estado NEW o CREATED no
+  // tienen assignmentSubmission.
   const withFiles = subs.filter(x => crIsTurned(x) && (((x.assignmentSubmission || {}).attachments || []).length || ((x.shortAnswerSubmission || {}).answer || "").trim()));
   if (withFiles.length) {
     html += `<br><b>Archivos entregados (${withFiles.length}):</b> `;
     html += withFiles.sort(byName).map(x => {
       const p = crPerson(c, x.userId);
       const links = crSubAttachmentLinks(x);
-      const previews = crSubAttachments(x).filter(a => a.driveId).map((a, k) => {
-        const key = x.id + "-" + k;
-        return `<button class="small" type="button" data-cr-preview="${esc(key)}" data-cr-drive="${esc(a.driveId)}" data-cr-label="${esc(a.label)}" data-cr-url="${esc(a.url)}">Vista previa: ${esc(a.label)}</button><div id="cr-prev-${esc(key)}" class="hidden" style="margin-top:8px"></div>`;
-      }).join("");
+      const driveLinks = crSubAttachments(x).filter(a => a.driveId && a.url).map(a => `<a href="${esc(a.url)}" target="_blank" rel="noopener">Abrir en Drive: ${esc(a.label)}</a>`).join(" · ");
       const ans = ((x.shortAnswerSubmission || {}).answer || "").trim();
-      return `<div class="docline" style="margin:6px 0"><span>${crPhotoHtml(p, p.name)} ${esc(crStudentLabel(c, x.userId))}${links.length ? `<br>` + links.join(" · ") : ""}${previews ? `<br>` + previews : ""}${ans ? `<br><span class="muted">Respuesta: ${esc(ans)}</span>` : ""}</span>${x.alternateLink ? `<a class="btn small" href="${esc(x.alternateLink)}" target="_blank" rel="noopener">Abrir en Classroom</a>` : ""}</div>`;
+      return `<div class="docline" style="margin:6px 0"><span>${crPhotoHtml(p, p.name)} ${esc(crStudentLabel(c, x.userId))}${links.length ? `<br>` + links.join(" · ") : ""}${driveLinks ? `<br>` + driveLinks : ""}${ans ? `<br><span class="muted">Respuesta: ${esc(ans)}</span>` : ""}</span>${x.alternateLink ? `<a class="btn small" href="${esc(x.alternateLink)}" target="_blank" rel="noopener">Abrir en Classroom</a>` : ""}</div>`;
     }).join("");
   }
   namesBox.innerHTML = html;
-  // Vista previa de entregas POR EL SERVIDOR (v42.15): el visor de Drive
-  // en iframe pedía "Permitir cookies" en CADA apertura (Drive es otro
-  // sitio y el navegador bloquea sus cookies), así que ahora el servidor
-  // descarga el contenido (callable getSubmissionFile) y el portal lo
-  // muestra dentro: foto como <img>, PDF incrustado con blob URL. Los
-  // documentos de Google y otros tipos siguen con el visor de Drive por
-  // iframe, como hasta ahora. El contenido se pide solo al abrirlo por
-  // primera vez y se reutiliza al cerrarlo y reabrirlo.
-  namesBox.querySelectorAll("[data-cr-preview]").forEach(b => b.addEventListener("click", async () => {
-    const key = b.getAttribute("data-cr-preview");
-    const box = $("cr-prev-" + key);
-    if (!box) return;
-    const label = b.getAttribute("data-cr-label") || "";
-    const file = { label: label, url: b.getAttribute("data-cr-url") || "", driveId: b.getAttribute("data-cr-drive") || "" };
-    const show = box.classList.contains("hidden");
-    if (show) {
-      box.classList.remove("hidden");
-      b.textContent = "Ocultar vista previa: " + label;
-      if (!box.dataset.loaded) {
-        box.innerHTML = '<p class="muted">Cargando vista previa…</p>';
-        let res;
-        try { res = await crGetSubmissionFile(file.driveId, courseId); }
-        catch (e) {
-          // v42.16: el mensaje del servidor (HttpsError) dice la causa real
-          // ("Falta el archivo de Drive.", "Falta el curso."...); el genérico
-          // solo queda cuando el servidor no dio mensaje.
-          const m = (e && typeof e.message === "string" && e.message.trim()) ? e.message.trim() : "";
-          res = { ok: false, reason: "unavailable", message: m || "No se pudo hablar con el servidor. Revisa tu conexión e intenta de nuevo." };
-        }
-        box.innerHTML = crPreviewHtmlForFile(res, file);
-        box.dataset.loaded = "1";
-      }
-    } else {
-      box.classList.add("hidden");
-      b.textContent = "Vista previa: " + label;
-    }
-  }));
   namesBox.querySelectorAll("[data-grade-save]").forEach(b => b.addEventListener("click", async () => {
     const parts = b.getAttribute("data-grade-save").split("|");
     const workId = parts[0], subId = parts[1];
@@ -5877,12 +5782,15 @@ async function createStudentOnServer(fields) {
 }
 // BEGIN-V42-23-ADD-STUDENT-TO-CLASSROOM-CLIENT
 // Inscripción en Classroom al dar de alta (v42.23, mejor esfuerzo): la
-// callable addStudentToClassroom inscribe al alumno en el curso de
-// Classroom de su maestra con el correo de la ficha. Devuelve
-// { ok: true, alreadyEnrolled } o { ok: false, message }. NUNCA lanza:
-// un fallo aquí no debe impedir el alta (la ficha ya quedó creada; el
-// motivo queda guardado en la ficha y el botón "Agregar a Classroom"
-// reintenta). Se prueba en Node en
+// callable addStudentToClassroom invita al alumno al curso de
+// Classroom de su maestra con el correo de la ficha (v42.30: la maestra
+// NO puede dar de alta directa, debe invitar). Devuelve
+// { ok: true, alreadyEnrolled } si ya estaba dentro,
+// { ok: true, invited, alreadyInvited } si se le mandó (o ya tenía) la
+// invitación y falta que la acepte, o { ok: false, message }. NUNCA
+// lanza: un fallo aquí no debe impedir el alta (la ficha ya quedó
+// creada; el motivo queda guardado en la ficha y el botón "Agregar a
+// Classroom" reintenta). Se prueba en Node en
 // test-v42-23-classroom-autoenroll.js extrayendo este bloque tal cual.
 async function addStudentToClassroomOnServer(docId) {
   try {
@@ -5891,7 +5799,7 @@ async function addStudentToClassroomOnServer(docId) {
     const res = await fn({ studentId: docId });
     const d = res && res.data ? res.data : null;
     if (!d || d.ok !== true) return { ok: false, message: "El servidor no respondió." };
-    return { ok: true, alreadyEnrolled: !!d.alreadyEnrolled, email: d.email || "" };
+    return { ok: true, alreadyEnrolled: !!d.alreadyEnrolled, invited: !!d.invited, alreadyInvited: !!d.alreadyInvited, email: d.email || "" };
   } catch (e) {
     return { ok: false, message: (e && e.message) || String(e) };
   }
@@ -5994,17 +5902,19 @@ async function linkClassesByRoomCode(classes, classroomCourses) {
   return out;
 }
 
-// Inscripción automática en Classroom al vincular el aula (v42.27):
-// recorre las fichas ACTIVAS (no archivadas) de una clase que ya tiene
-// enlace y llama a la callable addStudentToClassroom por cada alumno
-// SIN marca de inscripción exitosa (classroomEnrolledAt, que el
-// servidor guarda al inscribir y borra el error si lo había). El fallo
-// de un alumno no bloquea a los demás (el motivo queda en su ficha,
-// como siempre) y se devuelve un resumen corto {enrolled, failed: [{id,
-// name, reason}]}. Nunca lanza. La clase de cada alumno se resuelve
-// con resolveStudentClass (ficha sin classId = clase por defecto de su
-// curso). enrollFn es inyectable para pruebas (por defecto, el wrapper
-// addStudentToClassroomOnServer).
+// Inscripción automática en Classroom al vincular el aula (v42.27,
+// flujo v42.30): recorre las fichas ACTIVAS (no archivadas) de una
+// clase que ya tiene enlace y llama a la callable addStudentToClassroom
+// por cada alumno SIN marca de inscripción exitosa (classroomEnrolledAt,
+// que el servidor guarda al inscribir y borra el error si lo había).
+// La callable invita (v42.30): un "ok" con invited cuenta aparte
+// (invitación pendiente, falta que el alumno acepte), no como inscrito.
+// El fallo de un alumno no bloquea a los demás (el motivo queda en su
+// ficha, como siempre) y se devuelve un resumen corto {enrolled,
+// invited, failed: [{id, name, reason}]}. Nunca lanza. La clase de
+// cada alumno se resuelve con resolveStudentClass (ficha sin classId =
+// clase por defecto de su curso). enrollFn es inyectable para pruebas
+// (por defecto, el wrapper addStudentToClassroomOnServer).
 async function sweepClassroomEnrollments(classId, students, classes, enrollFn) {
   const call = enrollFn || addStudentToClassroomOnServer;
   const resolve = (typeof resolveStudentClass === "function") ? resolveStudentClass : ((st) => (st && st.classId === classId) ? { id: classId } : null);
@@ -6013,14 +5923,14 @@ async function sweepClassroomEnrollments(classId, students, classes, enrollFn) {
     const rc = resolve(st, classes || []);
     return rc && rc.id === classId;
   });
-  const out = { enrolled: 0, failed: [] };
+  const out = { enrolled: 0, invited: 0, failed: [] };
   // De 3 en 3: más rápido que uno por uno sin saturar al servidor.
   for (let i = 0; i < pending.length; i += 3) {
     const chunk = pending.slice(i, i + 3);
     const results = await Promise.all(chunk.map(st => call(st.id).catch(() => ({ ok: false, message: "No se pudo inscribir." }))));
     results.forEach((r, j) => {
       const st = chunk[j];
-      if (r && r.ok) out.enrolled++;
+      if (r && r.ok) { if (r.invited) out.invited++; else out.enrolled++; }
       else out.failed.push({ id: st.id, name: st.name || st.studentId || st.id, reason: (r && r.message) || "No se pudo inscribir." });
     });
   }
@@ -6032,16 +5942,20 @@ function shortEnrollReason(reason) {
   const s = String(reason || "").trim();
   if (/correo/i.test(s)) return "sin correo";
   if (/permiso/i.test(s)) return "falta permiso (reconectar Classroom)";
+  if (/no es maestra del aula/i.test(s)) return "cuenta no es maestra del aula";
+  if (/invitación pendiente/i.test(s)) return "invitación pendiente";
   if (/enlazado/i.test(s)) return "sin enlace";
   if (/Classroom rechazó/i.test(s)) return "Classroom rechazó la invitación";
   return s.length > 48 ? s.slice(0, 48) + "…" : (s || "no se pudo inscribir");
 }
 // Resumen corto de un recorrido para la tarjeta de la clase, p. ej.
 // "8 inscritos, 1 con error: María (sin correo)." Vacío si no hizo nada.
+// (v42.30: los invitados —invitación pendiente— se cuentan aparte.)
 function enrollSummaryText(sum) {
-  if (!sum || (sum.enrolled <= 0 && !(sum.failed && sum.failed.length))) return "";
+  if (!sum || ((sum.enrolled || 0) <= 0 && (sum.invited || 0) <= 0 && !(sum.failed && sum.failed.length))) return "";
   const parts = [];
   if (sum.enrolled > 0) parts.push(sum.enrolled + (sum.enrolled === 1 ? " inscrito" : " inscritos"));
+  if ((sum.invited || 0) > 0) parts.push(sum.invited + (sum.invited === 1 ? " con invitación pendiente" : " con invitación pendiente"));
   if (sum.failed && sum.failed.length) {
     const shown = sum.failed.slice(0, 2).map(f => f.name + " (" + shortEnrollReason(f.reason) + ")");
     if (sum.failed.length > 2) shown.push("y " + (sum.failed.length - 2) + " más");
@@ -6069,7 +5983,7 @@ async function sweepLinkedClasses(classes, teacherObj, studentsByCourse, courses
     const course = (coursesById || {})[cls.courseId] || {};
     if (!classClassroomLink(cls, teacherObj, course)) continue;
     const sum = await sweepClassroomEnrollments(cls.id, (studentsByCourse || {})[cls.courseId] || [], classes, enrollFn);
-    if (sum.enrolled > 0 || sum.failed.length > 0) out[cls.id] = sum;
+    if (sum.enrolled > 0 || (sum.invited || 0) > 0 || sum.failed.length > 0) out[cls.id] = sum;
   }
   return out;
 }
@@ -7843,7 +7757,7 @@ async function renderStudents() {
           ${st.classroomEnrollError ? `<p class="err">No quedó inscrito en Classroom: ${esc(st.classroomEnrollError)}</p>` : ""}
           ${st.classroomEnrolled ? "" : `<div style="margin-top:10px"><button class="small gold" data-add-classroom="${st.id}">Agregar a Classroom</button></div>`}
           <div id="cr-msg-${st.id}" class="okmsg"></div><div id="cr-err-${st.id}" class="err"></div>
-          <p class="muted">Al dar de alta a un alumno, el portal también lo inscribe en el curso de Classroom de su maestra. Si algo falla, aquí sale el motivo.</p>
+          <p class="muted">Al dar de alta a un alumno, el portal le manda la invitación al curso de Classroom de su maestra; el alumno debe aceptarla en su correo o en Classroom para quedar inscrito. Si algo falla, aquí sale el motivo.</p>
         </div>` : ""}
         ${(isAdmin || isManager || st.teacherId === me.uid) ? `<div class="st-ficha-sec"><h4>${st.archived === true ? "Archivado" : "Archivar"}</h4>
           ${st.archived === true ? `<p class="muted">Este alumno está archivado: no aparece en la lista y no puede entrar a su portal. Su ficha, pagos y documentos se conservan.</p><div style="margin-top:10px"><button class="small gold" data-restore="${st.id}">Restaurar alumno</button></div><div id="archive-msg-${st.id}" class="okmsg"></div><div id="archive-err-${st.id}" class="err"></div>` : `<p class="muted">Al archivar, el alumno deja de verse en la lista y no puede entrar a su portal, pero su ficha, pagos y documentos quedan guardados. Se puede restaurar después.</p><div id="archive-step1-${st.id}"><button class="small ghost" data-archive="${st.id}" style="color:var(--err)">Archivar alumno</button></div><div id="archive-step2-${st.id}" class="hidden"><p><strong>¿Seguro?</strong> El alumno dejará de verse en la lista y no podrá entrar a su portal, pero su ficha, pagos y documentos quedan guardados.</p><div style="margin-top:10px"><button class="small gold" data-archive-confirm="${st.id}">Sí, archivar</button> <button class="small ghost" data-archive-cancel="${st.id}">Cancelar</button></div></div><div id="archive-msg-${st.id}" class="okmsg"></div><div id="archive-err-${st.id}" class="err"></div>`}
@@ -8311,11 +8225,14 @@ async function renderStudents() {
       showErr($("link-err-" + id), "No se pudo vincular: " + (e.message || e.code || e));
     } finally { b.disabled = false; }
   }));
-  // Agregar a Classroom desde la ficha del alumno (v42.23): reintenta
-  // la inscripción en el curso de Classroom de su maestra (para alumnos
-  // dados de alta antes de v42.23, como Marlen, o cuando el alta
+  // Agregar a Classroom desde la ficha del alumno (v42.23, flujo v42.30):
+  // reintenta la invitación al curso de Classroom de su maestra (para
+  // alumnos dados de alta antes de v42.23, como Marlen, o cuando el alta
   // automática falló). La callable devuelve el motivo en español cuando
-  // no se puede inscribir; si ya estaba inscrito, cuenta como éxito.
+  // no se puede invitar; si ya estaba inscrito, cuenta como éxito; si
+  // se le mandó (o ya tenía) la invitación, falta que el alumno la
+  // acepte y el mensaje se queda en pantalla (no se recarga la ficha,
+  // que seguiría diciendo que aún no está inscrito).
   s.querySelectorAll("[data-add-classroom]").forEach(b => b.addEventListener("click", async () => {
     const id = b.getAttribute("data-add-classroom");
     showErr($("cr-err-" + id), ""); showOk($("cr-msg-" + id), "");
@@ -8323,10 +8240,12 @@ async function renderStudents() {
     try {
       const r = await addStudentToClassroomOnServer(id);
       if (r && r.ok) {
-        showOk($("cr-msg-" + id), r.alreadyEnrolled ? "Ya estaba inscrito en Classroom." : "Inscrito en Classroom.");
+        showOk($("cr-msg-" + id), r.alreadyEnrolled ? "Ya estaba inscrito en Classroom." : (r.invited ? (r.alreadyInvited ? "Ya tiene una invitación pendiente en Classroom: debe aceptarla en su correo o en Classroom para quedar inscrito." : "Invitación enviada a Classroom: el alumno debe aceptarla en su correo o en Classroom para quedar inscrito.") : "Inscrito en Classroom."));
         // La ficha se vuelve a cargar con un poco de retraso para que el
-        // mensaje se alcance a leer (el recargado borra la fila).
-        setTimeout(renderStudents, 1500);
+        // mensaje se alcance a leer (el recargado borra la fila); con
+        // invitación pendiente no se recarga, para que el mensaje quede
+        // visible (la ficha seguiría diciendo que aún no está inscrito).
+        if (!r.invited) setTimeout(renderStudents, 1500);
       } else {
         showErr($("cr-err-" + id), (r && r.message) ? r.message : "No se pudo agregar a Classroom.");
       }
