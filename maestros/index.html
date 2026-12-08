@@ -6715,7 +6715,29 @@ function classManagerHtml(teacher, list, ctx) {
       : "";
     // Material por semana de la clase: lo mismo que ven los alumnos.
     const matHtml = `<div style="margin-top:6px"><button class="small gold" type="button" data-class-material="${c.id}" data-course-id="${esc(c.courseId || "")}" data-teacher-id="${esc(c.teacherId || teacher.uid || "")}">Ver material</button><div id="mat-box-${c.id}" style="margin-top:8px"></div></div>`;
-    return `<div class="docline" style="align-items:flex-start"><div style="flex:1"><strong>${esc(c.label || classFullLabel(c.courseId, c.days, c.startTime, c.endTime))}</strong>${count !== null ? ` <span class="muted">· ${count} alumno${count === 1 ? "" : "s"}</span>` : ""}<br><span class="muted">Zona horaria: ${esc(classTimezoneOf(c))}</span><br><span class="muted">${effWk !== null && calendar.length ? esc("Va en: Semana " + (effWk + 1) + " de " + calendar.length) : "Semana actual sin definir"}</span>${weekSel}${moduleSel}${meetHtml}${codeHtml}${classroomHtml}${enrollHtml}${matHtml}</div><div><button class="small ghost" data-edit-class="${c.id}">Editar</button> <button class="small ghost" data-del-class="${c.id}" style="color:var(--err)">Eliminar</button></div></div>`;
+    // Grabaciones del curso de esta clase (v42.29): la maestra de la
+    // clase (o el admin) agrega aquí el enlace de cada clase grabada,
+    // sin ir a Cursos y Diplomados. Se guardan en el mismo lugar
+    // (courses/{id}.recordings); cada grabación nueva guarda addedBy
+    // (uid) y addedByName. Quitar solo se muestra para las propias o
+    // si es admin (las viejas, sin addedBy, solo las quita el admin).
+    // Los IDs son únicos por tarjeta (llevan el id de la clase).
+    const recs = Array.isArray(course.recordings) ? course.recordings : [];
+    const myUid = (me && me.uid) || "";
+    const canAddRec = isAdmin || c.teacherId === myUid;
+    const recHtml = `<div style="margin-top:6px"><strong>Grabaciones</strong>
+      ${recs.length ? recs.map((r, i) => `<div class="docline"><span>${esc(r.title || "Grabación")}</span><span class="muted">${esc(r.date || "")}</span>
+        <a target="_blank" rel="noopener" href="${esc(r.url || "")}">Abrir</a>
+        ${(isAdmin || (myUid && r.addedBy === myUid)) ? `<button type="button" class="small ghost" data-clsrec-del="${c.id}" data-clsrec-idx="${i}" style="color:var(--err)">Quitar</button>` : ""}</div>`).join("") : `<p class="hint">Aún no hay grabaciones en este curso.</p>`}
+      ${canAddRec ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <input id="clsrec-${c.id}-title" placeholder="Título (ej. Clase 10 – Lean Manufacturing – 24 nov 2026)" style="flex:2;min-width:220px">
+        <input id="clsrec-${c.id}-url" type="url" placeholder="Enlace de la grabación (Google Drive)" style="flex:2;min-width:220px">
+        <input id="clsrec-${c.id}-date" type="date" style="max-width:170px">
+        <button class="gold" type="button" data-clsrec-add="${c.id}">Agregar grabación</button>
+      </div>
+      <div id="clsrec-${c.id}-msg" class="okmsg"></div><div id="clsrec-${c.id}-err" class="err"></div>` : ""}
+    </div>`;
+    return `<div class="docline" style="align-items:flex-start"><div style="flex:1"><strong>${esc(c.label || classFullLabel(c.courseId, c.days, c.startTime, c.endTime))}</strong>${count !== null ? ` <span class="muted">· ${count} alumno${count === 1 ? "" : "s"}</span>` : ""}<br><span class="muted">Zona horaria: ${esc(classTimezoneOf(c))}</span><br><span class="muted">${effWk !== null && calendar.length ? esc("Va en: Semana " + (effWk + 1) + " de " + calendar.length) : "Semana actual sin definir"}</span>${weekSel}${moduleSel}${meetHtml}${codeHtml}${classroomHtml}${enrollHtml}${matHtml}${recHtml}</div><div><button class="small ghost" data-edit-class="${c.id}">Editar</button> <button class="small ghost" data-del-class="${c.id}" style="color:var(--err)">Eliminar</button></div></div>`;
   }).join("");
   const dayChecks = [1, 2, 3, 4, 5, 6, 0].map(d => `<label style="display:inline-block;margin:4px 10px 4px 0;font-weight:400;color:var(--text)"><input type="checkbox" class="cls-day" value="${d}" style="width:auto"> ${DAYS_ES[d]}</label>`).join("");
   return `
@@ -6995,6 +7017,55 @@ function bindClassManager(box, teacher, list, ctx) {
     } finally {
       b.disabled = false;
     }
+  }));
+  // Grabaciones de la clase (v42.29): agregar/quitar desde la tarjeta.
+  // Mismo guardado que el editor del admin (courses/{id}.recordings);
+  // cada grabación nueva guarda addedBy/addedByName. Tras guardar se
+  // re-dibuja el gestor (ctx.onChanged, como el selector de semana) y
+  // el mensaje de éxito se pone en el DOM ya re-dibujado.
+  box.querySelectorAll("[data-clsrec-add]").forEach(b => b.addEventListener("click", async () => {
+    const id = b.getAttribute("data-clsrec-add");
+    const cl = (list || []).find(x => x.id === id);
+    if (!cl) return;
+    const courseId = cl.courseId;
+    const titleEl = box.querySelector("#clsrec-" + id + "-title");
+    const urlEl = box.querySelector("#clsrec-" + id + "-url");
+    const dateEl = box.querySelector("#clsrec-" + id + "-date");
+    const errEl = box.querySelector("#clsrec-" + id + "-err");
+    const title = ((titleEl && titleEl.value) || "").trim();
+    const url = ((urlEl && urlEl.value) || "").trim();
+    const date = (dateEl && dateEl.value) || "";
+    if (!title || !url) { showErr(errEl, "Escribe el título y el enlace de la grabación."); return; }
+    if (!/^https?:\/\//i.test(url)) { showErr(errEl, "El enlace debe empezar con http:// o https://."); return; }
+    if (!courses[courseId]) { showErr(errEl, "No se pudo cargar el curso. Recarga el portal e inténtalo de nuevo."); return; }
+    b.disabled = true;
+    try {
+      const cur = Array.isArray(courses[courseId].recordings) ? courses[courseId].recordings : [];
+      const arr = [...cur, { title, url, date, addedBy: (me && me.uid) || "", addedByName: (me && me.name) || "" }];
+      await db.collection("courses").doc(courseId).update({ recordings: arr });
+      courses[courseId].recordings = arr;
+      await ctx.onChanged();
+      const m = document.querySelector("#clsrec-" + id + "-msg");
+      if (m) showOk(m, "Grabación agregada.");
+    } catch (e) { showErr(errEl, "No se pudo guardar la grabación: " + (e && e.code === "permission-denied" ? "tu cuenta aún no tiene permiso para agregar grabaciones en este curso." : (e.message || e))); }
+    finally { b.disabled = false; }
+  }));
+  box.querySelectorAll("[data-clsrec-del]").forEach(b => b.addEventListener("click", async () => {
+    const id = b.getAttribute("data-clsrec-del");
+    const idx = parseInt(b.getAttribute("data-clsrec-idx"), 10);
+    const cl = (list || []).find(x => x.id === id);
+    if (!cl || isNaN(idx)) return;
+    const courseId = cl.courseId;
+    if (!courses[courseId]) return;
+    try {
+      const cur = Array.isArray(courses[courseId].recordings) ? courses[courseId].recordings : [];
+      const arr = cur.filter((_, i) => i !== idx);
+      await db.collection("courses").doc(courseId).update({ recordings: arr });
+      courses[courseId].recordings = arr;
+      await ctx.onChanged();
+      const m = document.querySelector("#clsrec-" + id + "-msg");
+      if (m) showOk(m, "Grabación quitada.");
+    } catch (e) { showErr(box.querySelector("#clsrec-" + id + "-err"), "No se pudo quitar la grabación: " + (e.message || e)); }
   }));
   if (saveBtn) saveBtn.addEventListener("click", async () => {
     const courseId = courseSel ? courseSel.value : "";
