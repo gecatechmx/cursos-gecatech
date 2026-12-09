@@ -199,6 +199,29 @@
     .students.show-all th:nth-child(2), .students.show-all td:nth-child(2),
     .students.show-all th:nth-child(3), .students.show-all td:nth-child(3) { display:table-cell; }
   }
+  /* Maestros en el celular (v42.38): la tabla de 9 columnas se
+     aplastaba a ~30 px por columna y cada palabra se partía letra por
+     letra (NOMBRE, CORREO, CONTRASEÑA en vertical), porque la tabla
+     es width:100% y nunca desborda el .table-scroll. En pantallas
+     angostas (≤640 px) se convierte en tarjetas apiladas, una por
+     maestra, con cada campo etiquetado (data-label en cada td); en
+     escritorio la tabla queda exactamente igual. Los botones
+     conservan sus atributos data-* y su cableado. */
+  @media (max-width:640px) {
+    table.teachers, table.teachers tbody, table.teachers tr, table.teachers td { display:block; }
+    table.teachers tr:first-child { display:none; }
+    table.teachers tr { border:1px solid var(--line); border-radius:12px; margin:12px 0; padding:4px 12px 12px; background:#fff; }
+    table.teachers td { border-bottom:1px solid var(--line); padding:10px 0 8px; }
+    table.teachers td:last-child { border-bottom:0; }
+    table.teachers td::before { content:attr(data-label); display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color:var(--navy); margin-bottom:2px; }
+    table.teachers td[data-label="Foto"]::before { display:none; }
+    /* Los inputs de Classroom llevan max-width:150px en línea: en la
+       tarjeta van a todo lo ancho (el !important vence al estilo en
+       línea). */
+    table.teachers td input[type="url"] { width:100% !important; max-width:none !important; }
+    table.teachers .teacher-actions { flex-direction:row; flex-wrap:wrap; }
+    table.teachers .teacher-actions button { width:auto; flex:1 1 auto; }
+  }
   th, td { border-bottom:1px solid var(--line); padding:8px 6px; text-align:left; vertical-align:top; overflow-wrap:anywhere; }
   th { color:var(--navy); font-size:12px; text-transform:uppercase; letter-spacing:.4px; }
   .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:600; }
@@ -5371,14 +5394,14 @@ async function renderTeachers() {
     <div id="nt-msg" class="okmsg"></div><div id="nt-err" class="err"></div>
   </div>
   <div class="card"><h2>Maestros registrados</h2>
-    <div class="table-scroll"><table><tr><th>Foto</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Cursos</th><th>Classroom por curso</th><th>Estado</th><th>Contraseña</th><th></th></tr>
-    ${list.map(t => `<tr><td id="teacher-photo-${t.uid}">${teacherPhotoHtml(t.photoUrl, t.name, 40)}</td><td>${esc(t.name)}</td><td>${esc(t.email)}</td>
-      <td><span class="badge ${t.role === "admin" ? "admin" : "teacher"}">${t.role === "admin" ? "Admin" : t.role === "manager" ? "Gestora" : "Maestro/a"}</span></td>
-      <td>${(t.courses || []).map(id => esc(courses[id] ? courses[id].name : id)).join(", ")}</td>
-      <td>${(t.courses || []).map(id => `<div style="margin-bottom:6px"><small>${esc(courses[id] ? courses[id].name : id)}</small><br><input type="url" data-teacher="${t.uid}" data-course="${id}" data-field="classroomLink" value="${esc((t.classroomLinks || {})[id] || "")}" placeholder="https://classroom.google.com/c/…" style="max-width:150px"></div>`).join("")}</td>
-      <td>${t.active === false ? '<span class="badge off">Desactivado</span>' : "Activo"}</td>
-      <td>${t.passwordChangedAt ? "cambiada el " + fmtPassDate(t.passwordChangedAt) : "nunca"}</td>
-      <td><span class="teacher-actions">${isAdmin && t.role !== "admin" ? `<button class="small ghost" data-toggle-user="${t.uid}" data-active="${t.active === false ? "1" : "0"}">${t.active === false ? "Activar" : "Desactivar"}</button>` : ""}${isAdmin ? ` <button class="small" data-save-classroom="${t.uid}">Guardar Classroom</button> <button class="small ghost" data-edit-teacher="${t.uid}">Editar</button> <button class="small ghost" data-pay-teacher="${t.uid}">Datos de pago</button> <button class="small ghost" data-reset-pass="${t.uid}">Restablecer</button>` : ""}${me.uid === OWNER_UID && t.uid !== me.uid ? ` <button class="small ghost" data-set-manager="${t.uid}">${t.role === "manager" ? "Quitar gestor" : "Hacer gestor"}</button>` : ""}${isAdmin ? ` <button class="small ghost" data-classes-teacher="${t.uid}">Clases</button>` : ""}</span></td></tr>`).join("")}
+    <div class="table-scroll"><table class="teachers"><tr><th>Foto</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Cursos</th><th>Classroom por curso</th><th>Estado</th><th>Contraseña</th><th></th></tr>
+    ${list.map(t => `<tr><td id="teacher-photo-${t.uid}" data-label="Foto">${teacherPhotoHtml(t.photoUrl, t.name, 40)}</td><td data-label="Nombre">${esc(t.name)}</td><td data-label="Correo">${esc(t.email)}</td>
+      <td data-label="Rol"><span class="badge ${t.role === "admin" ? "admin" : "teacher"}">${t.role === "admin" ? "Admin" : t.role === "manager" ? "Gestora" : "Maestro/a"}</span></td>
+      <td data-label="Cursos">${(t.courses || []).map(id => esc(courses[id] ? courses[id].name : id)).join(", ")}</td>
+      <td data-label="Classroom por curso">${(t.courses || []).map(id => `<div style="margin-bottom:6px"><small>${esc(courses[id] ? courses[id].name : id)}</small><br><input type="url" data-teacher="${t.uid}" data-course="${id}" data-field="classroomLink" value="${esc((t.classroomLinks || {})[id] || "")}" placeholder="https://classroom.google.com/c/…" style="max-width:150px"></div>`).join("")}</td>
+      <td data-label="Estado">${t.active === false ? '<span class="badge off">Desactivado</span>' : "Activo"}</td>
+      <td data-label="Contraseña">${t.passwordChangedAt ? "cambiada el " + fmtPassDate(t.passwordChangedAt) : "nunca"}</td>
+      <td data-label="Acciones"><span class="teacher-actions">${isAdmin && t.role !== "admin" ? `<button class="small ghost" data-toggle-user="${t.uid}" data-active="${t.active === false ? "1" : "0"}">${t.active === false ? "Activar" : "Desactivar"}</button>` : ""}${isAdmin ? ` <button class="small" data-save-classroom="${t.uid}">Guardar Classroom</button> <button class="small ghost" data-edit-teacher="${t.uid}">Editar</button> <button class="small ghost" data-pay-teacher="${t.uid}">Datos de pago</button> <button class="small ghost" data-reset-pass="${t.uid}">Restablecer</button>` : ""}${me.uid === OWNER_UID && t.uid !== me.uid ? ` <button class="small ghost" data-set-manager="${t.uid}">${t.role === "manager" ? "Quitar gestor" : "Hacer gestor"}</button>` : ""}${isAdmin ? ` <button class="small ghost" data-classes-teacher="${t.uid}">Clases</button>` : ""}</span></td></tr>`).join("")}
     </table></div>
   </div>`;
   $("btn-create-teacher").addEventListener("click", async () => {

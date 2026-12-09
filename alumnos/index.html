@@ -611,8 +611,10 @@ const GUIDE_STEPS_ALUMNOS = [
   { title: "Cambia tu contraseña", text: "En Mi cuenta, arriba a la derecha, cambias tu contraseña cuando quieras.", action: "account" }
 ];
 function guideStepsHtmlAlumnos() {
+  // v42.38: enlace a la guía escrita en PDF (guia-alumnos.pdf en la
+  // raíz del repo, junto al botón de repetir el tutorial).
   return `<ol class="guide-steps">` + GUIDE_STEPS_ALUMNOS.map(st => `<li><strong>${esc(st.title)}</strong><p>${esc(st.text)}</p>${st.scroll ? `<button class="small" type="button" data-guide-scroll="${esc(st.scroll)}">Ir a ${esc(st.scroll)}</button>` : st.action === "account" ? `<button class="small" type="button" data-guide-account="1">Ir a Mi cuenta</button>` : ""}</li>`).join("") + `</ol>
-  <p><button class="gold" type="button" data-tour-replay>Ver tutorial guiado</button></p>`;
+  <p><button class="gold" type="button" data-tour-replay>Ver tutorial guiado</button> <a class="btn gold" target="_blank" rel="noopener" href="https://gecatechmx.com/guia-alumnos.pdf">Guía completa en PDF</a></p>`;
 }
 // Baja hasta el primer encabezado (h2 o h3) que contenga el texto.
 function scrollToHeading(text) {
