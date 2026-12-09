@@ -67,6 +67,23 @@
   .mat-card .mat-links { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
   .mat-card .mat-links a { display:inline-block; border:1px solid var(--navy); color:var(--navy); border-radius:999px; padding:5px 12px; font-size:13px; font-weight:600; text-decoration:none; background:#fff; overflow-wrap:anywhere; word-break:break-word; max-width:100%; }
   .mat-card .mat-links a:hover { background:#eaf2f9; }
+  /* Material del curso por clase (v42.36): un bloque por clase con
+     la presentación, la grabación y la tarea juntas, cada una con su
+     etiqueta de tipo. Colores del mockup aprobado por el usuario. */
+  .cmat-clase { border:1px solid var(--line); border-radius:12px; margin:10px 0; overflow:hidden; background:#fff; max-width:100%; }
+  .cmat-head { background:#eef4fb; padding:9px 12px; display:flex; align-items:center; gap:8px; }
+  .cmat-week { background:var(--gold); color:#3c3c3c; font-weight:700; font-size:12px; padding:3px 8px; border-radius:6px; white-space:nowrap; }
+  .cmat-head .cmat-title { font-weight:700; font-size:14px; color:var(--navy); overflow-wrap:anywhere; }
+  .cmat-head .cmat-date { margin-left:auto; font-size:12px; color:var(--muted); white-space:nowrap; }
+  .cmat-item { display:flex; align-items:center; gap:10px; padding:10px 12px; border-top:1px solid #eef1f4; flex-wrap:wrap; }
+  .cmat-tag { font-size:11px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:#fff; padding:3px 9px; border-radius:5px; white-space:nowrap; min-width:104px; text-align:center; }
+  .cmat-tag-pres { background:#046cc4; }
+  .cmat-tag-grab { background:#b45309; }
+  .cmat-tag-tarea { background:#15803d; }
+  .cmat-info { flex:1; min-width:160px; overflow-wrap:anywhere; word-break:break-word; }
+  .cmat-name { font-weight:600; font-size:14px; color:#222; }
+  .cmat-meta { font-size:12px; color:var(--muted); margin-top:2px; }
+  .cmat-chip { font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; white-space:nowrap; }
   .hidden { display:none !important; }
   .ic { width:20px; height:20px; flex:none; vertical-align:-4px; margin-right:7px; color:var(--navy2); }
   /* ---------- Mi próxima clase ---------- */
@@ -76,6 +93,11 @@
   .guide-steps li p { margin:2px 0 6px; }
   .guide-overlay { position:fixed; inset:0; background:rgba(2,39,65,.72); z-index:2000; display:flex; align-items:flex-start; justify-content:center; padding:24px 14px; overflow:auto; }
   .guide-overlay .card { max-width:640px; width:100%; margin:0; }
+  /* ---------- Tutorial guiado del alumno (v42.37, espejo del de maestras v42.35) ---------- */
+  #tour-overlay { position:fixed; inset:0; z-index:2500; pointer-events:none; }
+  #tour-highlight { position:fixed; border:3px solid #f4bc04; border-radius:14px; box-shadow:0 0 0 9999px rgba(2,24,46,.55); pointer-events:none; }
+  #tour-card { position:fixed; left:12px; right:12px; bottom:12px; max-width:560px; margin:0 auto; pointer-events:auto; }
+  #tour-card h2 { margin:0 0 8px; }
   /* ---------- Notificaciones en vivo (ventanita) ---------- */
   #notif-toasts { position:fixed; right:14px; bottom:14px; z-index:2600; display:flex; flex-direction:column; gap:10px; width:min(340px,calc(100vw - 28px)); pointer-events:none; }
   .notif-toast { pointer-events:auto; background:linear-gradient(130deg,#022741 0%,var(--navy) 60%,var(--navy2) 100%); color:#fff; border-radius:14px; border-left:4px solid var(--gold); box-shadow:0 10px 26px rgba(2,32,56,.4); padding:12px 14px; cursor:pointer; display:flex; gap:10px; align-items:flex-start; }
@@ -582,14 +604,15 @@ function newsItemHtml(n, nowMs) {
 const GUIDE_KEY_ALUMNOS = "gecatechGuideSeenAlumnos";
 const GUIDE_STEPS_ALUMNOS = [
   { title: "Ve tu próxima clase y entra", text: "Arriba ves tu próxima clase con su cuenta regresiva: pulsa Entrar a mi clase para unirte por Meet.", scroll: "Mi próxima clase" },
-  { title: "Ve el material por semana", text: "En tu curso pulsa Ver material de clase: ahí está el material desde la materia en la que entraste al curso, hacia adelante, hasta tu semana actual. Ahí ves en qué semana vas.", scroll: "Material de clase" },
-  { title: "Ve tus tareas y calificaciones", text: "En tu curso pulsa Ver mis tareas: ves tus tareas, si ya las entregaste y tu calificación. Si tu nombre en Classroom es distinto, se vinculan por tu correo. También ves los archivos que entregaste en cada tarea.", scroll: "Mis tareas" },
+  { title: "Ve el material de tu curso", text: "En tu curso pulsa Ver material del curso: ahí está todo junto por clase — la presentación, la grabación y la tarea de cada clase — desde la materia en la que entraste al curso, hacia adelante, hasta tu semana actual. Ahí ves en qué semana vas.", scroll: "Material del curso" },
+  { title: "Ve tus tareas y calificaciones", text: "En tu curso pulsa Ver material del curso y busca la tarea de tu clase: ves si ya la entregaste y tu calificación. Si tu nombre en Classroom es distinto, se vinculan por tu correo. También ves los archivos que entregaste en cada tarea. Para entregar desde el portal, primero conecta tu Google en Mi cuenta y luego pulsa Entregar en la tarea: sube el archivo desde tu teléfono o pega el enlace de Drive.", scroll: "Material del curso" },
   { title: "Sube tu comprobante de pago", text: "En Mis pagos elige las semanas que pagas, escribe el monto y la fecha de la transferencia, y sube la foto de tu comprobante. Si te lo rechazan, puedes volver a enviarlo; si lo envías 3 veces en el mismo día, espera al día siguiente. Copia los datos de tu maestro en Datos para pagar, junto a Mis pagos.", scroll: "Mis pagos" },
   { title: "Pregunta a tu maestro", text: "En Preguntar a mi maestro escribe tu duda: tu maestro te responde ahí mismo.", scroll: "Preguntar a mi maestro" },
   { title: "Cambia tu contraseña", text: "En Mi cuenta, arriba a la derecha, cambias tu contraseña cuando quieras.", action: "account" }
 ];
 function guideStepsHtmlAlumnos() {
-  return `<ol class="guide-steps">` + GUIDE_STEPS_ALUMNOS.map(st => `<li><strong>${esc(st.title)}</strong><p>${esc(st.text)}</p>${st.scroll ? `<button class="small" type="button" data-guide-scroll="${esc(st.scroll)}">Ir a ${esc(st.scroll)}</button>` : st.action === "account" ? `<button class="small" type="button" data-guide-account="1">Ir a Mi cuenta</button>` : ""}</li>`).join("") + `</ol>`;
+  return `<ol class="guide-steps">` + GUIDE_STEPS_ALUMNOS.map(st => `<li><strong>${esc(st.title)}</strong><p>${esc(st.text)}</p>${st.scroll ? `<button class="small" type="button" data-guide-scroll="${esc(st.scroll)}">Ir a ${esc(st.scroll)}</button>` : st.action === "account" ? `<button class="small" type="button" data-guide-account="1">Ir a Mi cuenta</button>` : ""}</li>`).join("") + `</ol>
+  <p><button class="gold" type="button" data-tour-replay>Ver tutorial guiado</button></p>`;
 }
 // Baja hasta el primer encabezado (h2 o h3) que contenga el texto.
 function scrollToHeading(text) {
@@ -607,6 +630,12 @@ function wireGuideButtonsAlumnos(root) {
     markGuideSeenAlumnos();
     closeGuideOverlay();
     renderAccount();
+  }));
+  // Tutorial guiado (v42.37): repetirlo desde la Guía.
+  (root || document).querySelectorAll("[data-tour-replay]").forEach(b => b.addEventListener("click", () => {
+    markGuideSeenAlumnos();
+    closeGuideOverlay();
+    startStudentTour();
   }));
 }
 // La guía se abre sola solo cuando hay novedades nuevas para este
@@ -684,6 +713,125 @@ function showGuideOverlay(unseen) {
 }
 function closeGuideOverlay() {
   const ov = $("guide-overlay");
+  if (ov) ov.remove();
+}
+// ---------- Tutorial guiado del alumno (v42.37) ----------
+// Espejo del tutorial de maestras (v42.35): recorrido al entrar con
+// Siguiente / Atrás / Saltar y "Paso X de N", que ilumina la tarjeta de
+// cada sección. El portal del alumno no tiene pestañas: cada paso baja
+// hasta el encabezado de su sección y la ilumina. Botón "Ver tutorial
+// guiado" en la Guía para repetirlo. La marca de terminado vive en su
+// propio documento studentTours/{authUid} (regla estrecha en
+// firestore.rules): un alumno puede tener varias fichas, así que no va
+// en la ficha; si lo termina en el teléfono, ya no sale en la
+// computadora. Si lo salta, vuelve en la siguiente entrada.
+function tourStepsAlumnos() {
+  return [
+    { id: "material", scroll: "Material del curso", title: "Material del curso", text: "En tu curso, el botón Ver material del curso muestra todo junto por clase: la presentación, la grabación y la tarea de cada clase, desde la materia en la que entraste." },
+    { id: "entregar", scroll: "Material del curso", title: "Entregar tu tarea", text: "En cada tarea pulsa Entregar: sube el archivo desde tu teléfono o pega el enlace de Drive. Primero conecta tu Google en Mi cuenta, con la misma cuenta con la que estás inscrito en Classroom." },
+    { id: "pagos", scroll: "Mis pagos", title: "Mis pagos", text: "Elige las clases que vas a pagar, escribe el monto y la fecha de la transferencia, y sube la foto de tu comprobante. Tu maestro lo confirma con su estado de cuenta." },
+    { id: "cuenta", scroll: "Mi cuenta", title: "Mi cuenta", text: "Tu contraseña, tus avisos en este teléfono y tu conexión con Google para entregar tareas desde el portal." },
+  ];
+}
+// ¿Se muestra solo al entrar? Sí, salvo que ya lo haya terminado.
+function studentTourShouldAutoShow(tourDoc) {
+  return !(tourDoc && tourDoc.completed === true);
+}
+let studentTourActive = false;
+let studentTourStepIdx = 0;
+let studentTourSteps = [];
+let studentTourAutoStarted = false; // el auto-inicio solo se comprueba una vez por sesión
+async function maybeStartStudentTour() {
+  if (studentTourAutoStarted) return;
+  studentTourAutoStarted = true;
+  // Si la guía de novedades se está mostrando, el tutorial espera a
+  // la siguiente entrada (no se tapan).
+  if ($("guide-overlay")) return;
+  if (!myUid) return;
+  let tourDoc = null;
+  try {
+    const snap = await db.collection("studentTours").doc(myUid).get();
+    tourDoc = snap.exists ? (snap.data() || {}) : null;
+  } catch (e) {
+    // Sin conexión o sin permiso: no se muestra esta vez.
+    return;
+  }
+  if (!studentTourShouldAutoShow(tourDoc)) return;
+  startStudentTour();
+}
+function startStudentTour() {
+  if (studentTourActive) return;
+  studentTourActive = true;
+  studentTourSteps = tourStepsAlumnos();
+  studentTourStepIdx = 0;
+  const ov = document.createElement("div");
+  ov.id = "tour-overlay";
+  ov.innerHTML = `<div id="tour-highlight"></div>
+  <div id="tour-card" class="card"><h2 id="tour-title"></h2><p id="tour-text"></p>
+    <p class="muted" id="tour-step-label"></p>
+    <div class="row"><button class="ghost" type="button" id="tour-prev">Atrás</button><button class="gold" type="button" id="tour-next">Siguiente</button><button class="ghost" type="button" id="tour-skip">Saltar</button></div>
+  </div>`;
+  document.body.appendChild(ov);
+  $("tour-prev").addEventListener("click", () => showStudentTourStep(studentTourStepIdx - 1));
+  $("tour-next").addEventListener("click", () => { if (studentTourStepIdx >= studentTourSteps.length - 1) completeStudentTour(); else showStudentTourStep(studentTourStepIdx + 1); });
+  $("tour-skip").addEventListener("click", () => closeStudentTour());
+  window.addEventListener("resize", positionStudentTourHighlight);
+  window.addEventListener("scroll", positionStudentTourHighlight, true);
+  showStudentTourStep(0);
+}
+function studentTourTargetFor(step) {
+  if (!step) return null;
+  const heads = Array.from(document.querySelectorAll("h2, h3"));
+  const el = heads.find(h => (h.textContent || "").includes(step.scroll || ""));
+  if (!el) return null;
+  return el.closest(".card") || el;
+}
+function positionStudentTourHighlight() {
+  const hl = $("tour-highlight");
+  if (!hl || !studentTourActive) return;
+  const step = studentTourSteps[studentTourStepIdx];
+  const el = studentTourTargetFor(step);
+  if (!el) { hl.style.display = "none"; return; }
+  const r = el.getBoundingClientRect();
+  hl.style.display = "";
+  hl.style.left = Math.max(4, r.left - 6) + "px";
+  hl.style.top = Math.max(4, r.top - 6) + "px";
+  hl.style.width = Math.max(0, r.width + 12) + "px";
+  hl.style.height = Math.max(0, r.height + 12) + "px";
+}
+async function showStudentTourStep(i) {
+  if (!studentTourActive) return;
+  if (i < 0) i = 0;
+  if (i >= studentTourSteps.length) i = studentTourSteps.length - 1;
+  studentTourStepIdx = i;
+  const step = studentTourSteps[i];
+  const title = $("tour-title"), text = $("tour-text"), label = $("tour-step-label");
+  if (title) title.textContent = step.title;
+  if (text) text.textContent = step.text;
+  if (label) label.textContent = "Paso " + (i + 1) + " de " + studentTourSteps.length;
+  const prev = $("tour-prev"), next = $("tour-next");
+  if (prev) prev.style.visibility = i === 0 ? "hidden" : "";
+  if (next) next.textContent = i === studentTourSteps.length - 1 ? "Terminar" : "Siguiente";
+  const el = studentTourTargetFor(step);
+  if (el) el.scrollIntoView({ behavior: "auto", block: "center" });
+  // Tras el scroll, el rectángulo cambia: se mide en el siguiente cuadro.
+  requestAnimationFrame(positionStudentTourHighlight);
+}
+async function completeStudentTour() {
+  closeStudentTour();
+  try {
+    await db.collection("studentTours").doc(myUid).set({ completed: true, completedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+  } catch (e) {
+    // Sin permiso o sin conexión: la marca no quedó guardada y el
+    // tutorial volverá a aparecer en la siguiente entrada.
+    console.warn("No se pudo guardar el tutorial del alumno", e);
+  }
+}
+function closeStudentTour() {
+  studentTourActive = false;
+  window.removeEventListener("resize", positionStudentTourHighlight);
+  window.removeEventListener("scroll", positionStudentTourHighlight, true);
+  const ov = $("tour-overlay");
   if (ov) ov.remove();
 }
 // ---------- Mi próxima clase ----------
@@ -1348,6 +1496,9 @@ async function enterApp() {
   // Invitaciones pendientes a Classroom (v42.30): se piden en paralelo
   // con los avisos, una sola vez por carga del portal.
   const invitesPromise = fetchMyClassroomInvitations();
+  // Conexión con Google del alumno (v42.37): se pide en paralelo para
+  // que el botón "Entregar" y Mi cuenta ya sepan si está conectado.
+  fetchStudentClassroomConnection().catch(() => {});
   const announcementsByCourse = {};
   await Promise.all([...new Set(list.map(s => s.courseId))].filter(Boolean).map(async cid => {
     try {
@@ -1423,6 +1574,9 @@ async function enterApp() {
       if (!d) return true;                 // grabación sin fecha: se muestra
       return d >= joined;                  // solo desde su ingreso (incluido)
     });
+    // Se guardan para la vista agrupada (v42.36): el cargador del
+    // material del curso las lee de aquí, ya filtradas por ingreso.
+    courseMaterialRecs[st.id] = recs;
     // Avisos del maestro de este curso (los 5 más recientes).
     const avs = announcementsByCourse[st.courseId] || [];
     const avHtml = `<div style="margin-top:10px" id="av-list-${st.id}"><h3>Avisos del maestro</h3>` + announcementsHtmlForCourse(avs) + `</div>`;
@@ -1452,10 +1606,8 @@ async function enterApp() {
       ${classroomUrl ? `<p><a class="btn" target="_blank" rel="noopener" href="${esc(classroomUrl)}">Entrar a mi Classroom</a></p>` : ""}
       ${inv ? `<div style="margin-top:10px;background:#fdeecb;border:1px solid #c9a227;border-radius:8px;padding:10px 12px"><strong>Invitación pendiente a Classroom:</strong> ${esc(invWho)} te invitó a su aula de Google Classroom de ${esc(inv.courseName || course.name || "este curso")}. Acepta la invitación para entrar a tu clase.${invUrl ? `<br><a class="btn gold" target="_blank" rel="noopener" href="${esc(invUrl)}" style="margin-top:8px">Ir a Classroom</a>` : ""}</div>` : ""}
       ${meetUrl ? `<p><a class="btn gold" target="_blank" rel="noopener" href="${esc(meetUrl)}">Entrar a mi clase</a></p>` : ""}
-      ${recs.length ? `<div style="margin-top:10px"><h3>Grabaciones</h3>${recs.map(r => `<p><a target="_blank" rel="noopener" href="${esc(r.url || "")}">${esc(r.title || "Grabación")}</a>${r.date ? ` <span class="muted">${fmtRecDate(r.date)}</span>` : ""}</p>`).join("")}</div>` : ""}
       ${avHtml}
-      <div style="margin-top:10px"><h3>Material de clase</h3><p><button class="small gold" id="btn-mat-${st.id}">Ver material de clase</button></p><div id="mat-box-${st.id}"></div></div>
-      <div style="margin-top:10px"><h3>Mis tareas</h3><p><button class="small gold" id="btn-work-${st.id}">Ver mis tareas</button></p><div id="work-box-${st.id}"></div></div>
+      <div style="margin-top:10px"><h3>Material del curso</h3><p class="muted">Todo junto por clase: la presentación, la grabación y la tarea de cada clase salen juntas.</p><p><button class="small gold" id="btn-matcurso-${st.id}">Ver material del curso</button></p><div id="matcurso-box-${st.id}"></div></div>
       <div style="margin-top:10px"><h3>Preguntar a mi maestro</h3>
         <textarea id="q-text-${st.id}" rows="3" maxlength="1000" placeholder="Escribe tu pregunta para tu maestro…"></textarea>
         <p class="muted"><span id="q-count-${st.id}">0</span>/1000 caracteres</p>
@@ -1490,7 +1642,7 @@ async function enterApp() {
     </div>`;
   }).join("") + `<div id="diplomas-section"><p class="muted">Cargando tus diplomados…</p></div>`;
   if (nextClassInfo) { renderNextClassHero(); tickCountdown(); cdTimer = setInterval(tickCountdown, 1000); }
-  for (const st of list) { renderDocs($("docs-" + st.id), st); setupMaterialBlock(st); setupWorkBlock(st); setupQuestionsBlock(st); setupPaymentsBlock(st, courses[st.courseId] || {}); setupPaymentInfoBlock(st); prefetchMaterials(st); prefetchWork(st); }
+  for (const st of list) { renderDocs($("docs-" + st.id), st); setupCourseMaterialBlock(st); setupQuestionsBlock(st); setupPaymentsBlock(st, courses[st.courseId] || {}); setupPaymentInfoBlock(st); prefetchMaterials(st); prefetchWork(st); }
   renderMyDiplomas();
   // Botón "Ver todas las novedades" de la tarjeta de novedades.
   const btnNewsAll = $("btn-news-all");
@@ -1510,6 +1662,9 @@ async function enterApp() {
   // y después solo cuando hay algo nuevo.
   const pending = guidePendingNews();
   if (pending.unseen.length) showGuideOverlay(pending.firstVisit ? null : pending.unseen);
+  // Tutorial guiado del alumno (v42.37): si la guía se está mostrando,
+  // espera a la siguiente entrada (no se tapan).
+  maybeStartStudentTour();
   startLiveListenersAlumnos();
 }
 
@@ -1679,7 +1834,7 @@ async function renderMyDiplomas() {
   }
 }
 
-// ---------- Material de clase (Classroom) ----------
+// ---------- Material del curso por clase (Classroom, v42.36) ----------
 // El material se pide al servidor con la función getStudentCourseMaterials:
 // el navegador nunca habla directo con classroom.googleapis.com y nunca
 // recibe calificaciones ni entregas, solo temas y materiales. El material
@@ -1712,89 +1867,242 @@ function materialLinksOf(m) {
   });
   return out.filter(l => l.url);
 }
-function renderMaterialsHtml(data) {
-  const topics = Array.isArray(data.topics) ? data.topics : [];
-  const materials = Array.isArray(data.materials) ? data.materials : [];
-  if (!materials.length) return `<p class="muted">Tu maestro aún no ha publicado material en Classroom.</p>`;
-  // El material ya viene filtrado por materia desde el servidor (ver
-  // arriba). Aquí solo se oculta el documento del temario completo, que
-  // nunca se le muestra al alumno.
-  const list = materials.filter(m => !isTemarioTitle(m && m.title));
-  if (!list.length) return `<p class="muted">Todavía no hay material de tu materia en el portal. Cuando tu maestro publique material de la materia que estás tomando, aparecerá aquí.</p>`;
-  // Grupo por MATERIA: el servidor ya trae el grupo de cada material
-  // (group/groupName de getStudentCourseMaterials), así un material sin
-  // tema ("1.2 ...") cae en la misma materia que uno con el tema
-  // asignado. Si la respuesta guardada es de antes del cambio (sin
-  // grupo), se agrupa como antes por nombre de tema normalizado: dos
-  // temas distintos con el mismo nombre normalizado forman un solo
-  // grupo, con el nombre del primer tema que llegó. Normalizador local,
-  // espejo exacto del normTopicName del portal de maestros (recortar,
-  // minúsculas, colapsar espacios, quitar acentos).
-  const normTopicName = (s) => String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
-  const groups = [];
-  const general = [];
-  if (list.some(m => m && m.group)) {
-    const byKey = {};
-    list.forEach(m => {
-      if (m.group) {
-        if (!byKey[m.group]) { byKey[m.group] = { name: m.groupName || m.group, items: [] }; groups.push(byKey[m.group]); }
-        byKey[m.group].items.push(m);
-      } else general.push(m);
-    });
-  } else {
-    const groupByKey = {};
-    const topicKeyById = {};
-    topics.forEach(t => {
-      const key = normTopicName(t.name);
-      if (key && !groupByKey[key]) { groupByKey[key] = { name: t.name, items: [] }; groups.push(groupByKey[key]); }
-      if (t.topicId) topicKeyById[t.topicId] = key;
-    });
-    list.forEach(m => {
-      const key = (m.topicId && topicKeyById[m.topicId]) || "";
-      if (key && groupByKey[key]) groupByKey[key].items.push(m);
-      else general.push(m);
-    });
+// Agrupado por clase (v42.36): cada bloque trae juntas la presentación,
+// la grabación y la tarea de esa clase, cada una con su etiqueta de tipo.
+// La clave de agrupado es el número al inicio del título ("3.3" en "3.3 Clase 12 — El ciclo
+// PDCA y Six Sigma"), la convención que ya usan las maestras al
+// publicar. El alumno ve lo que el servidor ya le dio (filtrado por
+// materia y por semana de entrada en getStudentCourseMaterials);
+// aquí NO se filtra por semana ni por materia: solo se oculta el
+// documento del temario completo, como antes.
+// Grabaciones filtradas por fecha de ingreso, por ficha: se llenan al
+// pintar la tarjeta del curso (la tarjeta ya las filtra) y las lee el
+// cargador del material del curso.
+const courseMaterialRecs = {};
+// Número de clase al inicio del título: "3.3" en "3.3 Clase 12 — ...".
+// null si el título no lleva número (va al grupo sin número, ver abajo).
+function classNumberOf(title) {
+  const m = /^\s*(\d+)\.(\d+)\b/.exec(String(title || ""));
+  if (!m) return null;
+  return { key: m[1] + "." + m[2], major: +m[1], minor: +m[2] };
+}
+// Quita el número de clase del inicio del título ("3.3 Clase 12 — X" -> "Clase 12 — X").
+function stripClassNumber(title) {
+  return String(title || "").replace(/^\s*\d+\.\d+\s*[—\-–:.]?\s*/, "").trim();
+}
+// Título a mostrar dentro del bloque: sin número y sin el prefijo
+// "Clase N —" o "Tarea —" (el bloque ya dice de qué clase es).
+// Si al quitar todo no queda nada, se deja el título sin número.
+function displayTitleOf(title) {
+  let s = stripClassNumber(title);
+  s = s.replace(/^Clase\s+\d+\s*[—\-–:.]\s*/i, "").trim();
+  s = s.replace(/^Tarea\s*[—\-–:.]\s*/i, "").trim();
+  return s || stripClassNumber(title) || String(title || "").trim();
+}
+function classNumberCompare(a, b) {
+  if (a.major !== b.major) return a.major - b.major;
+  return a.minor - b.minor;
+}
+// Agrupa presentaciones (materiales de Classroom), grabaciones
+// (courses/{id}.recordings, ya filtradas por fecha de ingreso en la
+// tarjeta) y tareas (courseWork) por clase.
+//   materials: [{title, description, updateTime, materials:[adjuntos], topicId, group, groupName}] (ya filtrados en el servidor)
+//   works: [{title, description, dueDate, dueTime, maxPoints, alternateLink, submissionState, assignedGrade, late, attachments, shortAnswer}]
+//   recordings: [{title, url, date}] (ya filtradas por fecha de ingreso)
+// Devuelve { blocks, unnumbered }:
+//   blocks: [{key, num, title, date, items:[{kind, ...}]}] ordenados de
+//     la clase más reciente a la más antigua (número mayor primero).
+//     title: título de la presentación (sin número); si no hay, el de
+//     la grabación o la tarea. date: fecha de la grabación si hay;
+//     si no, la fecha del material (updateTime); si no, "".
+//     items dentro del bloque: Presentación, Grabación, Tarea (en ese
+//     orden); si hay varias del mismo tipo, la más reciente primero.
+//   unnumbered: {items} o null. Cae aquí lo que no tiene número y no
+//     se pudo emparejar por fecha: un material sin número se empareja
+//     con el bloque de su misma fecha (updateTime); una grabación sin
+//     número, con el bloque de su misma fecha (date). Una tarea sin
+//     número NO se empareja por fecha: su dueDate es la fecha límite
+//     de entrega, no la fecha de la clase, así que va directo al grupo
+//     sin número. El grupo sin número va al final, con sus items en
+//     el mismo orden por tipo (y por fecha dentro del tipo).
+function groupCourseMaterialByClass(input) {
+  const data = input || {};
+  const materials = (Array.isArray(data.materials) ? data.materials : []).filter(m => !isTemarioTitle(m && m.title));
+  const works = Array.isArray(data.works) ? data.works : [];
+  const recordings = Array.isArray(data.recordings) ? data.recordings : [];
+  const KIND_ORDER = { presentacion: 0, grabacion: 1, tarea: 2 };
+  const blocksByKey = {};
+  const blocks = [];
+  const unnumberedMats = [];
+  const unnumberedRecs = [];
+  const unnumberedWorks = [];
+  function blockFor(num) {
+    if (!blocksByKey[num.key]) {
+      const b = { key: num.key, num: num, title: "", date: "", items: [] };
+      blocksByKey[num.key] = b;
+      blocks.push(b);
+    }
+    return blocksByKey[num.key];
   }
-  const matHtml = (m) => {
-    const links = materialLinksOf(m);
-    return `<article class="mat-card"><div class="mat-title">${esc(m.title || "Material")}</div>${m.updateTime ? `<div class="muted">${fmtAvDate(m.updateTime)}</div>` : ""}${m.description ? `<div class="mat-desc">${esc(m.description)}</div>` : ""}${links.length ? `<div class="mat-links">${links.map(l => `<a target="_blank" rel="noopener" href="${esc(l.url)}">${esc(l.label)}</a>`).join("")}</div>` : ""}</article>`;
-  };
-  let html = "";
-  groups.forEach(g => {
-    if (!g.items.length) return;
-    html += `<h3 style="font-size:15px">${esc(g.name)}</h3>` + g.items.map(matHtml).join("");
+  function itemSortMs(it) {
+    if (it.kind === "presentacion") return tsMillis(it.mat && it.mat.updateTime);
+    if (it.kind === "grabacion") return tsMillis(it.rec && it.rec.date);
+    return workDueMillis(it.work || {});
+  }
+  materials.forEach(m => {
+    const num = classNumberOf(m.title);
+    const item = { kind: "presentacion", title: displayTitleOf(m.title), mat: m };
+    if (num) blockFor(num).items.push(item);
+    else unnumberedMats.push({ item: item, dateKey: normDate(m.updateTime) });
   });
-  if (general.length) html += `<h3 style="font-size:15px">Material general</h3>` + general.map(matHtml).join("");
+  works.forEach(w => {
+    const num = classNumberOf(w.title);
+    const item = { kind: "tarea", title: displayTitleOf(w.title), work: w };
+    if (num) blockFor(num).items.push(item);
+    else unnumberedWorks.push(item);
+  });
+  recordings.forEach(r => {
+    const num = classNumberOf(r.title);
+    const item = { kind: "grabacion", title: displayTitleOf(r.title) || "Grabación", url: r.url || "", rec: r };
+    if (num) blockFor(num).items.push(item);
+    else unnumberedRecs.push({ item: item, dateKey: normDate(r.date) });
+  });
+  // Fecha de cada bloque: la de su grabación si hay; si no, la del
+  // material (updateTime); si no, vacía.
+  blocks.forEach(b => {
+    const rec = b.items.find(i => i.kind === "grabacion" && normDate(i.rec && i.rec.date));
+    const mat = b.items.find(i => i.kind === "presentacion" && normDate(i.mat && i.mat.updateTime));
+    b.date = rec ? normDate(rec.rec.date) : (mat ? normDate(mat.mat.updateTime) : "");
+  });
+  // Emparejado por fecha (solo materiales y grabaciones sin número):
+  // si hay un bloque con esa misma fecha, el item se junta a ese bloque.
+  const byDate = {};
+  blocks.forEach(b => { if (b.date) byDate[b.date] = b; });
+  const unnumberedItems = [];
+  unnumberedMats.forEach(e => {
+    const target = e.dateKey && byDate[e.dateKey];
+    if (target) target.items.push(e.item);
+    else unnumberedItems.push(e.item);
+  });
+  unnumberedRecs.forEach(e => {
+    const target = e.dateKey && byDate[e.dateKey];
+    if (target) target.items.push(e.item);
+    else unnumberedItems.push(e.item);
+  });
+  unnumberedWorks.forEach(it => unnumberedItems.push(it));
+  // Título de cada bloque: presentación primero; si no hay, grabación;
+  // si no, tarea. Título ya sin número.
+  blocks.forEach(b => {
+    const pres = b.items.find(i => i.kind === "presentacion");
+    const grab = b.items.find(i => i.kind === "grabacion");
+    const tarea = b.items.find(i => i.kind === "tarea");
+    const src = pres ? pres.mat.title : (grab ? grab.rec.title : (tarea ? tarea.work.title : ""));
+    b.title = stripClassNumber(src);
+  });
+  // Orden: bloques de la clase más reciente a la más antigua; dentro
+  // de cada bloque, Presentación, Grabación, Tarea; mismo tipo, lo más
+  // reciente primero.
+  blocks.sort((a, b) => classNumberCompare(b.num, a.num));
+  const sortItems = (list) => list.slice().sort((x, y) => {
+    if (KIND_ORDER[x.kind] !== KIND_ORDER[y.kind]) return KIND_ORDER[x.kind] - KIND_ORDER[y.kind];
+    return itemSortMs(y) - itemSortMs(x);
+  });
+  blocks.forEach(b => { b.items = sortItems(b.items); });
+  const unnumbered = unnumberedItems.length ? { items: sortItems(unnumberedItems) } : null;
+  return { blocks: blocks, unnumbered: unnumbered };
+}
+// Dibuja los bloques agrupados por clase. La fila de la tarea conserva
+// todo lo que mostraba Mis tareas: chip de estado, fecha de entrega,
+// calificación, archivos entregados, respuesta corta y el enlace para
+// abrirla en Classroom. Desde v42.37, si la tarea no está entregada ni
+// calificada, lleva además el botón "Entregar" con su formulario
+// (subir archivo o enlace de Drive); si ya está entregada, solo queda
+// "Abrir en Classroom". `st` es la ficha del alumno (puede faltar en
+// pruebas: entonces los datos de entrega salen vacíos).
+function renderGroupedCourseMaterialHtml(grouped, st) {
+  const g = grouped || { blocks: [], unnumbered: null };
+  const blocks = Array.isArray(g.blocks) ? g.blocks : [];
+  const un = g.unnumbered && Array.isArray(g.unnumbered.items) ? g.unnumbered.items : [];
+  if (!blocks.length && !un.length) return "";
+  const itemHtml = (it) => {
+    if (it.kind === "presentacion") {
+      const m = it.mat || {};
+      const links = materialLinksOf(m);
+      return `<div class="cmat-item"><span class="cmat-tag cmat-tag-pres">Presentación</span><div class="cmat-info"><div class="cmat-name">${esc(it.title || "Material")}</div>${m.updateTime ? `<div class="cmat-meta">${esc(fmtAvDate(m.updateTime))}</div>` : ""}${m.description ? `<div class="cmat-meta">${esc(m.description)}</div>` : ""}${links.length ? `<div class="mat-links">${links.map(l => `<a target="_blank" rel="noopener" href="${esc(l.url)}">${esc(l.label)}</a>`).join("")}</div>` : ""}</div></div>`;
+    }
+    if (it.kind === "grabacion") {
+      const r = it.rec || {};
+      return `<div class="cmat-item"><span class="cmat-tag cmat-tag-grab">Grabación</span><div class="cmat-info"><div class="cmat-name">${esc(it.title || "Grabación")}</div>${r.date ? `<div class="cmat-meta">${esc(fmtRecDate(r.date))}</div>` : ""}</div>${it.url ? `<a class="btn small" target="_blank" rel="noopener" href="${esc(it.url)}">▶ Ver grabación</a>` : ""}</div>`;
+    }
+    const w = it.work || {};
+    const chip = workStatusChip(w);
+    const due = fmtWorkDue(w);
+    const grade = (w.assignedGrade != null)
+      ? `<br><strong>Calificación:</strong> ${w.assignedGrade}${w.maxPoints != null ? "/" + w.maxPoints : ""}`
+      : "";
+    const myLinks = materialLinksOf({ materials: Array.isArray(w.attachments) ? w.attachments : [] });
+    const shortAns = typeof w.shortAnswer === "string" ? w.shortAnswer.trim() : "";
+    const myFiles = (myLinks.length ? `<br><strong>Mis archivos entregados:</strong> ` + myLinks.map(l => `<a target="_blank" rel="noopener" href="${esc(l.url)}">${esc(l.label)}</a>`).join(" · ") : "") + (shortAns ? `<br><strong>Mi respuesta:</strong> ${esc(shortAns)}` : "");
+    // Entregar (v42.37): solo si no está entregada ni calificada. Una
+    // tarea devuelta sí se puede volver a entregar.
+    const canDeliver = w.assignedGrade == null && w.submissionState !== "TURNED_IN";
+    const cwId = w.courseWorkId || w.id || "";
+    const entregarHtml = canDeliver ? `<div style="margin-top:8px" data-entregar-wrap><button class="small gold" type="button" data-entregar-open>Entregar</button><div class="hidden" data-entregar-form data-student-id="${esc((st && st.id) || "")}" data-course-id="${esc(w.courseId || "")}" data-coursework-id="${esc(cwId)}" data-submission-id="${esc(w.submissionId || "")}"><div class="row" style="margin-top:8px"><button class="small gold" type="button" data-entregar-tab="file">Subir archivo</button><button class="small" type="button" data-entregar-tab="link">Enlace de Drive</button></div><div data-entregar-pane="file" style="margin-top:8px"><label>Archivo (foto o PDF, máx. 5 MB)</label><input type="file" accept="image/*,application/pdf" data-entregar-file><p class="muted">Se sube a tu Drive y se adjunta a tu entrega en Classroom.</p></div><div data-entregar-pane="link" class="hidden" style="margin-top:8px"><label>Enlace de Drive</label><input type="url" placeholder="https://drive.google.com/file/d/..." data-entregar-link><p class="muted">Pega el enlace del archivo en tu Drive.</p></div><p style="margin-top:8px"><button class="small gold" type="button" data-entregar-submit>Enviar entrega</button> <button class="small gold hidden" type="button" data-entregar-connect>Conectar con Google</button></p><div class="okmsg" data-entregar-msg></div><div class="err" data-entregar-err></div></div></div>` : "";
+    return `<div class="cmat-item"><span class="cmat-tag cmat-tag-tarea">Tarea</span><div class="cmat-info"><div class="cmat-name">${esc(it.title || "Tarea")} <span class="cmat-chip" style="background:${chip.bg};color:${chip.fg}">${esc(chip.label)}</span></div><div class="cmat-meta">Fecha de entrega: ${due ? esc(due) : "Sin fecha de entrega"}</div>${w.description ? `<div class="cmat-meta">${esc(w.description)}</div>` : ""}${grade}${myFiles}${w.alternateLink ? `<br><a target="_blank" rel="noopener" href="${esc(w.alternateLink)}">Abrir en Classroom</a>` : ""}${entregarHtml}</div></div>`;
+  };
+  const blockHtml = (b, headTitle) => `<div class="cmat-clase"><div class="cmat-head"><span class="cmat-week">${esc(b.key)}</span><span class="cmat-title">${esc(headTitle)}</span>${b.date ? `<span class="cmat-date">${esc(fmtRecDate(b.date))}</span>` : ""}</div>${b.items.map(itemHtml).join("")}</div>`;
+  let html = blocks.map(b => blockHtml(b, b.title || ("Clase " + b.key))).join("");
+  if (un.length) html += `<div class="cmat-clase"><div class="cmat-head"><span class="cmat-title">Material sin número de clase</span></div>${un.map(itemHtml).join("")}</div>`;
   return html;
 }
-function renderMaterialsResult(st, d) {
-  const box = $("mat-box-" + st.id);
+// Mensaje de error del material según el código del servidor (igual
+// que antes, solo que ahora vive en la vista única del curso).
+function materialErrorHtml(code) {
+  if (String(code || "").includes("failed-precondition")) return `<p class="err">Classroom no dio permiso para ver el material. Pídele a tu maestro que desconecte y vuelva a conectar su Classroom en Mi cuenta.</p>`;
+  if (String(code || "").includes("not-found")) return `<p class="err">El curso no se encontró en Classroom. Pídele a tu maestro que revise el enlace de Classroom del curso.</p>`;
+  return `<p class="err">No se pudo cargar el material. Inténtalo de nuevo.</p>`;
+}
+// Pinta el material del curso agrupado por clase. Cada fuente se
+// intenta por separado: si una falla, la otra igual se muestra y el
+// error queda arriba como aviso. matData/workData son null cuando su
+// fuente no se pudo cargar (errs trae el código).
+function renderCourseMaterialResult(st, matData, workData, errs) {
+  const box = $("matcurso-box-" + st.id);
   if (!box) return;
-  if (!d.connected) {
-    box.innerHTML = `<p class="muted">${d.reason === "no-classroom" ? "Este curso aún no tiene Classroom enlazado. Pídele a tu maestro que lo enlace." : "Tu maestro aún no conectó su Classroom."}</p>`;
+  const e = errs || {};
+  let html = "";
+  if (e.matErr) html += materialErrorHtml(e.matErr.code || "");
+  if (e.workErr) html += `<p class="err">No se pudo cargar tus tareas. Inténtalo de nuevo.</p>`;
+  if (!matData && !workData) {
+    box.innerHTML = html || `<p class="err">No se pudo cargar el material. Inténtalo de nuevo.</p>`;
     return;
   }
   // Tu semana actual (la calcula el servidor por fecha; el temario
   // completo sigue oculto y las semanas futuras no aparecen).
-  const weekLine = (d.currentWeek != null && d.totalWeeks != null)
-    ? `<p><strong>Vas en la semana ${esc(String(d.currentWeek))} de ${esc(String(d.totalWeeks))}</strong></p>`
+  const weekLine = (matData && matData.currentWeek != null && matData.totalWeeks != null)
+    ? `<p><strong>Vas en la semana ${esc(String(matData.currentWeek))} de ${esc(String(matData.totalWeeks))}</strong></p>`
     : "";
-  box.innerHTML = weekLine + renderMaterialsHtml(d);
-}
-function renderMaterialsError(st, code) {
-  const box = $("mat-box-" + st.id);
-  if (!box) return;
-  // El servidor distingue el motivo: failed-precondition = Classroom
-  // no dio permiso (el maestro debe reconectar su Classroom);
-  // not-found = el curso no existe en Classroom. Lo demás es el
-  // mensaje genérico con reintento.
-  if (String(code || "").includes("failed-precondition")) {
-    box.innerHTML = `<p class="err">Classroom no dio permiso para ver el material. Pídele a tu maestro que desconecte y vuelva a conectar su Classroom en Mi cuenta.</p>`;
-  } else if (String(code || "").includes("not-found")) {
-    box.innerHTML = `<p class="err">El curso no se encontró en Classroom. Pídele a tu maestro que revise el enlace de Classroom del curso.</p>`;
-  } else {
-    box.innerHTML = `<p class="err">No se pudo cargar el material. Inténtalo de nuevo.</p>`;
+  if (matData && !matData.connected) {
+    html += `<p class="muted">${matData.reason === "no-classroom" ? "Este curso aún no tiene Classroom enlazado. Pídele a tu maestro que lo enlace." : "Tu maestro aún no conectó su Classroom."}</p>`;
   }
+  if (workData && !workData.connected) {
+    html += `<p class="muted">${workData.reason === "no-classroom" ? "Este curso aún no tiene Classroom enlazado." : "Tu maestro aún no conectó su Classroom."}</p>`;
+  }
+  if (workData && workData.connected && !workData.matched) {
+    html += `<p class="muted">No se encontró tu entrega en Classroom con tu nombre; pídele a tu maestro que revise tu nombre en Classroom.</p>`;
+  }
+  const materials = matData && matData.connected ? (Array.isArray(matData.materials) ? matData.materials : []) : [];
+  const works = workData && workData.connected && workData.matched ? (Array.isArray(workData.works) ? workData.works : []) : [];
+  const recs = courseMaterialRecs[st.id] || [];
+  if (matData && matData.connected && !materials.length) html += `<p class="muted">Tu maestro aún no ha publicado material en Classroom.</p>`;
+  if (workData && workData.connected && workData.matched && !works.length) html += `<p class="muted">Tu maestro aún no ha publicado tareas en Classroom.</p>`;
+  const grouped = groupCourseMaterialByClass({ materials: materials, works: works, recordings: recs });
+  // Sin fuente usable (Classroom sin enlazar o sin conectar, y sin
+  // grabaciones), los avisos de arriba ya dicen qué pasa: no se añade
+  // el "aún no ha publicado material" del listado vacío.
+  const hasUsableSource = (matData && matData.connected) || (workData && workData.connected && workData.matched) || recs.length > 0;
+  box.innerHTML = weekLine + html + (hasUsableSource ? renderGroupedCourseMaterialHtml(grouped, st) : "");
+  wireEntregarForms(box, st);
 }
 // Invitaciones pendientes a Classroom (v42.30): se consulta UNA VEZ por
 // carga del portal (no en bucle): el servidor revisa con el token de
@@ -1831,60 +2139,63 @@ async function fetchMaterials(st) {
   if (d.connected) cacheSet("mat-" + st.id, d);
   return d;
 }
-async function refreshMaterialsInBackground(st) {
-  try {
-    const d = await fetchMaterials(st);
-    cacheDel("mat-err-" + st.id);
-    renderMaterialsResult(st, d);
-  } catch (e) {
-    const code = String((e && e.code) || "");
-    cacheSet("mat-err-" + st.id, { code: code });
-    renderMaterialsError(st, code);
-  }
-}
-async function loadStudentMaterials(st) {
-  const box = $("mat-box-" + st.id);
-  const btn = $("btn-mat-" + st.id);
+// Carga el material del curso (material + tareas) en paralelo y lo
+// pinta agrupado por clase. Lo último guardado se muestra al instante;
+// el refresco corre detrás y actualiza la caja si el alumno sigue
+// viéndola. Cada fuente tiene su propia guarda, como antes.
+async function loadStudentCourseMaterial(st) {
+  const box = $("matcurso-box-" + st.id);
+  const btn = $("btn-matcurso-" + st.id);
   if (!box || !btn) return;
-  // Lo último guardado se muestra al instante; el refresco corre
-  // detrás y actualiza la caja si el alumno sigue viéndola.
-  const cached = cacheGet("mat-" + st.id, 30 * 60 * 1000);
-  if (cached) {
-    renderMaterialsResult(st, cached);
-    refreshMaterialsInBackground(st);
+  const cachedMat = cacheGet("mat-" + st.id, 30 * 60 * 1000);
+  const cachedWork = cacheGet("work-" + st.id, 30 * 60 * 1000);
+  const cachedMatErr = cacheGet("mat-err-" + st.id, 5 * 60 * 1000);
+  const cachedWorkErr = cacheGet("work-err-" + st.id, 5 * 60 * 1000);
+  if (cachedMat || cachedWork || cachedMatErr || cachedWorkErr) {
+    renderCourseMaterialResult(st, cachedMat, cachedWork, { matErr: cachedMatErr, workErr: cachedWorkErr });
+    refreshCourseMaterialInBackground(st);
     return;
   }
-  const cachedErr = cacheGet("mat-err-" + st.id, 5 * 60 * 1000);
-  if (cachedErr) {
-    renderMaterialsError(st, cachedErr.code || "");
-    refreshMaterialsInBackground(st);
-    return;
-  }
-  box.innerHTML = `<p class="muted">Cargando material…</p>`;
+  box.innerHTML = `<p class="muted">Cargando material del curso…</p>`;
   btn.disabled = true;
   try {
-    const d = await fetchMaterials(st);
-    renderMaterialsResult(st, d);
-  } catch (e) {
-    const code = String((e && e.code) || "");
-    cacheSet("mat-err-" + st.id, { code: code });
-    renderMaterialsError(st, code);
+    await refreshCourseMaterialInBackground(st);
   } finally {
     btn.disabled = false;
   }
+}
+async function refreshCourseMaterialInBackground(st) {
+  // Las dos fuentes se piden en paralelo; si una falla, la otra igual
+  // se muestra y el error queda guardado 5 minutos para el reintento.
+  const results = await Promise.allSettled([fetchMaterials(st), fetchWork(st)]);
+  let matData = null, workData = null;
+  const errs = {};
+  if (results[0].status === "fulfilled") { matData = results[0].value; cacheDel("mat-err-" + st.id); }
+  else {
+    const code = String((results[0].reason && results[0].reason.code) || "");
+    cacheSet("mat-err-" + st.id, { code: code });
+    errs.matErr = { code: code };
+  }
+  if (results[1].status === "fulfilled") { workData = results[1].value; cacheDel("work-err-" + st.id); }
+  else {
+    const code = String((results[1].reason && results[1].reason.code) || "");
+    cacheSet("work-err-" + st.id, { code: code });
+    errs.workErr = { code: code };
+  }
+  renderCourseMaterialResult(st, matData, workData, errs);
 }
 function prefetchMaterials(st) {
   // Después de pintar los cursos: calienta la llamada para que el
   // primer clic sea instantáneo. No toca la pantalla.
   fetchMaterials(st).catch(() => {});
 }
-function setupMaterialBlock(st) {
-  const btn = $("btn-mat-" + st.id);
+function setupCourseMaterialBlock(st) {
+  const btn = $("btn-matcurso-" + st.id);
   if (!btn) return;
-  btn.addEventListener("click", () => loadStudentMaterials(st));
+  btn.addEventListener("click", () => loadStudentCourseMaterial(st));
 }
 
-// ---------- Mis tareas (Classroom) ----------
+// ---------- Tareas (Classroom): ayudas para la vista agrupada (v42.36) ----------
 // Las tareas se piden al servidor con getStudentClassroomWork: el
 // navegador nunca habla directo con classroom.googleapis.com y solo
 // recibe las tareas PUBLICADAS con la entrega de ESE alumno (nunca las
@@ -1914,42 +2225,10 @@ function workStatusChip(w) {
   // calificada. Sin entrega en Classroom, la tarea está pendiente.
   if (w.assignedGrade != null) return { label: "Calificada", bg: "#d9f2dd", fg: "#1d5c2e" };
   const s = w.submissionState || "";
-  if (s === "TURNED_IN") return { label: "Entregada", bg: "#dcebf7", fg: "#0b2a4a" };
+  if (s === "TURNED_IN") return { label: "Entregada", bg: "#e6f4d7", fg: "#4a7003" };
   if (s === "RETURNED") return { label: "Devuelta", bg: "#f3d9d9", fg: "#7a1f1f" };
   if (s === "RECLAIMED_BY_STUDENT") return { label: "Sin entregar", bg: "#eee", fg: "#555" };
   return { label: "Pendiente", bg: "#fdeecb", fg: "#7a5c00" };
-}
-function renderWorksHtml(data) {
-  const works = sortWorksByDue(Array.isArray(data.works) ? data.works : []);
-  if (!works.length) return `<p class="muted">Tu maestro aún no ha publicado tareas en Classroom.</p>`;
-  return works.map(w => {
-    const chip = workStatusChip(w);
-    const due = fmtWorkDue(w);
-    const grade = (w.assignedGrade != null)
-      ? `<br><strong>Calificación:</strong> ${w.assignedGrade}${w.maxPoints != null ? "/" + w.maxPoints : ""}`
-      : "";
-    // Archivos que el alumno entregó en esta tarea (los devuelve la
-    // función getStudentClassroomWork) y su respuesta corta, si la hay.
-    // materialLinksOf sirve para estos adjuntos: tienen la misma forma
-    // que los materiales de Classroom.
-    const myLinks = materialLinksOf({ materials: Array.isArray(w.attachments) ? w.attachments : [] });
-    const shortAns = typeof w.shortAnswer === "string" ? w.shortAnswer.trim() : "";
-    const myFiles = (myLinks.length ? `<br><strong>Mis archivos entregados:</strong> ` + myLinks.map(l => `<a target="_blank" rel="noopener" href="${esc(l.url)}">${esc(l.label)}</a>`).join(" · ") : "") + (shortAns ? `<br><strong>Mi respuesta:</strong> ${esc(shortAns)}` : "");
-    return `<p><strong>${esc(w.title || "Tarea")}</strong> <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:${chip.bg};color:${chip.fg}">${chip.label}</span><br><span class="muted">Fecha de entrega: ${due ? esc(due) : "Sin fecha de entrega"}</span>${w.description ? `<br>${esc(w.description)}` : ""}${grade}${myFiles}${w.alternateLink ? `<br><a target="_blank" rel="noopener" href="${esc(w.alternateLink)}">Abrir en Classroom</a>` : ""}</p>`;
-  }).join("");
-}
-function renderWorksResult(st, d) {
-  const box = $("work-box-" + st.id);
-  if (!box) return;
-  if (!d.connected) {
-    box.innerHTML = `<p class="muted">${d.reason === "no-classroom" ? "Este curso aún no tiene Classroom enlazado." : "Tu maestro aún no conectó su Classroom."}</p>`;
-    return;
-  }
-  if (!d.matched) {
-    box.innerHTML = `<p class="muted">No se encontró tu entrega en Classroom con tu nombre; pídele a tu maestro que revise tu nombre en Classroom.</p>`;
-    return;
-  }
-  box.innerHTML = renderWorksHtml(d);
 }
 // Pide las tareas al servidor y las guarda: solo se guarda el éxito con
 // Classroom conectado y alumno emparejado; lo demás no se guarda.
@@ -1960,56 +2239,279 @@ async function fetchWork(st) {
   if (d.connected && d.matched) cacheSet("work-" + st.id, d);
   return d;
 }
-async function refreshWorkInBackground(st) {
-  try {
-    const d = await fetchWork(st);
-    cacheDel("work-err-" + st.id);
-    renderWorksResult(st, d);
-  } catch (e) {
-    cacheSet("work-err-" + st.id, { code: String((e && e.code) || "") });
-    const box = $("work-box-" + st.id);
-    if (box) box.innerHTML = `<p class="err">No se pudo cargar tus tareas. Inténtalo de nuevo.</p>`;
-  }
-}
-async function loadStudentWork(st) {
-  const box = $("work-box-" + st.id);
-  const btn = $("btn-work-" + st.id);
-  if (!box || !btn) return;
-  // Lo último guardado se muestra al instante; el refresco corre
-  // detrás y actualiza la caja si el alumno sigue viéndola.
-  const cached = cacheGet("work-" + st.id, 30 * 60 * 1000);
-  if (cached) {
-    renderWorksResult(st, cached);
-    refreshWorkInBackground(st);
-    return;
-  }
-  const cachedErr = cacheGet("work-err-" + st.id, 5 * 60 * 1000);
-  if (cachedErr) {
-    box.innerHTML = `<p class="err">No se pudo cargar tus tareas. Inténtalo de nuevo.</p>`;
-    refreshWorkInBackground(st);
-    return;
-  }
-  box.innerHTML = `<p class="muted">Cargando tus tareas…</p>`;
-  btn.disabled = true;
-  try {
-    const d = await fetchWork(st);
-    renderWorksResult(st, d);
-  } catch (e) {
-    cacheSet("work-err-" + st.id, { code: String((e && e.code) || "") });
-    box.innerHTML = `<p class="err">No se pudo cargar tus tareas. Inténtalo de nuevo.</p>`;
-  } finally {
-    btn.disabled = false;
-  }
-}
 function prefetchWork(st) {
   // Después de pintar los cursos: calienta la llamada para que el
   // primer clic sea instantáneo. No toca la pantalla.
   fetchWork(st).catch(() => {});
 }
-function setupWorkBlock(st) {
-  const btn = $("btn-work-" + st.id);
-  if (!btn) return;
-  btn.addEventListener("click", () => loadStudentWork(st));
+
+// ---------- Conexión con Google del alumno y "Entregar" (v42.37) ----------
+// El alumno conecta SU cuenta de Google (la misma con la que está
+// inscrito en Classroom) para entregar tareas desde el portal. Espejo
+// del flujo de las maestras: GSI con initCodeClient (popup,
+// redirect_uri postmessage, prompt consent), mismo ID de cliente de
+// OAuth; el código va a la callable exchangeStudentClassroomCode y el
+// servidor guarda el permiso permanente en
+// studentClassroomConnections/{uid}. El navegador NUNCA ve el token de
+// acceso ni el refresh token: solo recibe {connected, email}. Alcances
+// del alumno: classroom.coursework.me (entregar sus tareas) y
+// drive.file (subir su archivo a su propio Drive). El alumno que nunca
+// conecta no pierde nada: sigue con "Abrir en Classroom".
+// La cuenta conectada DEBE ser la de su ficha (email o accountEmail):
+// el servidor bloquea la entrega si no coincide, y aquí se avisa
+// antes. El botón "Entregar" vive en la fila de la tarea (vista
+// agrupada v42.36) y se cablea con wireEntregarForms al pintar el
+// material; tras entregar, se vuelve a pedir la lista para que el chip
+// pase a "Entregada".
+const STUDENT_CLASSROOM_CLIENT_ID = "874181432740-9qfurb924gtatf45oqig527iffht5277.apps.googleusercontent.com";
+const STUDENT_CLASSROOM_SCOPES = [
+  "https://www.googleapis.com/auth/classroom.coursework.me",
+  "https://www.googleapis.com/auth/drive.file",
+];
+const MAX_ENTREGAR_MB = 5;
+let studentGoogleConnected = false;
+let studentGoogleEmail = "";
+let studentGoogleCodeClient = null;
+function loadGsiScript() {
+  return new Promise((resolve, reject) => {
+    if (window.google && google.accounts && google.accounts.oauth2) return resolve();
+    const s = document.createElement("script");
+    s.src = "https://accounts.google.com/gsi/client";
+    s.async = true;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error("No se pudo cargar Google. Revisa tu conexión e intenta de nuevo."));
+    document.head.appendChild(s);
+  });
+}
+// ¿La cuenta de Google conectada es otra que la del portal? El
+// servidor también lo comprueba en cada entrega y la bloquea; aquí
+// solo se avisa antes, para que el alumno no intente entregar con la
+// cuenta equivocada.
+function studentGoogleEmailMismatch() {
+  if (!studentGoogleConnected || !studentGoogleEmail) return false;
+  const mine = (myEmail || "").trim().toLowerCase();
+  const conn = studentGoogleEmail.trim().toLowerCase();
+  return !!mine && !!conn && mine !== conn;
+}
+async function fetchStudentClassroomConnection() {
+  try {
+    const fn = firebase.functions().httpsCallable("getStudentClassroomConnection");
+    const r = await fn({});
+    const d = r.data || {};
+    studentGoogleConnected = !!d.connected;
+    studentGoogleEmail = (d.email || "").trim();
+    return studentGoogleConnected;
+  } catch (e) {
+    studentGoogleConnected = false;
+    studentGoogleEmail = "";
+    return false;
+  }
+}
+async function connectStudentGoogle(onDone) {
+  const showConnectErr = (msg) => {
+    const box = $("student-google-box");
+    const errInBox = box ? box.querySelector("[data-student-google-err]") : null;
+    if (errInBox) { showErr(errInBox, msg); return; }
+    const errInForm = document.querySelector("[data-entregar-form]:not(.hidden) [data-entregar-err]");
+    if (errInForm) showErr(errInForm, msg);
+  };
+  if (STUDENT_CLASSROOM_CLIENT_ID === "PONER_CLIENT_ID_AQUI") {
+    showConnectErr("La conexión con Google aún no está configurada (falta el ID de cliente de Google).");
+    return;
+  }
+  try {
+    await loadGsiScript();
+    if (!studentGoogleCodeClient) {
+      studentGoogleCodeClient = google.accounts.oauth2.initCodeClient({
+        client_id: STUDENT_CLASSROOM_CLIENT_ID,
+        scope: STUDENT_CLASSROOM_SCOPES.join(" "),
+        ux_mode: "popup",
+        redirect_uri: "postmessage",
+        prompt: "consent",
+        callback: async (resp) => {
+          if (resp && resp.code) {
+            try {
+              const fn = firebase.functions().httpsCallable("exchangeStudentClassroomCode");
+              const r = await fn({ code: resp.code });
+              const d = r.data || {};
+              // El servidor no devuelve el token: solo confirma la
+              // conexión y con qué correo de Google quedó conectada.
+              studentGoogleConnected = !!d.connected;
+              studentGoogleEmail = (d.email || "").trim();
+              renderStudentGoogleBox();
+              if (typeof onDone === "function") onDone();
+            } catch (e) {
+              showConnectErr("No se pudo conectar con Google: " + (e.message || e));
+            }
+          } else {
+            showConnectErr("No se completó la conexión con Google. Intenta de nuevo.");
+          }
+        }
+      });
+    }
+    studentGoogleCodeClient.requestCode();
+  } catch (e) {
+    showConnectErr("No se pudo conectar: " + (e.message || e));
+  }
+}
+async function disconnectStudentGoogle() {
+  try {
+    const fn = firebase.functions().httpsCallable("disconnectStudentClassroom");
+    await fn({});
+  } catch (e) {
+    // Aunque el servidor falle, la conexión se limpia en el portal.
+  }
+  studentGoogleConnected = false;
+  studentGoogleEmail = "";
+  renderStudentGoogleBox();
+}
+// Pinta el estado de la conexión con Google dentro de Mi cuenta.
+function renderStudentGoogleBox() {
+  const box = $("student-google-box");
+  if (!box) return;
+  if (studentGoogleConnected) {
+    const mismatch = studentGoogleEmailMismatch();
+    box.innerHTML = `<p><strong>Conectado como ${esc(studentGoogleEmail || "tu cuenta de Google")}</strong></p>`
+      + (mismatch ? `<p class="err" style="font-weight:600">Conectaste Google con ${esc(studentGoogleEmail)}, pero tu cuenta del portal es ${esc(myEmail)}. Desconecta y vuelve a conectar con ${esc(myEmail)}: si no, no podrás entregar tareas desde el portal.</p>` : `<p class="muted">Con esta cuenta entregas tus tareas desde el portal.</p>`)
+      + `<p><button class="ghost" type="button" data-student-google-disconnect>Desconectar Google</button></p><div class="err" data-student-google-err></div>`;
+  } else {
+    box.innerHTML = `<p class="muted">Sin conectar: para entregar tus tareas desde el portal, conecta tu cuenta de Google (la misma con la que estás inscrito en Classroom).</p><p><button class="gold" type="button" data-student-google-connect>Conectar con Google</button></p><div class="err" data-student-google-err></div>`;
+  }
+  wireStudentGoogleBox(box);
+}
+function wireStudentGoogleBox(box) {
+  (box || document).querySelectorAll("[data-student-google-connect]").forEach(b => b.addEventListener("click", () => connectStudentGoogle()));
+  (box || document).querySelectorAll("[data-student-google-disconnect]").forEach(b => b.addEventListener("click", () => disconnectStudentGoogle()));
+}
+// Lee un archivo como base64 (sin el prefijo data:...) para mandarlo al servidor.
+function readFileAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result || "");
+      resolve(result.includes(",") ? result.split(",").slice(1).join(",") : result);
+    };
+    reader.onerror = () => reject(new Error("No se pudo leer el archivo."));
+    reader.readAsDataURL(file);
+  });
+}
+// Mensaje en español para un fallo al entregar. El servidor ya manda
+// mensajes claros; aquí solo se decide si además hay que mostrar el
+// botón de conectar.
+function studentWorkServerErrorMessage(err) {
+  const code = (err && err.code) || "";
+  const msg = (err && err.message) || "";
+  if (code === "failed-precondition" && /Conecta tu Google/.test(msg)) return msg;
+  if (msg) return msg;
+  return "No se pudo entregar la tarea. Inténtalo de nuevo.";
+}
+async function submitEntregarForm(form, st) {
+  const msgEl = form.querySelector("[data-entregar-msg]");
+  const errEl = form.querySelector("[data-entregar-err]");
+  const connectBtn = form.querySelector("[data-entregar-connect]");
+  const submitBtn = form.querySelector("[data-entregar-submit]");
+  if (msgEl) showOk(msgEl, "");
+  if (errEl) showErr(errEl, "");
+  if (connectBtn) connectBtn.classList.add("hidden");
+  // Sin conexión no se intenta nada: se pide conectar primero.
+  if (!studentGoogleConnected) {
+    if (errEl) showErr(errEl, "Conecta tu Google en Mi cuenta para entregar desde el portal.");
+    if (connectBtn) connectBtn.classList.remove("hidden");
+    return;
+  }
+  if (studentGoogleEmailMismatch()) {
+    if (errEl) showErr(errEl, "Conectaste Google con " + studentGoogleEmail + ", pero tu cuenta del portal es " + myEmail + ". Desconecta tu Google en Mi cuenta y vuelve a conectarlo con " + myEmail + ".");
+    return;
+  }
+  const tab = form.dataset.tab || "file";
+  const payload = {
+    studentId: form.getAttribute("data-student-id") || "",
+    courseId: form.getAttribute("data-course-id") || "",
+    courseWorkId: form.getAttribute("data-coursework-id") || "",
+    submissionId: form.getAttribute("data-submission-id") || "",
+  };
+  if (tab === "file") {
+    const fileInput = form.querySelector("[data-entregar-file]");
+    const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+    if (!file) { if (errEl) showErr(errEl, "Elige un archivo para entregar."); return; }
+    const okType = file.type.startsWith("image/") || file.type === "application/pdf" || /\.(pdf|jpg|jpeg|png|webp|heic)$/i.test(file.name);
+    if (!okType) { if (errEl) showErr(errEl, "El archivo debe ser una foto o un PDF."); return; }
+    if (file.size > MAX_ENTREGAR_MB * 1024 * 1024) { if (errEl) showErr(errEl, "El archivo es demasiado grande (máximo " + MAX_ENTREGAR_MB + " MB)."); return; }
+    try {
+      payload.fileBase64 = await readFileAsBase64(file);
+    } catch (e) {
+      if (errEl) showErr(errEl, "No se pudo leer el archivo. Inténtalo de nuevo.");
+      return;
+    }
+    payload.fileName = file.name || "Tarea";
+    payload.mimeType = file.type || "application/octet-stream";
+  } else {
+    const linkInput = form.querySelector("[data-entregar-link]");
+    const link = linkInput ? (linkInput.value || "").trim() : "";
+    if (!link) { if (errEl) showErr(errEl, "Pega el enlace de Drive de tu archivo."); return; }
+    payload.driveLink = link;
+  }
+  if (submitBtn) submitBtn.disabled = true;
+  try {
+    const fn = firebase.functions().httpsCallable("submitStudentWork");
+    const r = await fn(payload);
+    const d = r.data || {};
+    if (d.alreadyTurnedIn) {
+      if (msgEl) showOk(msgEl, "Esa tarea ya estaba entregada.");
+    } else {
+      if (msgEl) showOk(msgEl, "Entrega enviada. Ya aparece como Entregada.");
+    }
+    // La lista de tareas se vuelve a pedir: el chip pasa a "Entregada".
+    cacheDel("work-" + st.id);
+    refreshCourseMaterialInBackground(st);
+  } catch (e) {
+    if (errEl) showErr(errEl, studentWorkServerErrorMessage(e));
+    if (connectBtn && (e.code === "failed-precondition") && /Conecta tu Google/.test(e.message || "")) connectBtn.classList.remove("hidden");
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
+  }
+}
+function wireEntregarForms(box, st) {
+  if (!box) return;
+  box.querySelectorAll("[data-entregar-wrap]").forEach(wrap => {
+    const openBtn = wrap.querySelector("[data-entregar-open]");
+    const form = wrap.querySelector("[data-entregar-form]");
+    if (!openBtn || !form) return;
+    openBtn.addEventListener("click", () => {
+      const hidden = form.classList.toggle("hidden");
+      openBtn.textContent = hidden ? "Entregar" : "Cerrar entrega";
+      if (!hidden) {
+        const msgEl = form.querySelector("[data-entregar-msg]");
+        const errEl = form.querySelector("[data-entregar-err]");
+        const connectBtn = form.querySelector("[data-entregar-connect]");
+        if (msgEl) showOk(msgEl, "");
+        if (errEl) showErr(errEl, "");
+        if (!studentGoogleConnected) {
+          if (errEl) showErr(errEl, "Conecta tu Google en Mi cuenta para entregar desde el portal.");
+          if (connectBtn) connectBtn.classList.remove("hidden");
+        } else if (studentGoogleEmailMismatch()) {
+          if (errEl) showErr(errEl, "Conectaste Google con " + studentGoogleEmail + ", pero tu cuenta del portal es " + myEmail + ". Desconecta tu Google en Mi cuenta y vuelve a conectarlo con " + myEmail + ".");
+        } else if (connectBtn) {
+          connectBtn.classList.add("hidden");
+        }
+      }
+    });
+    form.dataset.tab = "file";
+    form.querySelectorAll("[data-entregar-tab]").forEach(tabBtn => tabBtn.addEventListener("click", () => {
+      form.dataset.tab = tabBtn.getAttribute("data-entregar-tab") || "file";
+      form.querySelectorAll("[data-entregar-pane]").forEach(pane => pane.classList.toggle("hidden", pane.getAttribute("data-entregar-pane") !== form.dataset.tab));
+      form.querySelectorAll("[data-entregar-tab]").forEach(b => b.classList.toggle("gold", b === tabBtn));
+    }));
+    const connectBtn = form.querySelector("[data-entregar-connect]");
+    if (connectBtn) connectBtn.addEventListener("click", () => connectStudentGoogle(() => {
+      // Tras conectar, el formulario queda listo para entregar.
+      const errEl = form.querySelector("[data-entregar-err]");
+      if (errEl) showErr(errEl, "");
+      connectBtn.classList.add("hidden");
+    }));
+    const submitBtn = form.querySelector("[data-entregar-submit]");
+    if (submitBtn) submitBtn.addEventListener("click", () => submitEntregarForm(form, st));
+  });
 }
 
 // ---------- Preguntar a mi maestro ----------
@@ -2109,6 +2611,10 @@ function renderAccount() {
     <p class="muted">Último cambio de contraseña: ${fmtPassDate(lastChange)}.</p>
     ${must ? `<p class="err" style="font-weight:600">Tu contraseña fue restablecida por el administrador. Cámbiala ahora por una contraseña tuya.</p>` : ""}
   </div>
+  <div class="card"><h2>Google Classroom</h2>
+    <p class="hint">Conecta tu cuenta de Google para entregar tus tareas desde el portal, sin salir a Classroom. Tiene que ser la misma cuenta con la que estás inscrito en Classroom. Si nunca conectas, no pierdes nada: sigues entregando con el botón "Abrir en Classroom" de cada tarea.</p>
+    <div id="student-google-box"><p class="muted">Revisando tu conexión con Google…</p></div>
+  </div>
   <div class="card"><h2>Notificaciones</h2>
     <p class="hint">Cuando llega un comprobante, una pregunta o un aviso nuevo, salta una ventanita abajo a la derecha con un sonido suave. Pulsa la ventanita para ir a esa sección.</p>
     <label style="font-weight:600"><input type="checkbox" id="notif-sound" style="width:auto"${notifSoundEnabled() ? " checked" : ""}> Sonido de notificación</label>
@@ -2135,6 +2641,8 @@ function renderAccount() {
   if (snd) snd.addEventListener("change", () => setNotifSoundEnabled(snd.checked));
   // Avisos push en el teléfono (PWA, v42.8): se activan con un toque.
   bindPushSection();
+  // Google Classroom (v42.37): estado de la conexión para entregar.
+  fetchStudentClassroomConnection().then(() => renderStudentGoogleBox());
   $("btn-change-pass").addEventListener("click", async () => {
     const cur = $("pw-cur").value;
     const nw = $("pw-new").value;
