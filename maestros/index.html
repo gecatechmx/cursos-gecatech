@@ -284,6 +284,20 @@
   .cmat-head .cmat-title { font-weight:700; font-size:14px; color:var(--navy); overflow-wrap:anywhere; }
   .cmat-head .cmat-date { margin-left:auto; font-size:12px; color:var(--muted); white-space:nowrap; }
   .cmat-item { display:flex; align-items:center; gap:10px; padding:10px 12px; border-top:1px solid #eef1f4; flex-wrap:wrap; }
+  /* Fondo tenue del color de su tipo (v42.42): la etiqueta ya lleva el
+     color sólido; la fila lleva el mismo color en pastel para que cada
+     sección se distinga de un vistazo sin perder legibilidad. */
+  .cmat-item-pres { background:rgba(4,108,196,.08); }
+  .cmat-item-grab { background:rgba(180,83,9,.08); }
+  .cmat-item-tarea { background:rgba(21,128,61,.08); }
+  /* Adjuntos dentro de un bloque agrupado (v42.42): uno por línea, con
+     la etiqueta corta (ver attachLinksHtml); nunca pegados. */
+  .cmat-item .mat-links { display:flex; flex-direction:column; align-items:flex-start; gap:4px; margin-top:6px; }
+  .cmat-item .mat-links a { display:inline-block; border:1px solid var(--navy); color:var(--navy); border-radius:999px; padding:4px 10px; font-size:12px; font-weight:600; text-decoration:none; background:#fff; }
+  .cmat-item .mat-links a:hover { background:#eaf2f9; }
+  /* Descripción plegable (v42.42): recortada a ~3 líneas con "Ver más". */
+  .cmat-desc-text { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; word-break:break-word; }
+  .cmat-desc.open .cmat-desc-text { display:block; -webkit-line-clamp:unset; }
   .cmat-tag { font-size:11px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:#fff; padding:3px 9px; border-radius:5px; white-space:nowrap; min-width:104px; text-align:center; }
   .cmat-tag-pres { background:#046cc4; }
   .cmat-tag-grab { background:#b45309; }
@@ -2619,7 +2633,20 @@ async function renderClasses() {
   }
   const classesCard = $("classes-card");
   if (classesCard) {
-    const ctx = { scope: "clases", courseId: "", students: [], enrollSummary: {}, pendingGrading: highlightGradingClasses, onChanged: async () => { renderClasses(); } };
+    // Alumnos para el conteo de cada tarjeta (v42.42): antes se pasaba
+    // una lista vacía y todas las tarjetas decían "0 alumnos" aunque la
+    // clase sí tenía alumnos. Se cargan los activos de los cursos de
+    // estas clases; si la carga falla, null (sin conteo) en vez de un
+    // 0 falso.
+    let allStudents = null;
+    try {
+      allStudents = [];
+      for (const cid of [...new Set(myList.map(c => c.courseId).filter(Boolean))]) {
+        const sts = await fetchStudents(cid, me.uid);
+        sts.forEach(st => { if (st && st.archived !== true) allStudents.push(st); });
+      }
+    } catch (e) { allStudents = null; }
+    const ctx = { scope: "clases", courseId: "", students: allStudents, enrollSummary: {}, pendingGrading: highlightGradingClasses, onChanged: async () => { renderClasses(); } };
     classesCard.innerHTML = classManagerHtml(me, myList, ctx);
     bindClassManager(classesCard, me, myList, ctx);
     // La insignia de pendientes es solo para la navegación que la pidió.
@@ -4040,17 +4067,17 @@ function crRenderGroupedMaterialHtml(grouped, courseId, cls) {
     if (it.kind === "presentacion") {
       const m = it.mat || {};
       const links = materialLinksOf(m);
-      return `<div class="cmat-item"><span class="cmat-tag cmat-tag-pres">Presentación</span><div class="cmat-info"><div class="cmat-name">${esc(it.title || "Material")}</div>${m.updateTime ? `<div class="cmat-meta">${esc(fmtAvDate(m.updateTime))}</div>` : ""}${m.description ? `<div class="cmat-meta">${esc(m.description)}</div>` : ""}${links.length ? `<div class="mat-links">${links.map(l => `<a target="_blank" rel="noopener" href="${esc(l.url)}">${esc(l.label)}</a>`).join("")}</div>` : ""}</div></div>`;
+      return `<div class="cmat-item cmat-item-pres"><span class="cmat-tag cmat-tag-pres">Presentación</span><div class="cmat-info"><div class="cmat-name">${esc(it.title || "Material")}</div>${m.updateTime ? `<div class="cmat-meta">${esc(fmtAvDate(m.updateTime))}</div>` : ""}${descHtml(m.description)}${attachLinksHtml(links)}</div></div>`;
     }
     if (it.kind === "grabacion") {
       const r = it.rec || {};
       const canDel = isAdmin || (myUid && r.addedBy === myUid);
       const idx = (r._idx != null) ? r._idx : "";
-      return `<div class="cmat-item"><span class="cmat-tag cmat-tag-grab">Grabación</span><div class="cmat-info"><div class="cmat-name">${esc(it.title || "Grabación")}</div>${r.date ? `<div class="cmat-meta">${esc(fmtRecDate(r.date))}</div>` : ""}</div>${it.url ? `<a class="btn small" target="_blank" rel="noopener" href="${esc(it.url)}">▶ Ver grabación</a>` : ""}${canDel && cls ? ` <button type="button" class="small ghost" data-clsrec-del="${esc(cls.id)}" data-clsrec-idx="${esc(String(idx))}" style="color:var(--err)">Quitar</button>` : ""}</div>`;
+      return `<div class="cmat-item cmat-item-grab"><span class="cmat-tag cmat-tag-grab">Grabación</span><div class="cmat-info"><div class="cmat-name">${esc(it.title || "Grabación")}</div>${r.date ? `<div class="cmat-meta">${esc(fmtRecDate(r.date))}</div>` : ""}</div>${it.url ? `<a class="btn small" target="_blank" rel="noopener" href="${esc(it.url)}">▶ Ver grabación</a>` : ""}${canDel && cls ? ` <button type="button" class="small ghost" data-clsrec-del="${esc(cls.id)}" data-clsrec-idx="${esc(String(idx))}" style="color:var(--err)">Quitar</button>` : ""}</div>`;
     }
     const w = it.work || {};
     const links = materialLinksOf({ materials: Array.isArray(w.materials) ? w.materials : [] });
-    return `<div class="cmat-item"><span class="cmat-tag cmat-tag-tarea">Tarea</span><div class="cmat-info">${crTaskHtml(courseId, Object.assign({}, w, { title: it.title || w.title }))}${links.length ? `<div class="mat-links">${links.map(l => `<a target="_blank" rel="noopener" href="${esc(l.url)}">${esc(l.label)}</a>`).join("")}</div>` : ""}</div></div>`;
+    return `<div class="cmat-item cmat-item-tarea"><span class="cmat-tag cmat-tag-tarea">Tarea</span><div class="cmat-info">${crTaskHtml(courseId, Object.assign({}, w, { title: it.title || w.title }))}${descHtml(w.description)}${attachLinksHtml(links)}</div></div>`;
   };
   const blockHtml = (b, headTitle) => `<div class="cmat-clase"><div class="cmat-head"><span class="cmat-week">${esc(b.key)}</span><span class="cmat-title">${esc(headTitle)}</span>${b.date ? `<span class="cmat-date">${esc(fmtRecDate(b.date))}</span>` : ""}</div>${b.items.map(itemHtml).join("")}</div>`;
   let html = blocks.map(b => blockHtml(b, b.title || ("Clase " + b.key))).join("");
@@ -4088,6 +4115,7 @@ function crRenderGroupedMaterial(courseId, cls) {
     return;
   }
   box.innerHTML = html + blocksHtml;
+  bindDescToggles(box);
 }
 
 // URL para listar las tareas de un curso: incluye PUBLISHED y DRAFT.
@@ -7492,6 +7520,17 @@ function classEffectiveWeekIdx(cl, list, course) {
   if (def && def.id === cl.id) return courseEffectiveWeekIdx(course, cfg, calendar, dayYMDInZone(Date.now(), classTimezoneOf(cl)));
   return null;
 }
+// Semana que muestra el desplegable de semana de una clase (v42.42):
+// la propia si la tiene; si no, la efectiva (heredada del curso).
+// Así el tema mostrado es siempre el de la semana efectiva.
+function weekSelectIdx(ownWk, effWk) {
+  return (ownWk !== null && ownWk !== undefined) ? ownWk : effWk;
+}
+// Clases de un curso que tienen semana propia guardada (v42.42): son
+// las que tapan la semana del curso con su override.
+function classesWithOwnWeek(list, courseId) {
+  return (list || []).filter(c => c && c.courseId === courseId && c.currentClass !== undefined && c.currentClass !== null);
+}
 async function countStudentsInClass(teacherId, courseId, classId, list) {
   // Alumnos que pertenecen a esa clase: los que la tienen guardada, más los
   // viejos sin classId cuando la clase es la por defecto de su curso.
@@ -7571,6 +7610,64 @@ function materialLinksOf(m) {
   });
   return out.filter(l => l.url);
 }
+// Etiqueta corta para un adjunto (v42.42): las capturas de pantalla y
+// demás imágenes se muestran como "Imagen N" (n = su número entre las
+// imágenes de la lista); los demás archivos, con el nombre recortado
+// a 32 caracteres como mucho, con "…" y la extensión visible. El
+// enlace completo sigue abriéndose al pulsar; el nombre completo va
+// en el title del enlace.
+function shortAttachLabel(label, imageNo) {
+  const s = String(label == null ? "" : label).trim() || "Archivo";
+  if (/\.(jpe?g|png|gif|webp|bmp|heic|avif)$/i.test(s)) return "Imagen " + (imageNo || 1);
+  if (s.length <= 32) return s;
+  const m = /\.([A-Za-z0-9]{1,5})$/.exec(s);
+  const ext = m ? "." + m[1] : "";
+  const keep = Math.max(8, 30 - ext.length);
+  return s.slice(0, keep) + "…" + ext;
+}
+// Enlaces de adjuntos, uno por línea, con etiqueta corta (v42.42).
+// links: [{url, label}] de materialLinksOf.
+function attachLinksHtml(links) {
+  if (!Array.isArray(links) || !links.length) return "";
+  let imgNo = 0;
+  const items = links.map(l => {
+    const isImg = /\.(jpe?g|png|gif|webp|bmp|heic|avif)$/i.test(String(l.label || ""));
+    if (isImg) imgNo++;
+    return `<a target="_blank" rel="noopener" href="${esc(l.url)}" title="${esc(String(l.label || ""))}">${esc(shortAttachLabel(l.label, imgNo))}</a>`;
+  }).join("");
+  return `<div class="mat-links">${items}</div>`;
+}
+// Descripción plegable (v42.42): hasta 200 caracteres se muestra
+// completa, sin botón; más larga, recortada a ~3 líneas con botón
+// "Ver más" / "Ver menos" (bindDescToggles). El texto completo queda
+// en el DOM, solo se recorta con CSS.
+function descHtml(text, cls) {
+  const t = String(text == null ? "" : text);
+  if (!t) return "";
+  const boxCls = (cls || "cmat-meta") + " cmat-desc";
+  if (t.length <= 200) return `<div class="${boxCls}">${esc(t)}</div>`;
+  return `<div class="${boxCls}" data-desc-box><span class="cmat-desc-text">${esc(t)}</span> <button type="button" class="small ghost" data-desc-toggle>Ver más</button></div>`;
+}
+// Abre/cierra una descripción plegable (v42.42). Devuelve si quedó abierta.
+function toggleDescBox(btn) {
+  const box = btn && btn.closest ? btn.closest("[data-desc-box]") : null;
+  if (!box || !box.classList) return false;
+  const open = box.classList.toggle("open");
+  btn.textContent = open ? "Ver menos" : "Ver más";
+  return open;
+}
+// Cablea los botones "Ver más" dentro de root (v42.42). Se llama
+// después de cada render que dibuja descripciones; no re-cablea los
+// que ya tienen manejador.
+function bindDescToggles(root) {
+  const scope = root || (typeof document !== "undefined" ? document : null);
+  if (!scope || typeof scope.querySelectorAll !== "function") return;
+  scope.querySelectorAll("[data-desc-toggle]").forEach(btn => {
+    if (btn.dataset.bound) return;
+    btn.dataset.bound = "1";
+    btn.addEventListener("click", () => toggleDescBox(btn));
+  });
+}
 // Material agrupado por tema, igual que en el portal de alumnos: cada
 // tema con sus materiales y al final el "Material general" sin tema.
 // Con filter (ver materialFilterFor) solo se muestran los materiales
@@ -7627,7 +7724,7 @@ function renderMaterialsHtml(data, filter) {
   }
   const matHtml = (m) => {
     const links = materialLinksOf(m);
-    return `<article class="mat-card"><div class="mat-title">${esc(m.title || "Material")}</div>${m.updateTime ? `<div class="muted">${fmtAvDate(m.updateTime)}</div>` : ""}${m.description ? `<div class="mat-desc">${esc(m.description)}</div>` : ""}${links.length ? `<div class="mat-links">${links.map(l => `<a target="_blank" rel="noopener" href="${esc(l.url)}">${esc(l.label)}</a>`).join("")}</div>` : ""}</article>`;
+    return `<article class="mat-card"><div class="mat-title">${esc(m.title || "Material")}</div>${m.updateTime ? `<div class="muted">${fmtAvDate(m.updateTime)}</div>` : ""}${descHtml(m.description, "mat-desc")}${attachLinksHtml(links)}</article>`;
   };
   let html = "";
   groups.forEach(g => {
@@ -7658,9 +7755,10 @@ function classManagerHtml(teacher, list, ctx) {
     const calendar = buildWeekCalendar(c.courseId, cfg.syllabus || []);
     const ownWk = storedToWeekIdx(calendar, c.currentClass);
     const effWk = classEffectiveWeekIdx(c, list, course);
+    const courseEffWk = calendar.length ? courseEffectiveWeekIdx(course, cfg, calendar, courseWeekTodayYMD(c.courseId, list)) : null;
     const count = ctx.students ? ctx.students.filter(st => { const rc = resolveStudentClass(st, list); return rc && rc.id === c.id; }).length : null;
     const weekSel = calendar.length
-      ? `<div style="margin-top:6px"><label style="font-weight:normal">Semana actual de esta clase</label><select data-class-week="${c.id}" style="max-width:260px"><option value="">Sin definir</option>${weekOptionsHtml(calendar, ownWk)}</select>${ownWk === null && effWk !== null ? ` <span class="muted">(hereda la semana del curso)</span>` : ""}</div>`
+      ? `<div style="margin-top:6px"><label style="font-weight:normal">Semana actual de esta clase</label><select data-class-week="${c.id}" style="max-width:260px"><option value="">Sin definir</option>${weekOptionsHtml(calendar, weekSelectIdx(ownWk, effWk))}</select>${ownWk === null && effWk !== null ? ` <span class="muted">(hereda la semana del curso)</span>` : (ownWk !== null && courseEffWk !== null && ownWk !== courseEffWk ? ` <span class="muted">(semana propia de la clase; el curso va en la semana ${courseEffWk + 1})</span>` : "")}</div>`
       : "";
     // Materia actual del curso: corrige la semana actual a la primera
     // semana de la materia elegida (courses/{id}/private/config
@@ -7669,7 +7767,7 @@ function classManagerHtml(teacher, list, ctx) {
     // la maestra cambiar currentClass en los cursos que imparte, así
     // que en cursos ajenos no aparece (y la corrección manual aún
     // necesita que la regla admita manualWeek).
-    const curModuleIdx = calendar.length ? moduleIndexOfWeek(calendar, courseEffectiveWeekIdx(course, cfg, calendar, courseWeekTodayYMD(c.courseId, list))) : null;
+    const curModuleIdx = calendar.length ? moduleIndexOfWeek(calendar, courseEffWk) : null;
     const moduleSel = (calendar.length && ctx.scope !== "maestros" && canMarkModule(c, me, isAdmin))
       ? `<div style="margin-top:6px"><label style="font-weight:normal">Materia actual del curso</label><select data-course-module="${c.courseId}" style="max-width:260px"><option value="">Automática (se calcula sola por fecha, en la zona horaria de la clase)</option>${moduleOptionsHtml(calendar, curModuleIdx)}</select> <span class="muted">Si eliges una materia, corriges la semana actual a su primera semana; vacío = la semana se calcula sola por fecha, en la zona horaria de la clase. Los alumnos ven el material desde la materia en la que entraron hasta la semana actual.</span></div>`
       : "";
@@ -7815,6 +7913,7 @@ function bindClassMaterialToggle(box, list, students) {
       } else {
         mbox.innerHTML = `<p class="muted">Vista de ${who}: se muestra todo el material (el curso no tiene temario o la ficha no tiene fecha de inicio).</p>` + renderMaterialsHtml(d);
       }
+      bindDescToggles(mbox);
     } catch (e) {
       // El servidor distingue el motivo: failed-precondition = Classroom
       // no dio permiso (hay que desconectar y volver a conectar
@@ -7938,6 +8037,20 @@ function bindClassManager(box, teacher, list, ctx) {
         if (wk == null) return;
         await courseConfigRef(courseId).set({ manualWeek: wk }, { merge: true });
         courseConfigs[courseId].manualWeek = wk;
+      }
+      // (v42.42) Al cambiar la materia, las clases de este curso heredan
+      // la semana de la materia: se limpia su semana propia guardada
+      // (classes/{id}.currentClass), porque si no el override tapa la
+      // semana del curso y la materia y el tema no se actualizan juntos
+      // (la clase quedaba atorada en su semana vieja). Solo las clases
+      // de la lista actual que tengan override; el override manual de
+      // semana elegido en el desplegable de semana sigue funcionando
+      // después (se vuelve a guardar al elegirlo).
+      const toClear = classesWithOwnWeek(list, courseId);
+      if (toClear.length) {
+        const batch = db.batch();
+        toClear.forEach(cl => batch.update(db.collection("classes").doc(cl.id), { currentClass: firebase.firestore.FieldValue.delete() }));
+        await batch.commit();
       }
       await ctx.onChanged();
     } catch (e) { showErr(box.querySelector("#cls-err"), manualWeekSaveErr(e)); }

@@ -76,6 +76,20 @@
   .cmat-head .cmat-title { font-weight:700; font-size:14px; color:var(--navy); overflow-wrap:anywhere; }
   .cmat-head .cmat-date { margin-left:auto; font-size:12px; color:var(--muted); white-space:nowrap; }
   .cmat-item { display:flex; align-items:center; gap:10px; padding:10px 12px; border-top:1px solid #eef1f4; flex-wrap:wrap; }
+  /* Fondo tenue del color de su tipo (v42.42): la etiqueta ya lleva el
+     color sólido; la fila lleva el mismo color en pastel para que cada
+     sección se distinga de un vistazo sin perder legibilidad. */
+  .cmat-item-pres { background:rgba(4,108,196,.08); }
+  .cmat-item-grab { background:rgba(180,83,9,.08); }
+  .cmat-item-tarea { background:rgba(21,128,61,.08); }
+  /* Adjuntos dentro de un bloque agrupado (v42.42): uno por línea, con
+     la etiqueta corta (ver attachLinksHtml); nunca pegados. */
+  .cmat-item .mat-links { display:flex; flex-direction:column; align-items:flex-start; gap:4px; margin-top:6px; }
+  .cmat-item .mat-links a { display:inline-block; border:1px solid var(--navy); color:var(--navy); border-radius:999px; padding:4px 10px; font-size:12px; font-weight:600; text-decoration:none; background:#fff; }
+  .cmat-item .mat-links a:hover { background:#eaf2f9; }
+  /* Descripción plegable (v42.42): recortada a ~3 líneas con "Ver más". */
+  .cmat-desc-text { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; word-break:break-word; }
+  .cmat-desc.open .cmat-desc-text { display:block; -webkit-line-clamp:unset; }
   .cmat-tag { font-size:11px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:#fff; padding:3px 9px; border-radius:5px; white-space:nowrap; min-width:104px; text-align:center; }
   .cmat-tag-pres { background:#046cc4; }
   .cmat-tag-grab { background:#b45309; }
@@ -1889,6 +1903,64 @@ function materialLinksOf(m) {
   });
   return out.filter(l => l.url);
 }
+// Etiqueta corta para un adjunto (v42.42): las capturas de pantalla y
+// demás imágenes se muestran como "Imagen N" (n = su número entre las
+// imágenes de la lista); los demás archivos, con el nombre recortado
+// a 32 caracteres como mucho, con "…" y la extensión visible. El
+// enlace completo sigue abriéndose al pulsar; el nombre completo va
+// en el title del enlace.
+function shortAttachLabel(label, imageNo) {
+  const s = String(label == null ? "" : label).trim() || "Archivo";
+  if (/\.(jpe?g|png|gif|webp|bmp|heic|avif)$/i.test(s)) return "Imagen " + (imageNo || 1);
+  if (s.length <= 32) return s;
+  const m = /\.([A-Za-z0-9]{1,5})$/.exec(s);
+  const ext = m ? "." + m[1] : "";
+  const keep = Math.max(8, 30 - ext.length);
+  return s.slice(0, keep) + "…" + ext;
+}
+// Enlaces de adjuntos, uno por línea, con etiqueta corta (v42.42).
+// links: [{url, label}] de materialLinksOf.
+function attachLinksHtml(links) {
+  if (!Array.isArray(links) || !links.length) return "";
+  let imgNo = 0;
+  const items = links.map(l => {
+    const isImg = /\.(jpe?g|png|gif|webp|bmp|heic|avif)$/i.test(String(l.label || ""));
+    if (isImg) imgNo++;
+    return `<a target="_blank" rel="noopener" href="${esc(l.url)}" title="${esc(String(l.label || ""))}">${esc(shortAttachLabel(l.label, imgNo))}</a>`;
+  }).join("");
+  return `<div class="mat-links">${items}</div>`;
+}
+// Descripción plegable (v42.42): hasta 200 caracteres se muestra
+// completa, sin botón; más larga, recortada a ~3 líneas con botón
+// "Ver más" / "Ver menos" (bindDescToggles). El texto completo queda
+// en el DOM, solo se recorta con CSS.
+function descHtml(text, cls) {
+  const t = String(text == null ? "" : text);
+  if (!t) return "";
+  const boxCls = (cls || "cmat-meta") + " cmat-desc";
+  if (t.length <= 200) return `<div class="${boxCls}">${esc(t)}</div>`;
+  return `<div class="${boxCls}" data-desc-box><span class="cmat-desc-text">${esc(t)}</span> <button type="button" class="small ghost" data-desc-toggle>Ver más</button></div>`;
+}
+// Abre/cierra una descripción plegable (v42.42). Devuelve si quedó abierta.
+function toggleDescBox(btn) {
+  const box = btn && btn.closest ? btn.closest("[data-desc-box]") : null;
+  if (!box || !box.classList) return false;
+  const open = box.classList.toggle("open");
+  btn.textContent = open ? "Ver menos" : "Ver más";
+  return open;
+}
+// Cablea los botones "Ver más" dentro de root (v42.42). Se llama
+// después de cada render que dibuja descripciones; no re-cablea los
+// que ya tienen manejador.
+function bindDescToggles(root) {
+  const scope = root || (typeof document !== "undefined" ? document : null);
+  if (!scope || typeof scope.querySelectorAll !== "function") return;
+  scope.querySelectorAll("[data-desc-toggle]").forEach(btn => {
+    if (btn.dataset.bound) return;
+    btn.dataset.bound = "1";
+    btn.addEventListener("click", () => toggleDescBox(btn));
+  });
+}
 // Agrupado por clase (v42.36): cada bloque trae juntas la presentación,
 // la grabación y la tarea de esa clase, cada una con su etiqueta de tipo.
 // La clave de agrupado es el número al inicio del título ("3.3" en "3.3 Clase 12 — El ciclo
@@ -2050,11 +2122,11 @@ function renderGroupedCourseMaterialHtml(grouped, st) {
     if (it.kind === "presentacion") {
       const m = it.mat || {};
       const links = materialLinksOf(m);
-      return `<div class="cmat-item"><span class="cmat-tag cmat-tag-pres">Presentación</span><div class="cmat-info"><div class="cmat-name">${esc(it.title || "Material")}</div>${m.updateTime ? `<div class="cmat-meta">${esc(fmtAvDate(m.updateTime))}</div>` : ""}${m.description ? `<div class="cmat-meta">${esc(m.description)}</div>` : ""}${links.length ? `<div class="mat-links">${links.map(l => `<a target="_blank" rel="noopener" href="${esc(l.url)}">${esc(l.label)}</a>`).join("")}</div>` : ""}</div></div>`;
+      return `<div class="cmat-item cmat-item-pres"><span class="cmat-tag cmat-tag-pres">Presentación</span><div class="cmat-info"><div class="cmat-name">${esc(it.title || "Material")}</div>${m.updateTime ? `<div class="cmat-meta">${esc(fmtAvDate(m.updateTime))}</div>` : ""}${descHtml(m.description)}${attachLinksHtml(links)}</div></div>`;
     }
     if (it.kind === "grabacion") {
       const r = it.rec || {};
-      return `<div class="cmat-item"><span class="cmat-tag cmat-tag-grab">Grabación</span><div class="cmat-info"><div class="cmat-name">${esc(it.title || "Grabación")}</div>${r.date ? `<div class="cmat-meta">${esc(fmtRecDate(r.date))}</div>` : ""}</div>${it.url ? `<a class="btn small" target="_blank" rel="noopener" href="${esc(it.url)}">▶ Ver grabación</a>` : ""}</div>`;
+      return `<div class="cmat-item cmat-item-grab"><span class="cmat-tag cmat-tag-grab">Grabación</span><div class="cmat-info"><div class="cmat-name">${esc(it.title || "Grabación")}</div>${r.date ? `<div class="cmat-meta">${esc(fmtRecDate(r.date))}</div>` : ""}</div>${it.url ? `<a class="btn small" target="_blank" rel="noopener" href="${esc(it.url)}">▶ Ver grabación</a>` : ""}</div>`;
     }
     const w = it.work || {};
     const chip = workStatusChip(w);
@@ -2064,13 +2136,14 @@ function renderGroupedCourseMaterialHtml(grouped, st) {
       : "";
     const myLinks = materialLinksOf({ materials: Array.isArray(w.attachments) ? w.attachments : [] });
     const shortAns = typeof w.shortAnswer === "string" ? w.shortAnswer.trim() : "";
-    const myFiles = (myLinks.length ? `<br><strong>Mis archivos entregados:</strong> ` + myLinks.map(l => `<a target="_blank" rel="noopener" href="${esc(l.url)}">${esc(l.label)}</a>`).join(" · ") : "") + (shortAns ? `<br><strong>Mi respuesta:</strong> ${esc(shortAns)}` : "");
+    let myImgNo = 0;
+    const myFiles = (myLinks.length ? `<br><strong>Mis archivos entregados:</strong> ` + myLinks.map(l => { const isImg = /\.(jpe?g|png|gif|webp|bmp|heic|avif)$/i.test(String(l.label || "")); if (isImg) myImgNo++; return `<a target="_blank" rel="noopener" href="${esc(l.url)}" title="${esc(String(l.label || ""))}">${esc(shortAttachLabel(l.label, myImgNo))}</a>`; }).join(" · ") : "") + (shortAns ? `<br><strong>Mi respuesta:</strong> ${esc(shortAns)}` : "");
     // Entregar (v42.37): solo si no está entregada ni calificada. Una
     // tarea devuelta sí se puede volver a entregar.
     const canDeliver = w.assignedGrade == null && w.submissionState !== "TURNED_IN";
     const cwId = w.courseWorkId || w.id || "";
     const entregarHtml = canDeliver ? `<div style="margin-top:8px" data-entregar-wrap><button class="small gold" type="button" data-entregar-open>Entregar</button><div class="hidden" data-entregar-form data-student-id="${esc((st && st.id) || "")}" data-course-id="${esc(w.courseId || "")}" data-coursework-id="${esc(cwId)}" data-submission-id="${esc(w.submissionId || "")}"><div class="row" style="margin-top:8px"><button class="small gold" type="button" data-entregar-tab="file">Subir archivo</button><button class="small" type="button" data-entregar-tab="link">Enlace de Drive</button></div><div data-entregar-pane="file" style="margin-top:8px"><label>Archivo (foto o PDF, máx. 5 MB)</label><input type="file" accept="image/*,application/pdf" data-entregar-file><p class="muted">Se sube a tu Drive y se adjunta a tu entrega en Classroom.</p></div><div data-entregar-pane="link" class="hidden" style="margin-top:8px"><label>Enlace de Drive</label><input type="url" placeholder="https://drive.google.com/file/d/..." data-entregar-link><p class="muted">Pega el enlace del archivo en tu Drive.</p></div><p style="margin-top:8px"><button class="small gold" type="button" data-entregar-submit>Enviar entrega</button> <button class="small gold hidden" type="button" data-entregar-connect>Conectar con Google</button></p><div class="okmsg" data-entregar-msg></div><div class="err" data-entregar-err></div></div></div>` : "";
-    return `<div class="cmat-item"><span class="cmat-tag cmat-tag-tarea">Tarea</span><div class="cmat-info"><div class="cmat-name">${esc(it.title || "Tarea")} <span class="cmat-chip" style="background:${chip.bg};color:${chip.fg}">${esc(chip.label)}</span></div><div class="cmat-meta">Fecha de entrega: ${due ? esc(due) : "Sin fecha de entrega"}</div>${w.description ? `<div class="cmat-meta">${esc(w.description)}</div>` : ""}${grade}${myFiles}${w.alternateLink ? `<br><a target="_blank" rel="noopener" href="${esc(w.alternateLink)}">Abrir en Classroom</a>` : ""}${entregarHtml}</div></div>`;
+    return `<div class="cmat-item cmat-item-tarea"><span class="cmat-tag cmat-tag-tarea">Tarea</span><div class="cmat-info"><div class="cmat-name">${esc(it.title || "Tarea")} <span class="cmat-chip" style="background:${chip.bg};color:${chip.fg}">${esc(chip.label)}</span></div><div class="cmat-meta">Fecha de entrega: ${due ? esc(due) : "Sin fecha de entrega"}</div>${descHtml(w.description)}${grade}${myFiles}${w.alternateLink ? `<br><a target="_blank" rel="noopener" href="${esc(w.alternateLink)}">Abrir en Classroom</a>` : ""}${entregarHtml}</div></div>`;
   };
   const blockHtml = (b, headTitle) => `<div class="cmat-clase"><div class="cmat-head"><span class="cmat-week">${esc(b.key)}</span><span class="cmat-title">${esc(headTitle)}</span>${b.date ? `<span class="cmat-date">${esc(fmtRecDate(b.date))}</span>` : ""}</div>${b.items.map(itemHtml).join("")}</div>`;
   let html = blocks.map(b => blockHtml(b, b.title || ("Clase " + b.key))).join("");
@@ -2124,6 +2197,7 @@ function renderCourseMaterialResult(st, matData, workData, errs) {
   // el "aún no ha publicado material" del listado vacío.
   const hasUsableSource = (matData && matData.connected) || (workData && workData.connected && workData.matched) || recs.length > 0;
   box.innerHTML = weekLine + html + (hasUsableSource ? renderGroupedCourseMaterialHtml(grouped, st) : "");
+  bindDescToggles(box);
   wireEntregarForms(box, st);
 }
 // Invitaciones pendientes a Classroom (v42.30): se consulta UNA VEZ por
