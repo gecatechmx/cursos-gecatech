@@ -1676,7 +1676,7 @@ function newsItemHtml(n, nowMs) {
 const GUIDE_KEY_MAESTROS = "gecatechGuideSeenMaestros";
 const GUIDE_STEPS_MAESTROS = [
   { title: "Conecta Classroom, Drive y Calendario", text: "En Mi cuenta conecta tus cuentas de Google: Classroom para las tareas y el material, Drive para respaldar los documentos y Calendario para generar los enlaces de Meet.", goto: "cuenta" },
-  { title: "Genera el enlace de Meet de tu clase", text: "En Mis clases, en la tarjeta de tu clase, pulsa Generar enlace fijo: se crea un enlace fijo en tu calendario de Google y tus alumnos entran con él cada semana. Para ver el material y las tareas de la clase pulsa el botón dorado 'Ver material y Classroom' al inicio de su tarjeta: ahí está también el material por semana que ven tus alumnos (botón Ver material). La semana actual se calcula sola por fecha, en la zona horaria de la clase. La materia actual del curso la marcas tú en esa misma tarjeta (o el administrador en Cursos y Diplomados) solo si una clase se recorre: los alumnos ven el material desde la materia en la que entraron hasta la semana actual.", goto: "clases" },
+  { title: "Genera el enlace de Meet de tu clase", text: "En Mis clases, en la tarjeta de tu clase, pulsa Generar enlace fijo: se crea un enlace fijo en tu calendario de Google y tus alumnos entran con él cada semana. Para ver el material y las tareas de la clase pulsa el botón dorado 'Ver material y Classroom' al inicio de su tarjeta: ahí está también el material por semana que ven tus alumnos (botón Ver material). La semana actual se calcula sola por fecha, en la zona horaria de la clase. La materia actual del curso la marcas tú en esa misma tarjeta (o el administrador en Cursos y Diplomados) solo si una clase se recorre: los alumnos ven el material desde la materia en la que entraron hasta la semana actual. En la página de la clase, en Material y tareas, el interruptor 'Ocultar material de Classroom duplicado' (prendido por defecto) esconde solo el vídeo de Classroom que ya registraste como Grabación, para que no se vea dos veces; lo demás de ese material (p. ej. el resumen en PDF) se sigue viendo, y tus alumnos lo ven igual.", goto: "clases" },
   { title: "Da de alta a tus alumnos", text: "En Mis alumnos pulsa Dar de alta y escribe sus datos; el portal ya te pone el siguiente ID (GEC-…) en automático, solo confírmalo al guardar. El correo de Classroom sirve para vincular sus tareas aunque su nombre en Classroom sea distinto.", goto: "alumnos" },
   { title: "Vincula la cuenta de un alumno", text: "En la ficha del alumno pulsa Vincular cuenta existente y confirma el correo y el curso: así entra a su portal y ve todos sus cursos con un solo inicio de sesión. Si te equivocas, puedes desvincularla desde la misma ficha.", goto: "alumnos" },
   { title: "Revisa preguntas y comprobantes", text: "En Mis alumnos están las preguntas de tus alumnos (respóndelas ahí) y los comprobantes por revisar: confirma cada pago con tu estado de cuenta. En Inicio ves cuántos hay pendientes. Captura tus datos para recibir pagos en Mi cuenta (Mis datos para recibir pagos): banco, titular, número de tarjeta y CLABE; tus alumnos los copian desde su portal para pagarte. Si un alumno te pagó sin subir comprobante, regístralo tú desde su ficha, en Pagos.", goto: "alumnos" },
@@ -1803,11 +1803,13 @@ function closeGuideOverlay() {
 // que el gestor de clases vive en Mis clases; Inicio explica el botón
 // "Revisar tareas"; y hay un paso nuevo de Sugerencias (el admin ve
 // todas y marca su estado).
+// v42.44: el paso de Mis clases nombra el interruptor para ocultar el
+// material de Classroom duplicado (prendido por defecto).
 function tourStepsFor(role) {
   const steps = [
     { id: "inicio", tab: "inicio", title: "Inicio", text: "Aquí ves de un vistazo lo que necesita atención: preguntas y comprobantes pendientes, y el resumen de cobros. El botón 'Revisar tareas' abre la página de la clase que tiene entregas por revisar." },
     { id: "alumnos", tab: "alumnos", title: "Mis alumnos", text: "Tus alumnos por curso y clase, y el botón 'Dar de alta' para registrar uno nuevo. La ficha de cada alumno tiene pestañas: Datos, Documentos, Pagos, Preguntas y Classroom. La gestión de tus clases ya no está aquí: está en Mis clases." },
-    { id: "clases", tab: "clases", title: "Mis clases", text: "Tus clases: el calendario y el registro de clases. Al inicio de la tarjeta de cada clase está el botón dorado 'Ver material y Classroom': ahí están su aula, el material y tareas, las entregas por revisar y las grabaciones." },
+    { id: "clases", tab: "clases", title: "Mis clases", text: "Tus clases: el calendario y el registro de clases. Al inicio de la tarjeta de cada clase está el botón dorado 'Ver material y Classroom': ahí están su aula, el material y tareas, las entregas por revisar y las grabaciones. En Material y tareas hay un interruptor 'Ocultar material de Classroom duplicado' (prendido por defecto): esconde solo el vídeo de Classroom que ya está registrado como Grabación, para que no se vea dos veces; lo demás del material (p. ej. el resumen) se sigue viendo, las Grabaciones siempre se ven y tus alumnos lo ven igual." },
     { id: "conexiones", tab: "cuenta", target: "account-connections-card", title: "Conexiones de Google", text: "Classroom, Drive y tu calendario de Google están juntos aquí, en Mi cuenta. Si el portal te pide el permiso nuevo, desconecta y vuelve a conectar Classroom una sola vez: así tus alumnas quedan inscritas en Classroom al darlas de alta." },
     { id: "avisos", tab: "avisos", title: "Avisos", text: "Publica un aviso en uno o en varios cursos a la vez. Abajo están las Novedades del portal: lo nuevo de cada versión." },
     { id: "sugerencias", tab: "sugerencias", title: "Sugerencias", text: role === "admin" ? "Aquí ves todas las sugerencias de maestras, gestora y alumnos, y marcas su estado: nueva, revisada o hecha. También puedes dejar la tuya." : "Deja una sugerencia para mejorar el Portal de maestros o el de alumnos. El administrador las revisa y marca su estado." },
@@ -3928,6 +3930,15 @@ function workDueMillis(w) {
 //   works: [{title, description, dueDate, dueTime, maxPoints, alternateLink, state, id, materials}]
 //   recordings: [{title, url, date}] (con _idx opcional: su posición en
 //     courses/{id}.recordings, para el botón Quitar)
+//   hideClassroomDuplicates: true por defecto (v42.44). En true, de
+//     un material de Classroom se quita solo el adjunto de vídeo cuyo
+//     ID de Drive coincide con el de una Grabación registrada en el
+//     portal para este curso (ajuste 10 dic 2026: antes se ocultaba el
+//     material entero y se perdía de vista el resumen en PDF que venía
+//     en el mismo material); los demás adjuntos se siguen viendo y
+//     solo si el material se queda sin adjuntos se oculta entero. Las
+//     grabaciones del portal y las tareas nunca se ocultan. En false
+//     no se oculta nada.
 // Devuelve { blocks, unnumbered }:
 //   blocks: [{key, num, title, date, items:[{kind, ...}]}] ordenados de
 //     la clase más reciente a la más antigua (número mayor primero).
@@ -3944,11 +3955,70 @@ function workDueMillis(w) {
 //     de entrega, no la fecha de la clase, así que va directo al grupo
 //     sin número. El grupo sin número va al final, con sus items en
 //     el mismo orden por tipo (y por fecha dentro del tipo).
+// ID de archivo de Drive de un enlace de grabación del portal (v42.44):
+// https://drive.google.com/file/d/<ID>/view, /open?id=<ID> o
+// https://drive.google.com/uc?id=<ID>. "" si no es un enlace de Drive.
+function driveFileIdFromUrl(url) {
+  const s = String(url || "").trim();
+  let m = /drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/.exec(s);
+  if (m) return m[1];
+  if (/drive\.google\.com/.test(s)) {
+    m = /[?&]id=([A-Za-z0-9_-]+)/.exec(s);
+    if (m) return m[1];
+  }
+  return "";
+}
+// IDs de archivo de Drive adjuntos a un material de Classroom (v42.44).
+// Solo cuentan los adjuntos de tipo driveFile (la forma cruda de la API:
+// att.driveFile.driveFile.id); enlaces, YouTube y formularios no tienen.
+function materialDriveFileIds(m) {
+  const out = [];
+  (Array.isArray(m && m.materials) ? m.materials : []).forEach(att => {
+    const f = att && att.driveFile && att.driveFile.driveFile;
+    if (f && f.id) out.push(String(f.id));
+  });
+  return out;
+}
+// Quita de un material de Classroom solo los adjuntos de vídeo cuyo ID
+// de Drive coincide con una Grabación registrada en el portal (v42.44,
+// ajuste 10 dic 2026: antes se ocultaba el material entero y se perdía
+// de vista el resumen en PDF que venía en el mismo material, p. ej. la
+// Clase 12 3.3 "grabación y resumen"). Devuelve el mismo material si no
+// hay nada que quitar; una copia con los adjuntos que quedan si se quitó
+// alguno; null si se quedó sin adjuntos y sí tenía (entonces el material
+// se oculta entero). No muta el material original: la vista "Ver
+// material" no aplica el interruptor y debe seguir viendo todo.
+function stripDuplicateVideoAttachments(m, recDriveIds) {
+  if (!m || !Array.isArray(m.materials) || !m.materials.length) return m;
+  if (!recDriveIds || !recDriveIds.size) return m;
+  const kept = m.materials.filter(att => {
+    const f = att && att.driveFile && att.driveFile.driveFile;
+    return !(f && f.id && recDriveIds.has(String(f.id)));
+  });
+  if (kept.length === m.materials.length) return m;
+  if (!kept.length) return null;
+  return Object.assign({}, m, { materials: kept });
+}
+// ¿Oculta esta clase el material de Classroom duplicado? (v42.44)
+// El ajuste vive en classes/{id}.hideClassroomDuplicates y va
+// ENCENDIDO por defecto: las clases viejas (sin el campo) también
+// ocultan duplicados. Solo `false` explícito lo apaga.
+function hideClassroomDuplicatesOf(cls) {
+  return !cls || cls.hideClassroomDuplicates !== false;
+}
 function groupCourseMaterialByClass(input) {
   const data = input || {};
-  const materials = (Array.isArray(data.materials) ? data.materials : []).filter(m => !isTemarioTitle(m && m.title));
-  const works = Array.isArray(data.works) ? data.works : [];
   const recordings = Array.isArray(data.recordings) ? data.recordings : [];
+  // (v42.44, ajuste 10 dic 2026) Material de Classroom duplicado: el
+  // vídeo ya está registrado como Grabación en el portal, así que se
+  // quita solo ese adjunto de vídeo para que no se vea dos veces; lo
+  // demás del material (p. ej. el resumen en PDF) se sigue viendo y
+  // solo si se queda sin adjuntos se oculta el material entero.
+  const hideDup = data.hideClassroomDuplicates !== false;
+  const recDriveIds = new Set();
+  if (hideDup) recordings.forEach(r => { const id = driveFileIdFromUrl(r && r.url); if (id) recDriveIds.add(id); });
+  const materials = (Array.isArray(data.materials) ? data.materials : []).filter(m => !isTemarioTitle(m && m.title)).map(m => (hideDup && recDriveIds.size) ? stripDuplicateVideoAttachments(m, recDriveIds) : m).filter(m => m !== null);
+  const works = Array.isArray(data.works) ? data.works : [];
   const KIND_ORDER = { presentacion: 0, grabacion: 1, tarea: 2 };
   const blocksByKey = {};
   const blocks = [];
@@ -4106,16 +4176,54 @@ function crRenderGroupedMaterial(courseId, cls) {
     const course = (portalCourseId && courses[portalCourseId]) || null;
     recordings = (course && Array.isArray(course.recordings) ? course.recordings : []).map((r, i) => Object.assign({}, r, { _idx: i }));
   }
+  // (v42.44) Interruptor por clase para ocultar el material de
+  // Classroom duplicado (su vídeo ya está registrado como Grabación).
+  // Solo en la página de la clase (con cls): en la pestaña Classroom
+  // no hay clase ni grabaciones. El ajuste vive en
+  // classes/{id}.hideClassroomDuplicates y va encendido por defecto;
+  // también lo ven así los alumnos.
+  const hideDup = hideClassroomDuplicatesOf(cls);
   let html = `<h3 style="font-size:15px;margin:12px 0 6px">Materiales y tareas</h3>`;
+  if (cls) html += `<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" data-hide-dup-toggle="${esc(cls.id)}"${hideDup ? " checked" : ""}> Ocultar material de Classroom duplicado</label><p class="muted" style="margin:0 0 6px">Cuando está prendido, solo se oculta el vídeo de Classroom que ya registraste como Grabación (la Grabación se sigue viendo); lo demás de ese material, como el resumen en PDF, se sigue viendo. Apagado muestra todo como antes. Tus alumnos lo ven igual.</p><div class="err" data-hide-dup-err></div>`;
   if (courseLink) html += `<p><a class="btn small" href="${esc(courseLink)}" target="_blank" rel="noopener">Abrir en Classroom</a></p>`;
-  const grouped = groupCourseMaterialByClass({ materials: materials, works: works, recordings: recordings });
+  const grouped = groupCourseMaterialByClass({ materials: materials, works: works, recordings: recordings, hideClassroomDuplicates: hideDup });
   const blocksHtml = crRenderGroupedMaterialHtml(grouped, courseId, cls);
   if (!blocksHtml) {
     box.innerHTML = html + `<p class="muted">No hay materiales ni archivos de tareas publicados todavía.</p>`;
+    bindHideDupToggle(box, courseId, cls);
     return;
   }
   box.innerHTML = html + blocksHtml;
   bindDescToggles(box);
+  bindHideDupToggle(box, courseId, cls);
+}
+
+// Cablea el interruptor "Ocultar material de Classroom duplicado"
+// (v42.44): guarda el ajuste en classes/{id}.hideClassroomDuplicates
+// y vuelve a dibujar el material con el ajuste nuevo. Las reglas ya
+// lo permiten: la maestra actualiza solo sus propias clases (y el
+// admin todas); la página de la clase solo la abren el admin o la
+// propia maestra, así que aquí siempre se puede guardar.
+function bindHideDupToggle(box, courseId, cls) {
+  if (!box || !cls || typeof box.querySelector !== "function") return;
+  const t = box.querySelector("[data-hide-dup-toggle]");
+  if (!t) return;
+  t.addEventListener("change", async () => {
+    const on = t.checked;
+    t.disabled = true;
+    const errEl = box.querySelector("[data-hide-dup-err]");
+    if (errEl) errEl.textContent = "";
+    try {
+      await db.collection("classes").doc(cls.id).update({ hideClassroomDuplicates: on });
+      cls.hideClassroomDuplicates = on;
+      crRenderGroupedMaterial(courseId, cls);
+    } catch (e) {
+      t.checked = !on;
+      if (errEl) errEl.textContent = "No se pudo guardar el ajuste: " + (e.message || e);
+    } finally {
+      t.disabled = false;
+    }
+  });
 }
 
 // URL para listar las tareas de un curso: incluye PUBLISHED y DRAFT.
