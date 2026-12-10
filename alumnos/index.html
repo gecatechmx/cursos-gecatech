@@ -179,6 +179,7 @@
     <div class="spacer"></div>
     <div class="user" id="user-chip"></div>
     <button class="ghost small" id="btn-account">Mi cuenta</button>
+    <button class="ghost small" id="btn-suggestions">Sugerencias</button>
     <button class="ghost small" id="btn-guide">Guía</button>
     <button class="ghost small" id="btn-logout">Salir</button>
   </header>
@@ -447,6 +448,7 @@ $("link-reset").addEventListener("click", async (e) => {
 });
 $("btn-logout").addEventListener("click", async () => { stopLiveListeners(); await auth.signOut(); location.reload(); });
 $("btn-account").addEventListener("click", () => renderAccount());
+$("btn-suggestions").addEventListener("click", () => renderSuggestions());
 $("btn-guide").addEventListener("click", () => showGuideOverlay());
 // Burbuja flotante del asistente (v42.18): se liga una sola vez al cargar
 // la página (el botón y el panel son estáticos, fuera de #section).
@@ -608,12 +610,13 @@ const GUIDE_STEPS_ALUMNOS = [
   { title: "Ve tus tareas y calificaciones", text: "En tu curso pulsa Ver material del curso y busca la tarea de tu clase: ves si ya la entregaste y tu calificación. Si tu nombre en Classroom es distinto, se vinculan por tu correo. También ves los archivos que entregaste en cada tarea. Para entregar desde el portal, primero conecta tu Google en Mi cuenta y luego pulsa Entregar en la tarea: sube el archivo desde tu teléfono o pega el enlace de Drive.", scroll: "Material del curso" },
   { title: "Sube tu comprobante de pago", text: "En Mis pagos elige las semanas que pagas, escribe el monto y la fecha de la transferencia, y sube la foto de tu comprobante. Si te lo rechazan, puedes volver a enviarlo; si lo envías 3 veces en el mismo día, espera al día siguiente. Copia los datos de tu maestro en Datos para pagar, junto a Mis pagos.", scroll: "Mis pagos" },
   { title: "Pregunta a tu maestro", text: "En Preguntar a mi maestro escribe tu duda: tu maestro te responde ahí mismo.", scroll: "Preguntar a mi maestro" },
+  { title: "Deja una sugerencia", text: "En el botón Sugerencias, arriba, escribe cómo mejorar el portal: tu maestro y el administrador la ven y marcan si ya está hecha.", action: "suggestions" },
   { title: "Cambia tu contraseña", text: "En Mi cuenta, arriba a la derecha, cambias tu contraseña cuando quieras.", action: "account" }
 ];
 function guideStepsHtmlAlumnos() {
   // v42.38: enlace a la guía escrita en PDF (guia-alumnos.pdf en la
   // raíz del repo, junto al botón de repetir el tutorial).
-  return `<ol class="guide-steps">` + GUIDE_STEPS_ALUMNOS.map(st => `<li><strong>${esc(st.title)}</strong><p>${esc(st.text)}</p>${st.scroll ? `<button class="small" type="button" data-guide-scroll="${esc(st.scroll)}">Ir a ${esc(st.scroll)}</button>` : st.action === "account" ? `<button class="small" type="button" data-guide-account="1">Ir a Mi cuenta</button>` : ""}</li>`).join("") + `</ol>
+  return `<ol class="guide-steps">` + GUIDE_STEPS_ALUMNOS.map(st => `<li><strong>${esc(st.title)}</strong><p>${esc(st.text)}</p>${st.scroll ? `<button class="small" type="button" data-guide-scroll="${esc(st.scroll)}">Ir a ${esc(st.scroll)}</button>` : st.action === "account" ? `<button class="small" type="button" data-guide-account="1">Ir a Mi cuenta</button>` : st.action === "suggestions" ? `<button class="small" type="button" data-guide-suggestions="1">Ir a Sugerencias</button>` : ""}</li>`).join("") + `</ol>
   <p><button class="gold" type="button" data-tour-replay>Ver tutorial guiado</button> <a class="btn gold" target="_blank" rel="noopener" href="https://gecatechmx.com/guia-alumnos.pdf">Guía completa en PDF</a></p>`;
 }
 // Baja hasta el primer encabezado (h2 o h3) que contenga el texto.
@@ -632,6 +635,11 @@ function wireGuideButtonsAlumnos(root) {
     markGuideSeenAlumnos();
     closeGuideOverlay();
     renderAccount();
+  }));
+  (root || document).querySelectorAll("[data-guide-suggestions]").forEach(b => b.addEventListener("click", () => {
+    markGuideSeenAlumnos();
+    closeGuideOverlay();
+    renderSuggestions();
   }));
   // Tutorial guiado (v42.37): repetirlo desde la Guía.
   (root || document).querySelectorAll("[data-tour-replay]").forEach(b => b.addEventListener("click", () => {
@@ -717,7 +725,7 @@ function closeGuideOverlay() {
   const ov = $("guide-overlay");
   if (ov) ov.remove();
 }
-// ---------- Tutorial guiado del alumno (v42.37) ----------
+// ---------- Tutorial guiado del alumno (v42.37, actualizado en v42.41) ----------
 // Espejo del tutorial de maestras (v42.35): recorrido al entrar con
 // Siguiente / Atrás / Saltar y "Paso X de N", que ilumina la tarjeta de
 // cada sección. El portal del alumno no tiene pestañas: cada paso baja
@@ -727,11 +735,16 @@ function closeGuideOverlay() {
 // firestore.rules): un alumno puede tener varias fichas, así que no va
 // en la ficha; si lo termina en el teléfono, ya no sale en la
 // computadora. Si lo salta, vuelve en la siguiente entrada.
+// v42.41: paso nuevo de Sugerencias. La sección de Sugerencias
+// reemplaza la vista principal al abrirse, así que el paso no baja a
+// su encabezado: ilumina el botón "Sugerencias" del encabezado
+// (step.target), sin cambiar de vista.
 function tourStepsAlumnos() {
   return [
     { id: "material", scroll: "Material del curso", title: "Material del curso", text: "En tu curso, el botón Ver material del curso muestra todo junto por clase: la presentación, la grabación y la tarea de cada clase, desde la materia en la que entraste." },
     { id: "entregar", scroll: "Material del curso", title: "Entregar tu tarea", text: "En cada tarea pulsa Entregar: sube el archivo desde tu teléfono o pega el enlace de Drive. Primero conecta tu Google en Mi cuenta, con la misma cuenta con la que estás inscrito en Classroom." },
     { id: "pagos", scroll: "Mis pagos", title: "Mis pagos", text: "Elige las clases que vas a pagar, escribe el monto y la fecha de la transferencia, y sube la foto de tu comprobante. Tu maestro lo confirma con su estado de cuenta." },
+    { id: "sugerencias", target: "btn-suggestions", title: "Sugerencias", text: "Arriba está el botón Sugerencias: ahí escribes cómo mejorar el portal de alumnos o el de maestros, y ves las que enviaste y su estado." },
     { id: "cuenta", scroll: "Mi cuenta", title: "Mi cuenta", text: "Tu contraseña, tus avisos en este teléfono y tu conexión con Google para entregar tareas desde el portal." },
   ];
 }
@@ -783,6 +796,13 @@ function startStudentTour() {
 }
 function studentTourTargetFor(step) {
   if (!step) return null;
+  // v42.41: un paso puede apuntar a un elemento por id (el botón
+  // "Sugerencias" del encabezado): se ilumina el elemento mismo, sin
+  // cambiar de vista.
+  if (step.target) {
+    const byId = $(step.target);
+    if (byId) return byId;
+  }
   const heads = Array.from(document.querySelectorAll("h2, h3"));
   const el = heads.find(h => (h.textContent || "").includes(step.scroll || ""));
   if (!el) return null;
@@ -2670,6 +2690,96 @@ function renderAccount() {
         : "No se pudo cambiar: " + (e.message || code));
     } finally { $("btn-change-pass").disabled = false; }
   });
+}
+
+// ---------- Sugerencias (v42.41) ----------
+// Colección portalSuggestions: { text, authorUid, authorName, role,
+// portal, createdAt, status }. El alumno ve solo las suyas, con su
+// estado; el admin las ve todas en su portal y marca el estado. Sin
+// funciones ni avisos push en v1. Texto obligatorio, máx. 1000
+// caracteres. Solo nombre del autor y texto: nada de datos bancarios.
+const MAX_SUGGESTION_LEN = 1000;
+const SUGGESTION_PORTALS = [["maestros", "Portal de maestros"], ["alumnos", "Portal de alumnos"], ["ambos", "Ambos"]];
+const SUGGESTION_STATUSES = ["nueva", "revisada", "hecha"];
+function suggestionStatusLabel(status) {
+  return { nueva: "Nueva", revisada: "Revisada", hecha: "Hecha" }[status] || status || "";
+}
+function validateSuggestionText(text) {
+  const t = String(text || "").trim();
+  if (!t) return { ok: false, error: "Escribe tu sugerencia." };
+  if (t.length > MAX_SUGGESTION_LEN) return { ok: false, error: "La sugerencia no puede pasar de " + MAX_SUGGESTION_LEN + " caracteres." };
+  return { ok: true, text: t };
+}
+function sortSuggestionsDesc(list) {
+  return [...(list || [])].sort((a, b) => tsMillis(b.createdAt) - tsMillis(a.createdAt));
+}
+function renderSuggestionsListHtml(list) {
+  if (!list.length) return `<p class="muted">Aún no has enviado sugerencias.</p>`;
+  return list.map(sg => {
+    const portalLabel = (SUGGESTION_PORTALS.find(([v]) => v === sg.portal) || ["", sg.portal || ""])[1];
+    return `<div class="docline" style="align-items:flex-start"><div style="flex:1"><strong>${esc(sg.text || "")}</strong><br><span class="muted">${esc(portalLabel)} · ${fmtAvDate(sg.createdAt)}</span> <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#dcebf7;color:#0b2a4a">${esc(suggestionStatusLabel(sg.status))}</span></div></div>`;
+  }).join("");
+}
+function renderSuggestions() {
+  const s = $("section");
+  s.innerHTML = `
+  <div class="card"><h2>Sugerencias</h2>
+    <p class="hint">¿Cómo mejorar el portal? Déjanos tu sugerencia: tu maestro y el administrador la ven y marcan si ya está hecha. Solo se guarda tu nombre y tu texto.</p>
+    <div><label>¿Sobre qué portal?</label><select id="sug-portal">${SUGGESTION_PORTALS.map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></div>
+    <div style="margin-top:10px"><label>Tu sugerencia</label><textarea id="sug-text" rows="4" maxlength="${MAX_SUGGESTION_LEN}" placeholder="Escribe aquí tu sugerencia…"></textarea></div>
+    <p class="muted"><span id="sug-count">0</span> / ${MAX_SUGGESTION_LEN} caracteres</p>
+    <div style="margin-top:10px"><button id="btn-sug-send" class="gold">Enviar sugerencia</button> <button id="btn-sug-back" class="ghost">Volver a mis cursos</button></div>
+    <div id="sug-msg" class="okmsg"></div><div id="sug-err" class="err"></div>
+  </div>
+  <div class="card"><h2>Mis sugerencias</h2>
+    <p class="hint">Las sugerencias que enviaste y su estado.</p>
+    <div id="sug-list"><p class="muted">Cargando sugerencias…</p></div>
+  </div>`;
+  const ta = $("sug-text");
+  const cnt = $("sug-count");
+  if (ta && cnt) ta.addEventListener("input", () => { cnt.textContent = ta.value.length; });
+  $("btn-sug-back").addEventListener("click", () => enterApp());
+  $("btn-sug-send").addEventListener("click", async () => {
+    const v = validateSuggestionText(ta.value);
+    showErr($("sug-err"), ""); showOk($("sug-msg"), "");
+    if (!v.ok) { showErr($("sug-err"), v.error); return; }
+    const btn = $("btn-sug-send");
+    btn.disabled = true;
+    try {
+      await db.collection("portalSuggestions").add({
+        text: v.text,
+        authorUid: myUid,
+        authorName: myName || myEmail || "",
+        role: "student",
+        portal: $("sug-portal").value,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        status: "nueva",
+      });
+      ta.value = "";
+      if (cnt) cnt.textContent = "0";
+      showOk($("sug-msg"), "Sugerencia enviada. ¡Gracias!");
+      loadSuggestionsList();
+    } catch (e) {
+      showErr($("sug-err"), "No se pudo enviar: " + (e.message || e));
+    } finally { btn.disabled = false; }
+  });
+  loadSuggestionsList();
+  async function loadSuggestionsList() {
+    const box = $("sug-list");
+    if (!box) return;
+    try {
+      // Las reglas solo dejan leer las propias: la consulta DEBE
+      // filtrar por authorUid (igual que en questions). Sin orderBy
+      // (evita necesitar un índice compuesto): se ordena en el cliente
+      // por fecha descendente.
+      const snap = await db.collection("portalSuggestions").where("authorUid", "==", myUid).get();
+      const arr = [];
+      snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
+      box.innerHTML = renderSuggestionsListHtml(sortSuggestionsDesc(arr));
+    } catch (e) {
+      box.innerHTML = `<p class="err">No se pudieron cargar tus sugerencias. Inténtalo de nuevo.</p>`;
+    }
+  }
 }
 
 // ---------- Datos para pagar (datos bancarios del maestro) ----------
