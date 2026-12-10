@@ -2003,6 +2003,16 @@ function classNumberCompare(a, b) {
 //   materials: [{title, description, updateTime, materials:[adjuntos], topicId, group, groupName}] (ya filtrados en el servidor)
 //   works: [{title, description, dueDate, dueTime, maxPoints, alternateLink, submissionState, assignedGrade, late, attachments, shortAnswer}]
 //   recordings: [{title, url, date}] (ya filtradas por fecha de ingreso)
+//   hideClassroomDuplicates: true por defecto (v42.44; el ajuste de la
+//     clase viaja en la respuesta del servidor). En true, de un material
+//     de Classroom se quita solo el adjunto de vídeo cuyo ID de Drive
+//     coincide con el de una Grabación registrada en el portal para
+//     este curso (ajuste 10 dic 2026: antes se ocultaba el material
+//     entero y se perdía de vista el resumen en PDF que venía en el
+//     mismo material); los demás adjuntos se siguen viendo y solo si
+//     el material se queda sin adjuntos se oculta entero. Las
+//     grabaciones del portal y las tareas nunca se ocultan. En false
+//     no se oculta nada.
 // Devuelve { blocks, unnumbered }:
 //   blocks: [{key, num, title, date, items:[{kind, ...}]}] ordenados de
 //     la clase más reciente a la más antigua (número mayor primero).
@@ -2019,11 +2029,64 @@ function classNumberCompare(a, b) {
 //     de entrega, no la fecha de la clase, así que va directo al grupo
 //     sin número. El grupo sin número va al final, con sus items en
 //     el mismo orden por tipo (y por fecha dentro del tipo).
+// ID de archivo de Drive de un enlace de grabación del portal (v42.44):
+// https://drive.google.com/file/d/<ID>/view, /open?id=<ID> o
+// https://drive.google.com/uc?id=<ID>. "" si no es un enlace de Drive.
+function driveFileIdFromUrl(url) {
+  const s = String(url || "").trim();
+  let m = /drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/.exec(s);
+  if (m) return m[1];
+  if (/drive\.google\.com/.test(s)) {
+    m = /[?&]id=([A-Za-z0-9_-]+)/.exec(s);
+    if (m) return m[1];
+  }
+  return "";
+}
+// IDs de archivo de Drive adjuntos a un material de Classroom (v42.44).
+// Solo cuentan los adjuntos de tipo driveFile (la forma cruda de la API:
+// att.driveFile.driveFile.id); enlaces, YouTube y formularios no tienen.
+function materialDriveFileIds(m) {
+  const out = [];
+  (Array.isArray(m && m.materials) ? m.materials : []).forEach(att => {
+    const f = att && att.driveFile && att.driveFile.driveFile;
+    if (f && f.id) out.push(String(f.id));
+  });
+  return out;
+}
+// Quita de un material de Classroom solo los adjuntos de vídeo cuyo ID
+// de Drive coincide con una Grabación registrada en el portal (v42.44,
+// ajuste 10 dic 2026: antes se ocultaba el material entero y se perdía
+// de vista el resumen en PDF que venía en el mismo material, p. ej. la
+// Clase 12 3.3 "grabación y resumen"). Devuelve el mismo material si no
+// hay nada que quitar; una copia con los adjuntos que quedan si se quitó
+// alguno; null si se quedó sin adjuntos y sí tenía (entonces el material
+// se oculta entero). No muta el material original.
+function stripDuplicateVideoAttachments(m, recDriveIds) {
+  if (!m || !Array.isArray(m.materials) || !m.materials.length) return m;
+  if (!recDriveIds || !recDriveIds.size) return m;
+  const kept = m.materials.filter(att => {
+    const f = att && att.driveFile && att.driveFile.driveFile;
+    return !(f && f.id && recDriveIds.has(String(f.id)));
+  });
+  if (kept.length === m.materials.length) return m;
+  if (!kept.length) return null;
+  return Object.assign({}, m, { materials: kept });
+}
 function groupCourseMaterialByClass(input) {
   const data = input || {};
-  const materials = (Array.isArray(data.materials) ? data.materials : []).filter(m => !isTemarioTitle(m && m.title));
-  const works = Array.isArray(data.works) ? data.works : [];
   const recordings = Array.isArray(data.recordings) ? data.recordings : [];
+  // (v42.44, ajuste 10 dic 2026) Material de Classroom duplicado: el
+  // vídeo ya está registrado como Grabación en el portal, así que se
+  // quita solo ese adjunto de vídeo para que no se vea dos veces; lo
+  // demás del material (p. ej. el resumen en PDF) se sigue viendo y
+  // solo si se queda sin adjuntos se oculta el material entero.
+  // El ajuste de la clase viaja en la respuesta del servidor
+  // (hideClassroomDuplicates, encendido por defecto).
+  const hideDup = data.hideClassroomDuplicates !== false;
+  const recDriveIds = new Set();
+  if (hideDup) recordings.forEach(r => { const id = driveFileIdFromUrl(r && r.url); if (id) recDriveIds.add(id); });
+  const materials = (Array.isArray(data.materials) ? data.materials : []).filter(m => !isTemarioTitle(m && m.title)).map(m => (hideDup && recDriveIds.size) ? stripDuplicateVideoAttachments(m, recDriveIds) : m).filter(m => m !== null);
+  const works = Array.isArray(data.works) ? data.works : [];
   const KIND_ORDER = { presentacion: 0, grabacion: 1, tarea: 2 };
   const blocksByKey = {};
   const blocks = [];
@@ -2191,7 +2254,7 @@ function renderCourseMaterialResult(st, matData, workData, errs) {
   const recs = courseMaterialRecs[st.id] || [];
   if (matData && matData.connected && !materials.length) html += `<p class="muted">Tu maestro aún no ha publicado material en Classroom.</p>`;
   if (workData && workData.connected && workData.matched && !works.length) html += `<p class="muted">Tu maestro aún no ha publicado tareas en Classroom.</p>`;
-  const grouped = groupCourseMaterialByClass({ materials: materials, works: works, recordings: recs });
+  const grouped = groupCourseMaterialByClass({ materials: materials, works: works, recordings: recs, hideClassroomDuplicates: !(matData && matData.hideClassroomDuplicates === false) });
   // Sin fuente usable (Classroom sin enlazar o sin conectar, y sin
   // grabaciones), los avisos de arriba ya dicen qué pasa: no se añade
   // el "aún no ha publicado material" del listado vacío.
