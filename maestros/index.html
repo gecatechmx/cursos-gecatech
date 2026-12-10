@@ -1446,7 +1446,7 @@ async function renderAdminView() {
   // bloquear la lista de alumnos ni el calendario: cuando llegan, el
   // encabezado se actualiza solo y se guarda para la próxima visita.
   const headJobs = Promise.allSettled([
-    withTimeout(fetchExistingStudentIds(), 8000, "alumnos"),
+    withTimeout(fetchExistingStudentIds(false, true), 8000, "alumnos"),
     withTimeout(countPendingQuestions(), 8000, "preguntas"),
     withTimeout(countPendingPayments(), 8000, "pagos"),
     withTimeout(nextClassInfo(), 8000, "próxima clase"),
@@ -2518,7 +2518,7 @@ async function refreshInicio(myCourseIds) {
   const prev = cacheGet("inicio", 10 * 60 * 1000) || {};
   const jobs = await Promise.allSettled([
     withTimeout(nextClassInfo(), 8000, "próxima clase"),
-    withTimeout(fetchExistingStudentIds(), 8000, "alumnos"),
+    withTimeout(fetchExistingStudentIds(false, true), 8000, "alumnos"),
     withTimeout(loadRecentAnnouncements(myCourseIds), 8000, "avisos"),
     withTimeout(countPendingQuestions(), 8000, "preguntas"),
     withTimeout(countPendingPayments(), 8000, "pagos"),
@@ -6722,14 +6722,19 @@ function studentMatchesSearch(st, query) {
 // "mis alumnos" (antes la sugerencia dependía de la vista: en "mis
 // alumnos" el admin solo veía sus IDs y sugería GEC-0008, que ya lo
 // tenía Kevin de RRHH).
-async function fetchExistingStudentIds(forceAll) {
+async function fetchExistingStudentIds(forceAll, activeOnly) {
+  // IDs (GEC-…) ya usados. Con activeOnly solo los de alumnos activos:
+  // así los contadores de Inicio y Vista administrador no suman a los
+  // archivados (v42.43). Sin activeOnly devuelve TODOS los IDs, incluidos
+  // los de archivados: la asignación de IDs (nextStudentId) debe
+  // reservarlos, porque un ID nunca se reutiliza.
   try {
     let snap;
     if (forceAll && (isAdmin || isManager)) snap = await db.collection("students").get();
     else if (seeAll()) snap = await db.collection("students").get();
     else snap = await db.collection("students").where("teacherId", "==", me.uid).get();
     const ids = [];
-    snap.forEach(d => { const v = d.data().studentId; if (v) ids.push(String(v)); });
+    snap.forEach(d => { const data = d.data(); if (activeOnly && data.archived === true) return; const v = data.studentId; if (v) ids.push(String(v)); });
     return ids;
   } catch (e) { return null; }
 }
@@ -7534,11 +7539,17 @@ function classesWithOwnWeek(list, courseId) {
 async function countStudentsInClass(teacherId, courseId, classId, list) {
   // Alumnos que pertenecen a esa clase: los que la tienen guardada, más los
   // viejos sin classId cuando la clase es la por defecto de su curso.
+  // Solo activos: los archivados no cuentan (v42.43; antes el encabezado
+  // de la página de la clase sumaba también los archivados y en
+  // Industrial decía 15 con 7 activos + 8 archivados). La guarda del
+  // borrado usa esta misma cuenta, así que una clase con solo
+  // archivados ya no queda bloqueada por error.
   const snap = await db.collection("students").where("teacherId", "==", teacherId).where("courseId", "==", courseId).get();
   const arr = []; snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
   const def = defaultClassFor(list, courseId);
   let n = 0;
   arr.forEach(st => {
+    if (st.archived === true) return;
     if (st.classId === classId) n++;
     else if (!st.classId && def && def.id === classId) n++;
   });
