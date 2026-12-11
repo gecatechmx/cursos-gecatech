@@ -1,0 +1,63 @@
+name: Generar páginas de curso
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Generar páginas con gen.py
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git fetch origin tmp-gen
+          git show origin/tmp-gen:gen.py/gen.py > gen.py
+          python3 gen.py | tee gen.log
+          grep -q "comparacion normalizada: True" gen.log
+      - name: Verificar la salida
+        run: |
+          set -euo pipefail
+          ls -l administrativo.html recursos-humanos.html asistente-educativo.html psicologia-educativa.html educacion-especial.html
+          if grep -l -i "Ver detalles" administrativo.html recursos-humanos.html asistente-educativo.html psicologia-educativa.html educacion-especial.html industrial.html; then
+            echo "ERROR: queda Ver detalles en una pagina de curso"
+            exit 1
+          fi
+          if grep -l "<details" administrativo.html recursos-humanos.html asistente-educativo.html psicologia-educativa.html educacion-especial.html industrial.html; then
+            echo "ERROR: queda <details> en una pagina de curso"
+            exit 1
+          fi
+          echo "Ver mas (informativo):"
+          grep -n "Ver más" administrativo.html recursos-humanos.html asistente-educativo.html psicologia-educativa.html educacion-especial.html industrial.html || true
+          test "$(grep -o 'class="course-page-link"' index.html | wc -l)" = "6"
+          test "$(grep -o 'teacher-box teacher-compact' index.html | wc -l)" = "14"
+          grep -q "wa-circle" index.html
+          for f in administrativo recursos-humanos asistente-educativo psicologia-educativa educacion-especial industrial; do
+            grep -q "<title>.* | Cursos Gecatech</title>" "$f.html"
+            grep -q '<meta name="description" content="[^"]* en Gecatech:' "$f.html"
+          done
+          test "$(grep -o 'teacher-box teacher-compact' administrativo.html | wc -l)" = "2"
+          test "$(grep -o 'teacher-box teacher-compact' recursos-humanos.html | wc -l)" = "1"
+          test "$(grep -o 'teacher-box teacher-compact' asistente-educativo.html | wc -l)" = "5"
+          test "$(grep -o 'teacher-box teacher-compact' psicologia-educativa.html | wc -l)" = "3"
+          test "$(grep -o 'teacher-box teacher-compact' educacion-especial.html | wc -l)" = "1"
+          test "$(grep -o 'teacher-box teacher-compact' industrial.html | wc -l)" = "2"
+          git status --short
+          git diff --stat
+      - name: Commit y push a main
+        run: |
+          set -euo pipefail
+          rm -f gen.py gen.log
+          git rm -q .github/workflows/generar-paginas-curso.yml
+          git add administrativo.html recursos-humanos.html asistente-educativo.html psicologia-educativa.html educacion-especial.html industrial.html index.html
+          git commit -m "Crear páginas de los 5 cursos con fichas compactas y quitar «Ver detalles» de las páginas de curso"
+          git push origin main
