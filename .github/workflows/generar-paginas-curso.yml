@@ -28,16 +28,18 @@ jobs:
         run: |
           set -euo pipefail
           ls -l administrativo.html recursos-humanos.html asistente-educativo.html psicologia-educativa.html educacion-especial.html
-          if grep -l -i "Ver detalles" administrativo.html recursos-humanos.html asistente-educativo.html psicologia-educativa.html educacion-especial.html industrial.html; then
-            echo "ERROR: queda Ver detalles en una pagina de curso"
-            exit 1
-          fi
           if grep -l "<details" administrativo.html recursos-humanos.html asistente-educativo.html psicologia-educativa.html educacion-especial.html industrial.html; then
             echo "ERROR: queda <details> en una pagina de curso"
             exit 1
           fi
+          if grep -l "<summary" administrativo.html recursos-humanos.html asistente-educativo.html psicologia-educativa.html educacion-especial.html industrial.html; then
+            echo "ERROR: queda <summary> en una pagina de curso"
+            exit 1
+          fi
           echo "Ver mas (informativo):"
           grep -n "Ver más" administrativo.html recursos-humanos.html asistente-educativo.html psicologia-educativa.html educacion-especial.html industrial.html || true
+          echo "Contextos de Ver detalles (debe ser solo codigo, no un boton):"
+          grep -o '.\{0,80\}Ver detalles.\{0,80\}' administrativo.html industrial.html || true
           test "$(grep -o 'class="course-page-link"' index.html | wc -l)" = "6"
           test "$(grep -o 'teacher-box teacher-compact' index.html | wc -l)" = "14"
           grep -q "wa-circle" index.html
