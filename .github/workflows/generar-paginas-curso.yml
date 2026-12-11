@@ -23,7 +23,7 @@ jobs:
           git fetch origin tmp-gen
           git show origin/tmp-gen:gen.py/gen.py > gen.py
           python3 gen.py | tee gen.log
-          grep -q "comparacion normalizada: True" gen.log
+          grep -q "VALIDACION normalizada: True" gen.log
       - name: Verificar la salida
         run: |
           set -euo pipefail
