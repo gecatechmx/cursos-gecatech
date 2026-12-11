@@ -434,6 +434,10 @@ const CLASSROOM_SCOPES = [
   "https://www.googleapis.com/auth/classroom.topics"
 ];
 
+// v42.45: alcance de calificar y devolver tareas; Mi cuenta muestra si
+// está concedido (classroomScopes, que devuelve getClassroomToken).
+const CLASSROOM_GRADING_SCOPE = "https://www.googleapis.com/auth/classroom.coursework.students";
+
 // ---------- Respaldo automático en Google Drive ----------
 // Cada maestro puede conectar su Google Drive (una sola vez) para que
 // cada PDF que suba él o sus alumnos se copie también a su Drive.
@@ -1675,7 +1679,7 @@ function newsItemHtml(n, nowMs) {
 // ("Guía") y en Inicio.
 const GUIDE_KEY_MAESTROS = "gecatechGuideSeenMaestros";
 const GUIDE_STEPS_MAESTROS = [
-  { title: "Conecta Classroom, Drive y Calendario", text: "En Mi cuenta conecta tus cuentas de Google: Classroom para las tareas y el material, Drive para respaldar los documentos y Calendario para generar los enlaces de Meet.", goto: "cuenta" },
+  { title: "Conecta Classroom, Drive y Calendario", text: "En Mi cuenta conecta tus cuentas de Google: Classroom para las tareas y el material, Drive para respaldar los documentos y Calendario para generar los enlaces de Meet. La tarjeta muestra con qué correo quedó conectado cada uno; en Classroom también dice si tienes el permiso para calificar.", goto: "cuenta" },
   { title: "Genera el enlace de Meet de tu clase", text: "En Mis clases, en la tarjeta de tu clase, pulsa Generar enlace fijo: se crea un enlace fijo en tu calendario de Google y tus alumnos entran con él cada semana. Para ver el material y las tareas de la clase pulsa el botón dorado 'Ver material y Classroom' al inicio de su tarjeta: ahí está también el material por semana que ven tus alumnos (botón Ver material). La semana actual se calcula sola por fecha, en la zona horaria de la clase. La materia actual del curso la marcas tú en esa misma tarjeta (o el administrador en Cursos y Diplomados) solo si una clase se recorre: los alumnos ven el material desde la materia en la que entraron hasta la semana actual. En la página de la clase, en Material y tareas, el interruptor 'Ocultar material de Classroom duplicado' (prendido por defecto) esconde solo el vídeo de Classroom que ya registraste como Grabación, para que no se vea dos veces; lo demás de ese material (p. ej. el resumen en PDF) se sigue viendo, y tus alumnos lo ven igual.", goto: "clases" },
   { title: "Da de alta a tus alumnos", text: "En Mis alumnos pulsa Dar de alta y escribe sus datos; el portal ya te pone el siguiente ID (GEC-…) en automático, solo confírmalo al guardar. El correo de Classroom sirve para vincular sus tareas aunque su nombre en Classroom sea distinto.", goto: "alumnos" },
   { title: "Vincula la cuenta de un alumno", text: "En la ficha del alumno pulsa Vincular cuenta existente y confirma el correo y el curso: así entra a su portal y ve todos sus cursos con un solo inicio de sesión. Si te equivocas, puedes desvincularla desde la misma ficha.", goto: "alumnos" },
@@ -1810,7 +1814,7 @@ function tourStepsFor(role) {
     { id: "inicio", tab: "inicio", title: "Inicio", text: "Aquí ves de un vistazo lo que necesita atención: preguntas y comprobantes pendientes, y el resumen de cobros. El botón 'Revisar tareas' abre la página de la clase que tiene entregas por revisar." },
     { id: "alumnos", tab: "alumnos", title: "Mis alumnos", text: "Tus alumnos por curso y clase, y el botón 'Dar de alta' para registrar uno nuevo. La ficha de cada alumno tiene pestañas: Datos, Documentos, Pagos, Preguntas y Classroom. La gestión de tus clases ya no está aquí: está en Mis clases." },
     { id: "clases", tab: "clases", title: "Mis clases", text: "Tus clases: el calendario y el registro de clases. Al inicio de la tarjeta de cada clase está el botón dorado 'Ver material y Classroom': ahí están su aula, el material y tareas, las entregas por revisar y las grabaciones. En Material y tareas hay un interruptor 'Ocultar material de Classroom duplicado' (prendido por defecto): esconde solo el vídeo de Classroom que ya está registrado como Grabación, para que no se vea dos veces; lo demás del material (p. ej. el resumen) se sigue viendo, las Grabaciones siempre se ven y tus alumnos lo ven igual." },
-    { id: "conexiones", tab: "cuenta", target: "account-connections-card", title: "Conexiones de Google", text: "Classroom, Drive y tu calendario de Google están juntos aquí, en Mi cuenta. Si el portal te pide el permiso nuevo, desconecta y vuelve a conectar Classroom una sola vez: así tus alumnas quedan inscritas en Classroom al darlas de alta." },
+    { id: "conexiones", tab: "cuenta", target: "account-connections-card", title: "Conexiones de Google", text: "Classroom, Drive y tu calendario de Google están juntos aquí, en Mi cuenta. Si el portal te pide el permiso nuevo, desconecta y vuelve a conectar Classroom una sola vez: así tus alumnas quedan inscritas en Classroom al darlas de alta. La tarjeta muestra con qué correo está conectado cada uno y si Classroom tiene el permiso para calificar." },
     { id: "avisos", tab: "avisos", title: "Avisos", text: "Publica un aviso en uno o en varios cursos a la vez. Abajo están las Novedades del portal: lo nuevo de cada versión." },
     { id: "sugerencias", tab: "sugerencias", title: "Sugerencias", text: role === "admin" ? "Aquí ves todas las sugerencias de maestras, gestora y alumnos, y marcas su estado: nueva, revisada o hecha. También puedes dejar la tuya." : "Deja una sugerencia para mejorar el Portal de maestros o el de alumnos. El administrador las revisa y marca su estado." },
     { id: "cuenta", tab: "cuenta", title: "Mi cuenta", text: "Tu perfil, tus datos para recibir pagos y tus conexiones con Google. Aquí también cambias tu contraseña." },
@@ -3078,7 +3082,8 @@ async function renderAvisos() {
 // en el servidor, sin que tengas que conectar de nuevo y sin que el
 // navegador vea jamás el token.
 let classroomConnected = false; // true si el servidor tiene conexión guardada de Classroom
-let classroomEmail = ""; // correo de Google con el que se conectó (solo lo devuelve exchangeClassroomCode al conectar)
+let classroomEmail = ""; // correo de Google con el que se conectó (lo devuelve exchangeClassroomCode al conectar y getClassroomToken al recargar, v42.45)
+let classroomScopes = null; // alcances concedidos del token de Classroom (v42.45; null = sin comprobar)
 let classroomCodeClient = null;
 let classroomCourses = [];
 let classroomOpenCourse = "";
@@ -3108,9 +3113,17 @@ async function refreshClassroomToken() {
     const r = await fn({});
     const d = r.data || {};
     classroomConnected = !!d.connected;
+    // v42.45: el servidor devuelve también el correo y los permisos
+    // concedidos (getClassroomToken); guardarlos para que Mi cuenta
+    // muestre el correo como Drive y si el permiso de calificar está.
+    // Antes solo se leía d.connected y el correo se perdía al recargar.
+    classroomEmail = classroomConnected ? (d.email || "").trim() : "";
+    classroomScopes = classroomConnected && Array.isArray(d.scopes) ? d.scopes : null;
     return classroomConnected;
   } catch (e) {
     classroomConnected = false;
+    classroomEmail = "";
+    classroomScopes = null;
     return false;
   }
 }
@@ -3169,13 +3182,21 @@ async function classroomApi(path, opts) {
     // v42.41: el servidor dice si falta el permiso (needsReconnect) o
     // si la acción fue rechazada por otro motivo; se pasa en el error
     // para que el formulario muestre el botón de reconectar.
-    const err403 = new Error(res.needsReconnect === true
+    // v42.45: añadir el motivo real que devuelve Google (res.data.error
+    // .message), que antes se ignoraba y dejaba el mensaje genérico sin
+    // decir si era "insufficient authentication scopes" o "caller does
+    // not have permission".
+    const googleMsg = res.data && res.data.error && res.data.error.message
+      ? String(res.data.error.message) : "";
+    const base403 = res.needsReconnect === true
       ? "Classroom pidió permisos nuevos: desconecta y vuelve a conectar Classroom para aceptar el permiso de crear temas."
       : res.needsReconnect === false
       ? "Classroom rechazó la acción: revisa que la cuenta de Google conectada sea maestra de este aula."
-      : "Classroom pidió permisos nuevos: desconecta y vuelve a conectar para aceptar los permisos de calificar y crear tareas.");
+      : "Classroom pidió permisos nuevos: desconecta y vuelve a conectar para aceptar los permisos de calificar y crear tareas.";
+    const err403 = new Error(googleMsg ? base403 + " (Google dice: " + googleMsg + ")" : base403);
     err403.needsReconnect = res.needsReconnect;
     err403.classroomStatus = 403;
+    err403.googleMessage = googleMsg;
     throw err403;
   }
   if (status < 200 || status >= 300) {
@@ -6465,15 +6486,27 @@ async function openTeacherPaymentForm(uid, name) {
 // y luego se actualiza. La contraseña NUNCA se guarda en Firestore:
 // solo se anota cuándo se cambió (passwordChangedAt) y si el admin pidió
 // que se cambie (mustChangePassword).
+// v42.45: línea "Permiso para calificar" en Mi cuenta, bajo la fila de
+// Classroom: sí, no, o sin comprobar cuando tokeninfo no respondió.
+function gradingScopeLineHtml() {
+  if (!classroomConnected) return "";
+  if (!Array.isArray(classroomScopes)) return `<p class="muted">Permiso para calificar: no se pudo comprobar.</p>`;
+  return classroomScopes.includes(CLASSROOM_GRADING_SCOPE)
+    ? `<p class="muted">Permiso para calificar: sí.</p>`
+    : `<p class="err">Permiso para calificar: no. Desconecta y vuelve a conectar Classroom para aceptarlo.</p>`;
+}
+
 async function renderAccount() {
   const s = $("section");
   const must = me.mustChangePassword === true;
   calendarConn = await fetchCalendarConnection(me.uid);
   // Conexiones de Google (v42.41): Drive y Classroom se leen aquí (antes
-  // vivían en Mis alumnos y Mis clases); si no hay conexión de Classroom
-  // guardada, se intenta restaurarla sola como en Mis clases.
+  // vivían en Mis alumnos y Mis clases). v42.45: la de Classroom se
+  // carga siempre, para traer también el correo y los permisos
+  // concedidos (antes solo se intentaba cuando no había conexión y el
+  // correo se perdía al recargar).
   driveConn = await fetchDriveConnection(me.uid);
-  if (!classroomConnected) { try { await refreshClassroomToken(); } catch (e) { /* best-effort */ } }
+  try { await refreshClassroomToken(); } catch (e) { /* best-effort */ }
   s.innerHTML = `
   <div class="card"><h2>Mi cuenta</h2>
     <p><strong>${esc(me.name)}</strong> · ${esc(me.email)} · ${isAdmin ? "Administrador" : isManager ? "Gestora" : "Maestro/a"}</p>
@@ -6485,6 +6518,7 @@ async function renderAccount() {
     <h3 style="font-size:15px;margin-top:14px">Classroom</h3>
     <p class="hint">Conecta tu cuenta de Google para que el portal pueda leer tus clases de Classroom: el material y las tareas de cada clase se ven en su propia página, y puedes calificar y crear tareas, avisos, material y temas desde el portal.</p>
     ${CLASSROOM_CLIENT_ID === "PONER_CLIENT_ID_AQUI" ? `<p class="err">La conexión con Classroom aún no está configurada (falta el ID de cliente de Google).</p>` : (classroomConnected ? `<p>Conectado como <b>${esc(classroomEmail || "tu cuenta de Google")}</b></p>` : `<p class="muted">No conectado — sin conexión no se ven las tareas ni el material de Classroom.</p>`)}
+    ${classroomConnected ? gradingScopeLineHtml() : ""}
     ${CLASSROOM_CLIENT_ID === "PONER_CLIENT_ID_AQUI" ? `` : (classroomConnected ? `<button id="btn-acc-cr-disconnect" class="ghost">Desconectar Classroom</button>` : `<button id="btn-acc-cr-connect" class="gold">Conectar con Google Classroom</button>`)}
     <div id="cr-err" class="err"></div>
     <h3 style="font-size:15px;margin-top:14px">Google Drive (respaldo)</h3>
