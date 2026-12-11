@@ -5085,7 +5085,7 @@ const DEFAULT_COURSES = [
 ];
 // Temario por defecto (de la planeación de cada curso). Se guarda en
 // courses/{id}/private/config como [{title, topics: []}] y el maestro lo puede
-// corregir en la pestaña Cursos (botón Temario). Los otros 4 cursos
+// corregir en la pestaña Cursos (botón Temario). Los otros 3 cursos
 // quedan con el temario vacío hasta que se les cargue el suyo.
 const DEFAULT_SYLLABUS = {
   industrial: [
@@ -5115,6 +5115,23 @@ const DEFAULT_SYLLABUS = {
     { title: "Marketing y Ventas", topics: ["1. Introducción al marketing y ventas", "2. Importancia del mercado", "3. Las 4 ps del marketing", "4. Procesos de la venta", "5. Marketing digital: estrategias y herramientas"] },
     { title: "Gestión de Proyectos", topics: ["1. Introducción a la administración de proyectos", "2. Planificación del proyecto"] },
     { title: "Ética Profesional", topics: ["1. Introducción a la ética profesional", "2. Dilemas éticos en las prácticas", "3. Construyendo una cultura ética"] }
+  ],
+  // v42.47: temario de Auxiliar en Recursos Humanos, de la planeación
+  // general 2025 (PLANEACION_AUX_RECURSOS_HUMANOS_actualizacion_2025):
+  // 12 materias, 36 temas, 54 sesiones.
+  rrhh: [
+    { title: "Recursos Humanos", topics: ["Conceptos básicos", "Procesos en recursos humanos", "Gestión de talento"] },
+    { title: "Desarrollo de Habilidades Blandas", topics: ["Comunicación efectiva", "Liderazgo", "Inteligencia emocional", "Manejo de conflictos"] },
+    { title: "Reclutamiento y Selección de Personal", topics: ["Entrevistas", "Pruebas psicométricas", "Perfiles de puestos", "Integración de equipos"] },
+    { title: "Legislación Laboral y Normativa", topics: ["Leyes laborales", "Derechos y obligaciones", "Contratos", "Seguridad Social"] },
+    { title: "Capacitación y Desarrollo del Talento", topics: ["Diseño, ejecución y evaluación de programas de formación"] },
+    { title: "Evaluación del Desempeño y Clima Organizacional", topics: ["Métodos de evaluación, feedback, psicología organizacional"] },
+    { title: "Administración de Nóminas y Prestaciones", topics: ["Cálculo de salarios", "Bonos", "Prestaciones", "Manejo de incidencias"] },
+    { title: "Seguridad e Higiene Laboral", topics: ["Normas de prevención", "Ambientes seguros de trabajo"] },
+    { title: "Mercadotecnia", topics: ["Bases del marketing", "Estrategias", "Segmentación y mezcla de mercadotecnia"] },
+    { title: "Identidad e Imagen Profesional", topics: ["Autopresentación", "Comunicación verbal y no verbal", "Marca personal"] },
+    { title: "Archivonomía", topics: ["Gestión documental", "Clasificación", "Archivo físico y digital"] },
+    { title: "Informática Aplicada a Recursos Humanos", topics: ["Uso de software para RH", "Excel básico e intermedio", "Sistema de nómina", "Manejo de bases de datos"] }
   ]
 };
 
@@ -5126,7 +5143,9 @@ const DEFAULT_SYLLABUS = {
 //   WEEK_PLAN[courseId][i] = semanas del módulo/materia i (por posición).
 //   Industrial: semanas de su planeación (4,5,5,4,5,4,5,4,5,4,4,4 = 53).
 //   Administrativo: sesiones de la tabla TIEMPO ESTIMADO de su planeación
-//   (3,3,6,6,5,5,4,5,4,5,4,4 = 54). Otros cursos: 1 tema = 1 semana.
+//   (3,3,6,6,5,5,4,5,4,5,4,4 = 54). Recursos Humanos (v42.47): sesiones
+//   de su planeación general 2025 (4,4,6,4,4,5,5,5,4,4,4,5 = 54).
+//   Otros cursos: 1 tema = 1 semana.
 // El valor guardado de currentClass (curso o alumno) puede ser:
 //   - un NÚMERO viejo: índice global de tema (así se guardaba antes). Al
 //     leer se convierte a su semana con el calendario (migración en código,
@@ -5140,6 +5159,7 @@ const DEFAULT_SYLLABUS = {
 const WEEK_PLAN = {
   industrial: [4, 5, 5, 4, 5, 4, 5, 4, 5, 4, 4, 4],
   administrativo: [3, 3, 6, 6, 5, 5, 4, 5, 4, 5, 4, 4],
+  rrhh: [4, 4, 6, 4, 4, 5, 5, 5, 4, 4, 4, 5], // v42.47: 54 semanas
 };
 function flattenSyllabus(syllabus) {
   const out = [];
