@@ -1679,7 +1679,7 @@ function newsItemHtml(n, nowMs) {
 // ("Guía") y en Inicio.
 const GUIDE_KEY_MAESTROS = "gecatechGuideSeenMaestros";
 const GUIDE_STEPS_MAESTROS = [
-  { title: "Conecta Classroom, Drive y Calendario", text: "En Mi cuenta conecta tus cuentas de Google: Classroom para las tareas y el material, Drive para respaldar los documentos y Calendario para generar los enlaces de Meet. La tarjeta muestra con qué correo quedó conectado cada uno; en Classroom también dice si tienes el permiso para calificar.", goto: "cuenta" },
+  { title: "Conecta Classroom, Drive y Calendario", text: "En Mi cuenta conecta tus cuentas de Google: Classroom para las tareas y el material, Drive para respaldar los documentos y Calendario para generar los enlaces de Meet. La tarjeta muestra con qué correo quedó conectado cada uno; en Classroom también dice si tienes el permiso para calificar. Si algún documento no se copió a tu Drive, en la ficha del alumno, en Documentos, sale el botón 'Reintentar respaldo'.", goto: "cuenta" },
   { title: "Genera el enlace de Meet de tu clase", text: "En Mis clases, en la tarjeta de tu clase, pulsa Generar enlace fijo: se crea un enlace fijo en tu calendario de Google y tus alumnos entran con él cada semana. Para ver el material y las tareas de la clase pulsa el botón dorado 'Ver material y Classroom' al inicio de su tarjeta: ahí está también el material por semana que ven tus alumnos (botón Ver material). La semana actual se calcula sola por fecha, en la zona horaria de la clase. La materia actual del curso la marcas tú en esa misma tarjeta (o el administrador en Cursos y Diplomados) solo si una clase se recorre: los alumnos ven el material desde la materia en la que entraron hasta la semana actual. En la página de la clase, en Material y tareas, el interruptor 'Ocultar material de Classroom duplicado' (prendido por defecto) esconde solo el vídeo de Classroom que ya registraste como Grabación, para que no se vea dos veces; lo demás de ese material (p. ej. el resumen en PDF) se sigue viendo, y tus alumnos lo ven igual.", goto: "clases" },
   { title: "Da de alta a tus alumnos", text: "En Mis alumnos pulsa Dar de alta y escribe sus datos; el portal ya te pone el siguiente ID (GEC-…) en automático, solo confírmalo al guardar. El correo de Classroom sirve para vincular sus tareas aunque su nombre en Classroom sea distinto.", goto: "alumnos" },
   { title: "Vincula la cuenta de un alumno", text: "En la ficha del alumno pulsa Vincular cuenta existente y confirma el correo y el curso: así entra a su portal y ve todos sus cursos con un solo inicio de sesión. Si te equivocas, puedes desvincularla desde la misma ficha.", goto: "alumnos" },
@@ -1812,7 +1812,7 @@ function closeGuideOverlay() {
 function tourStepsFor(role) {
   const steps = [
     { id: "inicio", tab: "inicio", title: "Inicio", text: "Aquí ves de un vistazo lo que necesita atención: preguntas y comprobantes pendientes, y el resumen de cobros. El botón 'Revisar tareas' abre la página de la clase que tiene entregas por revisar." },
-    { id: "alumnos", tab: "alumnos", title: "Mis alumnos", text: "Tus alumnos por curso y clase, y el botón 'Dar de alta' para registrar uno nuevo. La ficha de cada alumno tiene pestañas: Datos, Documentos, Pagos, Preguntas y Classroom. La gestión de tus clases ya no está aquí: está en Mis clases." },
+    { id: "alumnos", tab: "alumnos", title: "Mis alumnos", text: "Tus alumnos por curso y clase, y el botón 'Dar de alta' para registrar uno nuevo. La ficha de cada alumno tiene pestañas: Datos, Documentos, Pagos, Preguntas y Classroom. La gestión de tus clases ya no está aquí: está en Mis clases. En Documentos, cada documento dice si ya se copió a tu Drive; si alguno no se copió, ahí mismo sale el botón 'Reintentar respaldo'." },
     { id: "clases", tab: "clases", title: "Mis clases", text: "Tus clases: el calendario y el registro de clases. Al inicio de la tarjeta de cada clase está el botón dorado 'Ver material y Classroom': ahí están su aula, el material y tareas, las entregas por revisar y las grabaciones. En Material y tareas hay un interruptor 'Ocultar material de Classroom duplicado' (prendido por defecto): esconde solo el vídeo de Classroom que ya está registrado como Grabación, para que no se vea dos veces; lo demás del material (p. ej. el resumen) se sigue viendo, las Grabaciones siempre se ven y tus alumnos lo ven igual." },
     { id: "conexiones", tab: "cuenta", target: "account-connections-card", title: "Conexiones de Google", text: "Classroom, Drive y tu calendario de Google están juntos aquí, en Mi cuenta. Si el portal te pide el permiso nuevo, desconecta y vuelve a conectar Classroom una sola vez: así tus alumnas quedan inscritas en Classroom al darlas de alta. La tarjeta muestra con qué correo está conectado cada uno y si Classroom tiene el permiso para calificar." },
     { id: "avisos", tab: "avisos", title: "Avisos", text: "Publica un aviso en uno o en varios cursos a la vez. Abajo están las Novedades del portal: lo nuevo de cada versión." },
@@ -10125,16 +10125,26 @@ function openDocViewer(name, url) {
   $("btn-doc-viewer-close").addEventListener("click", () => ov.remove());
   ov.addEventListener("click", (e) => { if (e.target === ov) ov.remove(); });
 }
+// v42.46: estado del respaldo a Drive de un documento (ficha del alumno).
+// driveBackedUp lo marca el servidor al copiar (o al fallar) en
+// students/{studentId}/docs/{docId}; el botón "Reintentar respaldo"
+// solo sale cuando el respaldo no está hecho.
+function driveBackupStatusHtml(d) {
+  if (d && d.driveBackedUp === true) return `<span class="muted">✓ Copiado a Drive</span>`;
+  const motivo = d && d.driveBackedUp === false ? (d.driveBackupError || "error desconocido") : "aún no se intentó";
+  return `<span class="err">No se copió a Drive: ${esc(motivo)}</span>`;
+}
 async function renderDocsBox(box, studentId, teacherId) {
   box.innerHTML = `<p class="muted">Cargando documentos…</p>`;
   try {
     const docs = await loadStudentDocs(studentId);
     const check = docChecklist(docs);
     const typed = docs.filter(d => docTypeOf(d));
-    const rowHtml = d => `<div class="docline"><span>${esc(d.type || d.name)}</span><span class="muted">${d.size ? Math.round(d.size / 1024) + " KB" : ""}</span>
+    const rowHtml = d => `<div class="docline" style="flex-wrap:wrap"><span>${esc(d.type || d.name)}</span><span class="muted">${d.size ? Math.round(d.size / 1024) + " KB" : ""}</span>
         <button type="button" class="small ghost" data-view-doc="${d.id}" data-path="${esc(d.path)}" data-name="${esc(d.type || d.name)}">Ver</button>
         <button type="button" class="small ghost" data-dl="${d.id}" data-path="${esc(d.path)}">Descargar</button>
-        <button type="button" class="small ghost" data-del-doc="${d.id}" data-path="${esc(d.path)}" style="color:var(--err)">Eliminar</button></div>`;
+        <button type="button" class="small ghost" data-del-doc="${d.id}" data-path="${esc(d.path)}" style="color:var(--err)">Eliminar</button>
+        <span style="flex-basis:100%">${driveBackupStatusHtml(d)}${d.driveBackedUp !== true ? ` <button type="button" class="small ghost" data-retry-drive="${d.id}">Reintentar respaldo</button>` : ""}</span></div>`;
     box.innerHTML = `
       ${docChecklistHtml(check)}
       ${typed.map(rowHtml).join("")}
@@ -10165,6 +10175,26 @@ async function renderDocsBox(box, studentId, teacherId) {
         await db.collection("students").doc(studentId).collection("docs").doc(a.getAttribute("data-del-doc")).delete();
         renderDocsBox(box, studentId, teacherId);
       } catch (err) { showErr($("up-err-" + studentId), "No se pudo eliminar."); }
+    }));
+    // v42.46: reintentar el respaldo a Drive de un documento que no se
+    // copió (p. ej. el token de Drive estaba caducado). Al terminar se
+    // vuelve a pintar la caja con el estado nuevo, sin recargar la página.
+    box.querySelectorAll("[data-retry-drive]").forEach(a => a.addEventListener("click", async (e) => {
+      e.preventDefault();
+      const docId = a.getAttribute("data-retry-drive");
+      a.disabled = true;
+      showErr($("up-err-" + studentId), ""); showOk($("up-msg-" + studentId), "");
+      try {
+        const fn = firebase.functions().httpsCallable("retryDriveBackup");
+        const res = await fn({ studentId, docId });
+        const r = (res && res.data) || {};
+        if (r.ok) showOk($("up-msg-" + studentId), "Copiado a Drive.");
+        else showErr($("up-err-" + studentId), "No se pudo copiar a Drive: " + (r.error || "error desconocido"));
+        renderDocsBox(box, studentId, teacherId);
+      } catch (err) {
+        showErr($("up-err-" + studentId), "No se pudo reintentar el respaldo. Inténtalo de nuevo.");
+        a.disabled = false;
+      }
     }));
     const typeSel = $("doc-type-" + studentId);
     const updateDupHint = () => {
