@@ -348,6 +348,7 @@
     <div><h1>Portal Maestros</h1><small>Gecatech · Capacitación laboral</small></div>
     <div class="spacer"></div>
     <div class="user" id="user-chip"></div>
+    <button class="ghost small hidden" id="btn-role-switch">Ver como alumna</button>
     <button class="ghost small" id="btn-logout">Salir</button>
   </header>
   <div id="menu-backdrop" class="hidden"></div>
@@ -602,6 +603,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 let me = null;          // {uid, name, email, role, courses[], active}
+let isDualRole = false; // v42.48: también es alumno/a (ficha activa) → cambio de vista
 let isAdmin = false;    // Privilegios de administrador: existe el
                         // documento admins/{uid}, igual que en el servidor
                         // (ver isAdmin() en firestore.rules). La ficha de
@@ -676,6 +678,32 @@ function monthRange(startDate) {
 
 <script>
 // ---------- Sesión ----------
+// ---------- Cambio de vista maestro/alumna (v42.48) ----------
+// Un maestro que también es alumno (misma cuenta, mismo correo y
+// contraseña) ve en el encabezado el botón "Ver como alumna" para
+// saltar a su portal de alumnos, y ahí "Ver como maestra" para volver.
+// No hay que volver a entrar: es la misma sesión de Firebase en el
+// mismo dominio. Solo aparece con doble rol: documento de maestro
+// activo (el login ya lo exige) Y al menos una ficha de alumno activa
+// vinculada a su uid. Una ficha archivada no cuenta. Sin permiso o sin
+// conexión, no aparece (falla cerrada). Las reglas ya lo permiten: la
+// ficha se lee si su authUid es el propio uid.
+function hasActiveStudentFicha(fichas) {
+  return (Array.isArray(fichas) ? fichas : []).some(f => f && f.active !== false && f.archived !== true);
+}
+async function checkDualRoleStudent(uid) {
+  try {
+    const snap = await db.collection("students").where("authUid", "==", uid).get();
+    const list = [];
+    snap.forEach(d => list.push(d.data() || {}));
+    return hasActiveStudentFicha(list);
+  } catch (e) { return false; }
+}
+function updateRoleSwitchButton() {
+  const b = $("btn-role-switch");
+  if (!b) return;
+  b.classList.toggle("hidden", !isDualRole);
+}
 async function loadProfile(uid, email) {
   const doc = await db.collection("teachers").doc(uid).get();
   if (doc.exists) return { uid, ...doc.data() };
@@ -769,6 +797,7 @@ $("btn-login").addEventListener("click", async () => {
     me = profile;
     isAdmin = await loadAdminFlag(cred.user.uid, profile);
     isManager = me.role === "manager";
+    isDualRole = await checkDualRoleStudent(cred.user.uid); // v42.48
     enterApp();
   } catch (e) {
     const msg = (e.code === "auth/user-not-found" || e.code === "auth/wrong-password" || e.code === "auth/invalid-credential")
@@ -783,6 +812,9 @@ $("login-pass").addEventListener("keydown", (e) => { if (e.key === "Enter") $("b
 // aunque su definición esté más abajo en este mismo script.
 bindAssistantBubble();
 $("btn-logout").addEventListener("click", async () => { stopLiveListeners(); await auth.signOut(); location.reload(); });
+// v42.48: cambio de vista a alumna (solo visible con doble rol).
+// No cierra la sesión: es la misma cuenta en el mismo dominio.
+$("btn-role-switch").addEventListener("click", () => { location.href = "/alumnos"; });
 
 // Restaurar la sesión guardada al cargar la página: si el navegador
 // guardó el inicio de sesión, se entra directo sin pedir correo y
@@ -822,6 +854,7 @@ async function restoreSession(user) {
     me = profile;
     isAdmin = await loadAdminFlag(user.uid, profile);
     isManager = me.role === "manager";
+    isDualRole = await checkDualRoleStudent(user.uid); // v42.48
     enterApp();
   } catch (e) {
     showErr($("login-error"), "No se pudo entrar: " + (e.message || e));
@@ -1294,6 +1327,7 @@ function enterApp() {
   $("view-login").classList.add("hidden");
   $("view-app").classList.remove("hidden");
   $("user-chip").innerHTML = esc(me.name) + "<br>" + (isAdmin ? "Administrador" : isManager ? "Gestora" : "Maestro/a");
+  updateRoleSwitchButton(); // v42.48
   const tabs = $("tabs");
   tabs.innerHTML = "";
   // Iconos SVG del menú lateral (los de la vista previa aprobada).
@@ -1686,7 +1720,8 @@ const GUIDE_STEPS_MAESTROS = [
   { title: "Revisa preguntas y comprobantes", text: "En Mis alumnos están las preguntas de tus alumnos (respóndelas ahí) y los comprobantes por revisar: confirma cada pago con tu estado de cuenta. En Inicio ves cuántos hay pendientes. Captura tus datos para recibir pagos en Mi cuenta (Mis datos para recibir pagos): banco, titular, número de tarjeta y CLABE; tus alumnos los copian desde su portal para pagarte. Si un alumno te pagó sin subir comprobante, regístralo tú desde su ficha, en Pagos.", goto: "alumnos" },
   { title: "Publica avisos", text: "En Avisos escribe un aviso y publícalo en uno o en varios cursos a la vez (o en todos): los alumnos de cada curso lo ven en su portal.", goto: "avisos" },
   { title: "Deja una sugerencia", text: "En Sugerencias escribe cómo mejorar el Portal de maestros o el Portal de alumnos: el administrador las revisa y marca si ya están hechas. Ahí ves también el estado de las que enviaste.", goto: "sugerencias" },
-  { title: "Revisa las novedades del portal", text: "En Avisos, abajo, están las Novedades del portal: lo nuevo de cada versión, como el material por semana, Mis pagos y las tareas.", goto: "avisos", scroll: "news-block" }
+  { title: "Revisa las novedades del portal", text: "En Avisos, abajo, están las Novedades del portal: lo nuevo de cada versión, como el material por semana, Mis pagos y las tareas.", goto: "avisos", scroll: "news-block" },
+  { title: "Cambia entre tu vista de maestro y de alumna", text: "Si además de maestro/a también eres alumno/a del portal (con la misma cuenta), arriba a la derecha sale el botón 'Ver como alumna': te lleva a tu portal de alumnos sin volver a entrar, y ahí sale 'Ver como maestra' para volver. Cada vista muestra solo lo suyo: como alumna ves solo tus cursos, tus pagos y tus tareas; como maestra, solo tus alumnos." }
 ];
 function guideGotoLabel(tab) {
   return { cuenta: "Mi cuenta", clases: "Mis clases", alumnos: "Mis alumnos", avisos: "Avisos", inicio: "Inicio", guia: "Guía", sugerencias: "Sugerencias" }[tab] || "la sección";
@@ -1820,6 +1855,9 @@ function tourStepsFor(role) {
     { id: "cuenta", tab: "cuenta", title: "Mi cuenta", text: "Tu perfil, tus datos para recibir pagos y tus conexiones con Google. Aquí también cambias tu contraseña." },
   ];
   if (role === "admin") steps.splice(6, 0, { id: "admin", tab: "adminview", title: "Vista administrador", text: "Solo para el administrador: todo lo de la escuela en un solo lugar (alumnos, pagos y calendario de todas las maestras). En Maestros se gestionan las maestras y sus clases." });
+  // v42.48: solo con doble rol, un paso extra al final. El typeof evita
+  // romper las pruebas viejas que extraen esta función sin prelude.
+  if (typeof isDualRole !== "undefined" && isDualRole) steps.push({ id: "roleswitch", tab: "inicio", target: "btn-role-switch", title: "Cambia de vista", text: "Como también eres alumno/a, arriba a la derecha está el botón 'Ver como alumna': te lleva a tu portal de alumnos sin volver a entrar, y ahí puedes volver con 'Ver como maestra'." });
   return steps;
 }
 // ¿Se muestra solo al entrar? Sí, salvo que ya lo haya terminado.
