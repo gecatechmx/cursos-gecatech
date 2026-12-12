@@ -1684,7 +1684,9 @@ const PORTAL_NEWS = [
   { id: "pagina-por-clase", date: "2026-12-08", audience: "maestros", title: "Cada clase tiene su propia página", text: "En la tarjeta de tu clase pulsa el botón dorado 'Ver material y Classroom': ahí están su aula, el material y las tareas, las entregas por revisar y las grabaciones. En Mis clases quedan el calendario, el registro de clases y la conexión de Classroom." },
   { id: "ficha-con-pestanas", date: "2026-12-08", audience: "maestros", title: "La ficha del alumno ahora tiene pestañas", text: "En Mis alumnos, la ficha de cada alumno se divide en pestañas: Datos, Documentos, Pagos, Preguntas y Classroom. El botón Archivar sigue fuera de las pestañas, siempre visible." },
   { id: "tutorial-guiado", date: "2026-12-08", audience: "maestros", title: "Hay un tutorial guiado al entrar", text: "Al entrar al portal verás un recorrido corto por cada sección, con lo nuevo de cada una. Cuando lo termines ya no aparecerá solo; puedes repetirlo cuando quieras con el botón 'Ver tutorial guiado' en la Guía." },
-  { id: "semana-por-grupo", date: "2026-12-12", audience: "maestros", title: "Tu grupo ya lleva su propia semana", text: "Ya cargamos los temarios de Psicología Educativa, Asistente Educativo y Educación Especial, y ahora cada grupo lleva su semana actual, aunque haya varios grupos del mismo curso. Para decir en qué semana va tu grupo: entra a Mis clases, busca la tarjeta de tu grupo y en 'Semana actual de esta clase' elige la semana que estás dando. Se guarda sola y de ahí en adelante avanza sola cada semana; solo vuelve a elegir si tu grupo se recorre por vacaciones o una clase cancelada. Hazlo antes de tu próxima clase: con tu semana elegida, tus alumnos ven solo el material que les toca y sus pagos se fechan con las clases de tu grupo. Si tienes dos grupos, elige la semana en cada uno." }
+  { id: "semana-por-grupo", date: "2026-12-12", audience: "maestros", title: "Tu grupo ya lleva su propia semana", text: "Ya cargamos los temarios de Psicología Educativa, Asistente Educativo y Educación Especial, y ahora cada grupo lleva su semana actual, aunque haya varios grupos del mismo curso. Para decir en qué semana va tu grupo: entra a Mis clases, busca la tarjeta de tu grupo y en 'Semana actual de esta clase' elige la semana que estás dando. Se guarda sola y de ahí en adelante avanza sola cada semana; solo vuelve a elegir si tu grupo se recorre por vacaciones o una clase cancelada. Hazlo antes de tu próxima clase: con tu semana elegida, tus alumnos ven solo el material que les toca y sus pagos se fechan con las clases de tu grupo. Si tienes dos grupos, elige la semana en cada uno." },
+  { id: "calificacion-materia-maestras", date: "2026-12-12", audience: "maestros", title: "Califica cada materia de 0 a 10", text: "En la página de tu clase (botón dorado 'Ver material y Classroom') está la nueva sección 'Calificación de la materia': elige la materia y el portal te sugiere el promedio de las tareas calificadas de cada alumno; acepta la sugerencia, escribe la calificación a mano o modifícala. Antes de publicar los alumnos no ven nada; con 'Publicar calificaciones' ya la ven en su portal, y después puedes corregirla u ocultarla. En la lista solo aparecen los alumnos que sí cursaron esa materia: quien entró después la tomará al final del curso." },
+  { id: "calificacion-materia-alumnos", date: "2026-12-12", audience: "alumnos", title: "Tu calificación de la materia en el portal", text: "Cuando tu maestro publique la calificación de una materia (de 0 a 10), la verás en Material y tareas, arriba, y en la tarjeta 'Mis calificaciones' con las materias que ya terminaste y la que vas cursando. Si aún no hay calificaciones publicadas, ahí mismo te lo dice." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -1724,6 +1726,7 @@ const GUIDE_STEPS_MAESTROS = [
   { title: "Da de alta a tus alumnos", text: "En Mis alumnos pulsa Dar de alta y escribe sus datos; el portal ya te pone el siguiente ID (GEC-…) en automático, solo confírmalo al guardar. El correo de Classroom sirve para vincular sus tareas aunque su nombre en Classroom sea distinto.", goto: "alumnos" },
   { title: "Vincula la cuenta de un alumno", text: "En la ficha del alumno pulsa Vincular cuenta existente y confirma el correo y el curso: así entra a su portal y ve todos sus cursos con un solo inicio de sesión. Si te equivocas, puedes desvincularla desde la misma ficha.", goto: "alumnos" },
   { title: "Revisa preguntas y comprobantes", text: "En Mis alumnos están las preguntas de tus alumnos (respóndelas ahí) y los comprobantes por revisar: confirma cada pago con tu estado de cuenta. En Inicio ves cuántos hay pendientes. Captura tus datos para recibir pagos en Mi cuenta (Mis datos para recibir pagos): banco, titular, número de tarjeta y CLABE; tus alumnos los copian desde su portal para pagarte. Si un alumno te pagó sin subir comprobante, regístralo tú desde su ficha, en Pagos.", goto: "alumnos" },
+  { title: "Califica la materia de 0 a 10", text: "En Mis clases pulsa el botón dorado 'Ver material y Classroom' de tu grupo: abajo está 'Calificación de la materia'. Elige la materia (sale la que va tu grupo) y el portal sugiere el promedio de las tareas calificadas de cada alumno; acepta la sugerencia, escribe la calificación a mano o modifícala (0 a 10, un decimal). 'Guardar borrador' lo deja solo para ti: los alumnos no ven nada hasta que pulses 'Publicar calificaciones'. Después puedes corregir cualquier calificación y el alumno verá la nueva, u ocultarlas con 'Ocultar calificaciones'. En la lista solo aparecen los alumnos que sí cursaron esa materia: quien entró al grupo cuando la materia ya había pasado no aparece, porque la tomará al final del curso.", goto: "clases" },
   { title: "Publica avisos", text: "En Avisos escribe un aviso y publícalo en uno o en varios cursos a la vez (o en todos): los alumnos de cada curso lo ven en su portal.", goto: "avisos" },
   { title: "Deja una sugerencia", text: "En Sugerencias escribe cómo mejorar el Portal de maestros o el Portal de alumnos: el administrador las revisa y marca si ya están hechas. Ahí ves también el estado de las que enviaste.", goto: "sugerencias" },
   { title: "Revisa las novedades del portal", text: "En Avisos, abajo, están las Novedades del portal: lo nuevo de cada versión, como el material por semana, Mis pagos y las tareas.", goto: "avisos", scroll: "news-block" },
@@ -1856,12 +1859,13 @@ function tourStepsFor(role) {
     { id: "alumnos", tab: "alumnos", title: "Mis alumnos", text: "Tus alumnos por curso y clase, y el botón 'Dar de alta' para registrar uno nuevo. La ficha de cada alumno tiene pestañas: Datos, Documentos, Pagos, Preguntas y Classroom. La gestión de tus clases ya no está aquí: está en Mis clases. En Documentos, cada documento dice si ya se copió a tu Drive; si alguno no se copió, ahí mismo sale el botón 'Reintentar respaldo'." },
     { id: "clases", tab: "clases", title: "Mis clases", text: "Tus clases: el calendario y el registro de clases. Al inicio de la tarjeta de cada clase está el botón dorado 'Ver material y Classroom': ahí están su aula, el material y tareas, las entregas por revisar y las grabaciones. En Material y tareas hay un interruptor 'Ocultar material de Classroom duplicado' (prendido por defecto): esconde solo el vídeo de Classroom que ya está registrado como Grabación, para que no se vea dos veces; lo demás del material (p. ej. el resumen) se sigue viendo, las Grabaciones siempre se ven y tus alumnos lo ven igual." },
     { id: "semana-grupo", tab: "clases", title: "Semana de tu grupo", text: "Cada grupo lleva su propia semana, aunque haya varios grupos del mismo curso. En la tarjeta de tu grupo, en 'Semana actual de esta clase', elige la semana que estás dando: avanza sola cada semana y solo vuelves a elegir si tu grupo se recorre. Hazlo antes de tu próxima clase." },
+    { id: "calificacion", tab: "clases", title: "Calificación de la materia", text: "En la página de tu clase (botón dorado 'Ver material y Classroom') calificas cada materia de 0 a 10: el portal sugiere el promedio de tareas de cada alumno y tú aceptas o escribes la calificación. Nada se ve hasta que pulses 'Publicar calificaciones'; después puedes corregir u ocultar. Solo aparecen los alumnos que sí cursaron la materia." },
     { id: "conexiones", tab: "cuenta", target: "account-connections-card", title: "Conexiones de Google", text: "Classroom, Drive y tu calendario de Google están juntos aquí, en Mi cuenta. Si el portal te pide el permiso nuevo, desconecta y vuelve a conectar Classroom una sola vez: así tus alumnas quedan inscritas en Classroom al darlas de alta. La tarjeta muestra con qué correo está conectado cada uno y si Classroom tiene el permiso para calificar." },
     { id: "avisos", tab: "avisos", title: "Avisos", text: "Publica un aviso en uno o en varios cursos a la vez. Abajo están las Novedades del portal: lo nuevo de cada versión." },
     { id: "sugerencias", tab: "sugerencias", title: "Sugerencias", text: role === "admin" ? "Aquí ves todas las sugerencias de maestras, gestora y alumnos, y marcas su estado: nueva, revisada o hecha. También puedes dejar la tuya." : "Deja una sugerencia para mejorar el Portal de maestros o el de alumnos. El administrador las revisa y marca su estado." },
     { id: "cuenta", tab: "cuenta", title: "Mi cuenta", text: "Tu perfil, tus datos para recibir pagos y tus conexiones con Google. Aquí también cambias tu contraseña." },
   ];
-  if (role === "admin") steps.splice(7, 0, { id: "admin", tab: "adminview", title: "Vista administrador", text: "Solo para el administrador: todo lo de la escuela en un solo lugar (alumnos, pagos y calendario de todas las maestras). En Maestros se gestionan las maestras y sus clases." });
+  if (role === "admin") steps.splice(8, 0, { id: "admin", tab: "adminview", title: "Vista administrador", text: "Solo para el administrador: todo lo de la escuela en un solo lugar (alumnos, pagos y calendario de todas las maestras). En Maestros se gestionan las maestras y sus clases." });
   // v42.48: solo con doble rol, un paso extra al final. El typeof evita
   // romper las pruebas viejas que extraen esta función sin prelude.
   if (typeof isDualRole !== "undefined" && isDualRole) steps.push({ id: "roleswitch", tab: "inicio", target: "btn-role-switch", title: "Cambia de vista", text: "Como también eres alumno/a, arriba a la derecha está el botón 'Ver como alumna': te lleva a tu portal de alumnos sin volver a entrar, y ahí puedes volver con 'Ver como maestra'." });
@@ -2754,9 +2758,12 @@ async function renderClassPage() {
   }
   const c = { id: snap.id, ...snap.data() };
   // Visibilidad: igual que la tarjeta (canManageClasses = admin o la
-  // propia maestra). La gestora ve las clases en el Calendario pero no
-  // las gestiona, así que la página de una clase ajena no se le abre.
-  if (!(isAdmin || c.teacherId === (me && me.uid))) {
+  // propia maestra). La gestora no gestiona clases ajenas, pero desde
+  // v42.52 sí abre la página en SOLO LECTURA para ver la calificación
+  // de la materia (sin editar: eso lo hacen cumplir la tarjeta y las
+  // reglas); aula, material y entregas no se le muestran.
+  const classPageReadOnly = !(isAdmin || c.teacherId === (me && me.uid));
+  if (classPageReadOnly && !isManager) {
     s.innerHTML = `<div class="card"><h2>Sin permiso</h2><p class="hint">Esta clase no es tuya.</p><p><button type="button" data-classpage-back>← Mis clases</button></p></div>`;
     bindClassPageBack(s);
     return;
@@ -2831,8 +2838,9 @@ async function renderClassPage() {
     <p>Código de la clase: <span class="code">${esc(c.classCode || "—")}</span> ${c.classCode ? `<button class="small ghost" type="button" data-class-code-copy="${esc(c.classCode)}">Copiar código</button>` : ""}</p>
     <div id="cls-msg" class="okmsg"></div><div id="cls-err" class="err"></div>
   </div>
-  ${aulaHtml}
-  <div class="card" id="classpage-material"><h3>Material y tareas</h3>
+  ${classPageReadOnly ? "" : aulaHtml}
+  <div class="card" id="classpage-grades"><h3>Calificación de la materia</h3><p class="muted">Cargando…</p></div>
+  ${classPageReadOnly ? "" : `<div class="card" id="classpage-material"><h3>Material y tareas</h3>
     ${crCourseId ? `<div id="cr-work-${esc(crCourseId)}"></div>` : `<p class="muted">Esta clase aún no tiene aula en Classroom: primero crea o vincula el aula.</p>`}
     <div style="margin-top:10px"><button class="small gold" type="button" data-class-material="${c.id}" data-course-id="${esc(c.courseId || "")}" data-teacher-id="${esc(c.teacherId || "")}">Ver material</button><div id="mat-box-${c.id}" style="margin-top:8px"></div></div>
     <p class="muted">Arriba están el material y las tareas de Classroom; el botón "Ver material" muestra el material por semana que ven tus alumnos.</p>
@@ -2840,7 +2848,7 @@ async function renderClassPage() {
   <div class="card"><h3>Entregas por revisar</h3>
     <p id="classpage-pending">${esc(pendingInit)}</p>
     <button type="button" data-classpage-goto="classpage-material">Revisar entregas</button>
-  </div>`;
+  </div>`}`;
   bindClassPageBack(s);
   s.querySelectorAll("[data-class-code-copy]").forEach(b => b.addEventListener("click", async () => {
     const code = b.getAttribute("data-class-code-copy") || "";
@@ -2853,10 +2861,10 @@ async function renderClassPage() {
   s.querySelectorAll("[data-cr-open]").forEach(b => b.addEventListener("click", () => window.open(b.getAttribute("data-cr-open"), "_blank")));
   s.querySelectorAll("[data-classpage-goto]").forEach(b => b.addEventListener("click", () => { const el = $(b.getAttribute("data-classpage-goto")); if (el) { el.scrollIntoView({ behavior: "auto", block: "start" }); fijarBarra(); } }));
   const teacherStub = { uid: c.teacherId };
-  bindCreateClassroomButtons(s, [c], teacherStub, () => renderClassPage());
+  if (!classPageReadOnly) bindCreateClassroomButtons(s, [c], teacherStub, () => renderClassPage());
   let pageStudents = [];
   try { pageStudents = await fetchStudents(c.courseId, c.teacherId); } catch (e) { pageStudents = []; }
-  bindClassMaterialToggle(s, [c], pageStudents);
+  if (!classPageReadOnly) bindClassMaterialToggle(s, [c], pageStudents);
   // (v42.39: las grabaciones ya no tienen tarjeta propia en esta
   // página: el formulario y los botones Quitar viven dentro de la
   // vista de Classroom y se cablean en showCourseWork en cada
@@ -2864,7 +2872,7 @@ async function renderClassPage() {
   // Material y tareas de Classroom (la vista unificada): se carga sola
   // al abrir la página. El contador de entregas se copia de la vista
   // (mismo conteo honesto: solo las entregas ya cargadas).
-  if (crCourseId && classroomConnected) {
+  if (!classPageReadOnly && crCourseId && classroomConnected) {
     try {
       await showCourseWork(crCourseId, c);
       const pend = $("cr-pending-total-" + crCourseId);
@@ -2875,10 +2883,365 @@ async function renderClassPage() {
       if (line) line.textContent = "No se pudieron cargar las entregas: " + (e.message || e);
     }
   }
+  // Calificación de la materia (v42.52): después de Classroom, para
+  // que el promedio sugerido use las tareas ya cargadas.
+  try { await setupSubjectGradesCard(c, crCourseId, pageStudents); } catch (e) { /* la tarjeta avisa sola */ }
   // Bajar al bloque pedido al navegar (v42.41: "Revisar tareas" de
   // Inicio pone scrollToAfterNav="classpage-material"; mismo mecanismo
   // que en Avisos con "news-block").
   if (scrollToAfterNav) { const t = scrollToAfterNav; scrollToAfterNav = ""; const el = document.getElementById(t); if (el) { el.scrollIntoView({ behavior: "auto", block: "start" }); fijarBarra(); } }
+}
+
+// ---------- Calificación de la materia (v42.52) ----------
+// En la página de la clase, la maestra califica cada materia de 0 a
+// 10 (un decimal). El portal sugiere el promedio de las tareas
+// calificadas de esa materia (Classroom califica 0–100 o sobre los
+// puntos de la tarea; se convierte a 0–10), pero la sugerencia nunca
+// se publica sola: la maestra acepta, escribe a mano o modifica, y
+// solo al pulsar "Publicar calificaciones" el alumno la ve. Antes de
+// publicar es borrador (solo maestra/admin; la gestora solo ve, sin
+// editar). Después de publicar puede corregir cualquier calificación
+// y el alumno ve la nueva, sin aviso; "Ocultar calificaciones"
+// despublica la materia completa sin borrar lo capturado.
+// Datos: students/{id}/subjectGrades/materia-<n> (ver reglas): un
+// documento por materia y ficha, con grade, published, subjectIndex,
+// subjectName y suggestedAverage. El alumno solo lee las suyas
+// publicadas (reglas); nunca borradores ni calificaciones ajenas.
+// En la lista aparecen ÚNICAMENTE los alumnos que sí cursaron la
+// materia: quien entró al grupo cuando la materia ya había pasado
+// (su semana de ingreso es posterior al fin de la materia) no
+// aparece en esa materia; esas materias las tomará al final del
+// curso, y cuando el grupo ya pasó el total de semanas (retoma de
+// materias no vistas) sí aparece. Sin fecha de ingreso definible no
+// se filtra (mismo criterio que el material del alumno).
+
+// Lee lo capturado en el campo de calificación: "" = sin
+// calificación; un número de 0 a 10 con máximo un decimal (acepta
+// coma decimal, "9,4"). Devuelve {ok, value, error}. Función pura.
+function parseSubjectGradeInput(raw) {
+  const t = String(raw == null ? "" : raw).trim().replace(",", ".");
+  if (!t) return { ok: true, value: null, error: "" };
+  if (!/^\d{1,2}(\.\d)?$/.test(t)) return { ok: false, value: null, error: "Escribe un número de 0 a 10 con máximo un decimal (por ejemplo 9.4)." };
+  const v = Number(t);
+  if (!(v >= 0 && v <= 10)) return { ok: false, value: null, error: "La calificación debe estar entre 0 y 10." };
+  return { ok: true, value: Math.round(v * 10) / 10, error: "" };
+}
+// Calificación a mostrar: 9.4, 9, 10 (sin ".0"). Función pura.
+function formatSubjectGrade(n) {
+  if (typeof n !== "number" || isNaN(n)) return "";
+  const v = Math.round(n * 10) / 10;
+  return Number.isInteger(v) ? String(v) : v.toFixed(1);
+}
+// Promedio sugerido (0–10, un decimal) de las tareas calificadas de
+// una materia: cada tarea aporta assignedGrade/maxPoints*10. Solo
+// cuentan notas finales (assignedGrade); el borrador de Classroom
+// (draftGrade) no cuenta. Sin tareas calificadas: null. Pura.
+function subjectGradeSuggestion(gradedWorks) {
+  const vals = [];
+  (gradedWorks || []).forEach(w => {
+    if (!w || typeof w.assignedGrade !== "number" || isNaN(w.assignedGrade)) return;
+    const max = (typeof w.maxPoints === "number" && w.maxPoints > 0) ? w.maxPoints : 100;
+    vals.push(Math.max(0, Math.min(10, (w.assignedGrade / max) * 10)));
+  });
+  if (!vals.length) return null;
+  const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+  return Math.round(avg * 10) / 10;
+}
+// Rango de semanas (1-based, inclusive) de una materia en el
+// calendario del curso, o null si la materia no está. Pura.
+function subjectWeekRange(calendar, subjectIndex) {
+  const titles = moduleTitlesOf(calendar);
+  const title = titles[subjectIndex];
+  if (title == null) return null;
+  let first = null, last = null;
+  (calendar || []).forEach((wk, i) => {
+    if (((wk && wk.module) || "") === title) {
+      if (first === null) first = i + 1;
+      last = i + 1;
+    }
+  });
+  return first === null ? null : { firstWeek: first, lastWeek: last };
+}
+// ¿El alumno cursó esta materia en este grupo? entryWeek1 = semana
+// de ingreso (1-based) contra el inicio del grupo; range = rango de
+// semanas de la materia; rawCurrentWeek1 = semana actual del grupo
+// SIN tope (puede pasar el total); totalWeeks = semanas del curso.
+// - Sin ingreso definible: sí aparece (no se filtra sin datos).
+// - Entró a más tardar en la última semana de la materia: sí.
+// - Entró después: no, salvo que el grupo ya haya pasado el total
+//   de semanas: al final del curso se toman las materias no vistas
+//   y ahí sí aparece. Función pura.
+function subjectGradeStudentEligible(entryWeek1, range, rawCurrentWeek1, totalWeeks) {
+  if (entryWeek1 == null || !range) return true;
+  if (entryWeek1 <= range.lastWeek) return true;
+  if (typeof rawCurrentWeek1 === "number" && typeof totalWeeks === "number" && totalWeeks > 0 && rawCurrentWeek1 > totalWeeks) return true;
+  return false;
+}
+// Semana actual del grupo SIN tope (1-based) desde su fecha de
+// inicio: sigue contando después de la última semana del curso
+// (retoma de materias no vistas al final). null sin inicio válido.
+function groupRawWeek1(groupStart, todayYMD) {
+  const csMs = ymdMillis(String(groupStart || "").slice(0, 10));
+  const tMs = ymdMillis(String(todayYMD || "").slice(0, 10));
+  if (csMs == null || tMs == null) return null;
+  if (tMs < csMs) return 1;
+  return Math.floor((tMs - csMs) / (7 * 24 * 60 * 60 * 1000)) + 1;
+}
+// Id determinista del documento de calificación de una materia.
+function subjectGradeDocId(subjectIndex) {
+  return "materia-" + (subjectIndex + 1);
+}
+
+// Tarjeta "Calificación de la materia" de la página de la clase.
+// `cls` es la clase, `crCourseId` el aula de Classroom ("" si no
+// hay), `students` las fichas del curso y maestro de la clase.
+// Solo la maestra del grupo y el administrador editan; la gestora
+// entra en solo lectura (readOnly) y ni siquiera se le pide
+// Classroom (la sugerencia que ve es la guardada al capturar).
+async function setupSubjectGradesCard(cls, crCourseId, students) {
+  const box = $("classpage-grades");
+  if (!box || !cls) return;
+  const canEdit = isAdmin || cls.teacherId === (me && me.uid);
+  const course = courses[cls.courseId] || {};
+  // Temario guardado; si aún no se siembra, el de código (mismo
+  // orden, así el índice de materia no cambia al sembrar).
+  let syllabus = courseConfig(cls.courseId).syllabus || [];
+  if (!syllabus.length && DEFAULT_SYLLABUS[cls.courseId]) syllabus = DEFAULT_SYLLABUS[cls.courseId];
+  const calendar = buildWeekCalendar(cls.courseId, syllabus);
+  const subjects = (syllabus || []).map((m, i) => ({ index: i, title: (m && m.title) || ("Materia " + (i + 1)), name: displayModuleName((m && m.title) || "") || ("Materia " + (i + 1)) }));
+  if (!subjects.length) {
+    box.innerHTML = `<h3>Calificación de la materia</h3><p class="muted">Este curso aún no tiene temario cargado, así que todavía no se pueden calificar materias. Pide al administrador que cargue el temario en Cursos.</p>`;
+    return;
+  }
+  let classList = [cls];
+  try { classList = await fetchClasses(cls.teacherId); } catch (e) { /* con la clase basta */ }
+  const def = defaultClassFor(classList, cls.courseId);
+  const groupStudents = (students || [])
+    .filter(st => st && st.archived !== true && (st.classId === cls.id || (!st.classId && def && def.id === cls.id)))
+    .sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "es"));
+  const effWk = classEffectiveWeekIdx(cls, classList, course);
+  const currentSubject = calendar.length ? moduleIndexOfWeek(calendar, effWk) : null;
+  const groupStart = String(cls.startDate || "").slice(0, 10) || String(course.startDate || "").slice(0, 10);
+  const todayYMD = dayYMDInZone(Date.now(), classTimezoneOf(cls));
+  const rawWeek1 = groupRawWeek1(groupStart, todayYMD);
+  const state = {
+    subjectIndex: (currentSubject != null && subjects[currentSubject]) ? currentSubject : 0,
+    docs: {},        // studentId -> documento guardado de la materia
+    suggestions: {}, // studentId -> promedio sugerido o null
+    suggestionsReady: false,
+    typed: {},       // studentId -> texto capturado sin guardar
+  };
+
+  async function loadDocs() {
+    const id = subjectGradeDocId(state.subjectIndex);
+    const out = {};
+    await Promise.all(groupStudents.map(async st => {
+      try {
+        const snap = await db.collection("students").doc(st.id).collection("subjectGrades").doc(id).get();
+        if (snap.exists) out[st.id] = snap.data() || {};
+      } catch (e) { /* sin permiso o sin red: se muestra sin guardar */ }
+    }));
+    state.docs = out;
+  }
+  // Promedio de tareas de la materia por alumno, desde Classroom
+  // (solo maestra/admin con aula conectada). Sin aula o sin
+  // conexión no hay sugerencia: se captura a mano.
+  async function loadSuggestions() {
+    state.suggestions = {};
+    state.suggestionsReady = false;
+    if (!canEdit || !crCourseId || !classroomConnected) { state.suggestionsReady = true; return; }
+    try {
+      if (!crCache[crCourseId]) { state.suggestionsReady = true; return; }
+      await crEnsureAllSubs(crCourseId);
+      const c = crCache[crCourseId];
+      const works = (c.works || []).filter(w => w && w.state === "PUBLISHED"
+        && classifyMaterialModule(w, c.topics || [], syllabus).idx === state.subjectIndex);
+      const uidByStudent = {};
+      Object.entries(c.roster || {}).forEach(([uid, r]) => {
+        const match = matchPortalStudent(r, groupStudents);
+        if (match) uidByStudent[match.id] = uid;
+      });
+      groupStudents.forEach(st => {
+        const uid = uidByStudent[st.id];
+        if (!uid) { state.suggestions[st.id] = null; return; }
+        const graded = works.map(w => {
+          const sub = (c.subsByWork[w.id] || []).find(s => s.userId === uid);
+          return sub && sub.assignedGrade != null ? { assignedGrade: sub.assignedGrade, maxPoints: w.maxPoints || 100 } : null;
+        }).filter(Boolean);
+        state.suggestions[st.id] = subjectGradeSuggestion(graded);
+      });
+    } catch (e) { /* sin sugerencia: captura manual */ }
+    state.suggestionsReady = true;
+  }
+  function eligibleStudents() {
+    const range = subjectWeekRange(calendar, state.subjectIndex);
+    const yes = [], no = [];
+    groupStudents.forEach(st => {
+      const entry = entryWeek1Based(groupStart, st.startDate || "");
+      (subjectGradeStudentEligible(entry, range, rawWeek1, calendar.length) ? yes : no).push(st);
+    });
+    return { yes, no, range };
+  }
+  function captureTyped() {
+    box.querySelectorAll("[data-sg-input]").forEach(inp => {
+      state.typed[inp.getAttribute("data-sg-input")] = inp.value;
+    });
+  }
+  function rowHtml(st) {
+    const doc = state.docs[st.id] || null;
+    const sugg = state.suggestionsReady ? state.suggestions[st.id] : undefined;
+    let value = "";
+    if (state.typed[st.id] != null) value = state.typed[st.id];
+    else if (doc && typeof doc.grade === "number") value = formatSubjectGrade(doc.grade);
+    else if (typeof sugg === "number") value = formatSubjectGrade(sugg);
+    const avgLine = !state.suggestionsReady
+      ? "Calculando promedio de tareas…"
+      : (typeof sugg === "number" ? "Promedio de tareas: " + formatSubjectGrade(sugg)
+        : (doc && typeof doc.suggestedAverage === "number" ? "Promedio de tareas al capturar: " + formatSubjectGrade(doc.suggestedAverage) : "Sin tareas calificadas"));
+    let badge = "";
+    if (doc && doc.published === true) badge = `<span class="badge teacher">Publicada</span>`;
+    else if (doc) badge = `<span class="badge warnb">Borrador</span>`;
+    else if (typeof sugg === "number" && value === formatSubjectGrade(sugg)) badge = `<span class="badge warnb" data-sg-sugg-badge>Sugerida</span>`;
+    return `<div class="docline" style="align-items:center">
+      <div style="flex:1"><strong>${esc(st.name || "Alumno/a")}</strong><br><span class="muted">${esc(avgLine)}</span></div>
+      ${badge}
+      <input type="text" inputmode="decimal" data-sg-input="${esc(st.id)}" value="${esc(value)}" placeholder="0–10" aria-label="Calificación de ${esc(st.name || "alumno")}" style="width:74px;text-align:center;font-weight:700" ${canEdit ? "" : "disabled"}>
+    </div>`;
+  }
+  function render(msg, err) {
+    const subj = subjects[state.subjectIndex];
+    const { yes, no } = eligibleStudents();
+    const anyPublished = yes.some(st => state.docs[st.id] && state.docs[st.id].published === true);
+    box.innerHTML = `<h3>Calificación de la materia</h3>
+      <p class="muted">${esc(course.name || "Curso")} · ${esc(classScheduleText(cls.days, cls.startTime, cls.endTime))}<br>
+      Escala de 0 a 10. El promedio de tareas se sugiere solo; puedes escribir o modificar la calificación a mano.${canEdit ? "" : "<br>Vista de gestora: solo lectura, sin editar."}</p>
+      <label>Materia</label>
+      <select id="sg-subject" style="width:100%">${subjects.map(s2 => `<option value="${s2.index}"${s2.index === state.subjectIndex ? " selected" : ""}>Materia ${s2.index + 1} · ${esc(s2.name)}</option>`).join("")}</select>
+      <div style="margin-top:8px">${yes.length ? yes.map(rowHtml).join("") : `<p class="muted">Ningún alumno de este grupo cursó esta materia todavía.</p>`}</div>
+      ${no.length ? `<p class="muted">No aparecen ${no.map(st => esc(st.name || "alumno/a")).join(", ")}: entraron al grupo cuando esta materia ya había pasado. La tomarán al final del curso y ahí sí aparecerán en esta lista.</p>` : ""}
+      ${canEdit ? `<div style="margin-top:14px;display:grid;gap:8px">
+        <button class="gold" type="button" id="sg-publish" style="width:100%">Publicar calificaciones</button>
+        <div class="row"><button class="ghost" type="button" id="sg-draft">Guardar borrador</button>${anyPublished ? `<button class="ghost" type="button" id="sg-hide">Ocultar calificaciones</button>` : ""}</div>
+      </div>
+      <p class="muted">Antes de publicar, los alumnos no ven nada. Después puedes corregir cualquier calificación y el alumno verá la nueva. Si dejas un campo vacío y publicas, esa calificación se quita.</p>` : `<p class="muted">Antes de publicar, los alumnos no ven nada; aquí ves borradores y publicadas tal como están capturadas.</p>`}
+      <div id="sg-confirm"></div>
+      <div id="sg-msg" class="okmsg">${esc(msg || "")}</div><div id="sg-err" class="err">${esc(err || "")}</div>`;
+    const sel = box.querySelector("#sg-subject");
+    if (sel) sel.addEventListener("change", async () => {
+      state.subjectIndex = Number(sel.value) || 0;
+      state.typed = {};
+      box.querySelector("#sg-msg").textContent = "";
+      await loadDocs();
+      render();
+      await loadSuggestions();
+      captureTyped();
+      render();
+    });
+    box.querySelectorAll("[data-sg-input]").forEach(inp => inp.addEventListener("input", () => {
+      const row = inp.closest(".docline");
+      const b = row ? row.querySelector("[data-sg-sugg-badge]") : null;
+      if (b) b.remove();
+    }));
+    const draftBtn = box.querySelector("#sg-draft");
+    if (draftBtn) draftBtn.addEventListener("click", () => saveGrades("draft"));
+    const pubBtn = box.querySelector("#sg-publish");
+    if (pubBtn) pubBtn.addEventListener("click", () => {
+      const parsed = parseRows();
+      if (parsed.error) { render("", parsed.error); return; }
+      const n = parsed.rows.filter(r => r.value != null).length;
+      const removed = parsed.rows.filter(r => r.value == null && state.docs[r.st.id]).length;
+      showTwoStepConfirm(box.querySelector("#sg-confirm"), {
+        text: "Se publicarán " + n + " calificación" + (n === 1 ? "" : "es") + " de " + subj.name + (removed ? " y se quitarán " + removed : "") + ". Los alumnos las verán en su portal.",
+        yesLabel: "Sí, publicar",
+        onConfirm: () => saveGrades("publish"),
+        onCancel: () => render("No se publicó nada."),
+      });
+    });
+    const hideBtn = box.querySelector("#sg-hide");
+    if (hideBtn) hideBtn.addEventListener("click", () => {
+      showTwoStepConfirm(box.querySelector("#sg-confirm"), {
+        text: "Se ocultarán las calificaciones publicadas de " + subj.name + ". Los alumnos dejarán de verlas; lo capturado se conserva como borrador.",
+        yesLabel: "Sí, ocultar",
+        onConfirm: () => saveGrades("hide"),
+        onCancel: () => render("No se ocultó nada."),
+      });
+    });
+  }
+  function parseRows() {
+    captureTyped();
+    const { yes } = eligibleStudents();
+    const rows = [];
+    for (const st of yes) {
+      const raw = state.typed[st.id] != null ? state.typed[st.id] : "";
+      const p = parseSubjectGradeInput(raw);
+      if (!p.ok) return { error: (st.name || "Alumno/a") + ": " + p.error, rows: [] };
+      rows.push({ st, value: p.value });
+    }
+    return { error: "", rows };
+  }
+  async function saveGrades(mode) {
+    const subj = subjects[state.subjectIndex];
+    const now = Date.now();
+    const batch = db.batch();
+    let writes = 0;
+    if (mode === "hide") {
+      Object.entries(state.docs).forEach(([studentId, doc]) => {
+        if (doc && doc.published === true) {
+          batch.set(db.collection("students").doc(studentId).collection("subjectGrades").doc(subjectGradeDocId(state.subjectIndex)),
+            { ...doc, published: false, updatedAt: now, updatedBy: me.uid });
+          writes++;
+        }
+      });
+    } else {
+      const parsed = parseRows();
+      if (parsed.error) { render("", parsed.error); return; }
+      for (const { st, value } of parsed.rows) {
+        const ref = db.collection("students").doc(st.id).collection("subjectGrades").doc(subjectGradeDocId(state.subjectIndex));
+        const doc = state.docs[st.id] || null;
+        if (value == null) {
+          // Vacío: al publicar quita la calificación; en borrador
+          // solo quita el borrador (una publicada no se esconde
+          // guardando borrador: para eso está Ocultar).
+          if (doc && (mode === "publish" || doc.published !== true)) { batch.delete(ref); writes++; }
+          continue;
+        }
+        const publish = mode === "publish" || (doc && doc.published === true);
+        batch.set(ref, {
+          courseId: cls.courseId,
+          subjectIndex: state.subjectIndex,
+          subjectName: subj.name,
+          grade: value,
+          published: publish,
+          suggestedAverage: (typeof state.suggestions[st.id] === "number") ? state.suggestions[st.id]
+            : (doc && typeof doc.suggestedAverage === "number" ? doc.suggestedAverage : null),
+          updatedAt: now,
+          updatedBy: me.uid,
+          publishedAt: publish ? ((doc && typeof doc.publishedAt === "number") ? doc.publishedAt : now)
+            : (doc && typeof doc.publishedAt === "number" ? doc.publishedAt : null),
+        });
+        writes++;
+      }
+    }
+    if (!writes) { render(mode === "hide" ? "No había calificaciones publicadas que ocultar." : "No hay nada que guardar: captura al menos una calificación."); return; }
+    try {
+      await batch.commit();
+    } catch (e) {
+      render("", "No se pudo guardar: " + (e.message || e));
+      return;
+    }
+    state.typed = {};
+    await loadDocs();
+    render(mode === "publish" ? "Calificaciones publicadas: tus alumnos ya las ven en su portal."
+      : mode === "hide" ? "Calificaciones ocultas: los alumnos ya no las ven; quedan como borrador."
+      : "Borrador guardado: los alumnos todavía no ven nada.");
+  }
+
+  box.innerHTML = `<h3>Calificación de la materia</h3><p class="muted">Cargando alumnos…</p>`;
+  await loadDocs();
+  render();
+  await loadSuggestions();
+  captureTyped();
+  render();
 }
 
 // ---------- Avisos: publicar + historial (por curso) · v10 ----------
@@ -5955,12 +6318,15 @@ async function renderCalendar() {
   const colHtml = byDay.map((list, i) => `<td style="vertical-align:top;width:14%"><strong>${CAL_DAYS[i]}</strong>${list.length ? list.map(c => {
     const course = courses[c.courseId] || {};
     const meet = (c.meetUrl || "").trim();
-    return `<div style="border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px"><strong>${esc(course.name || c.courseId)}</strong><br><span class="muted">${seeAll() ? esc(teacherNames[c.teacherId] || "") + "<br>" : ""}${esc(classScheduleText(c.days, c.startTime, c.endTime))}</span><br>${meet ? `<a class="btn gold small" href="${esc(meet)}" target="_blank" rel="noopener">Entrar a Meet</a>` : `<span class="muted">Sin enlace de Meet</span>`}</div>`;
+    return `<div style="border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px"><strong>${esc(course.name || c.courseId)}</strong><br><span class="muted">${seeAll() ? esc(teacherNames[c.teacherId] || "") + "<br>" : ""}${esc(classScheduleText(c.days, c.startTime, c.endTime))}</span><br>${meet ? `<a class="btn gold small" href="${esc(meet)}" target="_blank" rel="noopener">Entrar a Meet</a>` : `<span class="muted">Sin enlace de Meet</span>`}${seeAll() ? `<br><button class="small ghost" type="button" data-class-page="${c.id}" style="margin-top:6px">Ver calificaciones</button>` : ""}</div>`;
   }).join("") : `<p class="muted">—</p>`}</td>`).join("");
   s.innerHTML = `<div class="card"><h2>Calendario de la escuela</h2>
     <p class="hint">Todas las clases de la semana con su horario y su enlace de Meet.${seeAll() ? " Ves las clases de todas las maestras." : ""}</p>
     ${shown.length ? `<div class="table-scroll"><table class="calendar"><tr>${CAL_DAYS.map(d => `<th>${d}</th>`).join("")}</tr><tr>${colHtml}</tr></table></div>` : `<p class="muted">Aún no hay clases registradas. Regístralas en Mis clases.</p>`}
   </div>`;
+  // v42.52: admin/gestora abren la página de la clase desde el
+  // calendario (la gestora en solo lectura, para ver calificaciones).
+  s.querySelectorAll("[data-class-page]").forEach(b => b.addEventListener("click", () => openClassPage(b.getAttribute("data-class-page"))));
 }
 
 async function renderCourses() {

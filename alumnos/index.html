@@ -672,7 +672,9 @@ const PORTAL_NEWS = [
   { id: "pagina-por-clase", date: "2026-12-08", audience: "maestros", title: "Cada clase tiene su propia página", text: "En la tarjeta de tu clase pulsa el botón dorado 'Ver material y Classroom': ahí están su aula, el material y las tareas, las entregas por revisar y las grabaciones. En Mis clases quedan el calendario, el registro de clases y la conexión de Classroom." },
   { id: "ficha-con-pestanas", date: "2026-12-08", audience: "maestros", title: "La ficha del alumno ahora tiene pestañas", text: "En Mis alumnos, la ficha de cada alumno se divide en pestañas: Datos, Documentos, Pagos, Preguntas y Classroom. El botón Archivar sigue fuera de las pestañas, siempre visible." },
   { id: "tutorial-guiado", date: "2026-12-08", audience: "maestros", title: "Hay un tutorial guiado al entrar", text: "Al entrar al portal verás un recorrido corto por cada sección, con lo nuevo de cada una. Cuando lo termines ya no aparecerá solo; puedes repetirlo cuando quieras con el botón 'Ver tutorial guiado' en la Guía." },
-  { id: "semana-por-grupo", date: "2026-12-12", audience: "maestros", title: "Tu grupo ya lleva su propia semana", text: "Ya cargamos los temarios de Psicología Educativa, Asistente Educativo y Educación Especial, y ahora cada grupo lleva su semana actual, aunque haya varios grupos del mismo curso. Para decir en qué semana va tu grupo: entra a Mis clases, busca la tarjeta de tu grupo y en 'Semana actual de esta clase' elige la semana que estás dando. Se guarda sola y de ahí en adelante avanza sola cada semana; solo vuelve a elegir si tu grupo se recorre por vacaciones o una clase cancelada. Hazlo antes de tu próxima clase: con tu semana elegida, tus alumnos ven solo el material que les toca y sus pagos se fechan con las clases de tu grupo. Si tienes dos grupos, elige la semana en cada uno." }
+  { id: "semana-por-grupo", date: "2026-12-12", audience: "maestros", title: "Tu grupo ya lleva su propia semana", text: "Ya cargamos los temarios de Psicología Educativa, Asistente Educativo y Educación Especial, y ahora cada grupo lleva su semana actual, aunque haya varios grupos del mismo curso. Para decir en qué semana va tu grupo: entra a Mis clases, busca la tarjeta de tu grupo y en 'Semana actual de esta clase' elige la semana que estás dando. Se guarda sola y de ahí en adelante avanza sola cada semana; solo vuelve a elegir si tu grupo se recorre por vacaciones o una clase cancelada. Hazlo antes de tu próxima clase: con tu semana elegida, tus alumnos ven solo el material que les toca y sus pagos se fechan con las clases de tu grupo. Si tienes dos grupos, elige la semana en cada uno." },
+  { id: "calificacion-materia-maestras", date: "2026-12-12", audience: "maestros", title: "Califica cada materia de 0 a 10", text: "En la página de tu clase (botón dorado 'Ver material y Classroom') está la nueva sección 'Calificación de la materia': elige la materia y el portal te sugiere el promedio de las tareas calificadas de cada alumno; acepta la sugerencia, escribe la calificación a mano o modifícala. Antes de publicar los alumnos no ven nada; con 'Publicar calificaciones' ya la ven en su portal, y después puedes corregirla u ocultarla. En la lista solo aparecen los alumnos que sí cursaron esa materia: quien entró después la tomará al final del curso." },
+  { id: "calificacion-materia-alumnos", date: "2026-12-12", audience: "alumnos", title: "Tu calificación de la materia en el portal", text: "Cuando tu maestro publique la calificación de una materia (de 0 a 10), la verás en Material y tareas, arriba, y en la tarjeta 'Mis calificaciones' con las materias que ya terminaste y la que vas cursando. Si aún no hay calificaciones publicadas, ahí mismo te lo dice." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -709,6 +711,7 @@ const GUIDE_STEPS_ALUMNOS = [
   { title: "Ve tu próxima clase y entra", text: "En Inicio ves tu próxima clase con su cuenta regresiva: pulsa Entrar a mi clase para unirte por Meet. En el menú, Mi clase trae el horario, tu maestro, los avisos de tu curso y en qué semana vas (\u201cVas en la semana N\u201d, la semana de tu grupo).", section: "inicio", goLabel: "Ir a Inicio" },
   { title: "Ve el material de tu curso", text: "En el menú entra a Material y tareas: ahí está todo junto por clase — la presentación, la grabación y la tarea de cada clase — desde la materia en la que entraste al curso, hacia adelante, hasta la semana actual de tu grupo. En Mi clase ves en qué semana vas.", section: "material", goLabel: "Ir a Material y tareas" },
   { title: "Ve tus tareas y calificaciones", text: "En Material y tareas busca la tarea de tu clase: ves si ya la entregaste y tu calificación. Si tu nombre en Classroom es distinto, se vinculan por tu correo. También ves los archivos que entregaste en cada tarea. Para entregar desde el portal, primero conecta tu Google en Mi cuenta y luego pulsa Entregar en la tarea: sube el archivo desde tu teléfono o pega el enlace de Drive.", section: "material", goLabel: "Ir a Material y tareas" },
+  { title: "Ve la calificación de tu materia", text: "En Material y tareas, arriba, ves la calificación de la materia más reciente que publicó tu maestro (de 0 a 10), y en la tarjeta 'Mis calificaciones' están las materias que ya terminaste con su calificación y la que vas cursando marcada 'En curso'. Si todavía no hay calificaciones publicadas, ahí mismo te lo dice.", section: "material", goLabel: "Ir a Material y tareas" },
   { title: "Sube tu comprobante de pago", text: "En el menú entra a Pagos: ahí copias los datos de tu maestro en Datos para pagar y, en Mis pagos, eliges las semanas que pagas, escribes el monto y la fecha de la transferencia, y subes la foto de tu comprobante. Si te lo rechazan, puedes volver a enviarlo; si lo envías 3 veces en el mismo día, espera al día siguiente.", section: "pagos", goLabel: "Ir a Pagos" },
   { title: "Pregunta a tu maestro", text: "En el menú entra a Preguntar a mi maestro y escribe tu duda: tu maestro te responde ahí mismo.", section: "preguntar", goLabel: "Ir a Preguntar a mi maestro" },
   { title: "Deja una sugerencia", text: "En el menú entra a Sugerencias y escribe cómo mejorar el portal: tu maestro y el administrador la ven y marcan si ya está hecha.", section: "sugerencias", goLabel: "Ir a Sugerencias" },
@@ -840,6 +843,7 @@ function tourStepsAlumnos() {
     { id: "menu", target: "tabs", openMenu: true, title: "El menú", text: "El portal ahora se ordena por secciones, como el de maestros: Inicio, Mi clase, Material y tareas, Pagos y más. En el teléfono el menú se abre con el botón ☰ de arriba a la izquierda." },
     { id: "material", section: "material", scroll: "Material y tareas", title: "Material y tareas", text: "En Material y tareas está todo junto por clase: la presentación, la grabación y la tarea de cada clase, desde la materia en la que entraste. Ya no hay botón intermedio: el material sale directo. En Mi clase ves en qué semana va tu grupo." },
     { id: "entregar", section: "material", scroll: "Material y tareas", title: "Entregar tu tarea", text: "En cada tarea pulsa Entregar: sube el archivo desde tu teléfono o pega el enlace de Drive. Primero conecta tu Google en Mi cuenta, con la misma cuenta con la que estás inscrito en Classroom." },
+    { id: "calificaciones", section: "material", scroll: "Mis calificaciones", title: "Mis calificaciones", text: "En Material y tareas ves la calificación de la materia que publicó tu maestro (de 0 a 10) y la tarjeta 'Mis calificaciones' con las materias que ya terminaste y la que vas cursando." },
     { id: "pagos", section: "pagos", scroll: "Mis pagos", title: "Pagos", text: "En Pagos copias los datos de tu maestro y subes tu comprobante: elige las clases que vas a pagar, escribe el monto y la fecha de la transferencia. Tu maestro lo confirma con su estado de cuenta." },
     { id: "sugerencias", section: "sugerencias", scroll: "Sugerencias", title: "Sugerencias", text: "En Sugerencias escribes cómo mejorar el portal de alumnos o el de maestros, y ves las que enviaste y su estado." },
     { id: "cuenta", section: "cuenta", scroll: "Mi cuenta", title: "Mi cuenta", text: "Tu contraseña, tus avisos en este teléfono y tu conexión con Google para entregar tareas desde el portal." },
@@ -1918,6 +1922,94 @@ async function loadMiClaseSemana(st) {
     if (el2) el2.innerHTML = semanaLineHtml(d);
   } catch (e) { /* sin semana: el renglón queda vacío */ }
 }
+// ---------- Calificación de la materia (v42.52) ----------
+// El alumno ve SOLO sus calificaciones publicadas (students/{id}/
+// subjectGrades con published == true; las reglas impiden leer
+// borradores o calificaciones ajenas). En Material y tareas: franja
+// con la publicada más reciente y tarjeta "Mis calificaciones" con
+// las materias calificadas en orden y la materia en curso marcada
+// "En curso". Nunca se muestra el total de semanas del curso ni
+// materias futuras (regla de Anghelo, 12 dic 2026): la materia en
+// curso es la de su semana actual, que ya ve en su material.
+// Calificación a mostrar: 9.4, 9, 10 (sin ".0"). Función pura.
+function formatSubjectGradeAlumno(n) {
+  if (typeof n !== "number" || isNaN(n)) return "";
+  const v = Math.round(n * 10) / 10;
+  return Number.isInteger(v) ? String(v) : v.toFixed(1);
+}
+// Modelo de vista de Mis calificaciones. `grades` = documentos
+// publicados [{subjectIndex, subjectName, grade, publishedAt}];
+// `current` = {index, name} de la materia en curso o null.
+// Devuelve {latest, rows}: latest = la publicada más reciente (por
+// publishedAt; empate: la de mayor índice) o null; rows = materias
+// calificadas en orden + la en curso si aún no tiene calificación
+// publicada y va después de la última calificada. Pura.
+function subjectGradesViewModel(grades, current) {
+  const list = (grades || [])
+    .filter(g => g && typeof g.grade === "number" && Number.isInteger(g.subjectIndex))
+    .slice()
+    .sort((a, b) => a.subjectIndex - b.subjectIndex);
+  let latest = null;
+  list.forEach(g => {
+    if (!latest) { latest = g; return; }
+    const ga = typeof g.publishedAt === "number" ? g.publishedAt : 0;
+    const la = typeof latest.publishedAt === "number" ? latest.publishedAt : 0;
+    if (ga > la || (ga === la && g.subjectIndex > latest.subjectIndex)) latest = g;
+  });
+  const rows = list.map(g => ({ index: g.subjectIndex, name: g.subjectName || ("Materia " + (g.subjectIndex + 1)), grade: g.grade, current: false }));
+  if (current && Number.isInteger(current.index) && current.name
+      && !list.some(g => g.subjectIndex === current.index)
+      && (!list.length || current.index > list[list.length - 1].subjectIndex)) {
+    rows.push({ index: current.index, name: current.name, grade: null, current: true });
+  }
+  return { latest, rows };
+}
+// HTML de la franja + tarjeta Mis calificaciones (sin datos de
+// nadie más y sin total de semanas). Función pura.
+function subjectGradesHtml(model) {
+  const m = model || { latest: null, rows: [] };
+  const strip = m.latest
+    ? `<div style="display:flex;align-items:center;gap:14px;background:#eef6ee;border:1.5px solid #bfe0bf;border-radius:14px;padding:14px 16px;margin:12px 0">
+        <div style="font-size:34px;font-weight:900;color:#1d7a1d">${esc(formatSubjectGradeAlumno(m.latest.grade))}</div>
+        <div><strong>Calificación de la materia</strong><br>${esc(m.latest.subjectName || ("Materia " + (m.latest.subjectIndex + 1)))}</div>
+      </div>`
+    : "";
+  const hasGrades = m.rows.some(r => !r.current);
+  const rowsHtml = (hasGrades ? "" : `<p class="muted">Todavía no tienes calificaciones de materia publicadas. Cuando tu maestro publique la primera, aquí la verás.</p>`)
+    + (m.rows.length
+    ? m.rows.map(r => `<div class="docline" style="align-items:center"><div style="flex:1">${r.index + 1} · ${esc(r.name)}</div>${r.current
+        ? `<span class="badge" style="background:#eef2f6;color:#5a6b7a">En curso</span>`
+        : `<span class="badge" style="background:#0b3d6e;color:#fff;font-size:14px;padding:4px 13px">${esc(formatSubjectGradeAlumno(r.grade))}</span>`}</div>`).join("")
+    : "");
+  return strip + `<div class="card" id="mis-calificaciones"><h2>Mis calificaciones</h2>
+    <p class="muted">Las materias que ya terminaste, con la calificación que publicó tu maestro (de 0 a 10).</p>
+    ${rowsHtml}
+  </div>`;
+}
+// Carga las calificaciones publicadas de la ficha y pinta la franja
+// y la tarjeta dentro de Material y tareas. La materia en curso
+// sale de la respuesta del material (currentModuleIdx/Name); si aún
+// no llega, se pide con fetchMaterials (caché incluida).
+async function setupSubjectGradesAlumno(st) {
+  const box = $("sg-alumno-box-" + st.id);
+  if (!box) return;
+  let grades = [];
+  try {
+    const snap = await db.collection("students").doc(st.id).collection("subjectGrades")
+      .where("published", "==", true).get();
+    snap.forEach(d => grades.push(d.data() || {}));
+  } catch (e) { grades = []; }
+  let current = null;
+  try {
+    let mat = (typeof cacheGet === "function") ? cacheGet("mat-" + st.id, 30 * 60 * 1000) : null;
+    if (!mat || mat.currentModuleIdx == null) mat = await fetchMaterials(st);
+    if (mat && Number.isInteger(mat.currentModuleIdx) && mat.currentModuleName) {
+      current = { index: mat.currentModuleIdx, name: mat.currentModuleName };
+    }
+  } catch (e) { /* sin materia en curso: solo las calificadas */ }
+  const box2 = $("sg-alumno-box-" + st.id);
+  if (box2) box2.innerHTML = subjectGradesHtml(subjectGradesViewModel(grades, current));
+}
 function renderMaterialAlumnos() {
   const s = $("section");
   const st = selectedEnrollmentAlumnos();
@@ -1928,9 +2020,11 @@ function renderMaterialAlumnos() {
     <p class="muted">${esc(course.name || "Tu curso")} · Todo junto por clase: la presentación, la grabación y la tarea de cada clase salen juntas.</p>
     <p><button class="small ghost" type="button" id="btn-matcurso-${st.id}">Actualizar</button></p>
     <div id="matcurso-box-${st.id}"><p class="muted">Cargando material del curso…</p></div>
-  </div>`;
+  </div>
+  <div id="sg-alumno-box-${st.id}"></div>`;
   wireCourseSelectorAlumnos(s);
   setupCourseMaterialBlock(st);
+  setupSubjectGradesAlumno(st); // v42.52
 }
 function renderPagosAlumnos() {
   const s = $("section");
