@@ -195,6 +195,7 @@
     <button class="ghost small" id="btn-account">Mi cuenta</button>
     <button class="ghost small" id="btn-suggestions">Sugerencias</button>
     <button class="ghost small" id="btn-guide">Guía</button>
+    <button class="ghost small hidden" id="btn-role-switch">Ver como maestra</button>
     <button class="ghost small" id="btn-logout">Salir</button>
   </header>
   <div class="wrap">
@@ -394,6 +395,7 @@ const MAX_FILE_MB = 10;
 let myUid = null;
 let myEmail = "";
 let myName = "";
+let isDualRole = false; // v42.48: también es maestro/a (docente activo/a) → cambio de vista
 let myEnrollments = [];
 // Mapa de cursos por id (lo llena enterApp): el material lo necesita
 // para filtrar por materia de entrada y no hay un `courses` global.
@@ -464,6 +466,9 @@ $("btn-logout").addEventListener("click", async () => { stopLiveListeners(); awa
 $("btn-account").addEventListener("click", () => renderAccount());
 $("btn-suggestions").addEventListener("click", () => renderSuggestions());
 $("btn-guide").addEventListener("click", () => showGuideOverlay());
+// v42.48: cambio de vista a maestra (solo visible con doble rol).
+// No cierra la sesión: es la misma cuenta en el mismo dominio.
+$("btn-role-switch").addEventListener("click", () => { location.href = "/maestros"; });
 // Burbuja flotante del asistente (v42.18): se liga una sola vez al cargar
 // la página (el botón y el panel son estáticos, fuera de #section).
 // bindAssistantBubble es una declaración de función, así que existe
@@ -496,6 +501,30 @@ auth.onAuthStateChanged((user) => {
   }
 });
 
+// ---------- Cambio de vista alumna/maestra (v42.48) ----------
+// Un alumno que también es maestro (misma cuenta, mismo correo y
+// contraseña) ve en el encabezado el botón "Ver como maestra" para
+// saltar a su portal de maestros, y ahí "Ver como alumna" para volver.
+// No hay que volver a entrar: es la misma sesión de Firebase en el
+// mismo dominio. Solo aparece con doble rol: ficha de alumno activa
+// (loadEnrollments ya filtra archivadas e inactivas) Y documento de
+// maestro activo. Sin permiso o sin conexión, no aparece (falla
+// cerrada). Las reglas ya lo permiten: el propio uid lee su doc en
+// teachers/{uid}.
+function isTeacherDocActive(data) {
+  return !!(data && data.active !== false);
+}
+async function checkDualRoleTeacher(uid) {
+  try {
+    const d = await db.collection("teachers").doc(uid).get();
+    return !!(d && d.exists && isTeacherDocActive(d.data() || {}));
+  } catch (e) { return false; }
+}
+function updateRoleSwitchButton() {
+  const b = $("btn-role-switch");
+  if (!b) return;
+  b.classList.toggle("hidden", !isDualRole);
+}
 // ---------- Mis cursos ----------
 async function loadEnrollments() {
   // Solo trae las fichas vinculadas a esta cuenta (authUid == mi uid).
@@ -625,7 +654,8 @@ const GUIDE_STEPS_ALUMNOS = [
   { title: "Sube tu comprobante de pago", text: "En Mis pagos elige las semanas que pagas, escribe el monto y la fecha de la transferencia, y sube la foto de tu comprobante. Si te lo rechazan, puedes volver a enviarlo; si lo envías 3 veces en el mismo día, espera al día siguiente. Copia los datos de tu maestro en Datos para pagar, junto a Mis pagos.", scroll: "Mis pagos" },
   { title: "Pregunta a tu maestro", text: "En Preguntar a mi maestro escribe tu duda: tu maestro te responde ahí mismo.", scroll: "Preguntar a mi maestro" },
   { title: "Deja una sugerencia", text: "En el botón Sugerencias, arriba, escribe cómo mejorar el portal: tu maestro y el administrador la ven y marcan si ya está hecha.", action: "suggestions" },
-  { title: "Cambia tu contraseña", text: "En Mi cuenta, arriba a la derecha, cambias tu contraseña cuando quieras.", action: "account" }
+  { title: "Cambia tu contraseña", text: "En Mi cuenta, arriba a la derecha, cambias tu contraseña cuando quieras.", action: "account" },
+  { title: "Cambia entre tu vista de alumna y de maestra", text: "Si además de alumno/a también eres maestro/a del portal (con la misma cuenta), arriba a la derecha sale el botón 'Ver como maestra': te lleva a tu portal de maestros sin volver a entrar, y ahí sale 'Ver como alumna' para volver. Cada vista muestra solo lo suyo: como maestra ves solo tus alumnos; como alumna, solo tus cursos, tus pagos y tus tareas." }
 ];
 function guideStepsHtmlAlumnos() {
   // v42.38: enlace a la guía escrita en PDF (guia-alumnos.pdf en la
@@ -754,13 +784,17 @@ function closeGuideOverlay() {
 // su encabezado: ilumina el botón "Sugerencias" del encabezado
 // (step.target), sin cambiar de vista.
 function tourStepsAlumnos() {
-  return [
+  const steps = [
     { id: "material", scroll: "Material del curso", title: "Material del curso", text: "En tu curso, el botón Ver material del curso muestra todo junto por clase: la presentación, la grabación y la tarea de cada clase, desde la materia en la que entraste." },
     { id: "entregar", scroll: "Material del curso", title: "Entregar tu tarea", text: "En cada tarea pulsa Entregar: sube el archivo desde tu teléfono o pega el enlace de Drive. Primero conecta tu Google en Mi cuenta, con la misma cuenta con la que estás inscrito en Classroom." },
     { id: "pagos", scroll: "Mis pagos", title: "Mis pagos", text: "Elige las clases que vas a pagar, escribe el monto y la fecha de la transferencia, y sube la foto de tu comprobante. Tu maestro lo confirma con su estado de cuenta." },
     { id: "sugerencias", target: "btn-suggestions", title: "Sugerencias", text: "Arriba está el botón Sugerencias: ahí escribes cómo mejorar el portal de alumnos o el de maestros, y ves las que enviaste y su estado." },
     { id: "cuenta", scroll: "Mi cuenta", title: "Mi cuenta", text: "Tu contraseña, tus avisos en este teléfono y tu conexión con Google para entregar tareas desde el portal." },
   ];
+  // v42.48: solo con doble rol, un paso extra al final. El typeof evita
+  // romper las pruebas viejas que extraen esta función sin prelude.
+  if (typeof isDualRole !== "undefined" && isDualRole) steps.push({ id: "roleswitch", target: "btn-role-switch", title: "Cambia de vista", text: "Como también eres maestro/a, arriba a la derecha está el botón 'Ver como maestra': te lleva a tu portal de maestros sin volver a entrar, y ahí puedes volver con 'Ver como alumna'." });
+  return steps;
 }
 // ¿Se muestra solo al entrar? Sí, salvo que ya lo haya terminado.
 function studentTourShouldAutoShow(tourDoc) {
@@ -1523,6 +1557,10 @@ async function enterApp() {
   // Si el admin restableció la contraseña, se abre "Mi cuenta" y no se
   // muestran los cursos hasta que el alumno la cambie por una suya.
   if (list.some(d => d.mustChangePassword === true)) { renderAccount(); return; }
+  // v42.48: cambio de vista (solo si también es maestro/a activo/a).
+  // Las fichas ya están filtradas a activas en loadEnrollments.
+  isDualRole = await checkDualRoleTeacher(myUid);
+  updateRoleSwitchButton();
   // Avisos del maestro por curso (solo los activos, los 5 más recientes).
   // Sin orderBy en la consulta (evita necesitar un índice compuesto):
   // se ordena en el cliente por fecha descendente.
