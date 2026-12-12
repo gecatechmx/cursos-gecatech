@@ -82,9 +82,13 @@
   .guide-overlay .card { max-width:640px; width:100%; margin:0; }
   /* Tutorial guiado (v42.35): el marco dorado ilumina la sección y
      oscurece el resto con su sombra; la tarjeta va abajo, fija. */
-  #tour-overlay { position:fixed; inset:0; z-index:2500; pointer-events:none; }
+  /* v42.51: el tour va SOBRE la burbuja del asistente (z 2500/2550) para
+     que no tape Saltar; la tarjeta cabe en pantallas chicas (540px) con
+     scroll propio y sus botones no fuerzan ancho mínimo. */
+  #tour-overlay { position:fixed; inset:0; z-index:2700; pointer-events:none; }
   #tour-highlight { position:fixed; border:3px solid #f4bc04; border-radius:14px; box-shadow:0 0 0 9999px rgba(2,24,46,.55); pointer-events:none; }
-  #tour-card { position:fixed; left:12px; right:12px; bottom:12px; max-width:560px; margin:0 auto; pointer-events:auto; }
+  #tour-card { position:fixed; left:12px; right:12px; bottom:12px; width:min(560px,calc(100vw - 24px)); max-width:560px; max-height:calc(100dvh - 24px); overflow:auto; box-sizing:border-box; margin:0 auto; pointer-events:auto; }
+  #tour-card .row > * { min-width:0; flex:1; }
   #tour-card h2 { margin:0 0 8px; }
   /* ---------- Notificaciones en vivo (ventanita) ---------- */
   #notif-toasts { position:fixed; right:14px; bottom:14px; z-index:2600; display:flex; flex-direction:column; gap:10px; width:min(340px,calc(100vw - 28px)); pointer-events:none; }
@@ -1679,7 +1683,8 @@ const PORTAL_NEWS = [
   { id: "alta-inscribe-en-classroom", date: "2026-12-06", audience: "maestros", title: "Reconecta Classroom una vez para actualizar los permisos: al dar de alta, el alumno entra a Classroom", text: "Cuando das de alta a un alumno, el portal también lo inscribe en el curso de Classroom de su maestra. Si algo falla, la ficha avisa el motivo y tiene el botón 'Agregar a Classroom' para reintentarlo. Además, en Classroom solo se ven los cursos activos, no los antiguos. Para inscribir alumnos hay que ampliar los permisos: desconecta y vuelve a conectar Classroom en Mis clases, una sola vez." },
   { id: "pagina-por-clase", date: "2026-12-08", audience: "maestros", title: "Cada clase tiene su propia página", text: "En la tarjeta de tu clase pulsa el botón dorado 'Ver material y Classroom': ahí están su aula, el material y las tareas, las entregas por revisar y las grabaciones. En Mis clases quedan el calendario, el registro de clases y la conexión de Classroom." },
   { id: "ficha-con-pestanas", date: "2026-12-08", audience: "maestros", title: "La ficha del alumno ahora tiene pestañas", text: "En Mis alumnos, la ficha de cada alumno se divide en pestañas: Datos, Documentos, Pagos, Preguntas y Classroom. El botón Archivar sigue fuera de las pestañas, siempre visible." },
-  { id: "tutorial-guiado", date: "2026-12-08", audience: "maestros", title: "Hay un tutorial guiado al entrar", text: "Al entrar al portal verás un recorrido corto por cada sección, con lo nuevo de cada una. Cuando lo termines ya no aparecerá solo; puedes repetirlo cuando quieras con el botón 'Ver tutorial guiado' en la Guía." }
+  { id: "tutorial-guiado", date: "2026-12-08", audience: "maestros", title: "Hay un tutorial guiado al entrar", text: "Al entrar al portal verás un recorrido corto por cada sección, con lo nuevo de cada una. Cuando lo termines ya no aparecerá solo; puedes repetirlo cuando quieras con el botón 'Ver tutorial guiado' en la Guía." },
+  { id: "semana-por-grupo", date: "2026-12-12", audience: "maestros", title: "Tu grupo ya lleva su propia semana", text: "Ya cargamos los temarios de Psicología Educativa, Asistente Educativo y Educación Especial, y ahora cada grupo lleva su semana actual, aunque haya varios grupos del mismo curso. Para decir en qué semana va tu grupo: entra a Mis clases, busca la tarjeta de tu grupo y en 'Semana actual de esta clase' elige la semana que estás dando. Se guarda sola y de ahí en adelante avanza sola cada semana; solo vuelve a elegir si tu grupo se recorre por vacaciones o una clase cancelada. Hazlo antes de tu próxima clase: con tu semana elegida, tus alumnos ven solo el material que les toca y sus pagos se fechan con las clases de tu grupo. Si tienes dos grupos, elige la semana en cada uno." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -1714,7 +1719,8 @@ function newsItemHtml(n, nowMs) {
 const GUIDE_KEY_MAESTROS = "gecatechGuideSeenMaestros";
 const GUIDE_STEPS_MAESTROS = [
   { title: "Conecta Classroom, Drive y Calendario", text: "En Mi cuenta conecta tus cuentas de Google: Classroom para las tareas y el material, Drive para respaldar los documentos y Calendario para generar los enlaces de Meet. La tarjeta muestra con qué correo quedó conectado cada uno; en Classroom también dice si tienes el permiso para calificar. Si algún documento no se copió a tu Drive, en la ficha del alumno, en Documentos, sale el botón 'Reintentar respaldo'.", goto: "cuenta" },
-  { title: "Genera el enlace de Meet de tu clase", text: "En Mis clases, en la tarjeta de tu clase, pulsa Generar enlace fijo: se crea un enlace fijo en tu calendario de Google y tus alumnos entran con él cada semana. Para ver el material y las tareas de la clase pulsa el botón dorado 'Ver material y Classroom' al inicio de su tarjeta: ahí está también el material por semana que ven tus alumnos (botón Ver material). La semana actual se calcula sola por fecha, en la zona horaria de la clase. La materia actual del curso la marcas tú en esa misma tarjeta (o el administrador en Cursos y Diplomados) solo si una clase se recorre: los alumnos ven el material desde la materia en la que entraron hasta la semana actual. En la página de la clase, en Material y tareas, el interruptor 'Ocultar material de Classroom duplicado' (prendido por defecto) esconde solo el vídeo de Classroom que ya registraste como Grabación, para que no se vea dos veces; lo demás de ese material (p. ej. el resumen en PDF) se sigue viendo, y tus alumnos lo ven igual.", goto: "clases" },
+  { title: "Genera el enlace de Meet de tu clase", text: "En Mis clases, en la tarjeta de tu clase, pulsa Generar enlace fijo: se crea un enlace fijo en tu calendario de Google y tus alumnos entran con él cada semana. Para ver el material y las tareas de la clase pulsa el botón dorado 'Ver material y Classroom' al inicio de su tarjeta: ahí está también el material por semana que ven tus alumnos (botón Ver material). La semana actual se calcula sola por fecha, en la zona horaria de la clase. La semana y la materia actual de tu grupo las marcas tú en esa misma tarjeta solo si tu grupo se recorre: los alumnos ven el material desde la materia en la que entraron hasta la semana actual de tu grupo. En la página de la clase, en Material y tareas, el interruptor 'Ocultar material de Classroom duplicado' (prendido por defecto) esconde solo el vídeo de Classroom que ya registraste como Grabación, para que no se vea dos veces; lo demás de ese material (p. ej. el resumen en PDF) se sigue viendo, y tus alumnos lo ven igual.", goto: "clases" },
+  { title: "Elige la semana actual de tu grupo", text: "En Mis clases, en la tarjeta de tu grupo, en 'Semana actual de esta clase' elige la semana que estás dando: se guarda sola y avanza sola cada semana; solo vuelve a elegir si tu grupo se recorre por vacaciones o una clase cancelada. Cada grupo lleva su semana aunque sea el mismo curso: si tienes dos grupos, elige la semana en cada uno. Con tu semana elegida, tus alumnos ven solo el material que les toca y sus pagos se fechan con las clases de tu grupo. La 'Materia actual de este grupo' mueve solo ese grupo a la primera semana de esa materia.", goto: "clases" },
   { title: "Da de alta a tus alumnos", text: "En Mis alumnos pulsa Dar de alta y escribe sus datos; el portal ya te pone el siguiente ID (GEC-…) en automático, solo confírmalo al guardar. El correo de Classroom sirve para vincular sus tareas aunque su nombre en Classroom sea distinto.", goto: "alumnos" },
   { title: "Vincula la cuenta de un alumno", text: "En la ficha del alumno pulsa Vincular cuenta existente y confirma el correo y el curso: así entra a su portal y ve todos sus cursos con un solo inicio de sesión. Si te equivocas, puedes desvincularla desde la misma ficha.", goto: "alumnos" },
   { title: "Revisa preguntas y comprobantes", text: "En Mis alumnos están las preguntas de tus alumnos (respóndelas ahí) y los comprobantes por revisar: confirma cada pago con tu estado de cuenta. En Inicio ves cuántos hay pendientes. Captura tus datos para recibir pagos en Mi cuenta (Mis datos para recibir pagos): banco, titular, número de tarjeta y CLABE; tus alumnos los copian desde su portal para pagarte. Si un alumno te pagó sin subir comprobante, regístralo tú desde su ficha, en Pagos.", goto: "alumnos" },
@@ -1849,12 +1855,13 @@ function tourStepsFor(role) {
     { id: "inicio", tab: "inicio", title: "Inicio", text: "Aquí ves de un vistazo lo que necesita atención: preguntas y comprobantes pendientes, y el resumen de cobros. El botón 'Revisar tareas' abre la página de la clase que tiene entregas por revisar." },
     { id: "alumnos", tab: "alumnos", title: "Mis alumnos", text: "Tus alumnos por curso y clase, y el botón 'Dar de alta' para registrar uno nuevo. La ficha de cada alumno tiene pestañas: Datos, Documentos, Pagos, Preguntas y Classroom. La gestión de tus clases ya no está aquí: está en Mis clases. En Documentos, cada documento dice si ya se copió a tu Drive; si alguno no se copió, ahí mismo sale el botón 'Reintentar respaldo'." },
     { id: "clases", tab: "clases", title: "Mis clases", text: "Tus clases: el calendario y el registro de clases. Al inicio de la tarjeta de cada clase está el botón dorado 'Ver material y Classroom': ahí están su aula, el material y tareas, las entregas por revisar y las grabaciones. En Material y tareas hay un interruptor 'Ocultar material de Classroom duplicado' (prendido por defecto): esconde solo el vídeo de Classroom que ya está registrado como Grabación, para que no se vea dos veces; lo demás del material (p. ej. el resumen) se sigue viendo, las Grabaciones siempre se ven y tus alumnos lo ven igual." },
+    { id: "semana-grupo", tab: "clases", title: "Semana de tu grupo", text: "Cada grupo lleva su propia semana, aunque haya varios grupos del mismo curso. En la tarjeta de tu grupo, en 'Semana actual de esta clase', elige la semana que estás dando: avanza sola cada semana y solo vuelves a elegir si tu grupo se recorre. Hazlo antes de tu próxima clase." },
     { id: "conexiones", tab: "cuenta", target: "account-connections-card", title: "Conexiones de Google", text: "Classroom, Drive y tu calendario de Google están juntos aquí, en Mi cuenta. Si el portal te pide el permiso nuevo, desconecta y vuelve a conectar Classroom una sola vez: así tus alumnas quedan inscritas en Classroom al darlas de alta. La tarjeta muestra con qué correo está conectado cada uno y si Classroom tiene el permiso para calificar." },
     { id: "avisos", tab: "avisos", title: "Avisos", text: "Publica un aviso en uno o en varios cursos a la vez. Abajo están las Novedades del portal: lo nuevo de cada versión." },
     { id: "sugerencias", tab: "sugerencias", title: "Sugerencias", text: role === "admin" ? "Aquí ves todas las sugerencias de maestras, gestora y alumnos, y marcas su estado: nueva, revisada o hecha. También puedes dejar la tuya." : "Deja una sugerencia para mejorar el Portal de maestros o el de alumnos. El administrador las revisa y marca su estado." },
     { id: "cuenta", tab: "cuenta", title: "Mi cuenta", text: "Tu perfil, tus datos para recibir pagos y tus conexiones con Google. Aquí también cambias tu contraseña." },
   ];
-  if (role === "admin") steps.splice(6, 0, { id: "admin", tab: "adminview", title: "Vista administrador", text: "Solo para el administrador: todo lo de la escuela en un solo lugar (alumnos, pagos y calendario de todas las maestras). En Maestros se gestionan las maestras y sus clases." });
+  if (role === "admin") steps.splice(7, 0, { id: "admin", tab: "adminview", title: "Vista administrador", text: "Solo para el administrador: todo lo de la escuela en un solo lugar (alumnos, pagos y calendario de todas las maestras). En Maestros se gestionan las maestras y sus clases." });
   // v42.48: solo con doble rol, un paso extra al final. El typeof evita
   // romper las pruebas viejas que extraen esta función sin prelude.
   if (typeof isDualRole !== "undefined" && isDualRole) steps.push({ id: "roleswitch", tab: "inicio", target: "btn-role-switch", title: "Cambia de vista", text: "Como también eres alumno/a, arriba a la derecha está el botón 'Ver como alumna': te lleva a tu portal de alumnos sin volver a entrar, y ahí puedes volver con 'Ver como maestra'." });
@@ -1898,6 +1905,8 @@ function startTour() {
   $("tour-prev").addEventListener("click", () => showTourStep(tourStepIdx - 1));
   $("tour-next").addEventListener("click", () => { if (tourStepIdx >= tourSteps.length - 1) completeTour(); else showTourStep(tourStepIdx + 1); });
   $("tour-skip").addEventListener("click", () => closeTour());
+  // v42.51: Escape cierra el tutorial (antes no había forma con teclado).
+  window.addEventListener("keydown", tourEscapeHandler);
   window.addEventListener("resize", positionTourHighlight);
   window.addEventListener("scroll", positionTourHighlight, true);
   showTourStep(0);
@@ -1915,6 +1924,8 @@ function tourTargetFor(step) {
   }
   return null;
 }
+// v42.51: Escape cierra el tour; el listener se quita en closeTour.
+function tourEscapeHandler(e) { if (e && e.key === "Escape") closeTour(); }
 function positionTourHighlight() {
   const hl = $("tour-highlight");
   if (!hl || !tourActive) return;
@@ -1922,11 +1933,15 @@ function positionTourHighlight() {
   const el = tourTargetFor(step);
   if (!el) { hl.style.display = "none"; return; }
   const r = el.getBoundingClientRect();
+  // v42.51: marco recortado al viewport (derecha/abajo también), para
+  // que no se salga de la pantalla en tarjetas anchas o altas.
+  const vw = window.innerWidth || 0, vh = window.innerHeight || 0;
+  const left = Math.max(4, r.left - 6), top = Math.max(4, r.top - 6);
   hl.style.display = "";
-  hl.style.left = Math.max(4, r.left - 6) + "px";
-  hl.style.top = Math.max(4, r.top - 6) + "px";
-  hl.style.width = Math.max(0, r.width + 12) + "px";
-  hl.style.height = Math.max(0, r.height + 12) + "px";
+  hl.style.left = left + "px";
+  hl.style.top = top + "px";
+  hl.style.width = Math.max(0, Math.min(r.width + 12, vw - left - 4)) + "px";
+  hl.style.height = Math.max(0, Math.min(r.height + 12, vh - top - 4)) + "px";
 }
 async function showTourStep(i) {
   if (!tourActive) return;
@@ -1969,6 +1984,7 @@ async function completeTour() {
 }
 function closeTour() {
   tourActive = false;
+  window.removeEventListener("keydown", tourEscapeHandler); // v42.51
   window.removeEventListener("resize", positionTourHighlight);
   window.removeEventListener("scroll", positionTourHighlight, true);
   const ov = $("tour-overlay");
@@ -3837,7 +3853,11 @@ function renderCrGrades(courseId) {
   const subOf = (uid, workId) => (c.subsByWork[workId] || []).find(s => s.userId === uid);
   let html = `<div class="table-scroll"><table class="students"><tr><th>Alumno</th>` + works.map(w => `<th title="${esc(w.title || "Tarea")}">${esc((w.title || "Tarea").slice(0, 18))}</th>`).join("") + `<th></th></tr>`;
   students.forEach((st, i) => {
-    html += `<tr><td>${crPhotoHtml(st, st.name)} ${esc(crStudentLabel(c, st.userId))}</td>` + works.map(w => {
+    // v42.51: el roster de Classroom puede traer archivados o sin
+    // ficha (8 vs 7): se marcan, no se borra su historial.
+    const status = rosterPortalStatus(c.portalByUid ? c.portalByUid[st.userId] : null);
+    const statusBadge = status === "archivado" ? ` <span class="badge off">Archivado en el portal</span>` : (status === "sin-ficha" ? ` <span class="badge off">Sin ficha en el portal</span>` : "");
+    html += `<tr><td>${crPhotoHtml(st, st.name)} ${esc(crStudentLabel(c, st.userId))}${statusBadge}</td>` + works.map(w => {
       const s = subOf(st.userId, w.id);
       const g = s ? crGradeText(s, w.maxPoints || 100) : "";
       return `<td>${g ? esc(g) : "—"}</td>`;
@@ -3878,7 +3898,11 @@ async function crExportGrades(courseId) {
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet("Entregas");
     const works = c.works || [];
-    const students = Object.keys(c.roster || {}).map(uid => ({ userId: uid, name: crStudentLabel(c, uid) })).sort((a, b) => a.name.localeCompare(b.name, "es"));
+    // v42.51: la exportación excluye archivados y sin ficha del
+    // portal (siguen en Classroom; su historial no se borra).
+    const students = Object.keys(c.roster || {})
+      .filter(uid => rosterPortalStatus(c.portalByUid ? c.portalByUid[uid] : null) === "activo")
+      .map(uid => ({ userId: uid, name: crStudentLabel(c, uid) })).sort((a, b) => a.name.localeCompare(b.name, "es"));
     ws.columns = [{ width: 32 }].concat(works.map(() => ({ width: 16 })));
     ws.addRow(["Alumno"].concat(works.map(w => w.title || "Tarea")));
     students.forEach(st => {
@@ -5123,8 +5147,9 @@ const DEFAULT_COURSES = [
 ];
 // Temario por defecto (de la planeación de cada curso). Se guarda en
 // courses/{id}/private/config como [{title, topics: []}] y el maestro lo puede
-// corregir en la pestaña Cursos (botón Temario). Los otros 3 cursos
-// quedan con el temario vacío hasta que se les cargue el suyo.
+// corregir en la pestaña Cursos (botón Temario). v42.51: ya están los
+// 6 cursos; la siembra segura es "Cargar temarios faltantes" (solo
+// escribe si el temario guardado está vacío, nunca pisa ediciones).
 const DEFAULT_SYLLABUS = {
   industrial: [
     { title: "1.0 TÓPICOS DE MANUFACTURA", topics: ["1.1 Qué es Ingeniería Industrial", "1.2 Maestros de la Calidad", "1.3 Maestros de la Productividad", "1.4 Qué es Manufactura", "1.5 Qué es un Proceso de Manufactura", "1.6 Los 6 Sistemas de Manufactura", "1.7 Los 7 Flujos de Manufactura", "1.8 Los 7 Desperdicios de Producción", "1.9 Qué es el Método LIFO", "1.10 Qué es el Método FIFO"] },
@@ -5170,6 +5195,56 @@ const DEFAULT_SYLLABUS = {
     { title: "Identidad e Imagen Profesional", topics: ["Autopresentación", "Comunicación verbal y no verbal", "Marca personal"] },
     { title: "Archivonomía", topics: ["Gestión documental", "Clasificación", "Archivo físico y digital"] },
     { title: "Informática Aplicada a Recursos Humanos", topics: ["Uso de software para RH", "Excel básico e intermedio", "Sistema de nómina", "Manejo de bases de datos"] }
+  ],
+  // v42.51: temarios de Psicología, Asistente y Educación Especial
+  // (recibidos 11 dic 2026; solo traen materias/bloques, sin temas
+  // detallados: cada materia entra como su propio único tema, porque
+  // buildWeekCalendar deriva los módulos de los temas y una materia
+  // con topics: [] desaparecería del calendario).
+  psicologia: [
+    { title: "Psicología General", topics: ["Psicología General"] },
+    { title: "Bases Biológicas de la Conducta Infantil", topics: ["Bases Biológicas de la Conducta Infantil"] },
+    { title: "Introducción a la Teoría del Conocimiento Infantil", topics: ["Introducción a la Teoría del Conocimiento Infantil"] },
+    { title: "Neuroanatomía", topics: ["Neuroanatomía"] },
+    { title: "Teorías del Aprendizaje", topics: ["Teorías del Aprendizaje"] },
+    { title: "Desarrollo Psicológico", topics: ["Desarrollo Psicológico"] },
+    { title: "Psicología Infantil y del Desarrollo", topics: ["Psicología Infantil y del Desarrollo"] },
+    { title: "Evaluación Psicológica en Niños", topics: ["Evaluación Psicológica en Niños"] },
+    { title: "Motivación y Autoestima Infantil", topics: ["Motivación y Autoestima Infantil"] },
+    { title: "Comunicación y Lenguaje de la Infancia", topics: ["Comunicación y Lenguaje de la Infancia"] },
+    { title: "Atención y Manejo de Conductas en el Aula", topics: ["Atención y Manejo de Conductas en el Aula"] },
+    { title: "Ética Profesional", topics: ["Ética Profesional"] }
+  ],
+  asistente: [
+    { title: "Pedagogía", topics: ["Pedagogía"] },
+    { title: "Psicología infantil", topics: ["Psicología infantil"] },
+    { title: "Ética profesional", topics: ["Ética profesional"] },
+    { title: "Diseño y creación de ambientes didácticos", topics: ["Diseño y creación de ambientes didácticos"] },
+    { title: "Planeación didáctica", topics: ["Planeación didáctica"] },
+    { title: "Manejo, control y trabajo con grupos", topics: ["Manejo, control y trabajo con grupos"] },
+    { title: "Atención a lactantes, maternales y preescolares", topics: ["Atención a lactantes, maternales y preescolares"] },
+    { title: "Estimulación temprana", topics: ["Estimulación temprana"] },
+    { title: "Literatura infantil", topics: ["Literatura infantil"] },
+    { title: "Pensamiento lógico-matemático", topics: ["Pensamiento lógico-matemático"] },
+    { title: "Primeros Auxilios", topics: ["Primeros Auxilios"] },
+    { title: "Nutrición infantil", topics: ["Nutrición infantil"] }
+  ],
+  // Educación Especial: 12 bloques por trimestres (486 horas); el
+  // trimestre no va en el título (rompería el emparejamiento de
+  // material de Classroom por nombre de materia).
+  especial: [
+    { title: "Origen de la Educación Especial", topics: ["Origen de la Educación Especial"] },
+    { title: "Modelos que sustentan el aprendizaje", topics: ["Modelos que sustentan el aprendizaje"] },
+    { title: "Planeación de intervenciones educativas", topics: ["Planeación de intervenciones educativas"] },
+    { title: "Comunicación y lenguaje en educación especial", topics: ["Comunicación y lenguaje en educación especial"] },
+    { title: "Maestra sombra", topics: ["Maestra sombra"] },
+    { title: "Trastorno del espectro autista", topics: ["Trastorno del espectro autista"] },
+    { title: "Trabajo colaborativo", topics: ["Trabajo colaborativo"] },
+    { title: "Apoyo socio-emocional", topics: ["Apoyo socio-emocional"] },
+    { title: "Intervención de aprendizaje en la neurodiversidad", topics: ["Intervención de aprendizaje en la neurodiversidad"] },
+    { title: "Nutrición infantil", topics: ["Nutrición infantil"] },
+    { title: "Primeros auxilios psicológicos", topics: ["Primeros auxilios psicológicos"] },
+    { title: "Trastornos del neurodesarrollo", topics: ["Trastornos del neurodesarrollo"] }
   ]
 };
 
@@ -5198,6 +5273,12 @@ const WEEK_PLAN = {
   industrial: [4, 5, 5, 4, 5, 4, 5, 4, 5, 4, 4, 4],
   administrativo: [3, 3, 6, 6, 5, 5, 4, 5, 4, 5, 4, 4],
   rrhh: [4, 4, 6, 4, 4, 5, 5, 5, 4, 4, 4, 5], // v42.47: 54 semanas
+  psicologia: [5, 4, 4, 4, 4, 4, 4, 6, 5, 5, 5, 4], // v42.51: 54 sesiones
+  asistente: [6, 6, 3, 4, 5, 4, 6, 6, 5, 3, 2, 3], // v42.51: 53 sesiones
+  // v42.51: 54 sesiones, reparto proporcional a las horas por
+  // trimestre (486 h): T1 20/40/60 -> 2/4/7, T2 46/40/40 -> 5/5/4,
+  // T3 30/60/30 -> 3/7/3, T4 40/40/40 -> 5/5/4.
+  especial: [2, 4, 7, 5, 5, 4, 3, 7, 3, 5, 5, 4],
 };
 function flattenSyllabus(syllabus) {
   const out = [];
@@ -5305,6 +5386,87 @@ function courseEffectiveWeekIdx(course, cfg, calendar, todayYMD) {
 function courseWeekSource(cfg) {
   return (cfg && typeof cfg.manualWeek === "number" && !isNaN(cfg.manualWeek)) ? "manual" : "auto";
 }
+// ---------- Semana por grupo (v42.51) ----------
+// Cada clase (grupo) lleva su semana: classes/{id}.startDate es la
+// fecha de la primera clase del grupo y la semana se calcula sola
+// desde ahí (autoWeekIdx, en la zona de la clase). El selector
+// "Semana actual de esta clase" guarda la fecha de inicio equivalente
+// a la semana elegida. Precedencia: startDate del grupo ->
+// currentClass viejo (estático) -> herencia del curso solo en la
+// clase por defecto -> null (sin definir). Funciones puras.
+function ymdAddDays(ymd, days) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || "").slice(0, 10));
+  if (!m) return "";
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]) + days * 86400000);
+  const p = n => String(n).padStart(2, "0");
+  return d.getUTCFullYear() + "-" + p(d.getUTCMonth() + 1) + "-" + p(d.getUTCDate());
+}
+function ymdWeekday(ymd) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || "").slice(0, 10));
+  if (!m) return null;
+  return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay();
+}
+// Fecha de inicio del grupo equivalente a estar HOY (todayYMD, en la
+// zona de la clase) en la semana weekIdx0 (0-based): el día de clase
+// más reciente según days[] (0=domingo..6=sábado), menos weekIdx0*7.
+// Sin días válidos se usa hoy. "" si todayYMD no se puede leer.
+function groupStartDateForWeek(days, weekIdx0, todayYMD) {
+  const today = String(todayYMD || "").slice(0, 10);
+  if (ymdWeekday(today) === null) return "";
+  const valid = [...new Set((Array.isArray(days) ? days : []).filter(d => Number.isInteger(d) && d >= 0 && d <= 6))];
+  let anchor = today;
+  if (valid.length) {
+    for (let back = 0; back < 7; back++) {
+      const cand = ymdAddDays(today, -back);
+      if (valid.includes(ymdWeekday(cand))) { anchor = cand; break; }
+    }
+  }
+  const idx = Math.max(0, Math.floor(weekIdx0) || 0);
+  return ymdAddDays(anchor, -idx * 7);
+}
+// ¿La clase tiene semana propia? (startDate del grupo o el
+// currentClass viejo). Sin semana propia hereda o queda sin definir.
+function classHasOwnWeek(cl) {
+  if (!cl) return false;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(cl.startDate || "").slice(0, 10))) return true;
+  return cl.currentClass !== undefined && cl.currentClass !== null;
+}
+// Decisión de siembra de temario (v42.51): solo se carga si el
+// temario guardado está vacío o el documento no existe; si ya hay
+// temario (editado a mano o no), se omite y se reporta cuántos temas
+// tiene. Nunca se pisa una edición.
+function syllabusSeedDecision(existingSyllabus) {
+  const topics = flattenSyllabus(Array.isArray(existingSyllabus) ? existingSyllabus : []).length;
+  if (topics > 0) return { action: "omitido", topics };
+  return { action: "cargado", topics: 0 };
+}
+// Clases duplicadas exactas (v42.51): mismo maestro + curso + días +
+// hora de inicio y fin, activas. Devuelve grupos (arreglos de clases)
+// con 2 o más. No se deduplica nada a ciegas: los grupos paralelos
+// con otro horario no salen aquí; esto solo avisa.
+function duplicateClassGroups(list) {
+  const byKey = {};
+  (list || []).filter(c => c && c.active !== false).forEach(c => {
+    const days = [...new Set((Array.isArray(c.days) ? c.days : []).filter(d => d >= 0 && d <= 6))].sort((a, b) => a - b).join(",");
+    const key = [c.teacherId || "", c.courseId || "", days, c.startTime || "", c.endTime || ""].join("|");
+    (byKey[key] = byKey[key] || []).push(c);
+  });
+  return Object.values(byKey).filter(g => g.length > 1);
+}
+function isDuplicateClass(cl, list) {
+  if (!cl) return false;
+  return duplicateClassGroups(list).some(g => g.some(c => c.id === cl.id));
+}
+// Estado de un alumno del roster de Classroom según su ficha del
+// portal (v42.51): "archivado" | "sin-ficha" | "activo". La tabla de
+// calificaciones marca archivado/sin ficha y la exportación los
+// excluye; el historial en Classroom no se borra.
+function rosterPortalStatus(portal) {
+  if (!portal) return "sin-ficha";
+  if (portal.archived === true) return "archivado";
+  return "activo";
+}
+
 function normTopicName(s) {
   return String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
 }
@@ -5574,18 +5736,29 @@ function groupMaterialsByModule(items, topics, syllabus) {
 // courses/{id}/private/config (courseConfigs), nunca del documento del
 // curso. student: {startDate}. Sin semana actual definida el
 // tope es la última materia.
-function materialFilterFor(courseId, course, student, todayYMD) {
+function materialFilterFor(courseId, course, student, todayYMD, classDoc, classList) {
   const cfg = courseConfig(courseId);
   const syllabus = Array.isArray(cfg.syllabus) ? cfg.syllabus : [];
   const calendar = buildWeekCalendar(courseId, syllabus);
   if (!calendar.length) return null;
-  const entryWeek = entryWeek1Based(course && course.startDate, student && student.startDate);
+  // v42.51: con clase, la materia de entrada y la semana actual son
+  // las del GRUPO (inicio del grupo contra ingreso del alumno). Grupo
+  // sin semana definida: no se filtra (se muestra todo, como antes).
+  const groupStart = classDoc ? String(classDoc.startDate || "").slice(0, 10) : "";
+  const entryBase = /^\d{4}-\d{2}-\d{2}$/.test(groupStart) ? groupStart : (course && course.startDate);
+  const entryWeek = entryWeek1Based(entryBase, student && student.startDate);
   if (entryWeek == null) return null;
   const entryModuleIdx = moduleIndexOfWeek(calendar, entryWeek - 1);
   if (entryModuleIdx == null) return null;
   const titles = moduleTitlesOf(calendar);
   const today = todayYMD || manualFmtYMD(new Date());
-  const curWeekIdx = courseEffectiveWeekIdx(course, cfg, calendar, today);
+  let curWeekIdx;
+  if (classDoc) {
+    curWeekIdx = classEffectiveWeekIdx(classDoc, classList || [classDoc], course || {});
+    if (curWeekIdx == null) return null;
+  } else {
+    curWeekIdx = courseEffectiveWeekIdx(course, cfg, calendar, today);
+  }
   const currentModuleIdx = curWeekIdx == null ? titles.length - 1 : moduleIndexOfWeek(calendar, curWeekIdx);
   if (currentModuleIdx == null) return null;
   return { syllabus, entryModuleIdx, currentModuleIdx, entryModuleTitle: titles[entryModuleIdx] || "", currentModuleTitle: titles[currentModuleIdx] || "" };
@@ -5704,6 +5877,22 @@ function behindWeekUpdateForSelection(value, courseWeekIdx) {
   return { op: "set", week: idx };
 }
 // END-V42-23-AVANCE-AUTO-HELPERS
+
+// Confirmación en dos pasos EN LA PÁGINA (v42.51): sustituye el
+// confirm() nativo, que el navegador automatizado descarta solo y el
+// retorno era silencioso (la acción parecía no hacer nada). Muestra
+// un panel Sí/Cancelar dentro de `container`; al cancelar llama
+// onCancel (para dejar mensaje visible) y al confirmar, onConfirm.
+// Mismo patrón que Archivar alumno.
+function showTwoStepConfirm(container, opts) {
+  if (!container) return;
+  const o = opts || {};
+  container.innerHTML = `<div data-two-step-confirm style="background:#fdeecb;color:#7a5c00;border-radius:8px;padding:10px 12px;margin-top:8px"><p style="margin:0"><strong>${esc(o.text || "¿Seguro?")}</strong></p><div style="margin-top:10px"><button class="small gold" type="button" data-two-step-yes>${esc(o.yesLabel || "Sí, continuar")}</button> <button class="small ghost" type="button" data-two-step-cancel>Cancelar</button></div></div>`;
+  const yes = container.querySelector("[data-two-step-yes]");
+  const cancel = container.querySelector("[data-two-step-cancel]");
+  if (yes) yes.addEventListener("click", () => { container.innerHTML = ""; if (o.onConfirm) o.onConfirm(); });
+  if (cancel) cancel.addEventListener("click", () => { container.innerHTML = ""; if (o.onCancel) o.onCancel(); });
+}
 function studentProgressCell(st, calendar, courseWeekIdx) {
   // Avance automático (v42.23): la ficha sigue SOLA a la semana del
   // curso salvo marca de atraso (behindWeek). El desplegable muestra la
@@ -5711,8 +5900,8 @@ function studentProgressCell(st, calendar, courseWeekIdx) {
   const cur = studentDisplayWeekIdx(st.behindWeek, courseWeekIdx, calendar.length);
   const behind = cur != null && courseWeekIdx != null && typeof st.behindWeek === "number" && cur !== courseWeekIdx;
   return `<select data-prog-student="${st.id}" style="max-width:220px"><option value="">Sin asignar</option>${weekOptionsHtml(calendar, cur)}</select>` +
-    `<div id="prog-text-${st.id}" style="margin-top:6px">${progressStudentHtml(calendar, cur)}${behind ? `<br><span class="muted">Marcado como atrasado: el curso va en la semana ${courseWeekIdx + 1}.</span>` : ""}</div>` +
-    `<p class="muted" style="margin-top:6px">Si el alumno va atrasado, elige aquí su semana; si no, déjalo en la semana del curso y el avance sigue solo.</p>`;
+    `<div id="prog-text-${st.id}" style="margin-top:6px">${progressStudentHtml(calendar, cur)}${behind ? `<br><span class="muted">Marcado como atrasado: su grupo va en la semana ${courseWeekIdx + 1}.</span>` : ""}</div>` +
+    `<p class="muted" style="margin-top:6px">Si el alumno va atrasado, elige aquí su semana; si no, déjalo en la semana de su grupo y el avance sigue solo.</p>`;
 }
 // ---------- Calendario de la escuela ----------
 // Vista semanal con todas las clases: curso, maestro, horario y enlace
@@ -5756,7 +5945,9 @@ async function renderCalendar() {
   }
   const shown = calendarClassesFor(all, me, seeAll());
   const byDay = CAL_DAY_NUM.map(() => []);
-  shown.forEach(c => (c.days || []).forEach(d => {
+  // v42.51: días sin repetir (un days con duplicados pintaba la
+  // clase dos veces en la misma columna).
+  shown.forEach(c => [...new Set(c.days || [])].forEach(d => {
     const idx = CAL_DAY_NUM.indexOf(d);
     if (idx >= 0) byDay[idx].push(c);
   }));
@@ -5792,6 +5983,7 @@ async function renderCourses() {
     <p class="hint">La generación de cada alumno la elige el maestro al darlo de alta: la fecha de inicio y la duración del curso ya no la determinan. Cambia los datos y toca Guardar.</p>
     ${Object.keys(courses).length === 0 ? `<p class="hint">Aún no hay cursos cargados.</p><button id="btn-seed" class="gold">Cargar los 6 cursos de Gecatech</button><div id="seed-msg" class="okmsg"></div><div id="seed-err" class="err"></div>` : `
     <div class="table-scroll"><table class="courses"><tr><th>Curso</th><th>Horario</th><th>Inicio del curso</th><th>Duración</th><th>Enlace de Google Classroom</th><th>Grabaciones</th><th>Temario</th><th>Diplomados visibles</th><th></th></tr>${rows}</table></div>
+    ${isAdmin ? `<div style="margin-top:12px"><button class="small gold" id="btn-seed-syllabus" type="button">Cargar temarios faltantes</button> <span class="muted">Solo carga el temario de los cursos que aún no tienen; nunca pisa un temario ya guardado o editado.</span><div id="seed-syl-msg" class="okmsg"></div><div id="seed-syl-err" class="err"></div></div>` : ""}
     <div id="rec-editor"></div>
     <div id="syl-editor"></div>
     <div id="course-msg" class="okmsg"></div>`}
@@ -5829,6 +6021,38 @@ async function renderCourses() {
     ${editingDiploma ? `<button class="ghost" id="btn-cancel-diploma">Cancelar</button>` : ""}</div>
     <div id="diploma-msg" class="okmsg"></div><div id="diploma-err" class="err"></div>
   </div>`;
+  // v42.51: siembra segura de temarios (solo admin). Por cada curso
+  // con DEFAULT_SYLLABUS lee private/config y SOLO si syllabus está
+  // vacío o el documento no existe escribe {syllabus} con merge.
+  // Nunca toca manualWeek ni startDate del curso, y nunca usa
+  // btn-seed (que reescribe el documento público del curso).
+  const seedSyl = $("btn-seed-syllabus");
+  if (seedSyl) seedSyl.addEventListener("click", async () => {
+    if (!isAdmin) return;
+    seedSyl.disabled = true;
+    showErr($("seed-syl-err"), ""); showOk($("seed-syl-msg"), "");
+    try {
+      const report = [];
+      for (const courseId of Object.keys(DEFAULT_SYLLABUS)) {
+        const snap = await courseConfigRef(courseId).get();
+        const existing = snap.exists ? (snap.data() || {}).syllabus : null;
+        const decision = syllabusSeedDecision(existing);
+        const name = (courses[courseId] && courses[courseId].name) || courseId;
+        if (decision.action === "cargado") {
+          await courseConfigRef(courseId).set({ syllabus: DEFAULT_SYLLABUS[courseId] }, { merge: true });
+          courseConfigs[courseId] = { ...(courseConfigs[courseId] || {}), syllabus: DEFAULT_SYLLABUS[courseId] };
+          report.push(name + ": cargado (" + flattenSyllabus(DEFAULT_SYLLABUS[courseId]).length + " temas)");
+        } else {
+          report.push(name + ": omitido, ya tenía temario (" + decision.topics + " temas)");
+        }
+      }
+      showOk($("seed-syl-msg"), "Temarios: " + report.join(" · ") + ".");
+      renderCourses();
+      const m = document.querySelector("#seed-syl-msg");
+      if (m) showOk(m, "Temarios: " + report.join(" · ") + ".");
+    } catch (e) { showErr($("seed-syl-err"), "No se pudieron cargar los temarios: " + (e.message || e)); }
+    finally { seedSyl.disabled = false; }
+  });
   const seed = $("btn-seed");
   if (seed) seed.addEventListener("click", async () => {
     try {
@@ -6044,17 +6268,18 @@ function renderSylEditor(courseId) {
   <div class="card" style="margin-top:12px"><h3>Temario — ${esc(c.name)}</h3>
     <p class="hint">Un tema por línea. Las líneas que empiezan con # son el nombre del módulo o materia. ${def && !hasSyl ? "Abajo viene el temario de la planeación: revísalo y toca Guardar temario." : "El maestro elige en qué semana va cada alumno y el portal muestra las que le faltan."}</p>
     <p id="syl-week-src" class="muted">${weekSrcText(weekSrc, curWeek)}</p>
-    <div class="row"><div><label>Semana actual del curso (la que estás dando)</label>
+    ${isAdmin ? `<p class="hint">Respaldo del curso (solo administrador): esta semana del curso solo la hereda el grupo principal de cada maestra si aún no eligió la semana de su grupo en Mis clases. Cada grupo lleva su semana; esto no mueve a los grupos que ya la eligieron.</p>
+    <div class="row"><div><label>Semana actual del curso (respaldo, solo administrador)</label>
       <select id="syl-current" ${calendar.length ? "" : "disabled"}>
         <option value="">Automática (se calcula sola por fecha, en la zona horaria de la clase)</option>
         ${weekOptionsHtml(calendar, curWeek)}
       </select></div></div>
-    <div class="row"><div><label>Materia actual del curso (la que estás dando)</label>
+    <div class="row"><div><label>Materia actual del curso (respaldo, solo administrador)</label>
       <select id="syl-module" ${calendar.length ? "" : "disabled"}>
         <option value="">Automática (se calcula sola por fecha, en la zona horaria de la clase)</option>
         ${moduleOptionsHtml(calendar, curModuleIdx)}
       </select><br><span class="muted">Si eliges una materia, corriges la semana actual a su primera semana; si no eliges nada, la semana se calcula sola por fecha, en la zona horaria de la clase. Los alumnos ven el material desde la materia en la que entraron hasta la semana actual.</span></div></div>
-    <div style="margin-top:8px"><button class="small ghost" id="syl-auto" style="display:${weekSrc === "manual" ? "" : "none"}">Volver a automática</button></div>
+    <div style="margin-top:8px"><button class="small ghost" id="syl-auto" style="display:${weekSrc === "manual" ? "" : "none"}">Volver a automática</button></div>` : `<p class="hint">La semana de tu grupo se elige en Mis clases, en la tarjeta de tu grupo ("Semana actual de esta clase"): cada grupo lleva la suya y avanza sola.</p>`}
     <div id="syl-course-progress" style="margin-top:8px">${progressCourseHtml(calendar, curWeek)}</div>
     <div style="margin-top:12px"><label>Temario (un tema por línea; # = módulo o materia)</label>
     <textarea id="syl-text" rows="14" style="width:100%">${esc(initialText)}</textarea></div>
@@ -6166,6 +6391,20 @@ function fmtPassDate(v) {
 async function renderTeachers() {
   const s = $("section");
   const snap = await db.collection("teachers").orderBy("name").get();
+  // v42.51: precargar la columna Classroom desde classes.classroomLink
+  // cuando teachers.classroomLinks está vacío (la adopción/vinculación
+  // guardaba el enlace solo en la clase y la columna salía vacía).
+  const classLinkByTeacherCourse = {};
+  try {
+    const clsSnap = await db.collection("classes").get();
+    clsSnap.forEach(d => {
+      const c = d.data() || {};
+      const link = String(c.classroomLink || "").trim();
+      if (!link || c.active === false) return;
+      const key = (c.teacherId || "") + "|" + (c.courseId || "");
+      if (!classLinkByTeacherCourse[key]) classLinkByTeacherCourse[key] = link;
+    });
+  } catch (e) { /* sin clases legibles: la columna queda como antes */ }
   const list = []; snap.forEach(d => list.push({ uid: d.id, ...d.data() }));
   const courseChecks = Object.entries(courses).map(([id, c]) =>
     `<label style="display:inline-block;margin:4px 12px 4px 0;font-weight:400;color:var(--text)"><input type="checkbox" class="new-teacher-course" value="${id}" style="width:auto"> ${esc(c.name)}</label>`).join("");
@@ -6190,7 +6429,7 @@ async function renderTeachers() {
     ${list.map(t => `<tr><td id="teacher-photo-${t.uid}" data-label="Foto">${teacherPhotoHtml(t.photoUrl, t.name, 40)}</td><td data-label="Nombre">${esc(t.name)}</td><td data-label="Correo">${esc(t.email)}</td>
       <td data-label="Rol"><span class="badge ${t.role === "admin" ? "admin" : "teacher"}">${t.role === "admin" ? "Admin" : t.role === "manager" ? "Gestora" : "Maestro/a"}</span></td>
       <td data-label="Cursos">${(t.courses || []).map(id => esc(courses[id] ? courses[id].name : id)).join(", ")}</td>
-      <td data-label="Classroom por curso">${(t.courses || []).map(id => `<div style="margin-bottom:6px"><small>${esc(courses[id] ? courses[id].name : id)}</small><br><input type="url" data-teacher="${t.uid}" data-course="${id}" data-field="classroomLink" value="${esc((t.classroomLinks || {})[id] || "")}" placeholder="https://classroom.google.com/c/…" style="max-width:150px"></div>`).join("")}</td>
+      <td data-label="Classroom por curso">${(t.courses || []).map(id => `<div style="margin-bottom:6px"><small>${esc(courses[id] ? courses[id].name : id)}</small><br><input type="url" data-teacher="${t.uid}" data-course="${id}" data-field="classroomLink" value="${esc((t.classroomLinks || {})[id] || classLinkByTeacherCourse[t.uid + "|" + id] || "")}" placeholder="https://classroom.google.com/c/…" style="max-width:150px"></div>`).join("")}</td>
       <td data-label="Estado">${t.active === false ? '<span class="badge off">Desactivado</span>' : "Activo"}</td>
       <td data-label="Contraseña">${t.passwordChangedAt ? "cambiada el " + fmtPassDate(t.passwordChangedAt) : "nunca"}</td>
       <td data-label="Acciones"><span class="teacher-actions">${isAdmin && t.role !== "admin" ? `<button class="small ghost" data-toggle-user="${t.uid}" data-active="${t.active === false ? "1" : "0"}">${t.active === false ? "Activar" : "Desactivar"}</button>` : ""}${isAdmin ? ` <button class="small" data-save-classroom="${t.uid}">Guardar Classroom</button> <button class="small ghost" data-edit-teacher="${t.uid}">Editar</button> <button class="small ghost" data-pay-teacher="${t.uid}">Datos de pago</button> <button class="small ghost" data-reset-pass="${t.uid}">Restablecer</button>` : ""}${me.uid === OWNER_UID && t.uid !== me.uid ? ` <button class="small ghost" data-set-manager="${t.uid}">${t.role === "manager" ? "Quitar gestor" : "Hacer gestor"}</button>` : ""}${isAdmin ? ` <button class="small ghost" data-classes-teacher="${t.uid}">Clases</button>` : ""}</span></td></tr>`).join("")}
@@ -6303,23 +6542,29 @@ async function renderTeachers() {
     const links = {};
     inputs.forEach(inp => { const v = inp.value.trim(); if (v) links[inp.getAttribute("data-course")] = v; });
     showErr($("nt-err"), ""); showOk($("nt-msg"), "");
+    // v42.51: Guardar con todo vacío NO borra los enlaces guardados ni
+    // propaga el borrado a las fichas (antes un guardado accidental
+    // con la columna vacía dejaba a los alumnos sin Classroom).
+    if (!Object.keys(links).length) {
+      showErr($("nt-err"), "No se guardó nada: los campos de Classroom están vacíos y guardar así borraría los enlaces de las fichas de sus alumnos. Pega el enlace o deja la columna como está.");
+      return;
+    }
     b.disabled = true;
     try {
       const tDoc = await db.collection("teachers").doc(uid).get();
       const assigned = tDoc.exists ? (tDoc.data().courses || []) : [];
-      if (Object.keys(links).length) {
-        await db.collection("teachers").doc(uid).update({ classroomLinks: links });
-      } else {
-        await db.collection("teachers").doc(uid).update({ classroomLinks: firebase.firestore.FieldValue.delete() });
-      }
+      // v42.51: se conserva el enlace guardado de los cursos que
+      // quedaron vacíos en el formulario; solo se actualiza lo escrito.
+      const existingLinks = tDoc.exists ? ((tDoc.data() || {}).classroomLinks || {}) : {};
+      assigned.forEach(cid => { if (!links[cid] && existingLinks[cid]) links[cid] = existingLinks[cid]; });
+      await db.collection("teachers").doc(uid).update({ classroomLinks: links });
       const batch = db.batch();
       let n = 0;
       for (const cid of assigned) {
         const snap = await db.collection("students").where("teacherId", "==", uid).where("courseId", "==", cid).get();
         snap.forEach(d => {
-          if (links[cid]) batch.update(d.ref, { teacherClassroomUrl: links[cid] });
-          else batch.update(d.ref, { teacherClassroomUrl: firebase.firestore.FieldValue.delete() });
-          n++;
+          if (links[cid]) { batch.update(d.ref, { teacherClassroomUrl: links[cid] }); n++; }
+          // v42.51: sin enlace nuevo no se borra el de la ficha.
         });
       }
       if (n) await batch.commit();
@@ -6505,10 +6750,11 @@ async function openTeacherPaymentForm(uid, name) {
   const box = $("teacher-edit-box");
   if (!box) return;
   let p = {};
+  let payLoadErr = "";
   try {
     const payDoc = await db.collection("teacherPayments").doc(uid).get();
     if (payDoc.exists) p = payDoc.data() || {};
-  } catch (e) { p = {}; }
+  } catch (e) { p = {}; payLoadErr = "No se pudieron cargar los datos guardados: " + (e.message || e) + " No guardes hasta recargar, para no pisarlos."; } // v42.51
   box.innerHTML = `
   <div class="card"><h2>Datos de pago: ${esc(name)}</h2>
     <p class="hint">Sus alumnos los ven en su portal, en su curso, para copiarlos y pagar por transferencia, junto a Mis pagos. Solo el administrador y el propio maestro pueden cambiarlos.</p>
@@ -6518,8 +6764,8 @@ async function openTeacherPaymentForm(uid, name) {
       <div><label>Número de tarjeta (16 dígitos)</label><input id="tp-card" inputmode="numeric" value="${esc(formatCardNumber(p.cardNumber || ""))}" placeholder="Ej. 1234 5678 9012 3456"></div>
       <div><label>CLABE (18 dígitos)</label><input id="tp-clabe" inputmode="numeric" value="${esc(p.clabe || "")}" placeholder="18 dígitos"></div>
     </div>
-    <div style="margin-top:14px"><button id="btn-save-teacher-pay" class="gold">Guardar datos de pago</button> <button id="btn-cancel-teacher-pay" class="ghost">Cancelar</button></div>
-    <div id="tp-msg" class="okmsg"></div><div id="tp-err" class="err"></div>
+    <div style="margin-top:14px"><button id="btn-save-teacher-pay" class="gold"${payLoadErr ? " disabled" : ""}>Guardar datos de pago</button> <button id="btn-cancel-teacher-pay" class="ghost">Cancelar</button></div>
+    <div id="tp-msg" class="okmsg"></div><div id="tp-err" class="err">${esc(payLoadErr)}</div>
   </div>`;
   $("btn-cancel-teacher-pay").addEventListener("click", () => { box.innerHTML = ""; });
   $("btn-save-teacher-pay").addEventListener("click", async () => {
@@ -6623,7 +6869,8 @@ async function renderAccount() {
       <div><label>Número de tarjeta (16 dígitos)</label><input id="pay-card" inputmode="numeric" placeholder="Ej. 1234 5678 9012 3456"></div>
       <div><label>CLABE (18 dígitos)</label><input id="pay-clabe" inputmode="numeric" placeholder="18 dígitos"></div>
     </div>
-    <div style="margin-top:14px"><button id="btn-save-pay" class="gold">Guardar mis datos de pago</button></div>
+    <p class="muted" id="pay-loading">Cargando tus datos de pago…</p>
+    <div style="margin-top:14px"><button id="btn-save-pay" class="gold" disabled>Guardar mis datos de pago</button></div>
     <div id="pay-msg" class="okmsg"></div><div id="pay-err" class="err"></div>
   </div>
   <div class="card"><h2>Cambiar mi contraseña</h2>
@@ -6673,6 +6920,9 @@ async function renderAccount() {
   });
   // Mis datos para recibir pagos: se cargan los guardados (si hay) y se
   // guardan solo dígitos, con validación antes de escribir.
+  // v42.51: guardar queda deshabilitado hasta que carguen los datos
+  // (antes se veían vacíos y guardar pisaba lo guardado); un error de
+  // carga se muestra, no se traga en silencio.
   try {
     const payDoc = await db.collection("teacherPayments").doc(me.uid).get();
     const p = payDoc.exists ? (payDoc.data() || {}) : {};
@@ -6680,7 +6930,12 @@ async function renderAccount() {
     if ($("pay-holder")) $("pay-holder").value = p.holder || "";
     if ($("pay-card")) $("pay-card").value = formatCardNumber(p.cardNumber || "");
     if ($("pay-clabe")) $("pay-clabe").value = p.clabe || "";
-  } catch (e) { /* sin datos guardados: el formulario queda vacío */ }
+    if ($("pay-loading")) $("pay-loading").textContent = payDoc.exists ? "" : "Aún no tienes datos de pago guardados.";
+    if ($("btn-save-pay")) $("btn-save-pay").disabled = false;
+  } catch (e) {
+    if ($("pay-loading")) $("pay-loading").textContent = "";
+    showErr($("pay-err"), "No se pudieron cargar tus datos de pago guardados: " + (e.message || e) + " Recarga la sección antes de guardar, para no pisarlos.");
+  }
   $("btn-save-pay").addEventListener("click", async () => {
     const v = validateTeacherPayment({
       bank: $("pay-bank").value, holder: $("pay-holder").value,
@@ -7097,6 +7352,15 @@ async function linkClassesByRoomCode(classes, classroomCourses) {
       const link = res.course.alternateLink || ("https://classroom.google.com/c/" + encodeURIComponent(id));
       await db.collection("classes").doc(cls.id).update({ classroomId: id, classroomLink: link, classroomLinkedByCode: true, classroomLinkedAt: Date.now() });
       cls.classroomId = id; cls.classroomLink = link;
+      // v42.51: rellenar teachers.classroomLinks[courseId] si estaba
+      // vacío (la columna de Maestros salía vacía tras vincular).
+      try {
+        if (cls.teacherId && cls.courseId) {
+          const tSnap = await db.collection("teachers").doc(cls.teacherId).get();
+          const existing = tSnap.exists ? String(((tSnap.data() || {}).classroomLinks || {})[cls.courseId] || "") : "";
+          if (!existing) await db.collection("teachers").doc(cls.teacherId).update({ ["classroomLinks." + cls.courseId]: link });
+        }
+      } catch (e) { /* best-effort: la clase ya quedó vinculada */ }
       out.linked.push({ classId: cls.id, classCode: cls.classCode });
     } else if (res.status === "ambiguous") {
       out.ambiguous.push({ classId: cls.id, classCode: cls.classCode, count: res.courses.length });
@@ -7712,17 +7976,34 @@ function resolveStudentClass(st, list) {
   return defaultClassFor(list, st.courseId);
 }
 function classEffectiveWeekIdx(cl, list, course) {
-  // Semana actual de una clase: la suya propia; si no tiene, la del curso
-  // (solo cuando es la clase por defecto: es la que continúa el avance que
-  // antes era del curso). null si no hay semana definida. El temario y la
-  // semana del curso se leen de courses/{id}/private/config (courseConfigs).
+  // Semana actual de una clase (v42.51, semana por grupo), en orden:
+  // 1) classes/{id}.startDate: automática desde el inicio del grupo,
+  //    en la zona de la clase (avanza sola cada semana).
+  // 2) currentClass viejo: semana estática, tal como antes, hasta que
+  //    la maestra vuelva a elegir (al elegir se guarda startDate).
+  // 3) Solo la clase por defecto hereda la semana del curso.
+  // 4) null: sin definir (no se filtra material, aviso en la tarjeta).
   if (!cl || !course) return null;
   const cfg = courseConfig(cl.courseId);
   const calendar = buildWeekCalendar(cl.courseId, cfg.syllabus || []);
   if (!calendar.length) return null;
+  const groupStart = String(cl.startDate || "").slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(groupStart)) {
+    return autoWeekIdx(groupStart, dayYMDInZone(Date.now(), classTimezoneOf(cl)), calendar.length);
+  }
   if (cl.currentClass !== undefined && cl.currentClass !== null) return storedToWeekIdx(calendar, cl.currentClass);
   const def = defaultClassFor(list, cl.courseId);
   if (def && def.id === cl.id) return courseEffectiveWeekIdx(course, cfg, calendar, dayYMDInZone(Date.now(), classTimezoneOf(cl)));
+  return null;
+}
+// De dónde sale la semana de una clase (v42.51): "grupo" (startDate),
+// "clase" (currentClass viejo), "curso" (herencia) o null.
+function classWeekSource(cl, list) {
+  if (!cl) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(cl.startDate || "").slice(0, 10))) return "grupo";
+  if (cl.currentClass !== undefined && cl.currentClass !== null) return "clase";
+  const def = defaultClassFor(list, cl.courseId);
+  if (def && def.id === cl.id) return "curso";
   return null;
 }
 // Semana que muestra el desplegable de semana de una clase (v42.42):
@@ -7734,7 +8015,8 @@ function weekSelectIdx(ownWk, effWk) {
 // Clases de un curso que tienen semana propia guardada (v42.42): son
 // las que tapan la semana del curso con su override.
 function classesWithOwnWeek(list, courseId) {
-  return (list || []).filter(c => c && c.courseId === courseId && c.currentClass !== undefined && c.currentClass !== null);
+  // v42.51: semana propia = startDate del grupo o currentClass viejo.
+  return (list || []).filter(c => c && c.courseId === courseId && classHasOwnWeek(c));
 }
 async function countStudentsInClass(teacherId, courseId, classId, list) {
   // Alumnos que pertenecen a esa clase: los que la tienen guardada, más los
@@ -7783,6 +8065,28 @@ async function propagateClassMeetUrl(classId, url, list) {
     if (!isMine) return;
     if (url) batch.update(d.ref, { classMeetUrl: url });
     else batch.update(d.ref, { classMeetUrl: firebase.firestore.FieldValue.delete() });
+  });
+  await batch.commit();
+}
+// v42.51: la fecha de inicio del grupo viaja denormalizada en la
+// ficha (classStartDate, mismo patrón que classMeetUrl/classTimezone)
+// para que Mis pagos del alumno feche las semanas con las clases de
+// SU grupo (el alumno no puede leer classes). Se escribe a las fichas
+// de la clase, incluidas las viejas sin classId de la clase por
+// defecto. Sin fecha, se quita de las fichas.
+async function propagateClassStartDate(classId, startDate, list) {
+  const cl = (list || []).find(c => c.id === classId);
+  if (!cl) return;
+  const snap = await db.collection("students").where("teacherId", "==", cl.teacherId).where("courseId", "==", cl.courseId).get();
+  if (snap.empty) return;
+  const def = defaultClassFor(list, cl.courseId);
+  const batch = db.batch();
+  snap.forEach(d => {
+    const st = d.data();
+    const isMine = st.classId === classId || (!st.classId && def && def.id === classId);
+    if (!isMine) return;
+    if (startDate) batch.update(d.ref, { classStartDate: startDate });
+    else batch.update(d.ref, { classStartDate: firebase.firestore.FieldValue.delete() });
   });
   await batch.commit();
 }
@@ -7964,12 +8268,18 @@ function classManagerHtml(teacher, list, ctx) {
     const course = courses[c.courseId] || {};
     const cfg = courseConfig(c.courseId);
     const calendar = buildWeekCalendar(c.courseId, cfg.syllabus || []);
-    const ownWk = storedToWeekIdx(calendar, c.currentClass);
+    // v42.51: semana propia del grupo (startDate) o la vieja estática.
+    const ownWk = /^\d{4}-\d{2}-\d{2}$/.test(String(c.startDate || "").slice(0, 10))
+      ? autoWeekIdx(String(c.startDate).slice(0, 10), dayYMDInZone(Date.now(), classTimezoneOf(c)), calendar.length)
+      : storedToWeekIdx(calendar, c.currentClass);
     const effWk = classEffectiveWeekIdx(c, list, course);
     const courseEffWk = calendar.length ? courseEffectiveWeekIdx(course, cfg, calendar, courseWeekTodayYMD(c.courseId, list)) : null;
     const count = ctx.students ? ctx.students.filter(st => { const rc = resolveStudentClass(st, list); return rc && rc.id === c.id; }).length : null;
+    // v42.51: el selector fija la semana del GRUPO (guarda la fecha
+    // de inicio equivalente y avanza sola). Aviso fijo si el grupo no
+    // tiene semana propia ni herencia.
     const weekSel = calendar.length
-      ? `<div style="margin-top:6px"><label style="font-weight:normal">Semana actual de esta clase</label><select data-class-week="${c.id}" style="max-width:260px"><option value="">Sin definir</option>${weekOptionsHtml(calendar, weekSelectIdx(ownWk, effWk))}</select>${ownWk === null && effWk !== null ? ` <span class="muted">(hereda la semana del curso)</span>` : (ownWk !== null && courseEffWk !== null && ownWk !== courseEffWk ? ` <span class="muted">(semana propia de la clase; el curso va en la semana ${courseEffWk + 1})</span>` : "")}</div>`
+      ? `<div style="margin-top:6px"><label style="font-weight:normal">Semana actual de esta clase</label><select data-class-week="${c.id}" style="max-width:260px"><option value="">Sin definir</option>${weekOptionsHtml(calendar, weekSelectIdx(ownWk, effWk))}</select> <span class="muted">Se calcula sola desde el inicio de tu grupo; elige otra semana solo si tu grupo se recorrió.</span>${ownWk === null && effWk !== null ? ` <span class="muted">(hereda la semana del curso)</span>` : (ownWk !== null && courseEffWk !== null && ownWk !== courseEffWk ? ` <span class="muted">(semana propia de tu grupo; el curso va en la semana ${courseEffWk + 1})</span>` : "")}${effWk === null ? `<p style="background:#fdeecb;color:#7a5c00;border-radius:8px;padding:8px 10px;font-weight:600;margin-top:6px">Elige la semana actual de tu grupo para que tus alumnos vean solo el material que les toca.</p>` : ""}</div>`
       : "";
     // Materia actual del curso: corrige la semana actual a la primera
     // semana de la materia elegida (courses/{id}/private/config
@@ -7978,15 +8288,22 @@ function classManagerHtml(teacher, list, ctx) {
     // la maestra cambiar currentClass en los cursos que imparte, así
     // que en cursos ajenos no aparece (y la corrección manual aún
     // necesita que la regla admita manualWeek).
-    const curModuleIdx = calendar.length ? moduleIndexOfWeek(calendar, courseEffWk) : null;
+    // v42.51: "Materia actual de este grupo" mueve SOLO este grupo a
+    // la primera semana de la materia (guarda su startDate); ya no
+    // escribe manualWeek ni borra semanas de otras clases.
+    const curModuleIdx = calendar.length ? moduleIndexOfWeek(calendar, effWk) : null;
     const moduleSel = (calendar.length && ctx.scope !== "maestros" && canMarkModule(c, me, isAdmin))
-      ? `<div style="margin-top:6px"><label style="font-weight:normal">Materia actual del curso</label><select data-course-module="${c.courseId}" style="max-width:260px"><option value="">Automática (se calcula sola por fecha, en la zona horaria de la clase)</option>${moduleOptionsHtml(calendar, curModuleIdx)}</select> <span class="muted">Si eliges una materia, corriges la semana actual a su primera semana; vacío = la semana se calcula sola por fecha, en la zona horaria de la clase. Los alumnos ven el material desde la materia en la que entraron hasta la semana actual.</span></div>`
+      ? `<div style="margin-top:6px"><label style="font-weight:normal">Materia actual de este grupo</label><select data-group-module="${c.id}" style="max-width:260px"><option value="">Elige la materia de tu grupo…</option>${moduleOptionsHtml(calendar, curModuleIdx)}</select> <span class="muted">Mueve solo este grupo a la primera semana de esa materia; los demás grupos no se tocan. Los alumnos ven el material desde la materia en la que entraron hasta la semana actual de tu grupo.</span></div>`
       : "";
     // Enlace de Meet de la clase: se escribe a mano o se genera fijo en el
     // calendario de la maestra. El enlace viaja a las fichas de sus alumnos.
     const meet = (c.meetUrl || "").trim();
+    // v42.51: el enlace canónico es classes/{id}.meetUrl (Inicio,
+    // calendario y esta tarjeta leen el mismo; a los alumnos les llega
+    // copiado en su ficha). "Cambiar enlace" permite pegar el
+    // canónico y propagarlo a las fichas sin generar uno nuevo.
     const meetHtml = meet
-      ? `<div style="margin-top:6px"><span class="muted">Meet:</span> <a class="btn gold small" href="${esc(meet)}" target="_blank" rel="noopener">Entrar a la clase</a> <button class="small ghost" data-meet-copy="${esc(meet)}">Copiar enlace</button> <button class="small ghost" data-meet-regen="${c.id}">Generar uno nuevo</button> <button class="small ghost" data-meet-delete="${c.id}" style="color:var(--err)">Eliminar evento de Meet</button></div>`
+      ? `<div style="margin-top:6px"><span class="muted">Meet:</span> <a class="btn gold small" href="${esc(meet)}" target="_blank" rel="noopener">Entrar a la clase</a> <button class="small ghost" data-meet-copy="${esc(meet)}">Copiar enlace</button> <button class="small ghost" data-meet-change="${c.id}">Cambiar enlace</button> <button class="small ghost" data-meet-regen="${c.id}">Generar uno nuevo</button> <button class="small ghost" data-meet-delete="${c.id}" style="color:var(--err)">Eliminar evento de Meet</button><div class="row hidden" data-meet-change-row="${c.id}" style="margin-top:6px"><input type="url" data-meet-input="${c.id}" placeholder="Pega el enlace de Meet correcto de esta clase…" style="flex:1"><button class="small" data-meet-save="${c.id}">Guardar enlace</button></div></div>`
       : `<div style="margin-top:6px"><label style="font-weight:normal">Enlace de Meet</label><div class="row"><input type="url" data-meet-input="${c.id}" placeholder="Pega el enlace de Meet de esta clase…" style="flex:1"><button class="small" data-meet-save="${c.id}">Guardar enlace</button><button class="small gold" data-meet-generate="${c.id}">Generar enlace fijo</button></div><span class="muted">O genera el enlace fijo en tu calendario de Google (conéctalo en Mi cuenta).</span></div>`;
     // Aula de Classroom de la clase (v42.26): se crea sola al registrar
     // la clase; si falló, la tarjeta muestra el motivo y el botón para
@@ -8021,7 +8338,7 @@ function classManagerHtml(teacher, list, ctx) {
     // tareas" de Inicio cuando hay pendientes en varias clases.
     const pendN = (ctx.pendingGrading && ctx.pendingGrading[c.id]) || 0;
     const pendBadge = pendN > 0 ? ` <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#c9a227;color:#fff">${pendN} entrega${pendN === 1 ? "" : "s"} por revisar</span>` : "";
-    return `<div class="docline" style="align-items:flex-start"><div style="flex:1"><strong>${esc(c.label || classFullLabel(c.courseId, c.days, c.startTime, c.endTime))}</strong>${count !== null ? ` <span class="muted">· ${count} alumno${count === 1 ? "" : "s"}</span>` : ""}${pendBadge}<br>${classPageBtn}<span class="muted">Zona horaria: ${esc(classTimezoneOf(c))}</span><br><span class="muted">${effWk !== null && calendar.length ? esc("Va en: Semana " + (effWk + 1) + " de " + calendar.length) : "Semana actual sin definir"}</span>${weekSel}${moduleSel}${meetHtml}${codeHtml}${classroomHtml}${enrollHtml}</div><div><button class="small ghost" data-edit-class="${c.id}">Editar</button> <button class="small ghost" data-del-class="${c.id}" style="color:var(--err)">Eliminar</button></div></div>`;
+    return `<div class="docline" style="align-items:flex-start"><div style="flex:1"><strong>${esc(c.label || classFullLabel(c.courseId, c.days, c.startTime, c.endTime))}</strong>${count !== null ? ` <span class="muted">· ${count} alumno${count === 1 ? "" : "s"}</span>` : ""}${pendBadge}<br>${classPageBtn}<span class="muted">Zona horaria: ${esc(classTimezoneOf(c))}</span><br><span class="muted">${effWk !== null && calendar.length ? esc("Va en: Semana " + (effWk + 1) + " de " + calendar.length) : "Semana actual sin definir"}</span>${isDuplicateClass(c, list) ? `<p class="err" style="font-weight:600;margin-top:6px">⚠ Hay otra clase igual registrada (mismo curso, días y horario): puede que sea un duplicado y cada una tenga su propio enlace de Meet. Revisa cuál es la buena antes de usarlas.</p>` : ""}${weekSel}${moduleSel}${meetHtml}${codeHtml}${classroomHtml}${enrollHtml}</div><div><button class="small ghost" data-edit-class="${c.id}">Editar</button> <button class="small ghost" data-del-class="${c.id}" style="color:var(--err)">Eliminar</button></div></div>`;
   }).join("");
   const dayChecks = [1, 2, 3, 4, 5, 6, 0].map(d => `<label style="display:inline-block;margin:4px 10px 4px 0;font-weight:400;color:var(--text)"><input type="checkbox" class="cls-day" value="${d}" style="width:auto"> ${DAYS_ES[d]}</label>`).join("");
   return `
@@ -8032,6 +8349,7 @@ function classManagerHtml(teacher, list, ctx) {
     <div class="row"><div><label>Curso</label><select id="cls-course">${courseOpts ? `<optgroup label="${esc(assignedLabel)}">${courseOpts}</optgroup>` : ""}${otherOpts ? `<optgroup label="Otros cursos">${otherOpts}</optgroup>` : ""}</select><br><span id="cls-new-course-hint" class="muted hidden">Este curso se añadirá a tus cursos.</span></div></div>
     <div><label>Días de clase</label><div>${dayChecks}</div></div>
     <div class="row"><div><label>Hora de inicio</label><input id="cls-start" type="time"></div><div><label>Hora de fin</label><input id="cls-end" type="time"></div></div>
+    <div class="row"><div><label>Fecha de inicio del grupo (opcional)</label><input id="cls-group-start" type="date"><br><span class="muted">La primera clase de este grupo: con esta fecha, su semana actual se calcula sola. Si no la sabes, déjala vacía y elige la semana en la tarjeta del grupo.</span></div></div>
     <div class="row"><div><label>Zona horaria de la clase</label><input id="cls-timezone" list="tz-list" autocomplete="off" placeholder="America/Chihuahua"><datalist id="tz-list">${CLASS_TIMEZONES.map(z => `<option value="${z}">`).join("")}</datalist><br><span class="muted">Se toma sola de tu navegador; si no es la correcta, cámbiala. La semana actual y la hora de clase se calculan en esta zona.</span></div></div>
     <div style="margin-top:14px"><button id="btn-save-class" class="gold">${editingClassId ? "Guardar cambios" : "Registrar clase"}</button>${editingClassId ? ` <button id="btn-cancel-class" class="ghost">Cancelar</button>` : ""}</div>
     <div id="cls-msg" class="okmsg"></div><div id="cls-err" class="err"></div>
@@ -8117,7 +8435,7 @@ function bindClassMaterialToggle(box, list, students) {
       // entró este alumno hasta la materia actual del curso. La semana
       // se calcula en la zona horaria de esta clase (v42.5).
       const classDoc = (list || []).find(x => x.id === classId) || null;
-      const filter = materialFilterFor(courseId, courses[courseId] || {}, student || {}, dayYMDInZone(Date.now(), classTimezoneOf(classDoc)));
+      const filter = materialFilterFor(courseId, courses[courseId] || {}, student || {}, dayYMDInZone(Date.now(), classTimezoneOf(classDoc)), classDoc, list); // v42.51: semana del grupo
       const who = student && student.name ? esc(student.name) : "este alumno";
       if (filter) {
         mbox.innerHTML = `<p class="muted">Vista de ${who}: material desde la materia ${esc(filter.entryModuleTitle)} hasta ${esc(filter.currentModuleTitle)}.</p>` + renderMaterialsHtml(d, filter);
@@ -8210,6 +8528,7 @@ function bindClassManager(box, teacher, list, ctx) {
       // La zona de la clase ya guardada (las viejas sin zona muestran
       // America/Chihuahua, el valor por defecto).
       const tz = box.querySelector("#cls-timezone"); if (tz) tz.value = classTimezoneOf(cl);
+      const gs = box.querySelector("#cls-group-start"); if (gs) gs.value = String(cl.startDate || "").slice(0, 10); // v42.51
     }
   } else {
     // Al registrar, la zona se toma sola del navegador de la maestra:
@@ -8223,48 +8542,54 @@ function bindClassManager(box, teacher, list, ctx) {
   }
   const cancelBtn = box.querySelector("#btn-cancel-class");
   if (cancelBtn) cancelBtn.addEventListener("click", () => { editingClassId = null; ctx.onChanged(); });
+  // v42.51: elegir semana guarda la fecha de inicio equivalente del
+  // grupo (avanza sola) y borra el currentClass viejo; "Sin definir"
+  // borra ambos. La fecha viaja a las fichas (classStartDate).
   box.querySelectorAll("[data-class-week]").forEach(sel => sel.addEventListener("change", async () => {
     const id = sel.getAttribute("data-class-week");
     const v = sel.value;
-    try {
-      if (v === "") await db.collection("classes").doc(id).update({ currentClass: firebase.firestore.FieldValue.delete() });
-      else await db.collection("classes").doc(id).update({ currentClass: { week: parseInt(v, 10) } });
-      await ctx.onChanged();
-    } catch (e) { showErr(box.querySelector("#cls-err"), "No se pudo guardar la semana: " + (e.message || e)); }
-  }));
-  // Selector de materia actual del curso: corrige la semana actual a
-  // la primera semana de la materia elegida (courses/{id}/private/config
-  // .manualWeek); vacío = automática.
-  box.querySelectorAll("[data-course-module]").forEach(sel => sel.addEventListener("change", async () => {
-    const courseId = sel.getAttribute("data-course-module");
-    const v = sel.value;
+    const cl = (list || []).find(c => c.id === id);
+    sel.disabled = true;
     try {
       if (v === "") {
-        await courseConfigRef(courseId).set({ manualWeek: firebase.firestore.FieldValue.delete() }, { merge: true });
-        delete courseConfigs[courseId].manualWeek;
+        await db.collection("classes").doc(id).update({ startDate: firebase.firestore.FieldValue.delete(), currentClass: firebase.firestore.FieldValue.delete() });
+        await propagateClassStartDate(id, "", list);
       } else {
-        const calendar = buildWeekCalendar(courseId, courseConfig(courseId).syllabus || []);
-        const wk = firstWeekIdxOfModule(calendar, parseInt(v, 10));
-        if (wk == null) return;
-        await courseConfigRef(courseId).set({ manualWeek: wk }, { merge: true });
-        courseConfigs[courseId].manualWeek = wk;
-      }
-      // (v42.42) Al cambiar la materia, las clases de este curso heredan
-      // la semana de la materia: se limpia su semana propia guardada
-      // (classes/{id}.currentClass), porque si no el override tapa la
-      // semana del curso y la materia y el tema no se actualizan juntos
-      // (la clase quedaba atorada en su semana vieja). Solo las clases
-      // de la lista actual que tengan override; el override manual de
-      // semana elegido en el desplegable de semana sigue funcionando
-      // después (se vuelve a guardar al elegirlo).
-      const toClear = classesWithOwnWeek(list, courseId);
-      if (toClear.length) {
-        const batch = db.batch();
-        toClear.forEach(cl => batch.update(db.collection("classes").doc(cl.id), { currentClass: firebase.firestore.FieldValue.delete() }));
-        await batch.commit();
+        const today = dayYMDInZone(Date.now(), classTimezoneOf(cl));
+        const startDate = groupStartDateForWeek(cl ? cl.days : [], parseInt(v, 10), today);
+        if (!startDate) throw new Error("No se pudo calcular la fecha de inicio del grupo.");
+        await db.collection("classes").doc(id).update({ startDate, currentClass: firebase.firestore.FieldValue.delete() });
+        await propagateClassStartDate(id, startDate, list);
       }
       await ctx.onChanged();
-    } catch (e) { showErr(box.querySelector("#cls-err"), manualWeekSaveErr(e)); }
+      const m = document.querySelector("#cls-msg");
+      if (m) showOk(m, v === "" ? "Semana del grupo sin definir." : "Semana de tu grupo guardada: de aquí en adelante avanza sola cada semana.");
+    } catch (e) { showErr(box.querySelector("#cls-err"), "No se pudo guardar la semana: " + (e.message || e)); sel.disabled = false; }
+  }));
+  // v42.51: "Materia actual de este grupo": mueve SOLO este grupo a
+  // la primera semana de la materia (guarda su startDate equivalente
+  // y lo propaga a sus fichas). No escribe manualWeek ni borra las
+  // semanas de otras clases (antes una maestra movía a todas).
+  box.querySelectorAll("[data-group-module]").forEach(sel => sel.addEventListener("change", async () => {
+    const id = sel.getAttribute("data-group-module");
+    const v = sel.value;
+    if (v === "") return;
+    const cl = (list || []).find(c => c.id === id);
+    if (!cl) return;
+    sel.disabled = true;
+    try {
+      const calendar = buildWeekCalendar(cl.courseId, courseConfig(cl.courseId).syllabus || []);
+      const wk = firstWeekIdxOfModule(calendar, parseInt(v, 10));
+      if (wk == null) return;
+      const today = dayYMDInZone(Date.now(), classTimezoneOf(cl));
+      const startDate = groupStartDateForWeek(cl.days, wk, today);
+      if (!startDate) throw new Error("No se pudo calcular la fecha de inicio del grupo.");
+      await db.collection("classes").doc(id).update({ startDate, currentClass: firebase.firestore.FieldValue.delete() });
+      await propagateClassStartDate(id, startDate, list);
+      await ctx.onChanged();
+      const m = document.querySelector("#cls-msg");
+      if (m) showOk(m, "Materia de tu grupo guardada: " + (moduleTitlesOf(calendar)[parseInt(v, 10)] || "") + " (semana " + (wk + 1) + "). Solo se movió este grupo.");
+    } catch (e) { showErr(box.querySelector("#cls-err"), "No se pudo guardar la materia de tu grupo: " + (e.message || e)); sel.disabled = false; }
   }));
   box.querySelectorAll("[data-edit-class]").forEach(b => b.addEventListener("click", () => {
     editingClassId = b.getAttribute("data-edit-class");
@@ -8325,6 +8650,12 @@ function bindClassManager(box, teacher, list, ctx) {
     } catch (e) {
       window.prompt("Copia el código de la clase:", code);
     }
+  }));
+  // v42.51: "Cambiar enlace" muestra el campo para pegar el enlace
+  // canónico; guardar reutiliza data-meet-save (propaga a fichas).
+  box.querySelectorAll("[data-meet-change]").forEach(b => b.addEventListener("click", () => {
+    const row = box.querySelector(`[data-meet-change-row="${b.getAttribute("data-meet-change")}"]`);
+    if (row) { row.classList.toggle("hidden"); const inp = row.querySelector("input"); if (inp && !row.classList.contains("hidden")) inp.focus(); }
   }));
   box.querySelectorAll("[data-meet-save]").forEach(b => b.addEventListener("click", async () => {
     const id = b.getAttribute("data-meet-save");
@@ -8401,19 +8732,42 @@ function bindClassManager(box, teacher, list, ctx) {
     const tzRaw = ((box.querySelector("#cls-timezone") || {}).value || "").trim();
     if (tzRaw && !isValidTimeZone(tzRaw)) { showErr(box.querySelector("#cls-err"), "La zona horaria no es válida. Usa una como America/Chihuahua o America/Ciudad_Juarez."); return; }
     const timezone = tzRaw || DEFAULT_CLASS_TIMEZONE;
+    // v42.51: fecha de inicio del grupo (opcional).
+    const groupStart = ((box.querySelector("#cls-group-start") || {}).value || "").trim();
+    if (groupStart && !/^\d{4}-\d{2}-\d{2}$/.test(groupStart)) { showErr(box.querySelector("#cls-err"), "La fecha de inicio del grupo no es válida."); return; }
+    // v42.51: guarda anti-duplicado al registrar: mismo maestro +
+    // curso + días + hora que una clase activa ya registrada. Era la
+    // causa de los Meet distintos (dos documentos de la misma clase
+    // con meetUrl distinto). No se crea; se avisa dónde está la buena.
+    if (!editingClassId) {
+      const dup = (list || []).find(c => c && c.active !== false && c.teacherId === teacher.uid && c.courseId === courseId
+        && c.startTime === startTime && c.endTime === endTime
+        && [...new Set(c.days || [])].sort((a, b) => a - b).join(",") === [...new Set(days)].sort((a, b) => a - b).join(","));
+      if (dup) {
+        showErr(box.querySelector("#cls-err"), "Ya tienes registrada esta clase (" + (dup.label || classFullLabel(courseId, days, startTime, endTime)) + "): no se creó otra para que no haya dos enlaces de Meet distintos. Edita la que ya está en la lista, o cambia los días u el horario si es otro grupo.");
+        return;
+      }
+    }
     saveBtn.disabled = true;
     try {
       const label = classFullLabel(courseId, days, startTime, endTime);
       const shortLabel = classScheduleText(days, startTime, endTime);
       if (editingClassId) {
         // En edición solo cambian días, horario y zona (el curso no se cambia).
-        await db.collection("classes").doc(editingClassId).update({ days, startTime, endTime, label, timezone });
+        const upd = { days, startTime, endTime, label, timezone };
+        // v42.51: fecha de inicio del grupo; vacía la borra.
+        upd.startDate = groupStart || firebase.firestore.FieldValue.delete();
+        if (groupStart) upd.currentClass = firebase.firestore.FieldValue.delete();
+        await db.collection("classes").doc(editingClassId).update(upd);
         await propagateClassLabel(editingClassId, shortLabel);
+        await propagateClassStartDate(editingClassId, groupStart, list);
         editingClassId = null;
         await ctx.onChanged();
         const m = document.querySelector("#cls-msg"); if (m) showOk(m, "Clase actualizada.");
       } else {
-        const newClassRef = await db.collection("classes").add({ teacherId: teacher.uid, courseId, days, startTime, endTime, label, timezone, active: true, createdAt: Date.now() });
+        const newClassData = { teacherId: teacher.uid, courseId, days, startTime, endTime, label, timezone, active: true, createdAt: Date.now() };
+        if (groupStart) newClassData.startDate = groupStart; // v42.51
+        const newClassRef = await db.collection("classes").add(newClassData);
         // Si el curso es nuevo para el maestro, se añade a su lista de cursos.
         if (!(teacher.courses || []).includes(courseId)) {
           const newCourses = [...(teacher.courses || []), courseId];
@@ -8580,7 +8934,7 @@ async function fetchCobrosSummary() {
         paySnap.forEach(d => payments.push(d.data() || {}));
         students.push({
           name: st.name || "",
-          courseStart: (courses[st.courseId] && courses[st.courseId].startDate) || st.startDate || "",
+          courseStart: st.classStartDate || (courses[st.courseId] && courses[st.courseId].startDate) || st.startDate || "", // v42.51
           studentStart: st.startDate || "",
           payments,
         });
@@ -8964,7 +9318,7 @@ async function renderStudentPaymentsBox(box, student, course, calendar) {
   try {
     const snap = await db.collection("students").doc(studentId).collection("payments").get();
     const arr = []; snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
-    box.innerHTML = renderStudentPaymentsHtml(sortPaymentsForTeacher(arr), { courseStart: course ? course.startDate : "", studentStart: student.startDate || "", today: manualFmtYMD(new Date()) });
+    box.innerHTML = renderStudentPaymentsHtml(sortPaymentsForTeacher(arr), { courseStart: student.classStartDate || (course ? course.startDate : "") || student.startDate || "", studentStart: student.startDate || "", today: manualFmtYMD(new Date()) }); // v42.51: base del grupo
     box.querySelectorAll("[data-receipt]").forEach(a => a.addEventListener("click", async (e) => {
       e.preventDefault();
       try { const url = await storage.ref(a.getAttribute("data-receipt")).getDownloadURL(); window.open(url, "_blank"); }
@@ -8978,7 +9332,7 @@ async function renderStudentPaymentsBox(box, student, course, calendar) {
       arr.forEach(p => { if (p.status === "confirmado" || p.status === "pendiente") (p.weeks || []).forEach(w => blocked.add(w)); });
       const today = manualFmtYMD(new Date());
       const payables = manualPayableWeeks({
-        courseStart: course ? course.startDate : "",
+        courseStart: student.classStartDate || (course ? course.startDate : "") || student.startDate || "", // v42.51
         studentStart: student.startDate || "",
         today,
         totalWeeks: (calendar || []).length,
@@ -9250,7 +9604,7 @@ async function renderStudents() {
         <div><dt>Generación</dt><dd>${st.generation ? esc(st.generation) : "—"}</dd></div>
         <div><dt>ID</dt><dd>${esc(st.studentId || "—")}</dd></div>
       </dl>
-      <div class="st-account">${st.authUid ? `<span class="badge teacher">Con cuenta${st.accountEmail ? " · " + esc(st.accountEmail) : ""}</span> <button class="small ghost" data-unlink="${st.id}">Quitar acceso</button>` : `<button class="small" data-account="${st.id}">Crear cuenta</button>`}</div>
+      <div class="st-account">${st.authUid ? `<span class="badge teacher">Con cuenta${st.accountEmail ? " · " + esc(st.accountEmail) : ""}</span> <button class="small ghost" data-unlink="${st.id}">Quitar acceso</button>` : `<button class="small" data-account="${st.id}">Crear cuenta</button>`}<div id="unlink-card-msg-${st.id}"></div></div>
       <div class="st-actions"><button class="small" data-edit="${st.id}">Editar</button>${isAdmin && st.authUid ? ` <button class="small ghost" data-reset-student-pass="${st.id}">Restablecer</button>` : ""} <button class="small ghost" data-ficha="${st.id}">Ver ficha</button></div>
       <div id="ficha-${st.id}" class="st-ficha hidden">
         <div class="ficha-tabs" role="tablist">
@@ -9261,7 +9615,7 @@ async function renderStudents() {
           ${(isAdmin || isManager || st.teacherId === me.uid) ? `<button type="button" class="ficha-tab${fichaTabClass(st.id, "classroom")}" data-ficha-tab="classroom" data-student="${st.id}">Classroom</button>` : ""}
         </div>
         <div class="ficha-panel${fichaPanelClass(st.id, "datos")}" data-ficha-panel="datos" data-student="${st.id}">
-        ${calendar.length ? `<div class="st-ficha-sec"><h4>Avance</h4>${studentProgressCell(st, calendar, courseWeekForAvance())}</div>` : ""}
+        ${calendar.length ? `<div class="st-ficha-sec"><h4>Avance</h4>${studentProgressCell(st, calendar, st._class ? classEffectiveWeekIdx(st._class, myClasses, course) : courseWeekForAvance())}</div>` : ""}
         <div class="st-ficha-sec"><h4>Cuenta de acceso</h4>
           ${isAdmin ? `<p class="muted">Contraseña: ${st.passwordChangedAt ? "cambiada el " + fmtPassDate(st.passwordChangedAt) : "nunca"}</p>` : ""}
           <div id="acct-row-${st.id}" class="${st.authUid ? "hidden" : ""}"><div class="row"><div><label>Correo para la cuenta del alumno</label><input id="acct-email-${st.id}" type="email" placeholder="correo@ejemplo.com"></div><div><label>Contraseña inicial</label><input id="acct-pass-${st.id}" type="text" placeholder="Mínimo 6 caracteres"></div></div><div style="margin-top:10px"><button class="small gold" data-create-account="${st.id}">Crear cuenta de acceso</button></div><div id="acct-msg-${st.id}" class="okmsg"></div><div id="acct-err-${st.id}" class="err"></div><p class="muted">El alumno entrará al Portal Alumnos con este correo y contraseña. Si le quitas el acceso, su cuenta queda sin vincular (la cuenta de acceso no se borra desde aquí).</p><hr><p><strong>O vincular una cuenta que ya existe</strong></p><div class="row"><div><label>Correo de la cuenta que ya existe</label><input id="link-email-${st.id}" type="email" placeholder="correo@ejemplo.com"></div></div><div style="margin-top:10px"><button class="small gold" data-link-account="${st.id}">Vincular cuenta</button></div><div id="link-msg-${st.id}" class="okmsg"></div><div id="link-err-${st.id}" class="err"></div><p class="muted">Úsalo cuando el alumno ya tiene cuenta en el portal (por ejemplo, una maestra que también es alumna): se vincula su cuenta actual a esta ficha, sin crear otra cuenta ni cambiar su contraseña.</p></div>
@@ -9506,7 +9860,13 @@ async function renderStudents() {
   const btnBulkUpload = $("btn-bulk-upload");
   const bulkFileInput = $("bulk-file");
   if (btnBulkUpload && bulkFileInput) {
-    btnBulkUpload.addEventListener("click", () => bulkFileInput.click());
+    btnBulkUpload.addEventListener("click", () => {
+      // v42.51: el panel aparece tras elegir el archivo; se avisa
+      // antes para que no parezca que el botón no hizo nada.
+      const bb = $("bulk-box");
+      if (bb) bb.innerHTML = `<p class="muted">Elige el archivo .xlsx de alumnos en la ventana que se abrió; al elegirlo verás aquí la vista previa antes de cargar.</p>`;
+      bulkFileInput.click();
+    });
     bulkFileInput.addEventListener("change", async () => {
       const f = bulkFileInput.files && bulkFileInput.files[0];
       bulkFileInput.value = "";
@@ -9738,37 +10098,40 @@ async function renderStudents() {
   // ejemplo, una maestra que también es alumna: su correo ya tiene
   // cuenta y "Crear cuenta" falla). El servidor busca la cuenta por
   // correo y la vincula sin crear otra ni cambiar su contraseña.
-  s.querySelectorAll("[data-link-account]").forEach(b => b.addEventListener("click", async () => {
+  s.querySelectorAll("[data-link-account]").forEach(b => b.addEventListener("click", () => {
     const id = b.getAttribute("data-link-account");
     const email = $("link-email-" + id).value.trim();
     showErr($("link-err-" + id), ""); showOk($("link-msg-" + id), "");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showErr($("link-err-" + id), "Escribe un correo válido."); return; }
-    // Confirmación con los datos que se van a vincular (correo escrito,
-    // alumno y curso) antes de llamar al servidor.
     const st = students.find(x => x.id === id);
     const stName = st ? st.name : "este alumno";
     const stCourse = (st && courses[st.courseId] && courses[st.courseId].name) || course.name || "";
-    if (!confirm("¿Vincular la cuenta " + email + " a " + stName + " (" + stCourse + ")?")) return;
-    b.disabled = true;
-    try {
-      await loadFunctionsScript();
-      const fn = firebase.functions().httpsCallable("linkStudentAccount");
-      const r = await fn({ studentId: id, email });
-      const d = r.data || {};
-      let msg = "Cuenta vinculada: " + (d.email || email) + ".";
-      if (d.isTeacher) msg += " Esta cuenta también es de maestra; podrá entrar a los dos portales con la misma contraseña.";
-      // Alta en Classroom (v42.23, mejor esfuerzo): igual que al crear
-      // la cuenta, por si al darlo de alta no quedó inscrito.
-      const crLink = await addStudentToClassroomOnServer(id);
-      if (crLink && crLink.ok) msg += crLink.alreadyEnrolled ? " Ya estaba inscrito en Classroom." : " También quedó inscrito en Classroom.";
-      else if (crLink) msg += " No quedó inscrito en Classroom: " + crLink.message;
-      showOk($("link-msg-" + id), msg);
-      // La tabla se vuelve a cargar con un poco de retraso para que el
-      // mensaje de éxito se alcance a leer (el recargado borra la fila).
-      setTimeout(renderStudents, 2500);
-    } catch (e) {
-      showErr($("link-err-" + id), "No se pudo vincular: " + (e.message || e.code || e));
-    } finally { b.disabled = false; }
+    // v42.51: confirmación en dos pasos en la página (antes confirm()
+    // nativo, descartado en silencio por el navegador automatizado).
+    showTwoStepConfirm($("link-msg-" + id), {
+      text: "¿Vincular la cuenta " + email + " a " + stName + " (" + stCourse + ")?",
+      yesLabel: "Sí, vincular",
+      onCancel: () => showOk($("link-msg-" + id), "Vinculación cancelada: no se vinculó ninguna cuenta."),
+      onConfirm: async () => {
+        const label = b.textContent;
+        b.disabled = true; b.textContent = "Vinculando…";
+        try {
+          await loadFunctionsScript();
+          const fn = firebase.functions().httpsCallable("linkStudentAccount");
+          const r = await fn({ studentId: id, email });
+          const d = r.data || {};
+          let msg = "Cuenta vinculada: " + (d.email || email) + ".";
+          if (d.isTeacher) msg += " Esta cuenta también es de maestra; podrá entrar a los dos portales con la misma contraseña.";
+          const crLink = await addStudentToClassroomOnServer(id);
+          if (crLink && crLink.ok) msg += crLink.alreadyEnrolled ? " Ya estaba inscrito en Classroom." : " También quedó inscrito en Classroom.";
+          else if (crLink) msg += " No quedó inscrito en Classroom: " + crLink.message;
+          showOk($("link-msg-" + id), msg);
+          setTimeout(renderStudents, 2500);
+        } catch (e) {
+          showErr($("link-err-" + id), "No se pudo vincular: " + (e.message || e.code || e));
+        } finally { b.disabled = false; b.textContent = label; }
+      },
+    });
   }));
   // Agregar a Classroom desde la ficha del alumno (v42.23, flujo v42.30):
   // reintenta la invitación al curso de Classroom de su maestra (para
@@ -9807,32 +10170,47 @@ async function renderStudents() {
   // gestora o al maestro dueño de la ficha, sin restricción de campos
   // (mismo permiso que el propio vínculo), así que no hace falta una
   // callable nueva. Mismo patrón que "Quitar acceso" de la tarjeta.
-  s.querySelectorAll("[data-unlink-account]").forEach(b => b.addEventListener("click", async () => {
+  s.querySelectorAll("[data-unlink-account]").forEach(b => b.addEventListener("click", () => {
     const id = b.getAttribute("data-unlink-account");
     const st = students.find(x => x.id === id);
     const stName = st ? st.name : "este alumno";
     const stCourse = (st && courses[st.courseId] && courses[st.courseId].name) || course.name || "";
     const email = (st && st.accountEmail) || "";
     showErr($("unlink-err-" + id), ""); showOk($("unlink-msg-" + id), "");
-    if (!confirm("¿Desvincular la cuenta " + (email || "de acceso") + " de " + stName + " (" + stCourse + ")? El alumno dejará de ver este curso en su portal. Su cuenta seguirá existiendo y seguirá vinculada a sus otros cursos si los tiene.")) return;
-    b.disabled = true;
-    try {
-      await db.collection("students").doc(id).update({ authUid: firebase.firestore.FieldValue.delete(), accountEmail: firebase.firestore.FieldValue.delete(), linkedAt: firebase.firestore.FieldValue.delete(), linkedBy: firebase.firestore.FieldValue.delete() });
-      showOk($("unlink-msg-" + id), "Cuenta desvinculada.");
-      // La tabla se vuelve a cargar con un poco de retraso para que el
-      // mensaje de éxito se alcance a leer (el recargado borra la fila).
-      setTimeout(renderStudents, 2500);
-    } catch (e) {
-      showErr($("unlink-err-" + id), "No se pudo desvincular: " + (e.message || e));
-    } finally { b.disabled = false; }
+    // v42.51: dos pasos en la página, sin confirm() nativo.
+    showTwoStepConfirm($("unlink-msg-" + id), {
+      text: "¿Desvincular la cuenta " + (email || "de acceso") + " de " + stName + " (" + stCourse + ")? El alumno dejará de ver este curso en su portal. Su cuenta seguirá existiendo y seguirá vinculada a sus otros cursos si los tiene.",
+      yesLabel: "Sí, desvincular",
+      onCancel: () => showOk($("unlink-msg-" + id), "Desvinculación cancelada: la cuenta sigue vinculada."),
+      onConfirm: async () => {
+        b.disabled = true;
+        try {
+          await db.collection("students").doc(id).update({ authUid: firebase.firestore.FieldValue.delete(), accountEmail: firebase.firestore.FieldValue.delete(), linkedAt: firebase.firestore.FieldValue.delete(), linkedBy: firebase.firestore.FieldValue.delete() });
+          showOk($("unlink-msg-" + id), "Cuenta desvinculada.");
+          setTimeout(renderStudents, 2500);
+        } catch (e) {
+          showErr($("unlink-err-" + id), "No se pudo desvincular: " + (e.message || e));
+        } finally { b.disabled = false; }
+      },
+    });
   }));
-  s.querySelectorAll("[data-unlink]").forEach(b => b.addEventListener("click", async () => {
+  s.querySelectorAll("[data-unlink]").forEach(b => b.addEventListener("click", () => {
     const id = b.getAttribute("data-unlink");
-    if (!confirm("¿Quitar el acceso de este alumno al Portal Alumnos? Su cuenta de acceso quedará sin vincular.")) return;
-    try {
-      await db.collection("students").doc(id).update({ authUid: firebase.firestore.FieldValue.delete(), accountEmail: firebase.firestore.FieldValue.delete(), linkedAt: firebase.firestore.FieldValue.delete(), linkedBy: firebase.firestore.FieldValue.delete() });
-      renderStudents();
-    } catch (e) { showErr($("exp-err"), "No se pudo quitar el acceso: " + (e.message || e)); }
+    const box = $("unlink-card-msg-" + id);
+    // v42.51: dos pasos en la página, sin confirm() nativo.
+    showTwoStepConfirm(box, {
+      text: "¿Quitar el acceso de este alumno al Portal Alumnos? Su cuenta de acceso quedará sin vincular.",
+      yesLabel: "Sí, quitar acceso",
+      onCancel: () => { if (box) box.innerHTML = `<p class="muted">Cancelado: el alumno sigue con acceso.</p>`; },
+      onConfirm: async () => {
+        b.disabled = true;
+        try {
+          await db.collection("students").doc(id).update({ authUid: firebase.firestore.FieldValue.delete(), accountEmail: firebase.firestore.FieldValue.delete(), linkedAt: firebase.firestore.FieldValue.delete(), linkedBy: firebase.firestore.FieldValue.delete() });
+          if (box) box.innerHTML = `<p class="okmsg">Acceso quitado.</p>`;
+          setTimeout(renderStudents, 1500);
+        } catch (e) { showErr($("exp-err"), "No se pudo quitar el acceso: " + (e.message || e)); b.disabled = false; }
+      },
+    });
   }));
   // Restablecer la contraseña de un alumno (solo admin): el servidor pone
   // una temporal y se muestra UNA VEZ para pasársela al alumno. El admin
@@ -9841,22 +10219,29 @@ async function renderStudents() {
   // no borrar el mensaje con la temporal.
   const studentsById = {};
   students.forEach(st => { studentsById[st.id] = st; });
-  s.querySelectorAll("[data-reset-student-pass]").forEach(b => b.addEventListener("click", async () => {
+  s.querySelectorAll("[data-reset-student-pass]").forEach(b => b.addEventListener("click", () => {
     const id = b.getAttribute("data-reset-student-pass");
     const st = studentsById[id];
-    if (!confirm("¿Restablecer la contraseña de " + (st ? st.name : "este alumno") + "? Se le pondrá una contraseña temporal y deberá cambiarla al entrar.")) return;
     showErr($("st-pass-err"), ""); showOk($("st-pass-msg"), "");
-    b.disabled = true;
-    try {
-      await loadFunctionsScript();
-      const fn = firebase.functions().httpsCallable("resetStudentPassword");
-      const r = await fn({ studentId: id });
-      const temp = (r.data || {}).tempPassword || "";
-      if (!temp) throw new Error("El servidor no devolvió la contraseña temporal.");
-      showOk($("st-pass-msg"), "Contraseña temporal para " + (st ? st.name : "") + ": " + temp + " — pásasela al alumno y pídele que la cambie al entrar. No se volverá a mostrar.");
-    } catch (e) {
-      showErr($("st-pass-err"), "No se pudo restablecer: " + (e.message || e.code || e));
-    } finally { b.disabled = false; }
+    // v42.51: dos pasos en la página, sin confirm() nativo.
+    showTwoStepConfirm($("st-pass-msg"), {
+      text: "¿Restablecer la contraseña de " + (st ? st.name : "este alumno") + "? Se le pondrá una contraseña temporal y deberá cambiarla al entrar.",
+      yesLabel: "Sí, restablecer",
+      onCancel: () => showOk($("st-pass-msg"), "Restablecimiento cancelado: su contraseña no cambió."),
+      onConfirm: async () => {
+        b.disabled = true;
+        try {
+          await loadFunctionsScript();
+          const fn = firebase.functions().httpsCallable("resetStudentPassword");
+          const r = await fn({ studentId: id });
+          const temp = (r.data || {}).tempPassword || "";
+          if (!temp) throw new Error("El servidor no devolvió la contraseña temporal.");
+          showOk($("st-pass-msg"), "Contraseña temporal para " + (st ? st.name : "") + ": " + temp + " — pásasela al alumno y pídele que la cambie al entrar. No se volverá a mostrar.");
+        } catch (e) {
+          showErr($("st-pass-err"), "No se pudo restablecer: " + (e.message || e.code || e));
+        } finally { b.disabled = false; }
+      },
+    });
   }));
   s.querySelectorAll("[data-prog-student]").forEach(sel => sel.addEventListener("change", async () => {
     const id = sel.getAttribute("data-prog-student");
@@ -9867,7 +10252,9 @@ async function renderStudents() {
     // (behindWeek) y la ficha vuelve a seguir sola; otra semana -> marca
     // de atraso. currentClass ya NO se toca aquí: queda como registro de
     // la semana de entrada y el filtro de material no lo usa.
-    const cw = courseWeekForAvance();
+    // v42.51: la marca de atraso se compara contra la semana de SU grupo.
+    const stProg = students.find(x => x.id === id);
+    const cw = (stProg && stProg._class) ? classEffectiveWeekIdx(stProg._class, myClasses, course) : courseWeekForAvance();
     const upd = behindWeekUpdateForSelection(v, cw);
     try {
       if (upd.op === "clear") {
@@ -9876,7 +10263,7 @@ async function renderStudents() {
         await db.collection("students").doc(id).update({ behindWeek: upd.week });
       }
       const disp = studentDisplayWeekIdx(upd.op === "set" ? upd.week : null, cw, calendar.length);
-      if (textEl) textEl.innerHTML = progressStudentHtml(calendar, disp) + (upd.op === "set" && cw != null ? `<br><span class="muted">Marcado como atrasado: el curso va en la semana ${cw + 1}.</span>` : "");
+      if (textEl) textEl.innerHTML = progressStudentHtml(calendar, disp) + (upd.op === "set" && cw != null ? `<br><span class="muted">Marcado como atrasado: su grupo va en la semana ${cw + 1}.</span>` : "");
       // El desplegable muestra la semana que va el alumno (la marca o la
       // del curso), no "Sin asignar" cuando sigue al curso.
       if (disp != null) sel.value = String(disp);
@@ -9990,6 +10377,9 @@ async function renderStudents() {
         // su portal. Si la clase nueva no tiene enlace, se quita el viejo.
         if ((classDoc.meetUrl || "").trim()) data.classMeetUrl = classDoc.meetUrl.trim();
         else if (editingStudentId) data.classMeetUrl = firebase.firestore.FieldValue.delete();
+        // v42.51: inicio del grupo denormalizado (pagos por grupo).
+        if (/^\d{4}-\d{2}-\d{2}$/.test(String(classDoc.startDate || "").slice(0, 10))) data.classStartDate = String(classDoc.startDate).slice(0, 10);
+        else if (editingStudentId) data.classStartDate = firebase.firestore.FieldValue.delete();
       }
       if (classVal !== null && classVal !== "") data.currentClass = { week: parseInt(classVal, 10) };
       if (editingStudentId) {
@@ -10163,7 +10553,8 @@ function openFichaOnTab(studentId, tab) {
   return true;
 }
 // Visor de PDF dentro del portal: abre el documento en una ventana con el
-// PDF incrustado (iframe). Si el navegador no lo muestra, hay enlace para
+// PDF incrustado (object application/pdf con respaldo, v42.51; antes
+// iframe sin respaldo y en algunos entornos se veía en blanco).
 // abrirlo en una pestaña nueva. Reutiliza el patrón de la guía (.guide-overlay).
 function openDocViewer(name, url) {
   if ($("doc-viewer-overlay")) return;
@@ -10171,7 +10562,7 @@ function openDocViewer(name, url) {
   ov.className = "guide-overlay";
   ov.id = "doc-viewer-overlay";
   ov.innerHTML = `<div class="card" style="max-width:900px"><h2>${esc(name)}</h2>
-    <iframe src="${esc(url)}" style="width:100%;height:65vh;border:1px solid var(--line);border-radius:8px" title="${esc(name)}"></iframe>
+    <object data="${esc(url)}" type="application/pdf" style="width:100%;height:65vh;border:1px solid var(--line);border-radius:8px" title="${esc(name)}"><p class="hint">Tu navegador no mostró el PDF aquí. <a href="${esc(url)}" target="_blank" rel="noopener">Ábrelo en una pestaña nueva</a>.</p></object>
     <p class="hint">Si no ves el documento aquí, <a href="${esc(url)}" target="_blank" rel="noopener">ábrelo en una pestaña nueva</a>.</p>
     <div style="margin-top:12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
       <button class="gold" type="button" id="btn-doc-viewer-dl">Descargar</button>
