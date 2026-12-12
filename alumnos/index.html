@@ -141,9 +141,12 @@
   .guide-overlay { position:fixed; inset:0; background:rgba(2,39,65,.72); z-index:2000; display:flex; align-items:flex-start; justify-content:center; padding:24px 14px; overflow:auto; }
   .guide-overlay .card { max-width:640px; width:100%; margin:0; }
   /* ---------- Tutorial guiado del alumno (v42.37, espejo del de maestras v42.35) ---------- */
-  #tour-overlay { position:fixed; inset:0; z-index:2500; pointer-events:none; }
+  /* v42.51: tour sobre la burbuja del asistente; tarjeta que cabe en
+     pantallas chicas con scroll propio. */
+  #tour-overlay { position:fixed; inset:0; z-index:2700; pointer-events:none; }
   #tour-highlight { position:fixed; border:3px solid #f4bc04; border-radius:14px; box-shadow:0 0 0 9999px rgba(2,24,46,.55); pointer-events:none; }
-  #tour-card { position:fixed; left:12px; right:12px; bottom:12px; max-width:560px; margin:0 auto; pointer-events:auto; }
+  #tour-card { position:fixed; left:12px; right:12px; bottom:12px; width:min(560px,calc(100vw - 24px)); max-width:560px; max-height:calc(100dvh - 24px); overflow:auto; box-sizing:border-box; margin:0 auto; pointer-events:auto; }
+  #tour-card .row > * { min-width:0; flex:1; }
   #tour-card h2 { margin:0 0 8px; }
   /* ---------- Notificaciones en vivo (ventanita) ---------- */
   #notif-toasts { position:fixed; right:14px; bottom:14px; z-index:2600; display:flex; flex-direction:column; gap:10px; width:min(340px,calc(100vw - 28px)); pointer-events:none; }
@@ -668,7 +671,8 @@ const PORTAL_NEWS = [
   { id: "alta-inscribe-en-classroom", date: "2026-12-06", audience: "maestros", title: "Reconecta Classroom una vez para actualizar los permisos: al dar de alta, el alumno entra a Classroom", text: "Cuando das de alta a un alumno, el portal también lo inscribe en el curso de Classroom de su maestra. Si algo falla, la ficha avisa el motivo y tiene el botón 'Agregar a Classroom' para reintentarlo. Además, en Classroom solo se ven los cursos activos, no los antiguos. Para inscribir alumnos hay que ampliar los permisos: desconecta y vuelve a conectar Classroom en Mis clases, una sola vez." },
   { id: "pagina-por-clase", date: "2026-12-08", audience: "maestros", title: "Cada clase tiene su propia página", text: "En la tarjeta de tu clase pulsa el botón dorado 'Ver material y Classroom': ahí están su aula, el material y las tareas, las entregas por revisar y las grabaciones. En Mis clases quedan el calendario, el registro de clases y la conexión de Classroom." },
   { id: "ficha-con-pestanas", date: "2026-12-08", audience: "maestros", title: "La ficha del alumno ahora tiene pestañas", text: "En Mis alumnos, la ficha de cada alumno se divide en pestañas: Datos, Documentos, Pagos, Preguntas y Classroom. El botón Archivar sigue fuera de las pestañas, siempre visible." },
-  { id: "tutorial-guiado", date: "2026-12-08", audience: "maestros", title: "Hay un tutorial guiado al entrar", text: "Al entrar al portal verás un recorrido corto por cada sección, con lo nuevo de cada una. Cuando lo termines ya no aparecerá solo; puedes repetirlo cuando quieras con el botón 'Ver tutorial guiado' en la Guía." }
+  { id: "tutorial-guiado", date: "2026-12-08", audience: "maestros", title: "Hay un tutorial guiado al entrar", text: "Al entrar al portal verás un recorrido corto por cada sección, con lo nuevo de cada una. Cuando lo termines ya no aparecerá solo; puedes repetirlo cuando quieras con el botón 'Ver tutorial guiado' en la Guía." },
+  { id: "semana-por-grupo", date: "2026-12-12", audience: "maestros", title: "Tu grupo ya lleva su propia semana", text: "Ya cargamos los temarios de Psicología Educativa, Asistente Educativo y Educación Especial, y ahora cada grupo lleva su semana actual, aunque haya varios grupos del mismo curso. Para decir en qué semana va tu grupo: entra a Mis clases, busca la tarjeta de tu grupo y en 'Semana actual de esta clase' elige la semana que estás dando. Se guarda sola y de ahí en adelante avanza sola cada semana; solo vuelve a elegir si tu grupo se recorre por vacaciones o una clase cancelada. Hazlo antes de tu próxima clase: con tu semana elegida, tus alumnos ven solo el material que les toca y sus pagos se fechan con las clases de tu grupo. Si tienes dos grupos, elige la semana en cada uno." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -702,8 +706,8 @@ function newsItemHtml(n, nowMs) {
 // sección Guía del menú (v42.50: salió de Inicio).
 const GUIDE_KEY_ALUMNOS = "gecatechGuideSeenAlumnos";
 const GUIDE_STEPS_ALUMNOS = [
-  { title: "Ve tu próxima clase y entra", text: "En Inicio ves tu próxima clase con su cuenta regresiva: pulsa Entrar a mi clase para unirte por Meet. En el menú, Mi clase trae el horario, tu maestro y los avisos de tu curso.", section: "inicio", goLabel: "Ir a Inicio" },
-  { title: "Ve el material de tu curso", text: "En el menú entra a Material y tareas: ahí está todo junto por clase — la presentación, la grabación y la tarea de cada clase — desde la materia en la que entraste al curso, hacia adelante, hasta tu semana actual. Ahí ves en qué semana vas.", section: "material", goLabel: "Ir a Material y tareas" },
+  { title: "Ve tu próxima clase y entra", text: "En Inicio ves tu próxima clase con su cuenta regresiva: pulsa Entrar a mi clase para unirte por Meet. En el menú, Mi clase trae el horario, tu maestro, los avisos de tu curso y en qué semana vas (\u201cVas en la semana N\u201d, la semana de tu grupo).", section: "inicio", goLabel: "Ir a Inicio" },
+  { title: "Ve el material de tu curso", text: "En el menú entra a Material y tareas: ahí está todo junto por clase — la presentación, la grabación y la tarea de cada clase — desde la materia en la que entraste al curso, hacia adelante, hasta la semana actual de tu grupo. En Mi clase ves en qué semana vas.", section: "material", goLabel: "Ir a Material y tareas" },
   { title: "Ve tus tareas y calificaciones", text: "En Material y tareas busca la tarea de tu clase: ves si ya la entregaste y tu calificación. Si tu nombre en Classroom es distinto, se vinculan por tu correo. También ves los archivos que entregaste en cada tarea. Para entregar desde el portal, primero conecta tu Google en Mi cuenta y luego pulsa Entregar en la tarea: sube el archivo desde tu teléfono o pega el enlace de Drive.", section: "material", goLabel: "Ir a Material y tareas" },
   { title: "Sube tu comprobante de pago", text: "En el menú entra a Pagos: ahí copias los datos de tu maestro en Datos para pagar y, en Mis pagos, eliges las semanas que pagas, escribes el monto y la fecha de la transferencia, y subes la foto de tu comprobante. Si te lo rechazan, puedes volver a enviarlo; si lo envías 3 veces en el mismo día, espera al día siguiente.", section: "pagos", goLabel: "Ir a Pagos" },
   { title: "Pregunta a tu maestro", text: "En el menú entra a Preguntar a mi maestro y escribe tu duda: tu maestro te responde ahí mismo.", section: "preguntar", goLabel: "Ir a Preguntar a mi maestro" },
@@ -834,7 +838,7 @@ function tourStepsAlumnos() {
   // paso enseña el menú (en el teléfono, el cajón ☰).
   const steps = [
     { id: "menu", target: "tabs", openMenu: true, title: "El menú", text: "El portal ahora se ordena por secciones, como el de maestros: Inicio, Mi clase, Material y tareas, Pagos y más. En el teléfono el menú se abre con el botón ☰ de arriba a la izquierda." },
-    { id: "material", section: "material", scroll: "Material y tareas", title: "Material y tareas", text: "En Material y tareas está todo junto por clase: la presentación, la grabación y la tarea de cada clase, desde la materia en la que entraste. Ya no hay botón intermedio: el material sale directo." },
+    { id: "material", section: "material", scroll: "Material y tareas", title: "Material y tareas", text: "En Material y tareas está todo junto por clase: la presentación, la grabación y la tarea de cada clase, desde la materia en la que entraste. Ya no hay botón intermedio: el material sale directo. En Mi clase ves en qué semana va tu grupo." },
     { id: "entregar", section: "material", scroll: "Material y tareas", title: "Entregar tu tarea", text: "En cada tarea pulsa Entregar: sube el archivo desde tu teléfono o pega el enlace de Drive. Primero conecta tu Google en Mi cuenta, con la misma cuenta con la que estás inscrito en Classroom." },
     { id: "pagos", section: "pagos", scroll: "Mis pagos", title: "Pagos", text: "En Pagos copias los datos de tu maestro y subes tu comprobante: elige las clases que vas a pagar, escribe el monto y la fecha de la transferencia. Tu maestro lo confirma con su estado de cuenta." },
     { id: "sugerencias", section: "sugerencias", scroll: "Sugerencias", title: "Sugerencias", text: "En Sugerencias escribes cómo mejorar el portal de alumnos o el de maestros, y ves las que enviaste y su estado." },
@@ -887,6 +891,7 @@ function startStudentTour() {
   $("tour-prev").addEventListener("click", () => showStudentTourStep(studentTourStepIdx - 1));
   $("tour-next").addEventListener("click", () => { if (studentTourStepIdx >= studentTourSteps.length - 1) completeStudentTour(); else showStudentTourStep(studentTourStepIdx + 1); });
   $("tour-skip").addEventListener("click", () => closeStudentTour());
+  window.addEventListener("keydown", studentTourEscapeHandler); // v42.51
   window.addEventListener("resize", positionStudentTourHighlight);
   window.addEventListener("scroll", positionStudentTourHighlight, true);
   showStudentTourStep(0);
@@ -905,6 +910,8 @@ function studentTourTargetFor(step) {
   if (!el) return null;
   return el.closest(".card") || el;
 }
+// v42.51: Escape cierra el tour; el listener se quita al cerrar.
+function studentTourEscapeHandler(e) { if (e && e.key === "Escape") closeStudentTour(); }
 function positionStudentTourHighlight() {
   const hl = $("tour-highlight");
   if (!hl || !studentTourActive) return;
@@ -912,11 +919,14 @@ function positionStudentTourHighlight() {
   const el = studentTourTargetFor(step);
   if (!el) { hl.style.display = "none"; return; }
   const r = el.getBoundingClientRect();
+  // v42.51: marco recortado al viewport (derecha/abajo también).
+  const vw = window.innerWidth || 0, vh = window.innerHeight || 0;
+  const left = Math.max(4, r.left - 6), top = Math.max(4, r.top - 6);
   hl.style.display = "";
-  hl.style.left = Math.max(4, r.left - 6) + "px";
-  hl.style.top = Math.max(4, r.top - 6) + "px";
-  hl.style.width = Math.max(0, r.width + 12) + "px";
-  hl.style.height = Math.max(0, r.height + 12) + "px";
+  hl.style.left = left + "px";
+  hl.style.top = top + "px";
+  hl.style.width = Math.max(0, Math.min(r.width + 12, vw - left - 4)) + "px";
+  hl.style.height = Math.max(0, Math.min(r.height + 12, vh - top - 4)) + "px";
 }
 async function showStudentTourStep(i) {
   if (!studentTourActive) return;
@@ -957,6 +967,7 @@ async function completeStudentTour() {
 }
 function closeStudentTour() {
   studentTourActive = false;
+  window.removeEventListener("keydown", studentTourEscapeHandler); // v42.51
   if (typeof closeMobileMenuAlumnos === "function") closeMobileMenuAlumnos();
   window.removeEventListener("resize", positionStudentTourHighlight);
   window.removeEventListener("scroll", positionStudentTourHighlight, true);
@@ -1363,6 +1374,21 @@ function stopLiveListeners() {
 // Lista de avisos de un curso (los 5 más recientes ya ordenados): la
 // misma función pinta la carga inicial y el refresco en vivo, para que
 // no se repita el marcado en dos sitios.
+// v42.51: avisos anteriores al ingreso del alumno no se muestran
+// (un aviso sin número de clase de antes de que entrara no le toca).
+// Se filtra AL PINTAR por ficha: la caché por curso guarda la lista
+// completa del curso y cada ficha filtra con su startDate (dos
+// fichas del mismo curso con ingreso distinto ven listas distintas).
+// Sin fecha de ingreso o sin fecha del aviso, el aviso se muestra.
+function announcementsForStudent(avs, st) {
+  const start = String((st && st.startDate) || "").slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) return avs || [];
+  const startMs = new Date(+start.slice(0, 4), +start.slice(5, 7) - 1, +start.slice(8, 10)).getTime();
+  return (avs || []).filter(a => {
+    const ms = tsMillis(a && a.createdAt);
+    return !ms || ms >= startMs;
+  });
+}
 function announcementsHtmlForCourse(avs) {
   if (!avs || !avs.length) return `<p class="muted">No hay avisos por ahora.</p>`;
   return avs.map(a => {
@@ -1390,9 +1416,9 @@ function refreshAnnouncementsForCourse(st) {
   db.collection("announcements").where("courseId", "==", st.courseId).where("active", "==", true).get().then(snap => {
     const arr = []; snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
     arr.sort((a, b) => tsMillis(b.createdAt) - tsMillis(a.createdAt));
-    if (typeof announcementsByCourseAlumnos !== "undefined") announcementsByCourseAlumnos[st.courseId] = arr.slice(0, 5);
+    if (typeof announcementsByCourseAlumnos !== "undefined") announcementsByCourseAlumnos[st.courseId] = arr; // v42.51: lista completa; se filtra por ficha al pintar
     const box = document.getElementById("av-list-" + st.id);
-    if (box) box.innerHTML = `<h3>Avisos del maestro</h3>` + announcementsHtmlForCourse(arr.slice(0, 5));
+    if (box) box.innerHTML = `<h3>Avisos del maestro</h3>` + announcementsHtmlForCourse(announcementsForStudent(arr, st).slice(0, 5));
     // v42.50: si se está viendo Inicio, sus avisos recientes se refrescan.
     const home = document.getElementById("home-avisos");
     if (home && typeof homeAvisosHtmlAlumnos === "function") home.innerHTML = homeAvisosHtmlAlumnos();
@@ -1496,6 +1522,17 @@ let assistantRec = null; // reconocimiento de voz en curso (o null)
 function assistantHistoryForServer() {
   return assistantHistory.slice(-6).map(h => ({ q: h.q, a: h.a }));
 }
+// Regla de Anghelo (12 dic 2026): al alumno no se le muestra el
+// total de semanas del curso. El asistente arma algunas respuestas
+// en el servidor con ese total ("semana 12 de 53", "solo tiene 53
+// semanas"); aquí se quita al pintar, sin tocar las funciones.
+function hideCourseTotalWeeks(text) {
+  return String(text || "")
+    .replace(/Ese curso solo tiene \d+ semanas?\./gi, "Esa semana no existe en tu curso.")
+    .replace(/(semana\s+\d+)\s+de\s+\d+/gi, "$1")
+    .replace(/\(el curso tiene \d+ semanas?\)/gi, "")
+    .replace(/el curso tiene \d+ semanas?/gi, "esa semana no existe");
+}
 function assistantAppendMsg(role, text) {
   const out = document.getElementById("assistant-a");
   if (!out) return null;
@@ -1523,12 +1560,12 @@ async function askAssistant() {
     const fn = firebase.functions().httpsCallable("askPortalAssistant");
     const res = await fn({ question: q, history: assistantHistoryForServer() });
     if (typing) typing.remove();
-    assistantAppendMsg("assistant", (res && res.data && res.data.answer) || "No llegó respuesta. Inténtalo de nuevo.");
-    assistantHistory.push({ q, a: (res && res.data && res.data.answer) || "" });
+    assistantAppendMsg("assistant", hideCourseTotalWeeks((res && res.data && res.data.answer) || "No llegó respuesta. Inténtalo de nuevo."));
+    assistantHistory.push({ q, a: hideCourseTotalWeeks((res && res.data && res.data.answer) || "") });
     if (assistantHistory.length > 6) assistantHistory = assistantHistory.slice(-6);
   } catch (e) {
     if (typing) typing.remove();
-    assistantAppendMsg("assistant", (e && e.message) || "No se pudo preguntar ahora. Inténtalo de nuevo.");
+    assistantAppendMsg("assistant", hideCourseTotalWeeks((e && e.message) || "No se pudo preguntar ahora. Inténtalo de nuevo."));
   } finally {
     if (btn) btn.disabled = false;
   }
@@ -1727,7 +1764,7 @@ function homeAvisosHtmlAlumnos() {
   const all = [];
   (myEnrollments || []).forEach(st => {
     const course = coursesById[st.courseId] || {};
-    (announcementsByCourseAlumnos[st.courseId] || []).forEach(a => all.push({ ...a, courseName: course.name || "" }));
+    announcementsForStudent(announcementsByCourseAlumnos[st.courseId] || [], st).forEach(a => all.push({ ...a, courseName: course.name || "" })); // v42.51
   });
   all.sort((a, b) => tsMillis(b.createdAt) - tsMillis(a.createdAt));
   const top = all.slice(0, 5);
@@ -1832,7 +1869,7 @@ function renderMiClaseAlumnos() {
   const scheduleText = ctx.scheduleText;
   const meetUrl = ctx.meetUrl;
   const waText = "Hola, soy alumno/a de Gecatech del curso " + (course.name || "") + ".";
-  const avs = announcementsByCourseAlumnos[st.courseId] || [];
+  const avs = announcementsForStudent(announcementsByCourseAlumnos[st.courseId] || [], st).slice(0, 5); // v42.51
   const myDiplomas = st.diplomas || {};
   const dipEntries = Object.entries(myDiplomas).filter(([id]) => diplomasCatalogAlumnos[id]);
   const dipHtml = (course.showDiplomas === true && dipEntries.length)
@@ -1845,6 +1882,7 @@ function renderMiClaseAlumnos() {
     <h2>${esc(course.name || "Curso")}</h2>
     ${isClassTodayConverted(scheduleText, classTimezoneOf(st)) ? `<p style="background:#fdeecb;color:#7a5c00;border-radius:8px;padding:8px 10px;font-weight:600">Hoy tienes clase de ${esc(course.name || "este curso")}</p>` : ""}
     <p class="hint">${esc(ctx.scheduleDisplay)}</p>
+    <p id="mi-clase-semana-${st.id}"><strong></strong></p>
     <p>${teacherPhotoHtml(contact ? contact.photoUrl : "", teacherLabel)}<strong>Maestro/a:</strong> ${esc(teacherLabel)}</p>
     ${wa ? `<p><a class="btn gold" target="_blank" rel="noopener" href="https://wa.me/${wa.wa}?text=${encodeURIComponent(waText)}">WhatsApp con ${esc(contact ? contact.label : "informes generales")}</a> <span class="muted">${esc(wa.phone || "")}</span></p>` : ""}
     ${ctx.classroomUrl ? `<p><a class="btn" target="_blank" rel="noopener" href="${esc(ctx.classroomUrl)}">Entrar a mi Classroom</a></p>` : ""}
@@ -1855,6 +1893,30 @@ function renderMiClaseAlumnos() {
     <p><strong>Fecha de inicio:</strong> ${esc(st.startDate || "—")} &nbsp; <strong>Generación:</strong> ${st.generation ? esc(st.generation) : "—"}</p>
   </div>`;
   wireCourseSelectorAlumnos(s);
+  loadMiClaseSemana(st); // v42.51
+}
+// v42.51: "Vas en la semana N" también en Mi clase (antes solo
+// en Material). Sale de la caché mat-{id} si ya está; si no, se pide
+// el material al servidor (que ya trae currentWeek de su grupo,
+// también en los retornos sin Classroom). Sin semana definida
+// no se muestra nada (no se inventa). Regla de Anghelo (12 dic
+// 2026): al alumno NO se le muestra cuántas semanas en total dura
+// su curso, solo su semana actual; el totalWeeks que manda el
+// servidor nunca se pinta en este portal.
+function semanaLineHtml(matData) {
+  if (!matData || matData.currentWeek == null) return "";
+  return `<strong>Vas en la semana ${esc(String(matData.currentWeek))}</strong>`;
+}
+async function loadMiClaseSemana(st) {
+  const el = $("mi-clase-semana-" + st.id);
+  if (!el) return;
+  const cached = (typeof cacheGet === "function") ? cacheGet("mat-" + st.id, 30 * 60 * 1000) : null;
+  if (cached) { el.innerHTML = semanaLineHtml(cached); return; }
+  try {
+    const d = await fetchMaterials(st);
+    const el2 = $("mi-clase-semana-" + st.id);
+    if (el2) el2.innerHTML = semanaLineHtml(d);
+  } catch (e) { /* sin semana: el renglón queda vacío */ }
 }
 function renderMaterialAlumnos() {
   const s = $("section");
@@ -2016,7 +2078,7 @@ async function enterApp() {
       const snap = await db.collection("announcements").where("courseId", "==", cid).where("active", "==", true).get();
       const arr = []; snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
       arr.sort((a, b) => tsMillis(b.createdAt) - tsMillis(a.createdAt));
-      announcementsByCourseAlumnos[cid] = arr.slice(0, 5);
+      announcementsByCourseAlumnos[cid] = arr; // v42.51
     } catch (e) { announcementsByCourseAlumnos[cid] = []; }
   }));
   // Invitaciones pendientes por ficha (clave: id de la ficha).
@@ -2244,7 +2306,7 @@ async function renderMyDiplomas() {
 // alumno no lee el temario (vive en courses/{id}/private/config, sin
 // acceso para el alumno), pero SÍ ve su semana actual: el servidor
 // devuelve currentWeek/totalWeeks y arriba del material se muestra
-// "Vas en la semana N de M". Las semanas futuras no aparecen y el
+// "Vas en la semana N". Las semanas futuras no aparecen y el
 // temario completo sigue oculto. Las presentaciones que el maestro
 // publica en Classroom como material (Drive, enlace o video) llegan aquí
 // igual que cualquier material: no hay que subirlas en el portal.
@@ -2599,8 +2661,8 @@ function renderCourseMaterialResult(st, matData, workData, errs) {
   }
   // Tu semana actual (la calcula el servidor por fecha; el temario
   // completo sigue oculto y las semanas futuras no aparecen).
-  const weekLine = (matData && matData.currentWeek != null && matData.totalWeeks != null)
-    ? `<p><strong>Vas en la semana ${esc(String(matData.currentWeek))} de ${esc(String(matData.totalWeeks))}</strong></p>`
+  const weekLine = (matData && matData.currentWeek != null)
+    ? `<p><strong>Vas en la semana ${esc(String(matData.currentWeek))}</strong></p>`
     : "";
   if (matData && !matData.connected) {
     html += `<p class="muted">${matData.reason === "no-classroom" ? "Este curso aún no tiene Classroom enlazado. Pídele a tu maestro que lo enlace." : "Tu maestro aún no conectó su Classroom."}</p>`;
@@ -2609,18 +2671,21 @@ function renderCourseMaterialResult(st, matData, workData, errs) {
     html += `<p class="muted">${workData.reason === "no-classroom" ? "Este curso aún no tiene Classroom enlazado." : "Tu maestro aún no conectó su Classroom."}</p>`;
   }
   if (workData && workData.connected && !workData.matched) {
-    html += `<p class="muted">No se encontró tu entrega en Classroom con tu nombre; pídele a tu maestro que revise tu nombre en Classroom.</p>`;
+    // v42.51: las tareas SÍ se muestran (con Entregar) aunque la
+    // entrega no se haya podido vincular; el aviso explica que el
+    // estado/calificación pueden no verse hasta vincularla.
+    html += `<p class="muted">Estas son las tareas de tu clase. Todavía no pudimos vincular tu entrega de Classroom con tu ficha, así que puede que no veas tu estado ni tu calificación aquí; igual puedes entregar con el botón Entregar. Pídele a tu maestro que revise que tu correo de Classroom sea el de tu ficha.</p>`;
   }
   const materials = matData && matData.connected ? (Array.isArray(matData.materials) ? matData.materials : []) : [];
-  const works = workData && workData.connected && workData.matched ? (Array.isArray(workData.works) ? workData.works : []) : [];
+  const works = workData && workData.connected ? (Array.isArray(workData.works) ? workData.works : []) : []; // v42.51: sin compuerta matched
   const recs = courseMaterialRecs[st.id] || [];
   if (matData && matData.connected && !materials.length) html += `<p class="muted">Tu maestro aún no ha publicado material en Classroom.</p>`;
-  if (workData && workData.connected && workData.matched && !works.length) html += `<p class="muted">Tu maestro aún no ha publicado tareas en Classroom.</p>`;
+  if (workData && workData.connected && !works.length) html += `<p class="muted">Tu maestro aún no ha publicado tareas en Classroom.</p>`;
   const grouped = groupCourseMaterialByClass({ materials: materials, works: works, recordings: recs, hideClassroomDuplicates: !(matData && matData.hideClassroomDuplicates === false) });
   // Sin fuente usable (Classroom sin enlazar o sin conectar, y sin
   // grabaciones), los avisos de arriba ya dicen qué pasa: no se añade
   // el "aún no ha publicado material" del listado vacío.
-  const hasUsableSource = (matData && matData.connected) || (workData && workData.connected && workData.matched) || recs.length > 0;
+  const hasUsableSource = (matData && matData.connected) || (workData && workData.connected) || recs.length > 0; // v42.51
   box.innerHTML = weekLine + html + (hasUsableSource ? renderGroupedCourseMaterialHtml(grouped, st) : "");
   bindDescToggles(box);
   wireEntregarForms(box, st);
@@ -2657,6 +2722,7 @@ async function fetchMaterials(st) {
   // La zona de la clase viaja en la respuesta: actualiza la ficha
   // local para que la conversión de hora use la zona correcta.
   if (d.classTimezone && typeof d.classTimezone === "string") st.classTimezone = d.classTimezone;
+  if (d.classStartDate && typeof d.classStartDate === "string") st.classStartDate = d.classStartDate; // v42.51
   if (d.connected) cacheSet("mat-" + st.id, d);
   return d;
 }
@@ -2761,7 +2827,7 @@ async function fetchWork(st) {
   const fn = firebase.functions().httpsCallable("getStudentClassroomWork");
   const r = await fn({ studentId: st.id });
   const d = r.data || {};
-  if (d.connected && d.matched) cacheSet("work-" + st.id, d);
+  if (d.connected) cacheSet("work-" + st.id, d); // v42.51: también sin vincular (trae las tareas)
   return d;
 }
 function prefetchWork(st) {
@@ -3230,7 +3296,7 @@ function renderSuggestions() {
   s.innerHTML = `
   <div class="card"><h2>Sugerencias</h2>
     <p class="hint">¿Cómo mejorar el portal? Déjanos tu sugerencia: tu maestro y el administrador la ven y marcan si ya está hecha. Solo se guarda tu nombre y tu texto.</p>
-    <div><label>¿Sobre qué portal?</label><select id="sug-portal">${SUGGESTION_PORTALS.map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></div>
+    <div><label>¿Sobre qué portal?</label><select id="sug-portal">${SUGGESTION_PORTALS.map(([v, l]) => `<option value="${v}"${v === "alumnos" ? " selected" : ""}>${l}</option>`).join("")}</select></div>
     <div style="margin-top:10px"><label>Tu sugerencia</label><textarea id="sug-text" rows="4" maxlength="${MAX_SUGGESTION_LEN}" placeholder="Escribe aquí tu sugerencia…"></textarea></div>
     <p class="muted"><span id="sug-count">0</span> / ${MAX_SUGGESTION_LEN} caracteres</p>
     <div style="margin-top:10px"><button id="btn-sug-send" class="gold">Enviar sugerencia</button> <button id="btn-sug-back" class="ghost">Volver a Inicio</button></div>
@@ -3366,8 +3432,10 @@ function setupPaymentInfoBlock(st) {
 // maestro lo confirma o lo rechaza directo desde su portal.
 //
 // REGLAS DE PRECIOS Y SEMANAS (diseño aprobado 2026-11-26):
-//  - Fecha de la semana N: startDate del CURSO (courses/{id}.startDate)
-//    + (N-1)*7 días (una clase por semana).
+//  - Fecha de la semana N (v42.51): inicio de SU GRUPO
+//    (students.classStartDate, denormalizado de classes.startDate);
+//    si el grupo aún no tiene fecha, startDate del curso y, en último
+//    caso, el ingreso del alumno. + (N-1)*7 días (una clase por semana).
 //  - Precio según la FECHA DE LA CLASE, no la fecha de pago: $90 si la
 //    clase cae en 2026, $100 si cae desde el 1 de enero de 2027.
 //  - Tope de semanas: el portal del alumno ya no deriva el calendario
@@ -3381,7 +3449,7 @@ function setupPaymentInfoBlock(st) {
 //    o después de su startDate), excluyendo las ya pagadas o en revisión.
 //    Se derivan solo de fechas: en esta lista las semanas aparecen solo
 //    como opciones de pago con su fecha y su precio; en qué semana va el
-//    curso lo ves arriba de tu material de clase ("Vas en la semana N de M").
+//    grupo lo ves en Mi clase ("Vas en la semana N").
 //  - El comprobante por sí solo NO verifica que el dinero llegó a la
 //    cuenta: eso lo confirma el maestro con su estado de cuenta (el portal
 //    lo dice en el formulario y en la cola del maestro).
@@ -3593,7 +3661,7 @@ async function loadStudentPayments(st, course) {
     const arr = []; snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
     const sorted = sortPaymentsDesc(arr);
     const c = course || {};
-    box.innerHTML = renderPaymentsHtml(sorted, { courseStart: (c && c.startDate) || st.startDate || "", studentStart: st.startDate || "", today: todayYMD() });
+    box.innerHTML = renderPaymentsHtml(sorted, { courseStart: st.classStartDate || (c && c.startDate) || st.startDate || "", studentStart: st.startDate || "", today: todayYMD() }); // v42.51: base de su grupo
     return sorted;
   } catch (e) {
     box.innerHTML = `<p class="err">No se pudieron cargar tus pagos. Inténtalo de nuevo.</p>`;
@@ -3611,7 +3679,7 @@ async function setupPaymentsBlock(st, course) {
   // courses/{id}/private/config (sin acceso para el alumno), así que
   // totalWeeks es 0 (sin tope; solo manda la fecha, hasta hoy + 28 días).
   // El servidor valida que cada semana elegida sí se pueda pagar.
-  const weeks = payableWeeks({ courseStart: (course && course.startDate) || st.startDate || "", totalWeeks: 0, studentStart: st.startDate || "", today: todayYMD(), blockedWeeks: [...blocked] });
+  const weeks = payableWeeks({ courseStart: st.classStartDate || (course && course.startDate) || st.startDate || "", totalWeeks: 0, studentStart: st.startDate || "", today: todayYMD(), blockedWeeks: [...blocked] }); // v42.51: classStartDate del grupo primero
   const listEl = $("pay-weeks-" + st.id);
   const totalEl = $("pay-total-" + st.id);
   const getSelected = () => [...form.querySelectorAll("input[data-pay-week]:checked")].map(cb => ({ week: +cb.getAttribute("data-pay-week"), date: cb.getAttribute("data-pay-date"), price: +cb.getAttribute("data-pay-price") }));
@@ -3746,7 +3814,7 @@ function docChecklistHtml(check) {
   return `<div style="margin:6px 0 10px"><div class="muted" style="margin-bottom:4px">${missing === 0 ? "Ya están los 5 documentos." : "Faltan " + missing + " de 5 documentos."}</div>${check.items.map(it => `<div class="docline"><span>${it.done ? "✓" : "✗"} ${esc(it.type)}</span><span class="muted">${it.done ? "Entregado" + (it.count > 1 ? " (" + it.count + ")" : "") : "Falta"}</span></div>`).join("")}</div>`;
 }
 // Visor de PDF dentro del portal: abre el documento en una ventana con el
-// PDF incrustado (iframe). Si el navegador no lo muestra, hay enlace para
+// PDF incrustado (object application/pdf con respaldo, v42.51).
 // abrirlo en una pestaña nueva. Reutiliza el patrón de la guía (.guide-overlay).
 function openDocViewer(name, url) {
   if ($("doc-viewer-overlay")) return;
@@ -3754,7 +3822,7 @@ function openDocViewer(name, url) {
   ov.className = "guide-overlay";
   ov.id = "doc-viewer-overlay";
   ov.innerHTML = `<div class="card" style="max-width:900px"><h2>${esc(name)}</h2>
-    <iframe src="${esc(url)}" style="width:100%;height:65vh;border:1px solid var(--line);border-radius:8px" title="${esc(name)}"></iframe>
+    <object data="${esc(url)}" type="application/pdf" style="width:100%;height:65vh;border:1px solid var(--line);border-radius:8px" title="${esc(name)}"><p class="hint">Tu navegador no mostró el PDF aquí. <a href="${esc(url)}" target="_blank" rel="noopener">Ábrelo en una pestaña nueva</a>.</p></object>
     <p class="hint">Si no ves el documento aquí, <a href="${esc(url)}" target="_blank" rel="noopener">ábrelo en una pestaña nueva</a>.</p>
     <div style="margin-top:12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
       <button class="gold" type="button" id="btn-doc-viewer-dl">Descargar</button>
@@ -3801,14 +3869,43 @@ async function renderDocs(box, st) {
       try { const url = await storage.ref(a.getAttribute("data-path")).getDownloadURL(); window.open(url, "_blank"); }
       catch (err) { showErr($("up-err-" + st.id), "No se pudo abrir el documento."); }
     }));
-    box.querySelectorAll("[data-del-doc]").forEach(a => a.addEventListener("click", async (e) => {
+    // v42.51: eliminar en dos pasos en la página (antes confirm()
+    // nativo silencioso); si el archivo ya no está en Storage
+    // (object-not-found) se sigue y se borra el registro; éxito y
+    // error se muestran junto a la lista.
+    box.querySelectorAll("[data-del-doc]").forEach(a => a.addEventListener("click", (e) => {
       e.preventDefault();
-      if (!confirm("¿Eliminar este documento?")) return;
-      try {
-        await storage.ref(a.getAttribute("data-path")).delete();
-        await db.collection("students").doc(st.id).collection("docs").doc(a.getAttribute("data-del-doc")).delete();
-        renderDocs(box, st);
-      } catch (err) { showErr($("up-err-" + st.id), "No se pudo eliminar."); }
+      const docId = a.getAttribute("data-del-doc");
+      const path = a.getAttribute("data-path");
+      let panel = box.querySelector("#del-doc-panel-" + st.id);
+      if (!panel) {
+        panel = document.createElement("div");
+        panel.id = "del-doc-panel-" + st.id;
+        box.appendChild(panel);
+      }
+      panel.innerHTML = `<div style="background:#fdeecb;color:#7a5c00;border-radius:8px;padding:10px 12px;margin-top:8px"><p style="margin:0"><strong>¿Eliminar este documento?</strong> Se quita de tu lista y no se puede recuperar.</p><div style="margin-top:10px"><button class="small gold" type="button" data-del-doc-yes>Sí, eliminar</button> <button class="small ghost" type="button" data-del-doc-cancel>Cancelar</button></div></div>`;
+      panel.scrollIntoView({ behavior: "auto", block: "nearest" });
+      panel.querySelector("[data-del-doc-cancel]").addEventListener("click", () => {
+        panel.innerHTML = `<p class="muted">Eliminación cancelada: tu documento sigue en la lista.</p>`;
+      });
+      panel.querySelector("[data-del-doc-yes]").addEventListener("click", async (ev) => {
+        const yesBtn = ev.currentTarget;
+        yesBtn.disabled = true; a.disabled = true;
+        try {
+          try {
+            await storage.ref(path).delete();
+          } catch (err) {
+            if (!String((err && err.code) || "").includes("object-not-found")) throw err;
+            // El archivo ya no estaba: se borra igual el registro.
+          }
+          await db.collection("students").doc(st.id).collection("docs").doc(docId).delete();
+          await renderDocs(box, st);
+          showOk($("up-msg-" + st.id), "Documento eliminado.");
+        } catch (err) {
+          showErr($("up-err-" + st.id), "No se pudo eliminar el documento. Inténtalo de nuevo.");
+          yesBtn.disabled = false; a.disabled = false;
+        }
+      });
     }));
     const typeSel = $("doc-type-" + st.id);
     const updateDupHint = () => {
