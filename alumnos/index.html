@@ -41,7 +41,40 @@
   input, select, textarea { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:10px; font-size:15px; background:#fff; color:var(--text); }
   input:focus, select:focus, textarea:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(4,108,196,.16); outline:none; }
   label { display:block; font-size:13px; font-weight:600; color:var(--muted); margin:14px 0 4px; }
-  .wrap { max-width:980px; margin:0 auto; padding:16px; }
+  .wrap { max-width:1180px; margin:0 auto; padding:16px; }
+  /* ---------- Menú de secciones (v42.50, mismo patrón que maestros) ----------
+     En computadora, menú lateral fijo; en el teléfono, cajón que se
+     abre con el botón ☰ del encabezado. La sección activa va en dorado. */
+  .portal-layout { display:grid; grid-template-columns:232px minmax(0,1fr); gap:18px; align-items:start; margin-top:16px; }
+  .side-nav { position:sticky; top:16px; background:linear-gradient(160deg,#022741 0%,var(--navy) 55%,var(--navy2) 100%); border-radius:18px; padding:14px 12px; box-shadow:var(--shadow); border-bottom:3px solid var(--gold); display:flex; flex-direction:column; gap:6px; z-index:40; }
+  .side-title { color:#cfe0ee; font-size:12px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; margin:2px 8px 8px; font-family:"Nunito","Segoe UI",system-ui,sans-serif; }
+  .side-nav button { display:flex; align-items:center; gap:10px; width:100%; background:transparent; color:#eaf2f9; box-shadow:none; border-radius:12px; padding:11px 12px; font-size:15px; text-align:left; }
+  .side-nav button:hover { background:rgba(255,255,255,.14); }
+  .side-nav button.active { background:var(--gold); color:#231f00; box-shadow:0 4px 14px rgba(244,188,4,.35); }
+  .side-nav button svg { width:21px; height:21px; flex:none; }
+  #menu-btn, #menu-backdrop { display:none; }
+  .portal-main { min-width:0; }
+  .portal-main #section > .card:first-child, .portal-main #section > .hero-class:first-child { margin-top:0; }
+  /* Selector de curso (v42.50): solo con dos cursos, arriba de las
+     secciones por curso; el elegido va en dorado. */
+  .course-selector { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 12px; }
+  .course-selector button { background:#fff; color:var(--navy); border:1px solid var(--navy); }
+  .course-selector button.active { background:var(--gold); color:#231f00; border-color:var(--gold-dark); }
+  /* Accesos rápidos de Inicio (v42.50): tarjetas grandes tocables. */
+  .quick-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:12px 0; }
+  .quick-card { background:#fff; color:var(--navy); border:1px solid #d7e2ec; border-radius:16px; padding:16px 14px; text-align:left; box-shadow:var(--shadow); font-size:15px; }
+  .quick-card:hover { background:#eaf2f9; }
+  .quick-card .quick-ic { display:block; font-size:24px; margin-bottom:6px; }
+  .quick-card small { display:block; color:var(--muted); font-weight:400; font-size:12.5px; margin-top:3px; }
+  @media (max-width:860px) {
+    .portal-layout { grid-template-columns:1fr; }
+    #menu-btn { display:inline-flex; align-items:center; justify-content:center; background:transparent; color:#fff; border:1px solid rgba(255,255,255,.45); border-radius:10px; padding:4px 11px; font-size:22px; line-height:1; box-shadow:none; flex:none; }
+    header.top { position:sticky; top:0; z-index:600; }
+    #menu-backdrop { display:block; position:fixed; inset:0; background:rgba(2,39,65,.55); z-index:999; }
+    #menu-backdrop.hidden { display:none; }
+    .side-nav { position:fixed; top:0; bottom:0; left:0; width:min(300px,85vw); z-index:1000; transform:translateX(-105%); transition:transform .25s ease; border-radius:0 18px 18px 0; overflow-y:auto; }
+    .side-nav.open { transform:translateX(0); }
+  }
   .card { background:var(--card); border:1px solid #d7e2ec; border-radius:18px; padding:20px 22px; margin:14px 0; box-shadow:var(--shadow); }
   .card h2 { margin:0 0 8px; font-size:19px; letter-spacing:.2px; color:var(--navy); }
   .card h3 { margin:16px 0 6px; font-size:16px; }
@@ -188,18 +221,20 @@
 
 <div id="view-app" class="hidden">
   <header class="top">
+    <button id="menu-btn" type="button" aria-label="Abrir menú">☰</button>
     <img id="app-logo" alt="Gecatech" onerror="this.style.display='none'">
     <div><h1>Portal Alumnos</h1><small>Gecatech · Capacitación laboral</small></div>
     <div class="spacer"></div>
     <div class="user" id="user-chip"></div>
-    <button class="ghost small" id="btn-account">Mi cuenta</button>
-    <button class="ghost small" id="btn-suggestions">Sugerencias</button>
-    <button class="ghost small" id="btn-guide">Guía</button>
     <button class="ghost small hidden" id="btn-role-switch">Ver como maestra</button>
     <button class="ghost small" id="btn-logout">Salir</button>
   </header>
+  <div id="menu-backdrop" class="hidden"></div>
   <div class="wrap">
-    <div id="section"></div>
+    <div class="portal-layout">
+      <nav class="side-nav" id="tabs" aria-label="Secciones del portal"></nav>
+      <div class="portal-main"><div id="section"></div></div>
+    </div>
   </div>
   <!-- Asistente del portal, burbuja flotante (v42.18; mejoras v42.19): está dentro de
        #view-app (no se ve en la pantalla de inicio de sesión) y fuera de
@@ -400,6 +435,18 @@ let myEnrollments = [];
 // Mapa de cursos por id (lo llena enterApp): el material lo necesita
 // para filtrar por materia de entrada y no hay un `courses` global.
 let coursesById = {};
+// v42.50: reorganización por secciones (menú igual que maestros).
+// currentSectionAlumnos: sección abierta; selectedEnrollmentId: curso
+// elegido en el selector (con dos cursos). Los datos que enterApp ya
+// cargaba (avisos, invitaciones, catálogo de diplomados) se guardan
+// aquí para que cada sección los pinte sin volver a pedirlos.
+let currentSectionAlumnos = "inicio";
+let selectedEnrollmentId = "";
+let announcementsByCourseAlumnos = {};
+let inviteByStudentAlumnos = {};
+let pendingInvitesAlumnos = [];
+let diplomasCatalogAlumnos = {};
+let hasPaidDiplomasAlumnos = false;
 
 // ----------------------------------------------------------------------
 // Rendimiento (vuelta 27 nov 2026): caché local para material y tareas.
@@ -463,9 +510,16 @@ $("link-reset").addEventListener("click", async (e) => {
   }
 });
 $("btn-logout").addEventListener("click", async () => { stopLiveListeners(); await auth.signOut(); location.reload(); });
-$("btn-account").addEventListener("click", () => renderAccount());
-$("btn-suggestions").addEventListener("click", () => renderSuggestions());
-$("btn-guide").addEventListener("click", () => showGuideOverlay());
+// v42.50: Mi cuenta, Sugerencias y Guía viven en el menú de secciones;
+// en el teléfono el menú es un cajón que se abre con ☰.
+$("menu-btn").addEventListener("click", () => {
+  const nav = $("tabs");
+  if (!nav) return;
+  const open = nav.classList.toggle("open");
+  const bd = $("menu-backdrop");
+  if (bd) bd.classList.toggle("hidden", !open);
+});
+$("menu-backdrop").addEventListener("click", () => closeMobileMenuAlumnos());
 // v42.48: cambio de vista a maestra (solo visible con doble rol).
 // No cierra la sesión: es la misma cuenta en el mismo dominio.
 $("btn-role-switch").addEventListener("click", () => { location.href = "/maestros"; });
@@ -644,23 +698,23 @@ function newsItemHtml(n, nowMs) {
 // Contenido en el código (no editable desde el portal): cada vez que se
 // agrega una función, se agrega su paso aquí. Se muestra sola solo
 // cuando hay novedades nuevas (la lista de ids vistos vive en
-// localStorage, por portal y por usuario) y queda siempre en el
-// encabezado (botón "Guía") y en Inicio.
+// localStorage, por portal y por usuario) y queda siempre en la
+// sección Guía del menú (v42.50: salió de Inicio).
 const GUIDE_KEY_ALUMNOS = "gecatechGuideSeenAlumnos";
 const GUIDE_STEPS_ALUMNOS = [
-  { title: "Ve tu próxima clase y entra", text: "Arriba ves tu próxima clase con su cuenta regresiva: pulsa Entrar a mi clase para unirte por Meet.", scroll: "Mi próxima clase" },
-  { title: "Ve el material de tu curso", text: "En tu curso pulsa Ver material del curso: ahí está todo junto por clase — la presentación, la grabación y la tarea de cada clase — desde la materia en la que entraste al curso, hacia adelante, hasta tu semana actual. Ahí ves en qué semana vas.", scroll: "Material del curso" },
-  { title: "Ve tus tareas y calificaciones", text: "En tu curso pulsa Ver material del curso y busca la tarea de tu clase: ves si ya la entregaste y tu calificación. Si tu nombre en Classroom es distinto, se vinculan por tu correo. También ves los archivos que entregaste en cada tarea. Para entregar desde el portal, primero conecta tu Google en Mi cuenta y luego pulsa Entregar en la tarea: sube el archivo desde tu teléfono o pega el enlace de Drive.", scroll: "Material del curso" },
-  { title: "Sube tu comprobante de pago", text: "En Mis pagos elige las semanas que pagas, escribe el monto y la fecha de la transferencia, y sube la foto de tu comprobante. Si te lo rechazan, puedes volver a enviarlo; si lo envías 3 veces en el mismo día, espera al día siguiente. Copia los datos de tu maestro en Datos para pagar, junto a Mis pagos.", scroll: "Mis pagos" },
-  { title: "Pregunta a tu maestro", text: "En Preguntar a mi maestro escribe tu duda: tu maestro te responde ahí mismo.", scroll: "Preguntar a mi maestro" },
-  { title: "Deja una sugerencia", text: "En el botón Sugerencias, arriba, escribe cómo mejorar el portal: tu maestro y el administrador la ven y marcan si ya está hecha.", action: "suggestions" },
-  { title: "Cambia tu contraseña", text: "En Mi cuenta, arriba a la derecha, cambias tu contraseña cuando quieras.", action: "account" },
+  { title: "Ve tu próxima clase y entra", text: "En Inicio ves tu próxima clase con su cuenta regresiva: pulsa Entrar a mi clase para unirte por Meet. En el menú, Mi clase trae el horario, tu maestro y los avisos de tu curso.", section: "inicio", goLabel: "Ir a Inicio" },
+  { title: "Ve el material de tu curso", text: "En el menú entra a Material y tareas: ahí está todo junto por clase — la presentación, la grabación y la tarea de cada clase — desde la materia en la que entraste al curso, hacia adelante, hasta tu semana actual. Ahí ves en qué semana vas.", section: "material", goLabel: "Ir a Material y tareas" },
+  { title: "Ve tus tareas y calificaciones", text: "En Material y tareas busca la tarea de tu clase: ves si ya la entregaste y tu calificación. Si tu nombre en Classroom es distinto, se vinculan por tu correo. También ves los archivos que entregaste en cada tarea. Para entregar desde el portal, primero conecta tu Google en Mi cuenta y luego pulsa Entregar en la tarea: sube el archivo desde tu teléfono o pega el enlace de Drive.", section: "material", goLabel: "Ir a Material y tareas" },
+  { title: "Sube tu comprobante de pago", text: "En el menú entra a Pagos: ahí copias los datos de tu maestro en Datos para pagar y, en Mis pagos, eliges las semanas que pagas, escribes el monto y la fecha de la transferencia, y subes la foto de tu comprobante. Si te lo rechazan, puedes volver a enviarlo; si lo envías 3 veces en el mismo día, espera al día siguiente.", section: "pagos", goLabel: "Ir a Pagos" },
+  { title: "Pregunta a tu maestro", text: "En el menú entra a Preguntar a mi maestro y escribe tu duda: tu maestro te responde ahí mismo.", section: "preguntar", goLabel: "Ir a Preguntar a mi maestro" },
+  { title: "Deja una sugerencia", text: "En el menú entra a Sugerencias y escribe cómo mejorar el portal: tu maestro y el administrador la ven y marcan si ya está hecha.", section: "sugerencias", goLabel: "Ir a Sugerencias" },
+  { title: "Cambia tu contraseña", text: "En el menú entra a Mi cuenta: ahí cambias tu contraseña cuando quieras, conectas tu Google para entregar tareas y activas los avisos en tu teléfono.", section: "cuenta", goLabel: "Ir a Mi cuenta" },
   { title: "Cambia entre tu vista de alumna y de maestra", text: "Si además de alumno/a también eres maestro/a del portal (con la misma cuenta), arriba a la derecha sale el botón 'Ver como maestra': te lleva a tu portal de maestros sin volver a entrar, y ahí sale 'Ver como alumna' para volver. Cada vista muestra solo lo suyo: como maestra ves solo tus alumnos; como alumna, solo tus cursos, tus pagos y tus tareas." }
 ];
 function guideStepsHtmlAlumnos() {
   // v42.38: enlace a la guía escrita en PDF (guia-alumnos.pdf en la
   // raíz del repo, junto al botón de repetir el tutorial).
-  return `<ol class="guide-steps">` + GUIDE_STEPS_ALUMNOS.map(st => `<li><strong>${esc(st.title)}</strong><p>${esc(st.text)}</p>${st.scroll ? `<button class="small" type="button" data-guide-scroll="${esc(st.scroll)}">Ir a ${esc(st.scroll)}</button>` : st.action === "account" ? `<button class="small" type="button" data-guide-account="1">Ir a Mi cuenta</button>` : st.action === "suggestions" ? `<button class="small" type="button" data-guide-suggestions="1">Ir a Sugerencias</button>` : ""}</li>`).join("") + `</ol>
+  return `<ol class="guide-steps">` + GUIDE_STEPS_ALUMNOS.map(st => `<li><strong>${esc(st.title)}</strong><p>${esc(st.text)}</p>${st.section ? `<button class="small" type="button" data-guide-section="${esc(st.section)}">${esc(st.goLabel || "Ir a esa sección")}</button>` : ""}</li>`).join("") + `</ol>
   <p><button class="gold" type="button" data-tour-replay>Ver tutorial guiado</button> <a class="btn gold" target="_blank" rel="noopener" href="https://gecatechmx.com/guia-alumnos.pdf">Guía completa en PDF</a></p>`;
 }
 // Baja hasta el primer encabezado (h2 o h3) que contenga el texto.
@@ -670,20 +724,12 @@ function scrollToHeading(text) {
   if (el) el.scrollIntoView({ behavior: "auto", block: "start" });
 }
 function wireGuideButtonsAlumnos(root) {
-  (root || document).querySelectorAll("[data-guide-scroll]").forEach(b => b.addEventListener("click", () => {
+  // v42.50: los botones "Ir a…" abren la sección del menú (antes
+  // bajaban hasta un encabezado de la página larga).
+  (root || document).querySelectorAll("[data-guide-section]").forEach(b => b.addEventListener("click", () => {
     markGuideSeenAlumnos();
     closeGuideOverlay();
-    scrollToHeading(b.getAttribute("data-guide-scroll"));
-  }));
-  (root || document).querySelectorAll("[data-guide-account]").forEach(b => b.addEventListener("click", () => {
-    markGuideSeenAlumnos();
-    closeGuideOverlay();
-    renderAccount();
-  }));
-  (root || document).querySelectorAll("[data-guide-suggestions]").forEach(b => b.addEventListener("click", () => {
-    markGuideSeenAlumnos();
-    closeGuideOverlay();
-    renderSuggestions();
+    goSectionAlumnos(b.getAttribute("data-guide-section"));
   }));
   // Tutorial guiado (v42.37): repetirlo desde la Guía.
   (root || document).querySelectorAll("[data-tour-replay]").forEach(b => b.addEventListener("click", () => {
@@ -784,12 +830,15 @@ function closeGuideOverlay() {
 // su encabezado: ilumina el botón "Sugerencias" del encabezado
 // (step.target), sin cambiar de vista.
 function tourStepsAlumnos() {
+  // v42.50: cada paso abre su sección del menú y la ilumina; el primer
+  // paso enseña el menú (en el teléfono, el cajón ☰).
   const steps = [
-    { id: "material", scroll: "Material del curso", title: "Material del curso", text: "En tu curso, el botón Ver material del curso muestra todo junto por clase: la presentación, la grabación y la tarea de cada clase, desde la materia en la que entraste." },
-    { id: "entregar", scroll: "Material del curso", title: "Entregar tu tarea", text: "En cada tarea pulsa Entregar: sube el archivo desde tu teléfono o pega el enlace de Drive. Primero conecta tu Google en Mi cuenta, con la misma cuenta con la que estás inscrito en Classroom." },
-    { id: "pagos", scroll: "Mis pagos", title: "Mis pagos", text: "Elige las clases que vas a pagar, escribe el monto y la fecha de la transferencia, y sube la foto de tu comprobante. Tu maestro lo confirma con su estado de cuenta." },
-    { id: "sugerencias", target: "btn-suggestions", title: "Sugerencias", text: "Arriba está el botón Sugerencias: ahí escribes cómo mejorar el portal de alumnos o el de maestros, y ves las que enviaste y su estado." },
-    { id: "cuenta", scroll: "Mi cuenta", title: "Mi cuenta", text: "Tu contraseña, tus avisos en este teléfono y tu conexión con Google para entregar tareas desde el portal." },
+    { id: "menu", target: "tabs", openMenu: true, title: "El menú", text: "El portal ahora se ordena por secciones, como el de maestros: Inicio, Mi clase, Material y tareas, Pagos y más. En el teléfono el menú se abre con el botón ☰ de arriba a la izquierda." },
+    { id: "material", section: "material", scroll: "Material y tareas", title: "Material y tareas", text: "En Material y tareas está todo junto por clase: la presentación, la grabación y la tarea de cada clase, desde la materia en la que entraste. Ya no hay botón intermedio: el material sale directo." },
+    { id: "entregar", section: "material", scroll: "Material y tareas", title: "Entregar tu tarea", text: "En cada tarea pulsa Entregar: sube el archivo desde tu teléfono o pega el enlace de Drive. Primero conecta tu Google en Mi cuenta, con la misma cuenta con la que estás inscrito en Classroom." },
+    { id: "pagos", section: "pagos", scroll: "Mis pagos", title: "Pagos", text: "En Pagos copias los datos de tu maestro y subes tu comprobante: elige las clases que vas a pagar, escribe el monto y la fecha de la transferencia. Tu maestro lo confirma con su estado de cuenta." },
+    { id: "sugerencias", section: "sugerencias", scroll: "Sugerencias", title: "Sugerencias", text: "En Sugerencias escribes cómo mejorar el portal de alumnos o el de maestros, y ves las que enviaste y su estado." },
+    { id: "cuenta", section: "cuenta", scroll: "Mi cuenta", title: "Mi cuenta", text: "Tu contraseña, tus avisos en este teléfono y tu conexión con Google para entregar tareas desde el portal." },
   ];
   // v42.48: solo con doble rol, un paso extra al final. El typeof evita
   // romper las pruebas viejas que extraen esta función sin prelude.
@@ -882,8 +931,17 @@ async function showStudentTourStep(i) {
   const prev = $("tour-prev"), next = $("tour-next");
   if (prev) prev.style.visibility = i === 0 ? "hidden" : "";
   if (next) next.textContent = i === studentTourSteps.length - 1 ? "Terminar" : "Siguiente";
+  // v42.50: el paso abre su sección; el paso del menú abre el cajón
+  // en el teléfono para que se vea (en computadora el menú ya se ve).
+  if (step.section && typeof goSectionAlumnos === "function") goSectionAlumnos(step.section);
+  const nav = $("tabs");
+  if (nav) {
+    nav.classList.toggle("open", !!step.openMenu);
+    const bd = $("menu-backdrop");
+    if (bd) bd.classList.toggle("hidden", !step.openMenu);
+  }
   const el = studentTourTargetFor(step);
-  if (el) el.scrollIntoView({ behavior: "auto", block: "center" });
+  if (el && !step.openMenu) el.scrollIntoView({ behavior: "auto", block: "center" });
   // Tras el scroll, el rectángulo cambia: se mide en el siguiente cuadro.
   requestAnimationFrame(positionStudentTourHighlight);
 }
@@ -899,6 +957,7 @@ async function completeStudentTour() {
 }
 function closeStudentTour() {
   studentTourActive = false;
+  if (typeof closeMobileMenuAlumnos === "function") closeMobileMenuAlumnos();
   window.removeEventListener("resize", positionStudentTourHighlight);
   window.removeEventListener("scroll", positionStudentTourHighlight, true);
   const ov = $("tour-overlay");
@@ -1312,24 +1371,31 @@ function announcementsHtmlForCourse(avs) {
     return `<p><strong>${esc(a.title || "Aviso")}</strong>${isNew ? ` <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#c9a227;color:#fff">Nuevo</span>` : ""} <span class="muted">${fmtAvDate(a.createdAt)}</span><br>${esc(a.text || "")}</p>`;
   }).join("");
 }
-// Ir a la caja de la notificación: si existe se baja hasta ella; si no
-// (se está en Mi cuenta), se vuelve a cargar la página de cursos y se
-// intenta de nuevo.
+// Ir a la caja de la notificación (v42.50): cada caja vive en su
+// sección del menú, así que primero se abre esa sección (con el curso
+// de la caja elegido) y luego se baja hasta ella.
 function liveGoToBox(boxId) {
+  const m = /^(q-list|pay-list|av-list)-(.+)$/.exec(boxId || "");
+  if (m && typeof goSectionAlumnos === "function") {
+    const section = m[1] === "q-list" ? "preguntar" : m[1] === "pay-list" ? "pagos" : "clase";
+    goSectionAlumnos(section, m[2]);
+    setTimeout(() => { const e = document.getElementById(boxId); if (e) e.scrollIntoView({ behavior: "auto", block: "start" }); }, 60);
+    return;
+  }
   const el = document.getElementById(boxId);
-  if (el) { el.scrollIntoView({ behavior: "auto", block: "start" }); return; }
-  enterApp();
-  setTimeout(() => { const e2 = document.getElementById(boxId); if (e2) e2.scrollIntoView({ behavior: "auto", block: "start" }); }, 900);
-  setTimeout(() => { const e3 = document.getElementById(boxId); if (e3) e3.scrollIntoView({ behavior: "auto", block: "start" }); }, 2000);
+  if (el) el.scrollIntoView({ behavior: "auto", block: "start" });
 }
 // Refrescar los avisos de un curso (misma consulta que la carga inicial).
 function refreshAnnouncementsForCourse(st) {
-  const box = document.getElementById("av-list-" + st.id);
-  if (!box) return;
   db.collection("announcements").where("courseId", "==", st.courseId).where("active", "==", true).get().then(snap => {
     const arr = []; snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
     arr.sort((a, b) => tsMillis(b.createdAt) - tsMillis(a.createdAt));
-    box.innerHTML = `<h3>Avisos del maestro</h3>` + announcementsHtmlForCourse(arr.slice(0, 5));
+    if (typeof announcementsByCourseAlumnos !== "undefined") announcementsByCourseAlumnos[st.courseId] = arr.slice(0, 5);
+    const box = document.getElementById("av-list-" + st.id);
+    if (box) box.innerHTML = `<h3>Avisos del maestro</h3>` + announcementsHtmlForCourse(arr.slice(0, 5));
+    // v42.50: si se está viendo Inicio, sus avisos recientes se refrescan.
+    const home = document.getElementById("home-avisos");
+    if (home && typeof homeAvisosHtmlAlumnos === "function") home.innerHTML = homeAvisosHtmlAlumnos();
   }).catch(() => {});
 }
 // Refrescar Mis pagos de un curso: si el alumno está llenando el
@@ -1529,6 +1595,375 @@ function bindAssistantBubble() {
     }
   }
 }
+// ---------- Menú de secciones (v42.50) ----------
+// Reorganización del portal de alumnos con el mismo patrón del de
+// maestros: menú lateral en computadora, cajón ☰ en el teléfono, cada
+// sección con solo lo suyo. Inicio es un resumen accionable; las
+// secciones por curso llevan selector cuando el alumno tiene dos
+// cursos. Nada cambia por dentro: mismas funciones, reglas y datos.
+let mustChangePasswordAlumnos = false;
+function closeMobileMenuAlumnos() {
+  const nav = $("tabs");
+  if (nav) nav.classList.remove("open");
+  const bd = $("menu-backdrop");
+  if (bd) bd.classList.add("hidden");
+}
+function alumnoNavSections() {
+  if (mustChangePasswordAlumnos) return [["cuenta", "Mi cuenta"]];
+  const defs = [["inicio", "Inicio"]];
+  if ((myEnrollments || []).length) {
+    defs.push(["clase", "Mi clase"], ["material", "Material y tareas"], ["pagos", "Pagos"],
+      ["documentos", "Mis documentos"], ["preguntar", "Preguntar a mi maestro"]);
+  }
+  if (hasPaidDiplomasAlumnos) defs.push(["diplomados", "Mis diplomados"]);
+  defs.push(["sugerencias", "Sugerencias"], ["guia", "Guía"], ["cuenta", "Mi cuenta"]);
+  return defs;
+}
+function renderAlumnoNav() {
+  const tabs = $("tabs");
+  if (!tabs) return;
+  const ICONS = {
+    inicio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M9.5 20v-5.5h5V20"/></svg>',
+    clase: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-2.8v8.6l-5-2.8"/></svg>',
+    material: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-1.5-1.2-3.5-1.8-6-1.8v13c2.5 0 4.5.6 6 1.8 1.5-1.2 3.5-1.8 6-1.8v-13c-2.5 0-4.5.6-6 1.8z"/><path d="M12 6v12.8"/></svg>',
+    pagos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>',
+    documentos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>',
+    preguntar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 0 1 4.9.8c0 1.6-2.5 2-2.5 3.4"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>',
+    diplomados: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5.2"/><path d="M9.2 13.4 7.6 20l4.4-2.3L16.4 20l-1.6-6.6"/></svg>',
+    sugerencias: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg>',
+    guia: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".6" fill="currentColor"/></svg>',
+    cuenta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h3M11 16h9"/><circle cx="16" cy="8" r="2.2"/><circle cx="9" cy="16" r="2.2"/></svg>'
+  };
+  tabs.innerHTML = "";
+  const sideTitle = document.createElement("p");
+  sideTitle.className = "side-title";
+  sideTitle.textContent = "Menú";
+  tabs.appendChild(sideTitle);
+  alumnoNavSections().forEach(([id, label]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("data-nav-tab", id);
+    b.innerHTML = (ICONS[id] || "") + "<span>" + label + "</span>";
+    b.className = currentSectionAlumnos === id ? "active" : "";
+    b.addEventListener("click", () => goSectionAlumnos(id));
+    tabs.appendChild(b);
+  });
+}
+function selectedEnrollmentAlumnos() {
+  const list = myEnrollments || [];
+  return list.find(e => e.id === selectedEnrollmentId) || list[0] || null;
+}
+function courseSelectorHtmlAlumnos() {
+  const list = myEnrollments || [];
+  if (list.length < 2) return "";
+  const sel = selectedEnrollmentAlumnos();
+  return `<div class="course-selector" role="group" aria-label="Elige tu curso">` + list.map(st => {
+    const course = coursesById[st.courseId] || {};
+    return `<button type="button" data-course-select="${esc(st.id)}" class="${sel && sel.id === st.id ? "active" : ""}">${esc(course.name || "Curso")}</button>`;
+  }).join("") + `</div>`;
+}
+function wireCourseSelectorAlumnos(root) {
+  (root || document).querySelectorAll("[data-course-select]").forEach(b => b.addEventListener("click", () => {
+    selectedEnrollmentId = b.getAttribute("data-course-select") || "";
+    renderAlumnoSection();
+  }));
+}
+function wireGoSectionButtonsAlumnos(root) {
+  (root || document).querySelectorAll("[data-go-section]").forEach(b => b.addEventListener("click", () => {
+    goSectionAlumnos(b.getAttribute("data-go-section"), b.getAttribute("data-go-enrollment") || "");
+  }));
+}
+function goSectionAlumnos(section, enrollmentId) {
+  if (mustChangePasswordAlumnos) section = "cuenta";
+  if (!alumnoNavSections().some(([id]) => id === section)) section = "inicio";
+  if (enrollmentId) selectedEnrollmentId = enrollmentId;
+  currentSectionAlumnos = section;
+  closeMobileMenuAlumnos();
+  renderAlumnoNav();
+  renderAlumnoSection();
+  window.scrollTo(0, 0);
+}
+function renderAlumnoSection() {
+  if (currentSectionAlumnos !== "inicio") stopCountdown();
+  const s = $("section");
+  if (!s) return;
+  switch (currentSectionAlumnos) {
+    case "clase": renderMiClaseAlumnos(); break;
+    case "material": renderMaterialAlumnos(); break;
+    case "pagos": renderPagosAlumnos(); break;
+    case "documentos": renderDocumentosAlumnos(); break;
+    case "preguntar": renderPreguntarAlumnos(); break;
+    case "diplomados":
+      s.innerHTML = `<div id="diplomas-section"><p class="muted">Cargando tus diplomados…</p></div>`;
+      renderMyDiplomas();
+      break;
+    case "sugerencias": renderSuggestions(); break;
+    case "guia": renderGuiaAlumnos(); break;
+    case "cuenta": renderAccount(); break;
+    default: renderInicioAlumnos();
+  }
+}
+// Datos de la tarjeta de un curso, compartidos por Mi clase e Inicio.
+function courseContextAlumnos(st) {
+  const course = coursesById[st.courseId] || {};
+  const contact = teacherContact(course, st);
+  const teacherLabel = contact ? contact.label : "Tu maestro/a";
+  const wa = contact ? (contact.wa ? contact : null) : GENERAL_CONTACT;
+  const classroomUrl = (st.teacherClassroomUrl || "").trim() || (course.classroomUrl || "").trim();
+  const inv = inviteByStudentAlumnos[st.id] || null;
+  const scheduleText = (st.classLabel || "").trim() || course.schedule || "";
+  const sched = parseSchedule(scheduleText);
+  const nextDateYMD = sched ? nextClassDateInZone(sched.days, String(sched.hour).padStart(2, "0") + ":" + String(sched.minute).padStart(2, "0"), classTimezoneOf(st), Date.now()) : "";
+  return {
+    course, contact, teacherLabel, wa, classroomUrl, inv,
+    invWho: inv && (inv.teacherName || "").trim() ? inv.teacherName.trim() : "Tu maestro/a",
+    invUrl: inv ? ((inv.classroomLink || "").trim() || classroomUrl) : "",
+    meetUrl: classMeetUrlOf(st),
+    scheduleText,
+    scheduleDisplay: scheduleLocalText(scheduleText, classTimezoneOf(st), STUDENT_TZ, nextDateYMD),
+  };
+}
+function homeAvisosHtmlAlumnos() {
+  const all = [];
+  (myEnrollments || []).forEach(st => {
+    const course = coursesById[st.courseId] || {};
+    (announcementsByCourseAlumnos[st.courseId] || []).forEach(a => all.push({ ...a, courseName: course.name || "" }));
+  });
+  all.sort((a, b) => tsMillis(b.createdAt) - tsMillis(a.createdAt));
+  const top = all.slice(0, 5);
+  if (!top.length) return `<p class="muted">No hay avisos por ahora.</p>`;
+  return top.map(a => {
+    const ms = tsMillis(a.createdAt);
+    const isNew = ms && (Date.now() - ms) < 7 * 24 * 60 * 60 * 1000;
+    return `<p><strong>${esc(a.title || "Aviso")}</strong>${isNew ? ` <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#c9a227;color:#fff">Nuevo</span>` : ""} <span class="muted">${esc(a.courseName)} · ${fmtAvDate(a.createdAt)}</span><br>${esc(a.text || "")}</p>`;
+  }).join("");
+}
+// ¿Hay un pago rechazado cuyas semanas no estén ya pagadas o en revisión?
+function hasRejectedPaymentPending(payments) {
+  const covered = new Set();
+  (payments || []).forEach(p => { if (p.status === "confirmado" || p.status === "pendiente") (p.weeks || []).forEach(w => covered.add(w)); });
+  return (payments || []).some(p => p.status === "rechazado" && (p.weeks || []).some(w => !covered.has(w)));
+}
+// Tarea sin entregar con fecha cercana (vencida hace hasta 7 días o
+// por vencer en 7 días): es la que se puede saber con los datos
+// actuales sin inventar la semana del curso.
+function pendingTaskNearAlumnos(workData, nowMs) {
+  if (!workData || !workData.connected || !workData.matched) return null;
+  const now = typeof nowMs === "number" ? nowMs : Date.now();
+  const week = 7 * 24 * 60 * 60 * 1000;
+  const cand = (Array.isArray(workData.works) ? workData.works : []).filter(w =>
+    w.assignedGrade == null && w.submissionState !== "TURNED_IN" &&
+    isFinite(workDueMillis(w)) && workDueMillis(w) >= now - week && workDueMillis(w) <= now + week);
+  cand.sort((a, b) => workDueMillis(a) - workDueMillis(b));
+  return cand[0] || null;
+}
+let homePendientesToken = 0;
+async function loadHomePendientesAlumnos() {
+  const slot = $("home-pendientes");
+  if (!slot) return;
+  const token = ++homePendientesToken;
+  const items = [];
+  await Promise.all((myEnrollments || []).map(async st => {
+    const course = coursesById[st.courseId] || {};
+    const courseName = course.name || "tu curso";
+    try {
+      const snap = await db.collection("students").doc(st.id).collection("payments").get();
+      const pays = []; snap.forEach(d => pays.push({ id: d.id, ...d.data() }));
+      if (hasRejectedPaymentPending(pays)) items.push({ text: `Tienes un comprobante rechazado en ${courseName}: revisa el motivo y vuelve a enviarlo.`, section: "pagos", enrollmentId: st.id, label: "Ir a Pagos" });
+    } catch (e) {}
+    try {
+      const snap = await db.collection("students").doc(st.id).collection("docs").orderBy("uploadedAt").get();
+      const docs = []; snap.forEach(d => docs.push({ id: d.id, ...d.data() }));
+      const missing = docChecklist(docs).items.filter(i => !i.done);
+      if (missing.length) items.push({ text: `Te faltan documentos de inscripción en ${courseName}: ${missing.map(i => i.type).join(", ")}.`, section: "documentos", enrollmentId: st.id, label: "Ir a Mis documentos" });
+    } catch (e) {}
+    try {
+      const workData = cacheGet("work-" + st.id, 30 * 60 * 1000) || await fetchWork(st);
+      const task = pendingTaskNearAlumnos(workData);
+      if (task) items.push({ text: `Tarea sin entregar en ${courseName}: ${task.title || "tu tarea"}${fmtWorkDue(task) ? " (entrega: " + fmtWorkDue(task) + ")" : ""}.`, section: "material", enrollmentId: st.id, label: "Ir a Material y tareas" });
+    } catch (e) {}
+  }));
+  if (token !== homePendientesToken) return;
+  const el = $("home-pendientes");
+  if (!el) return;
+  if (!items.length) { el.innerHTML = ""; return; }
+  el.innerHTML = `<div class="card"><h2>Pendientes</h2>` + items.map(it =>
+    `<p>${esc(it.text)} <button class="small gold" type="button" data-go-section="${esc(it.section)}" data-go-enrollment="${esc(it.enrollmentId)}">${esc(it.label)}</button></p>`).join("") + `</div>`;
+  wireGoSectionButtonsAlumnos(el);
+}
+function renderInicioAlumnos() {
+  const s = $("section");
+  const list = myEnrollments || [];
+  if (!list.length) {
+    s.innerHTML = `<div class="card"><h2>Sin cursos vinculados</h2><p>Tu cuenta aún no está vinculada a ningún curso. Pide a tu maestro o al administrador que te vincule.</p></div>` +
+      (hasPaidDiplomasAlumnos ? `<div class="quick-grid"><button type="button" class="quick-card" data-go-section="diplomados"><span class="quick-ic">🎓</span>Mis diplomados<small>Tus clases y pagos del diplomado</small></button></div>` : "");
+    wireGoSectionButtonsAlumnos(s);
+    return;
+  }
+  const heroSlot = nextClassInfo ? `<div id="next-class"></div>` : "";
+  const inviteSlot = pendingInvitesAlumnos.length
+    ? `<div class="card" style="background:#fdeecb;border:1px solid #c9a227"><h2>Invitación pendiente a Classroom</h2>${pendingInvitesAlumnos.map(inv => {
+        const st = list.find(e => e.id === inv.studentId);
+        const ctx = st ? courseContextAlumnos(st) : null;
+        const url = (inv.classroomLink || "").trim() || (ctx ? ctx.classroomUrl : "");
+        return `<p><strong>${esc(inv.courseName || "Tu curso")}</strong> — ${esc((inv.teacherName || "").trim() || "Tu maestro/a")} te invitó a su aula de Google Classroom. Acepta la invitación para entrar a tu clase.${url ? `<br><a class="btn gold" target="_blank" rel="noopener" href="${esc(url)}" style="margin-top:8px">Ir a Classroom</a>` : ""}</p>`;
+      }).join("")}</div>`
+    : "";
+  s.innerHTML = heroSlot + inviteSlot +
+    `<div id="home-pendientes"><p class="muted">Revisando tus pendientes…</p></div>
+    <div class="quick-grid">
+      <button type="button" class="quick-card" data-go-section="material"><span class="quick-ic">📚</span>Material y tareas<small>Presentación, grabación y tarea de cada clase</small></button>
+      <button type="button" class="quick-card" data-go-section="pagos"><span class="quick-ic">💳</span>Pagos<small>Datos para pagar y subir tu comprobante</small></button>
+      <button type="button" class="quick-card" data-go-section="preguntar"><span class="quick-ic">❓</span>Preguntar a mi maestro<small>Escribe tu duda y ve su respuesta</small></button>
+      <button type="button" class="quick-card" data-go-section="documentos"><span class="quick-ic">🗂️</span>Mis documentos<small>INE, CURP, acta y comprobantes</small></button>
+      ${hasPaidDiplomasAlumnos ? `<button type="button" class="quick-card" data-go-section="diplomados"><span class="quick-ic">🎓</span>Mis diplomados<small>Tus clases y pagos del diplomado</small></button>` : ""}
+    </div>
+    <div class="card"><h2>Avisos recientes</h2><div id="home-avisos">${homeAvisosHtmlAlumnos()}</div></div>`;
+  if (nextClassInfo) { renderNextClassHero(); tickCountdown(); stopCountdown(); cdTimer = setInterval(tickCountdown, 1000); }
+  wireGoSectionButtonsAlumnos(s);
+  loadHomePendientesAlumnos();
+}
+function renderMiClaseAlumnos() {
+  const s = $("section");
+  const st = selectedEnrollmentAlumnos();
+  if (!st) { renderInicioAlumnos(); return; }
+  const ctx = courseContextAlumnos(st);
+  const { course, contact, teacherLabel, wa } = ctx;
+  const scheduleText = ctx.scheduleText;
+  const meetUrl = ctx.meetUrl;
+  const waText = "Hola, soy alumno/a de Gecatech del curso " + (course.name || "") + ".";
+  const avs = announcementsByCourseAlumnos[st.courseId] || [];
+  const myDiplomas = st.diplomas || {};
+  const dipEntries = Object.entries(myDiplomas).filter(([id]) => diplomasCatalogAlumnos[id]);
+  const dipHtml = (course.showDiplomas === true && dipEntries.length)
+    ? `<div style="margin-top:10px"><h3>Mis diplomados</h3>` + dipEntries.map(([id, status]) => {
+        const label = status === "completado" ? "Completado" : status === "en_curso" ? "En curso" : "Pendiente";
+        return `<p>${esc(diplomasCatalogAlumnos[id])} <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#dcebf7;color:#0b2a4a">${label}</span></p>`;
+      }).join("") + `</div>`
+    : "";
+  s.innerHTML = courseSelectorHtmlAlumnos() + `<div class="card">
+    <h2>${esc(course.name || "Curso")}</h2>
+    ${isClassTodayConverted(scheduleText, classTimezoneOf(st)) ? `<p style="background:#fdeecb;color:#7a5c00;border-radius:8px;padding:8px 10px;font-weight:600">Hoy tienes clase de ${esc(course.name || "este curso")}</p>` : ""}
+    <p class="hint">${esc(ctx.scheduleDisplay)}</p>
+    <p>${teacherPhotoHtml(contact ? contact.photoUrl : "", teacherLabel)}<strong>Maestro/a:</strong> ${esc(teacherLabel)}</p>
+    ${wa ? `<p><a class="btn gold" target="_blank" rel="noopener" href="https://wa.me/${wa.wa}?text=${encodeURIComponent(waText)}">WhatsApp con ${esc(contact ? contact.label : "informes generales")}</a> <span class="muted">${esc(wa.phone || "")}</span></p>` : ""}
+    ${ctx.classroomUrl ? `<p><a class="btn" target="_blank" rel="noopener" href="${esc(ctx.classroomUrl)}">Entrar a mi Classroom</a></p>` : ""}
+    ${ctx.inv ? `<div style="margin-top:10px;background:#fdeecb;border:1px solid #c9a227;border-radius:8px;padding:10px 12px"><strong>Invitación pendiente a Classroom:</strong> ${esc(ctx.invWho)} te invitó a su aula de Google Classroom de ${esc(ctx.inv.courseName || course.name || "este curso")}. Acepta la invitación para entrar a tu clase.${ctx.invUrl ? `<br><a class="btn gold" target="_blank" rel="noopener" href="${esc(ctx.invUrl)}" style="margin-top:8px">Ir a Classroom</a>` : ""}</div>` : ""}
+    ${meetUrl ? `<p><a class="btn gold" target="_blank" rel="noopener" href="${esc(meetUrl)}">Entrar a mi clase</a></p>` : ""}
+    <div style="margin-top:10px" id="av-list-${st.id}"><h3>Avisos del maestro</h3>${announcementsHtmlForCourse(avs)}</div>
+    ${dipHtml}
+    <p><strong>Fecha de inicio:</strong> ${esc(st.startDate || "—")} &nbsp; <strong>Generación:</strong> ${st.generation ? esc(st.generation) : "—"}</p>
+  </div>`;
+  wireCourseSelectorAlumnos(s);
+}
+function renderMaterialAlumnos() {
+  const s = $("section");
+  const st = selectedEnrollmentAlumnos();
+  if (!st) { renderInicioAlumnos(); return; }
+  const course = coursesById[st.courseId] || {};
+  s.innerHTML = courseSelectorHtmlAlumnos() + `<div class="card">
+    <h2>Material y tareas</h2>
+    <p class="muted">${esc(course.name || "Tu curso")} · Todo junto por clase: la presentación, la grabación y la tarea de cada clase salen juntas.</p>
+    <p><button class="small ghost" type="button" id="btn-matcurso-${st.id}">Actualizar</button></p>
+    <div id="matcurso-box-${st.id}"><p class="muted">Cargando material del curso…</p></div>
+  </div>`;
+  wireCourseSelectorAlumnos(s);
+  setupCourseMaterialBlock(st);
+}
+function renderPagosAlumnos() {
+  const s = $("section");
+  const st = selectedEnrollmentAlumnos();
+  if (!st) { renderInicioAlumnos(); return; }
+  const course = coursesById[st.courseId] || {};
+  s.innerHTML = courseSelectorHtmlAlumnos() + `<div class="card">
+    <h2>Datos para pagar</h2>
+    <p class="muted">${esc(course.name || "Tu curso")} · Los datos bancarios de tu maestro para pagar por transferencia. Cópialos y paga sin salir del portal.</p>
+    <div id="payinfo-box-${st.id}"><p class="muted">Cargando datos de pago…</p></div>
+    <div id="payinfo-msg-${st.id}" class="okmsg"></div>
+  </div>
+  <div class="card">
+    <h2>Mis pagos</h2>
+    <p class="muted">Pagas por transferencia bancaria y subes aquí la foto de tu comprobante. Elige las semanas que estás pagando: el portal calcula el total ($90 por semana en 2026, $100 desde enero de 2027, según la fecha de cada clase).</p>
+    <div id="pay-list-${st.id}"><p class="muted">Cargando tus pagos…</p></div>
+    <div id="pay-form-${st.id}">
+      <div id="pay-weeks-${st.id}"><p class="muted">Cargando semanas por pagar…</p></div>
+      <p><strong id="pay-total-${st.id}">Elige las semanas que vas a pagar.</strong></p>
+      <div class="row">
+        <div><label>Monto pagado ($)</label><input id="pay-amount-${st.id}" type="number" min="0" step="1" placeholder="Ej. 180"></div>
+        <div><label>Fecha de la transferencia</label><input id="pay-date-${st.id}" type="date"></div>
+      </div>
+      <div><label>Comprobante (imagen o PDF, máx. 5 MB)</label><input id="pay-file-${st.id}" type="file" accept="image/*,application/pdf"></div>
+      <p class="muted">El comprobante por sí solo no confirma que el dinero llegó a la cuenta; tu maestro lo confirma con su estado de cuenta.</p>
+      <div style="margin-top:10px"><button class="small gold" id="btn-pay-${st.id}">Enviar comprobante</button></div>
+      <div id="pay-warn-${st.id}" class="err" style="color:#7a5c00"></div><div id="pay-msg-${st.id}" class="okmsg"></div><div id="pay-err-${st.id}" class="err"></div>
+    </div>
+  </div>`;
+  wireCourseSelectorAlumnos(s);
+  setupPaymentsBlock(st, coursesById[st.courseId] || {});
+  setupPaymentInfoBlock(st);
+}
+function renderDocumentosAlumnos() {
+  const s = $("section");
+  const st = selectedEnrollmentAlumnos();
+  if (!st) { renderInicioAlumnos(); return; }
+  s.innerHTML = courseSelectorHtmlAlumnos() + `<div class="card"><div id="docs-${st.id}"><p class="muted">Cargando documentos…</p></div></div>`;
+  wireCourseSelectorAlumnos(s);
+  renderDocs($("docs-" + st.id), st);
+}
+function renderPreguntarAlumnos() {
+  const s = $("section");
+  const st = selectedEnrollmentAlumnos();
+  if (!st) { renderInicioAlumnos(); return; }
+  s.innerHTML = courseSelectorHtmlAlumnos() + `<div class="card">
+    <h2>Preguntar a mi maestro</h2>
+    <textarea id="q-text-${st.id}" rows="3" maxlength="1000" placeholder="Escribe tu pregunta para tu maestro…"></textarea>
+    <p class="muted"><span id="q-count-${st.id}">0</span>/1000 caracteres</p>
+    <p><button class="small gold" id="btn-q-${st.id}">Enviar pregunta</button></p>
+    <div id="q-msg-${st.id}" class="okmsg"></div><div id="q-err-${st.id}" class="err"></div>
+    <div id="q-list-${st.id}"><p class="muted">Cargando tus preguntas…</p></div>
+  </div>`;
+  wireCourseSelectorAlumnos(s);
+  setupQuestionsBlock(st);
+}
+function renderGuiaAlumnos() {
+  const s = $("section");
+  const newsAlumnos = newsForAudience(PORTAL_NEWS, "alumnos");
+  // v42.50: las Novedades viven en la Guía, ya no ocupan Inicio.
+  s.innerHTML = `<div class="card" id="guide-card"><h2>Guía: primeros pasos</h2>
+    <p class="hint">Qué hacer primero al entrar y cómo usar cada función del portal.</p>
+    ${guideStepsHtmlAlumnos()}
+  </div>
+  <div class="card" id="news-card"><h2>Novedades del portal</h2>
+    <p class="hint">Lo nuevo del portal, sin que tengas que buscarlo.</p>
+    <div id="news-list">${newsAlumnos.slice(0, 3).map(n => newsItemHtml(n)).join("") || `<p class="muted">Aún no hay novedades.</p>`}</div>
+    <div id="news-rest" class="hidden">${newsAlumnos.slice(3).map(n => newsItemHtml(n)).join("")}</div>
+    ${newsAlumnos.length > 3 ? `<p><button class="small" type="button" id="btn-news-all">Ver todas las novedades</button></p>` : ""}
+  </div>`;
+  wireGuideButtonsAlumnos(s);
+  const btnNewsAll = $("btn-news-all");
+  if (btnNewsAll) btnNewsAll.addEventListener("click", () => {
+    const rest = $("news-rest");
+    if (!rest) return;
+    const hidden = rest.classList.toggle("hidden");
+    btnNewsAll.textContent = hidden ? "Ver todas las novedades" : "Ver menos";
+  });
+}
+// ¿Tiene diplomados de pago activos? (para el menú, v42.50; mismas
+// consultas que renderMyDiplomas).
+async function checkPaidDiplomasAlumnos() {
+  try {
+    const byId = {};
+    const addSnap = (snap) => snap.forEach(d => { if ((d.data() || {}).status === "activo") byId[d.id] = true; });
+    for (const st of myEnrollments) {
+      addSnap(await db.collection("diplomaEnrollments").where("studentId", "==", st.id).get());
+    }
+    addSnap(await db.collection("diplomaEnrollments").where("studentAuthUid", "==", myUid).get());
+    const had = hasPaidDiplomasAlumnos;
+    hasPaidDiplomasAlumnos = Object.keys(byId).length > 0;
+    renderAlumnoNav();
+    if (hasPaidDiplomasAlumnos && !had && currentSectionAlumnos === "inicio") renderInicioAlumnos();
+  } catch (e) {}
+}
 async function enterApp() {
   stopCountdown();
   $("view-login").classList.add("hidden");
@@ -1541,6 +1976,7 @@ async function enterApp() {
   } catch (e) {
     s.innerHTML = `<div class="card"><h2>No se pudieron cargar tus cursos</h2><p>Inténtalo de nuevo más tarde. Si el problema sigue, avísale a tu maestro o al administrador.</p></div>`;
     $("user-chip").innerHTML = esc(myEmail) + "<br>Alumno/a";
+    renderAlumnoNav();
     return;
   }
   const { list, courses } = data;
@@ -1548,15 +1984,16 @@ async function enterApp() {
   coursesById = courses;
   if (list.length) myName = list[0].name || "";
   $("user-chip").innerHTML = esc(myName || myEmail) + "<br>Alumno/a";
-  if (!list.length) {
-    // Sin cursos: aún puede tener diplomados de pago activos.
-    s.innerHTML = `<div class="card"><h2>Sin cursos vinculados</h2><p>Tu cuenta aún no está vinculada a ningún curso. Pide a tu maestro o al administrador que te vincule.</p></div><div id="diplomas-section"><p class="muted">Cargando tus diplomados…</p></div>`;
-    renderMyDiplomas();
-    return;
-  }
+  if (!selectedEnrollmentId && list.length) selectedEnrollmentId = list[0].id;
   // Si el admin restableció la contraseña, se abre "Mi cuenta" y no se
   // muestran los cursos hasta que el alumno la cambie por una suya.
-  if (list.some(d => d.mustChangePassword === true)) { renderAccount(); return; }
+  mustChangePasswordAlumnos = list.some(d => d.mustChangePassword === true);
+  if (mustChangePasswordAlumnos) {
+    currentSectionAlumnos = "cuenta";
+    renderAlumnoNav();
+    renderAccount();
+    return;
+  }
   // v42.48: cambio de vista (solo si también es maestro/a activo/a).
   // Las fichas ya están filtradas a activas en loadEnrollments.
   isDualRole = await checkDualRoleTeacher(myUid);
@@ -1573,164 +2010,47 @@ async function enterApp() {
   // Conexión con Google del alumno (v42.37): se pide en paralelo para
   // que el botón "Entregar" y Mi cuenta ya sepan si está conectado.
   fetchStudentClassroomConnection().catch(() => {});
-  const announcementsByCourse = {};
-  await Promise.all([...new Set(list.map(s => s.courseId))].filter(Boolean).map(async cid => {
+  announcementsByCourseAlumnos = {};
+  await Promise.all([...new Set(list.map(s2 => s2.courseId))].filter(Boolean).map(async cid => {
     try {
       const snap = await db.collection("announcements").where("courseId", "==", cid).where("active", "==", true).get();
       const arr = []; snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
       arr.sort((a, b) => tsMillis(b.createdAt) - tsMillis(a.createdAt));
-      announcementsByCourse[cid] = arr.slice(0, 5);
-    } catch (e) { announcementsByCourse[cid] = []; }
+      announcementsByCourseAlumnos[cid] = arr.slice(0, 5);
+    } catch (e) { announcementsByCourseAlumnos[cid] = []; }
   }));
   // Invitaciones pendientes por ficha (clave: id de la ficha).
-  const pendingInvites = await invitesPromise;
-  const inviteByStudent = {};
-  pendingInvites.forEach(inv => { if (inv && inv.studentId) inviteByStudent[inv.studentId] = inv; });
+  pendingInvitesAlumnos = await invitesPromise;
+  inviteByStudentAlumnos = {};
+  pendingInvitesAlumnos.forEach(inv => { if (inv && inv.studentId) inviteByStudentAlumnos[inv.studentId] = inv; });
   // Catálogo de diplomados (para mostrar los nombres en "Mis diplomados").
-  let diplomasCatalog = {};
+  diplomasCatalogAlumnos = {};
   try {
     const snap = await diplomasPromise;
-    snap.forEach(d => { diplomasCatalog[d.id] = d.data().name || ""; });
-  } catch (e) { diplomasCatalog = {}; }
+    snap.forEach(d => { diplomasCatalogAlumnos[d.id] = d.data().name || ""; });
+  } catch (e) { diplomasCatalogAlumnos = {}; }
   // Tarjeta destacada "Mi próxima clase": la siguiente clase de cualquiera
   // de sus cursos, con cuenta regresiva en vivo y su enlace de Meet.
-  // Solo aparece si al menos un curso tiene un horario con día y hora.
   nextClassInfo = buildNextClass(list, courses);
-  const newsAlumnos = newsForAudience(PORTAL_NEWS, "alumnos");
-  const heroSlot = nextClassInfo ? `<div id="next-class"></div>` : "";
-  // Indicador en Inicio: si tiene invitación pendiente, una banda
-  // dorada arriba para que no se la pierda (el botón está en la
-  // tarjeta de su curso, más abajo).
-  const inviteSummarySlot = pendingInvites.length
-    ? `<div class="card" style="background:#fdeecb;border:1px solid #c9a227"><h2>Invitación pendiente a Classroom</h2>${pendingInvites.map(inv => `<p><strong>${esc(inv.courseName || "Tu curso")}</strong> — ${esc((inv.teacherName || "").trim() || "Tu maestro/a")} te invitó a su aula de Google Classroom. Baja a tu curso y pulsa <strong>Ir a Classroom</strong> para aceptarla.</p>`).join("")}</div>`
-    : "";
-  const newsSlot = `<div class="card" id="news-card"><h2>Novedades del portal</h2>
-    <p class="hint">Lo nuevo del portal, sin que tengas que buscarlo.</p>
-    <div id="news-list">${newsAlumnos.slice(0, 3).map(n => newsItemHtml(n)).join("") || `<p class="muted">Aún no hay novedades.</p>`}</div>
-    <div id="news-rest" class="hidden">${newsAlumnos.slice(3).map(n => newsItemHtml(n)).join("")}</div>
-    ${newsAlumnos.length > 3 ? `<p><button class="small" type="button" id="btn-news-all">Ver todas las novedades</button></p>` : ""}
-  </div>`;
-  const guideSlot = `<div class="card" id="guide-card"><h2>Guía: primeros pasos</h2>
-    <p class="hint">Qué hacer primero al entrar y cómo usar cada función del portal.</p>
-    ${guideStepsHtmlAlumnos()}
-  </div>`;
-  // Asistente del portal (v42.6 fase 1: solo contesta; v42.8 fase 2:
-  // también hace). Historial solo en pantalla: no se guarda nada.
-  // Abierto para todos (1 dic 2026, v42.12). Desde v42.18 ya no es una
-  // tarjeta en Inicio: es la burbuja flotante abajo a la derecha, en
-  // todas las pantallas (fuera de #section, se liga una sola vez al
-  // cargar la página en bindAssistantBubble()).
-  s.innerHTML = heroSlot + inviteSummarySlot + newsSlot + guideSlot + list.map(st => {
+  // Grabaciones filtradas por fecha de ingreso, para la vista agrupada
+  // del material (v42.36): se guardan por ficha, como antes.
+  list.forEach(st => {
     const course = courses[st.courseId] || {};
-    const contact = teacherContact(course, st);
-    const teacherLabel = contact ? contact.label : "Tu maestro/a";
-    // WhatsApp: el del maestro de la ficha si lo tiene; si no hay maestro
-    // en la ficha, el de informes generales. Si el maestro de la ficha no
-    // tiene número guardado, no se muestra el botón.
-    const wa = contact ? (contact.wa ? contact : null) : GENERAL_CONTACT;
-    const waText = "Hola, soy alumno/a de Gecatech del curso " + (course.name || "") + ".";
-    // Enlace de Classroom: 1) el de su propio maestro; 2) el del curso como respaldo.
-    const classroomUrl = (st.teacherClassroomUrl || "").trim() || (course.classroomUrl || "").trim();
-    // Invitación pendiente a Classroom (v42.30): banda dorada en la
-    // tarjeta de este curso con el botón para aceptarla en Classroom.
-    const inv = inviteByStudent[st.id] || null;
-    const invWho = inv && (inv.teacherName || "").trim() ? inv.teacherName.trim() : "Tu maestro/a";
-    const invUrl = inv ? ((inv.classroomLink || "").trim() || classroomUrl) : "";
-    // Enlace de Meet de su clase (solo si la clase ya tiene uno).
-    const meetUrl = classMeetUrlOf(st);
-    // Grabaciones del curso (courses/{id}.recordings).
-    // El alumno solo ve las grabaciones desde su fecha de ingreso en este
-    // curso: las de clases anteriores a su ingreso no se le muestran.
     const joined = normDate(st.startDate);
-    const recs = (Array.isArray(course.recordings) ? course.recordings : []).filter(r => {
-      if (!joined) return true;            // sin fecha de ingreso: se ven todas
+    courseMaterialRecs[st.id] = (Array.isArray(course.recordings) ? course.recordings : []).filter(r => {
+      if (!joined) return true;
       const d = normDate(r && r.date);
-      if (!d) return true;                 // grabación sin fecha: se muestra
-      return d >= joined;                  // solo desde su ingreso (incluido)
+      if (!d) return true;
+      return d >= joined;
     });
-    // Se guardan para la vista agrupada (v42.36): el cargador del
-    // material del curso las lee de aquí, ya filtradas por ingreso.
-    courseMaterialRecs[st.id] = recs;
-    // Avisos del maestro de este curso (los 5 más recientes).
-    const avs = announcementsByCourse[st.courseId] || [];
-    const avHtml = `<div style="margin-top:10px" id="av-list-${st.id}"><h3>Avisos del maestro</h3>` + announcementsHtmlForCourse(avs) + `</div>`;
-    // Mis diplomados: solo si el curso tiene visible la sección y el alumno
-    // tiene diplomados registrados. Si no, no se muestra nada.
-    const myDiplomas = st.diplomas || {};
-    const dipEntries = Object.entries(myDiplomas).filter(([id]) => diplomasCatalog[id]);
-    const dipHtml = (course.showDiplomas === true && dipEntries.length)
-      ? `<div style="margin-top:10px"><h3>Mis diplomados</h3>` + dipEntries.map(([id, status]) => {
-          const label = status === "completado" ? "Completado" : status === "en_curso" ? "En curso" : "Pendiente";
-          return `<p>${esc(diplomasCatalog[id])} <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#dcebf7;color:#0b2a4a">${label}</span></p>`;
-        }).join("") + `</div>`
-      : "";
-    // Horario de la clase: tal como lo puso la maestra, con la hora
-    // convertida a la zona del alumno entre paréntesis (v42.5). La
-    // banda "Hoy tienes clase" se evalúa con la hora convertida.
-    const scheduleText = (st.classLabel || "").trim() || course.schedule || "";
-    const schedForCard = parseSchedule(scheduleText);
-    const nextDateYMD = schedForCard ? nextClassDateInZone(schedForCard.days, String(schedForCard.hour).padStart(2, "0") + ":" + String(schedForCard.minute).padStart(2, "0"), classTimezoneOf(st), Date.now()) : "";
-    const scheduleDisplay = scheduleLocalText(scheduleText, classTimezoneOf(st), STUDENT_TZ, nextDateYMD);
-    return `<div class="card">
-      <h2>${esc(course.name || "Curso")}</h2>
-      ${isClassTodayConverted(scheduleText, classTimezoneOf(st)) ? `<p style="background:#fdeecb;color:#7a5c00;border-radius:8px;padding:8px 10px;font-weight:600">Hoy tienes clase de ${esc(course.name || "este curso")}</p>` : ""}
-      <p class="hint">${esc(scheduleDisplay)}</p>
-      <p>${teacherPhotoHtml(contact ? contact.photoUrl : "", teacherLabel)}<strong>Maestro/a:</strong> ${esc(teacherLabel)}</p>
-      ${wa ? `<p><a class="btn gold" target="_blank" rel="noopener" href="https://wa.me/${wa.wa}?text=${encodeURIComponent(waText)}">WhatsApp con ${esc(contact ? contact.label : "informes generales")}</a> <span class="muted">${esc(wa.phone || "")}</span></p>` : ""}
-      ${classroomUrl ? `<p><a class="btn" target="_blank" rel="noopener" href="${esc(classroomUrl)}">Entrar a mi Classroom</a></p>` : ""}
-      ${inv ? `<div style="margin-top:10px;background:#fdeecb;border:1px solid #c9a227;border-radius:8px;padding:10px 12px"><strong>Invitación pendiente a Classroom:</strong> ${esc(invWho)} te invitó a su aula de Google Classroom de ${esc(inv.courseName || course.name || "este curso")}. Acepta la invitación para entrar a tu clase.${invUrl ? `<br><a class="btn gold" target="_blank" rel="noopener" href="${esc(invUrl)}" style="margin-top:8px">Ir a Classroom</a>` : ""}</div>` : ""}
-      ${meetUrl ? `<p><a class="btn gold" target="_blank" rel="noopener" href="${esc(meetUrl)}">Entrar a mi clase</a></p>` : ""}
-      ${avHtml}
-      <div style="margin-top:10px"><h3>Material del curso</h3><p class="muted">Todo junto por clase: la presentación, la grabación y la tarea de cada clase salen juntas.</p><p><button class="small gold" id="btn-matcurso-${st.id}">Ver material del curso</button></p><div id="matcurso-box-${st.id}"></div></div>
-      <div style="margin-top:10px"><h3>Preguntar a mi maestro</h3>
-        <textarea id="q-text-${st.id}" rows="3" maxlength="1000" placeholder="Escribe tu pregunta para tu maestro…"></textarea>
-        <p class="muted"><span id="q-count-${st.id}">0</span>/1000 caracteres</p>
-        <p><button class="small gold" id="btn-q-${st.id}">Enviar pregunta</button></p>
-        <div id="q-msg-${st.id}" class="okmsg"></div><div id="q-err-${st.id}" class="err"></div>
-        <div id="q-list-${st.id}"><p class="muted">Cargando tus preguntas…</p></div>
-      </div>
-      ${dipHtml}
-      <p><strong>Fecha de inicio:</strong> ${esc(st.startDate || "—")} &nbsp; <strong>Generación:</strong> ${st.generation ? esc(st.generation) : "—"}</p>
-      <div id="docs-${st.id}"><p class="muted">Cargando documentos…</p></div>
-      <div style="margin-top:10px"><h3>Datos para pagar</h3>
-        <p class="muted">Los datos bancarios de tu maestro para pagar por transferencia. Cópialos y paga sin salir del portal.</p>
-        <div id="payinfo-box-${st.id}"><p class="muted">Cargando datos de pago…</p></div>
-        <div id="payinfo-msg-${st.id}" class="okmsg"></div>
-      </div>
-      <div style="margin-top:10px"><h3>Mis pagos</h3>
-        <p class="muted">Pagas por transferencia bancaria y subes aquí la foto de tu comprobante. Elige las semanas que estás pagando: el portal calcula el total ($90 por semana en 2026, $100 desde enero de 2027, según la fecha de cada clase).</p>
-        <div id="pay-list-${st.id}"><p class="muted">Cargando tus pagos…</p></div>
-        <div id="pay-form-${st.id}">
-          <div id="pay-weeks-${st.id}"><p class="muted">Cargando semanas por pagar…</p></div>
-          <p><strong id="pay-total-${st.id}">Elige las semanas que vas a pagar.</strong></p>
-          <div class="row">
-            <div><label>Monto pagado ($)</label><input id="pay-amount-${st.id}" type="number" min="0" step="1" placeholder="Ej. 180"></div>
-            <div><label>Fecha de la transferencia</label><input id="pay-date-${st.id}" type="date"></div>
-          </div>
-          <div><label>Comprobante (imagen o PDF, máx. 5 MB)</label><input id="pay-file-${st.id}" type="file" accept="image/*,application/pdf"></div>
-          <p class="muted">El comprobante por sí solo no confirma que el dinero llegó a la cuenta; tu maestro lo confirma con su estado de cuenta.</p>
-          <div style="margin-top:10px"><button class="small gold" id="btn-pay-${st.id}">Enviar comprobante</button></div>
-          <div id="pay-warn-${st.id}" class="err" style="color:#7a5c00"></div><div id="pay-msg-${st.id}" class="okmsg"></div><div id="pay-err-${st.id}" class="err"></div>
-        </div>
-      </div>
-    </div>`;
-  }).join("") + `<div id="diplomas-section"><p class="muted">Cargando tus diplomados…</p></div>`;
-  if (nextClassInfo) { renderNextClassHero(); tickCountdown(); cdTimer = setInterval(tickCountdown, 1000); }
-  for (const st of list) { renderDocs($("docs-" + st.id), st); setupCourseMaterialBlock(st); setupQuestionsBlock(st); setupPaymentsBlock(st, courses[st.courseId] || {}); setupPaymentInfoBlock(st); prefetchMaterials(st); prefetchWork(st); }
-  renderMyDiplomas();
-  // Botón "Ver todas las novedades" de la tarjeta de novedades.
-  const btnNewsAll = $("btn-news-all");
-  if (btnNewsAll) btnNewsAll.addEventListener("click", () => {
-    const rest = $("news-rest");
-    if (!rest) return;
-    const hidden = rest.classList.toggle("hidden");
-    btnNewsAll.textContent = hidden ? "Ver todas las novedades" : "Ver menos";
   });
-  // Los botones de la guía de Inicio (ir a cada sección).
-  wireGuideButtonsAlumnos(s);
-  // La burbuja del asistente ya no se liga aquí: es estática (fuera de
-  // #section) y se liga una sola vez al cargar la página, en
-  // bindAssistantBubble().
+  // v42.50: menú de secciones + Inicio como resumen. La Guía y las
+  // Novedades ya no ocupan Inicio (viven en la sección Guía).
+  currentSectionAlumnos = "inicio";
+  renderAlumnoNav();
+  renderInicioAlumnos();
+  checkPaidDiplomasAlumnos();
+  list.forEach(st => { prefetchMaterials(st); prefetchWork(st); });
   // La guía se abre sola solo cuando hay novedades nuevas para este
   // usuario (ids no vistos): en la primera entrada se muestra una vez
   // y después solo cuando hay algo nuevo.
@@ -1771,6 +2091,10 @@ async function renderMyDiplomas() {
     return;
   }
   const enrollments = Object.values(enrollmentsById);
+  // v42.50: la sección Mis diplomados solo sale en el menú si hay
+  // diplomados de pago activos.
+  hasPaidDiplomasAlumnos = enrollments.length > 0;
+  if (typeof renderAlumnoNav === "function") renderAlumnoNav();
   enrollments.sort((a, b) => (a.diplomaName || "").localeCompare(b.diplomaName || "", "es"));
   if (!enrollments.length) {
     box.innerHTML = `<div class="card"><h2>Mis diplomados</h2><p class="muted">Aún no tienes diplomados activos.</p></div>`;
@@ -2342,8 +2666,10 @@ async function fetchMaterials(st) {
 // viéndola. Cada fuente tiene su propia guarda, como antes.
 async function loadStudentCourseMaterial(st) {
   const box = $("matcurso-box-" + st.id);
+  if (!box) return;
+  // v42.50: ya no hay botón intermedio; el botón de actualizar de la
+  // sección (si está) solo se desactiva mientras carga.
   const btn = $("btn-matcurso-" + st.id);
-  if (!box || !btn) return;
   const cachedMat = cacheGet("mat-" + st.id, 30 * 60 * 1000);
   const cachedWork = cacheGet("work-" + st.id, 30 * 60 * 1000);
   const cachedMatErr = cacheGet("mat-err-" + st.id, 5 * 60 * 1000);
@@ -2354,11 +2680,11 @@ async function loadStudentCourseMaterial(st) {
     return;
   }
   box.innerHTML = `<p class="muted">Cargando material del curso…</p>`;
-  btn.disabled = true;
+  if (btn) btn.disabled = true;
   try {
     await refreshCourseMaterialInBackground(st);
   } finally {
-    btn.disabled = false;
+    if (btn) btn.disabled = false;
   }
 }
 async function refreshCourseMaterialInBackground(st) {
@@ -2387,9 +2713,11 @@ function prefetchMaterials(st) {
   fetchMaterials(st).catch(() => {});
 }
 function setupCourseMaterialBlock(st) {
+  // v42.50: la sección Material y tareas carga directo al abrirse;
+  // el botón que queda es solo para actualizar/reintentar.
   const btn = $("btn-matcurso-" + st.id);
-  if (!btn) return;
-  btn.addEventListener("click", () => loadStudentCourseMaterial(st));
+  if (btn) btn.addEventListener("click", () => loadStudentCourseMaterial(st));
+  loadStudentCourseMaterial(st);
 }
 
 // ---------- Tareas (Classroom): ayudas para la vista agrupada (v42.36) ----------
@@ -2830,10 +3158,10 @@ function renderAccount() {
       <div><label>Contraseña nueva</label><input id="pw-new" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></div>
       <div><label>Repite la contraseña nueva</label><input id="pw-new2" type="password" autocomplete="new-password"></div>
     </div>
-    <div style="margin-top:14px"><button id="btn-change-pass" class="gold">Cambiar contraseña</button> <button id="btn-back-courses" class="ghost">Volver a mis cursos</button></div>
+    <div style="margin-top:14px"><button id="btn-change-pass" class="gold">Cambiar contraseña</button> <button id="btn-back-courses" class="ghost">Volver a Inicio</button></div>
     <div id="pw-msg" class="okmsg"></div><div id="pw-err" class="err"></div>
   </div>`;
-  $("btn-back-courses").addEventListener("click", () => enterApp());
+  $("btn-back-courses").addEventListener("click", () => goSectionAlumnos("inicio"));
   const snd = $("notif-sound");
   if (snd) snd.addEventListener("change", () => setNotifSoundEnabled(snd.checked));
   // Avisos push en el teléfono (PWA, v42.8): se activan con un toque.
@@ -2855,6 +3183,8 @@ function renderAccount() {
       const upd = { passwordChangedAt: firebase.firestore.FieldValue.serverTimestamp(), mustChangePassword: false };
       await Promise.all(myEnrollments.map(d => db.collection("students").doc(d.id).update(upd)));
       myEnrollments.forEach(d => { d.passwordChangedAt = new Date(); d.mustChangePassword = false; });
+      mustChangePasswordAlumnos = false;
+      renderAlumnoNav();
       showOk($("pw-msg"), "Contraseña cambiada.");
       $("pw-cur").value = ""; $("pw-new").value = ""; $("pw-new2").value = "";
       renderAccount();
@@ -2903,7 +3233,7 @@ function renderSuggestions() {
     <div><label>¿Sobre qué portal?</label><select id="sug-portal">${SUGGESTION_PORTALS.map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></div>
     <div style="margin-top:10px"><label>Tu sugerencia</label><textarea id="sug-text" rows="4" maxlength="${MAX_SUGGESTION_LEN}" placeholder="Escribe aquí tu sugerencia…"></textarea></div>
     <p class="muted"><span id="sug-count">0</span> / ${MAX_SUGGESTION_LEN} caracteres</p>
-    <div style="margin-top:10px"><button id="btn-sug-send" class="gold">Enviar sugerencia</button> <button id="btn-sug-back" class="ghost">Volver a mis cursos</button></div>
+    <div style="margin-top:10px"><button id="btn-sug-send" class="gold">Enviar sugerencia</button> <button id="btn-sug-back" class="ghost">Volver a Inicio</button></div>
     <div id="sug-msg" class="okmsg"></div><div id="sug-err" class="err"></div>
   </div>
   <div class="card"><h2>Mis sugerencias</h2>
@@ -2913,7 +3243,7 @@ function renderSuggestions() {
   const ta = $("sug-text");
   const cnt = $("sug-count");
   if (ta && cnt) ta.addEventListener("input", () => { cnt.textContent = ta.value.length; });
-  $("btn-sug-back").addEventListener("click", () => enterApp());
+  $("btn-sug-back").addEventListener("click", () => goSectionAlumnos("inicio"));
   $("btn-sug-send").addEventListener("click", async () => {
     const v = validateSuggestionText(ta.value);
     showErr($("sug-err"), ""); showOk($("sug-msg"), "");
