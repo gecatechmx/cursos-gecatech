@@ -573,6 +573,7 @@ async function enablePush() {
       const n = (payload && payload.notification) || {};
       if (typeof showNotifToast === "function") showNotifToast(n.title || "Portal Gecatech", n.body || "");
     });
+    if ($("push-err")) $("push-err").textContent = ""; // v42.55: éxito limpia el error viejo
     if (msg) msg.textContent = "Avisos activados en este teléfono.";
     refreshPushSection();
   } catch (e) {
@@ -591,6 +592,7 @@ async function disablePush() {
     try { await messaging.deleteToken(); } catch (e) { /* igual se borra el registro */ }
     const uid = pushUid();
     if (uid && token) await db.collection("fcmTokens").doc(uid).collection("tokens").doc(await sha256Hex(token)).delete();
+    if ($("push-err")) $("push-err").textContent = ""; // v42.55
     if (msg) msg.textContent = "Avisos desactivados en este teléfono.";
     refreshPushSection();
   } catch (e) {
@@ -598,6 +600,7 @@ async function disablePush() {
   }
 }
 function bindPushSection() {
+  if ($("push-err")) $("push-err").textContent = ""; // v42.55: sin error viejo al re-renderizar
   const btnOn = $("push-enable");
   const btnOff = $("push-disable");
   if (btnOn) btnOn.addEventListener("click", enablePush);
@@ -617,6 +620,7 @@ async function sendTestPush() {
     const res = await fn({ portal: "maestros" });
     const d = (res && res.data) || {};
     if (d.sent > 0) {
+      if ($("push-err")) $("push-err").textContent = ""; // v42.55
       if (msg) msg.textContent = "Aviso de prueba enviado a " + d.sent + " teléfono(s). Debe llegarte en unos segundos.";
     } else if (err) {
       err.textContent = "No se pudo entregar el aviso de prueba" + (d.failed ? " (" + d.failed + " fallido(s))" : "") + ". Revisa que los avisos estén activados en este teléfono.";
@@ -1743,9 +1747,10 @@ const PORTAL_NEWS = [
   { id: "semana-por-grupo", date: "2026-12-12", audience: "maestros", title: "Tu grupo ya lleva su propia semana", text: "Ya cargamos los temarios de Psicología Educativa, Asistente Educativo y Educación Especial, y ahora cada grupo lleva su semana actual, aunque haya varios grupos del mismo curso. Para decir en qué semana va tu grupo: entra a Mis clases, busca la tarjeta de tu grupo y en 'Semana actual de esta clase' elige la semana que estás dando. Se guarda sola y de ahí en adelante avanza sola cada semana; solo vuelve a elegir si tu grupo se recorre por vacaciones o una clase cancelada. Hazlo antes de tu próxima clase: con tu semana elegida, tus alumnos ven solo el material que les toca y sus pagos se fechan con las clases de tu grupo. Si tienes dos grupos, elige la semana en cada uno." },
   { id: "calificacion-materia-maestras", date: "2026-12-12", audience: "maestros", title: "Califica cada materia de 0 a 10", text: "En la página de tu clase (botón dorado 'Ver material y Classroom') está la nueva sección 'Calificación de la materia': elige la materia y el portal te sugiere el promedio de las tareas calificadas de cada alumno; acepta la sugerencia, escribe la calificación a mano o modifícala. Antes de publicar los alumnos no ven nada; con 'Publicar calificaciones' ya la ven en su portal, y después puedes corregirla u ocultarla. En la lista solo aparecen los alumnos que sí cursaron esa materia: quien entró después la tomará al final del curso." },
   { id: "calificacion-materia-alumnos", date: "2026-12-12", audience: "alumnos", title: "Tu calificación de la materia en el portal", text: "Cuando tu maestro publique la calificación de una materia (de 0 a 10), la verás en Material y tareas, arriba, y en la tarjeta 'Mis calificaciones' con las materias que ya terminaste y la que vas cursando. Si aún no hay calificaciones publicadas, ahí mismo te lo dice." },
-  { id: "avisos-preguntas-clase", date: "2026-12-12", audience: "ambos", title: "Avisos de preguntas y recordatorio de clase", text: "Con los avisos activados en tu teléfono (Mi cuenta → Notificaciones): a la maestra le llega aviso cuando un alumno le hace una pregunta, al alumno cuando su maestro le responde, y a cada alumno un recordatorio 30 minutos antes de su clase para entrar desde el portal. En Mi cuenta también puedes enviarte un aviso de prueba para comprobar que llegan, e instalar el portal como app en tu pantalla de inicio." },
+  { id: "avisos-preguntas-clase", date: "2026-12-12", audience: "ambos", title: "Avisos de preguntas y recordatorio de clase", text: "Con los avisos activados en tu teléfono (Mi cuenta → Notificaciones): a la maestra le llega aviso cuando un alumno le hace una pregunta, al alumno cuando su maestro le responde, y a cada alumno un recordatorio media hora antes de su clase para entrar desde el portal. En Mi cuenta también puedes enviarte un aviso de prueba para comprobar que llegan, e instalar el portal como app en tu pantalla de inicio." },
   { id: "inicio-alumnos-pago-calificacion", date: "2026-12-12", audience: "alumnos", title: "Tu pago próximo y tu última calificación en Inicio", text: "En Inicio ahora ves, además de tu próxima clase, un aviso amable si tienes semanas por pagar o tu próximo pago (con botón a los datos para pagar) y tu última calificación de materia publicada." },
-  { id: "promedio-classroom-maestras", date: "2026-12-12", audience: "maestros", title: "El promedio sugerido ya sale de tus calificaciones de Classroom", text: "En 'Calificación de la materia' el promedio sugerido ahora se calcula con las calificaciones reales de Classroom, incluidas las que aún no devuelves (la fila lo marca: 'incluye N sin devolver'). Cada alumno muestra de cuántas tareas sale su promedio, y si no hay promedio la fila dice el motivo: Classroom no conectado, alumno no vinculado con Classroom o sin tareas calificadas de esa materia. La sugerencia nunca se publica sola: tú aceptas, escribes a mano o modificas, y solo al publicar la ve el alumno." }
+  { id: "promedio-classroom-maestras", date: "2026-12-12", audience: "maestros", title: "El promedio sugerido ya sale de tus calificaciones de Classroom", text: "En 'Calificación de la materia' el promedio sugerido ahora se calcula con las calificaciones reales de Classroom, incluidas las que aún no devuelves (la fila lo marca: 'incluye N sin devolver'). Cada alumno muestra de cuántas tareas sale su promedio, y si no hay promedio la fila dice el motivo: Classroom no conectado, alumno no vinculado con Classroom o sin tareas calificadas de esa materia. La sugerencia nunca se publica sola: tú aceptas, escribes a mano o modificas, y solo al publicar la ve el alumno." },
+  { id: "comprobantes-dudosos-vinculo-classroom", date: "2026-12-12", audience: "maestros", title: "Comprobantes dudosos, confirmación en lote y vínculo manual con Classroom", text: "En Comprobantes por revisar activa «Solo dudosos» para ver únicamente los que Vision marcó no coincide o revisar a mano, o que aún no tienen marca. Los que Vision marcó «coincide» se pueden confirmar en lote con el botón de la cola, siempre con confirmación en dos pasos y contra tu estado de cuenta: nunca se confirma nada solo. Vision también revisa los comprobantes de diplomado. Y si una alumna sale «no vinculado con Classroom» en Calificación de la materia (su nombre en Classroom es otro), pulsa «Vincular con Classroom», elige su nombre de la lista y guarda: el promedio usará ese vínculo primero, y puedes desvincularlo cuando quieras." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -1784,8 +1789,8 @@ const GUIDE_STEPS_MAESTROS = [
   { title: "Elige la semana actual de tu grupo", text: "En Mis clases, en la tarjeta de tu grupo, en 'Semana actual de esta clase' elige la semana que estás dando: se guarda sola y avanza sola cada semana; solo vuelve a elegir si tu grupo se recorre por vacaciones o una clase cancelada. Cada grupo lleva su semana aunque sea el mismo curso: si tienes dos grupos, elige la semana en cada uno. Con tu semana elegida, tus alumnos ven solo el material que les toca y sus pagos se fechan con las clases de tu grupo. La 'Materia actual de este grupo' mueve solo ese grupo a la primera semana de esa materia.", goto: "clases" },
   { title: "Da de alta a tus alumnos", text: "En Mis alumnos pulsa Dar de alta y escribe sus datos; el portal ya te pone el siguiente ID (GEC-…) en automático, solo confírmalo al guardar. El correo de Classroom sirve para vincular sus tareas aunque su nombre en Classroom sea distinto.", goto: "alumnos" },
   { title: "Vincula la cuenta de un alumno", text: "En la ficha del alumno pulsa Vincular cuenta existente y confirma el correo y el curso: así entra a su portal y ve todos sus cursos con un solo inicio de sesión. Si te equivocas, puedes desvincularla desde la misma ficha.", goto: "alumnos" },
-  { title: "Revisa preguntas y comprobantes", text: "En Mis alumnos están las preguntas de tus alumnos (respóndelas ahí) y los comprobantes por revisar: confirma cada pago con tu estado de cuenta. En Inicio ves cuántos hay pendientes. Captura tus datos para recibir pagos en Mi cuenta (Mis datos para recibir pagos): banco, titular, número de tarjeta y CLABE; tus alumnos los copian desde su portal para pagarte. Si un alumno te pagó sin subir comprobante, regístralo tú desde su ficha, en Pagos.", goto: "alumnos" },
-  { title: "Califica la materia de 0 a 10", text: "En Mis clases pulsa el botón dorado 'Ver material y Classroom' de tu grupo: abajo está 'Calificación de la materia'. Elige la materia (sale la que va tu grupo) y el portal sugiere el promedio de las calificaciones reales de Classroom de cada alumno, incluidas las que aún no devuelves (la fila dice de cuántas tareas sale, o el motivo si no hay promedio); acepta la sugerencia, escribe la calificación a mano o modifícala (0 a 10, un decimal). 'Guardar borrador' lo deja solo para ti: los alumnos no ven nada hasta que pulses 'Publicar calificaciones'. Después puedes corregir cualquier calificación y el alumno verá la nueva, u ocultarlas con 'Ocultar calificaciones'. En la lista solo aparecen los alumnos que sí cursaron esa materia: quien entró al grupo cuando la materia ya había pasado no aparece, porque la tomará al final del curso.", goto: "clases" },
+  { title: "Revisa preguntas y comprobantes", text: "En Mis alumnos están las preguntas de tus alumnos (respóndelas ahí) y los comprobantes por revisar: confirma cada pago con tu estado de cuenta. Activa «Solo dudosos» para ver solo los que Vision marcó no coincide o revisar a mano (o aún sin marca); los que Vision marcó «coincide» puedes confirmarlos en lote con confirmación en dos pasos, nunca se confirma nada solo. Vision también marca los comprobantes de diplomado. En Inicio ves cuántos hay pendientes. Captura tus datos para recibir pagos en Mi cuenta (Mis datos para recibir pagos): banco, titular, número de tarjeta y CLABE; tus alumnos los copian desde su portal para pagarte. Si un alumno te pagó sin subir comprobante, regístralo tú desde su ficha, en Pagos.", goto: "alumnos" },
+  { title: "Califica la materia de 0 a 10", text: "En Mis clases pulsa el botón dorado 'Ver material y Classroom' de tu grupo: abajo está 'Calificación de la materia'. Elige la materia (sale la que va tu grupo) y el portal sugiere el promedio de las calificaciones reales de Classroom de cada alumno, incluidas las que aún no devuelves (la fila dice de cuántas tareas sale, o el motivo si no hay promedio); acepta la sugerencia, escribe la calificación a mano o modifícala (0 a 10, un decimal). 'Guardar borrador' lo deja solo para ti: los alumnos no ven nada hasta que pulses 'Publicar calificaciones'. Después puedes corregir cualquier calificación y el alumno verá la nueva, u ocultarlas con 'Ocultar calificaciones'. En la lista solo aparecen los alumnos que sí cursaron esa materia: quien entró al grupo cuando la materia ya había pasado no aparece, porque la tomará al final del curso. Si alguien sale «no vinculado con Classroom» porque su nombre en Classroom es otro, pulsa «Vincular con Classroom» en su fila, elige su nombre de la lista y guarda; el vínculo se usa primero para el promedio y puedes desvincularlo.", goto: "clases" },
   { title: "Publica avisos", text: "En Avisos escribe un aviso y publícalo en uno o en varios cursos a la vez (o en todos): los alumnos de cada curso lo ven en su portal.", goto: "avisos" },
   { title: "Deja una sugerencia", text: "En Sugerencias escribe cómo mejorar el Portal de maestros o el Portal de alumnos: el administrador las revisa y marca si ya están hechas. Ahí ves también el estado de las que enviaste.", goto: "sugerencias" },
   { title: "Revisa las novedades del portal", text: "En Avisos, abajo, están las Novedades del portal: lo nuevo de cada versión, como el material por semana, Mis pagos y las tareas.", goto: "avisos", scroll: "news-block" },
@@ -1918,7 +1923,7 @@ function tourStepsFor(role) {
     { id: "alumnos", tab: "alumnos", title: "Mis alumnos", text: "Tus alumnos por curso y clase, y el botón 'Dar de alta' para registrar uno nuevo. La ficha de cada alumno tiene pestañas: Datos, Documentos, Pagos, Preguntas y Classroom. La gestión de tus clases ya no está aquí: está en Mis clases. En Documentos, cada documento dice si ya se copió a tu Drive; si alguno no se copió, ahí mismo sale el botón 'Reintentar respaldo'." },
     { id: "clases", tab: "clases", title: "Mis clases", text: "Tus clases: el calendario y el registro de clases. Al inicio de la tarjeta de cada clase está el botón dorado 'Ver material y Classroom': ahí están su aula, el material y tareas, las entregas por revisar y las grabaciones. En Material y tareas hay un interruptor 'Ocultar material de Classroom duplicado' (prendido por defecto): esconde solo el vídeo de Classroom que ya está registrado como Grabación, para que no se vea dos veces; lo demás del material (p. ej. el resumen) se sigue viendo, las Grabaciones siempre se ven y tus alumnos lo ven igual." },
     { id: "semana-grupo", tab: "clases", title: "Semana de tu grupo", text: "Cada grupo lleva su propia semana, aunque haya varios grupos del mismo curso. En la tarjeta de tu grupo, en 'Semana actual de esta clase', elige la semana que estás dando: avanza sola cada semana y solo vuelves a elegir si tu grupo se recorre. Hazlo antes de tu próxima clase." },
-    { id: "calificacion", tab: "clases", title: "Calificación de la materia", text: "En la página de tu clase (botón dorado 'Ver material y Classroom') calificas cada materia de 0 a 10: el portal sugiere el promedio de tareas de cada alumno y tú aceptas o escribes la calificación. Nada se ve hasta que pulses 'Publicar calificaciones'; después puedes corregir u ocultar. Solo aparecen los alumnos que sí cursaron la materia." },
+    { id: "calificacion", tab: "clases", title: "Calificación de la materia", text: "En la página de tu clase (botón dorado 'Ver material y Classroom') calificas cada materia de 0 a 10: el portal sugiere el promedio de tareas de cada alumno y tú aceptas o escribes la calificación. Nada se ve hasta que pulses 'Publicar calificaciones'; después puedes corregir u ocultar. Solo aparecen los alumnos que sí cursaron la materia. Si alguien sale «no vinculado con Classroom», vincúlalo a mano con «Vincular con Classroom» en su fila." },
     { id: "conexiones", tab: "cuenta", target: "account-connections-card", title: "Conexiones de Google", text: "Classroom, Drive y tu calendario de Google están juntos aquí, en Mi cuenta. Si el portal te pide el permiso nuevo, desconecta y vuelve a conectar Classroom una sola vez: así tus alumnas quedan inscritas en Classroom al darlas de alta. La tarjeta muestra con qué correo está conectado cada uno y si Classroom tiene el permiso para calificar." },
     { id: "avisos", tab: "avisos", title: "Avisos", text: "Publica un aviso en uno o en varios cursos a la vez. Abajo están las Novedades del portal: lo nuevo de cada versión." },
     { id: "sugerencias", tab: "sugerencias", title: "Sugerencias", text: role === "admin" ? "Aquí ves todas las sugerencias de maestras, gestora y alumnos, y marcas su estado: nueva, revisada o hecha. También puedes dejar la tuya." : "Deja una sugerencia para mejorar el Portal de maestros o el de alumnos. El administrador las revisa y marca su estado." },
@@ -3220,15 +3225,10 @@ async function setupSubjectGradesCard(cls, crCourseId, students) {
         state.suggestionInfo.status = "error";
         state.suggestionInfo.error = "No se pudieron cargar las entregas de " + failed + " tarea" + (failed === 1 ? "" : "s") + " de esta materia.";
       }
-      const uidByStudent = {};
-      const claims = {};
-      Object.entries(c.roster || {}).forEach(([uid, r]) => {
-        const match = matchPortalStudent(r, groupStudents);
-        if (match) { uidByStudent[match.id] = uid; claims[match.id] = (claims[match.id] || 0) + 1; }
-      });
-      // Dos cuentas de Classroom que casan con la misma ficha: ambiguo,
-      // no se adivina (queda «no vinculado»).
-      Object.keys(claims).forEach(id => { if (claims[id] > 1) delete uidByStudent[id]; });
+      state.roster = c.roster || {};
+      // Vínculo manual primero; dos cuentas que casan con la misma
+      // ficha por correo/nombre quedan ambiguas («no vinculado»).
+      const uidByStudent = resolveClassroomUids(c.roster || {}, groupStudents);
       groupStudents.forEach(st => {
         const uid = uidByStudent[st.id];
         if (!uid) {
@@ -3297,11 +3297,26 @@ async function setupSubjectGradesCard(cls, crCourseId, students) {
     if (doc && doc.published === true) badge = `<span class="badge teacher">Publicada</span>`;
     else if (doc) badge = `<span class="badge warnb">Borrador</span>`;
     else if (typeof sugg === "number" && value === formatSubjectGrade(sugg)) badge = `<span class="badge warnb" data-sg-sugg-badge>Sugerida</span>`;
+    // v42.55: vínculo manual con Classroom. Si ya está vinculado a
+    // mano se muestra con quién y se puede desvincular; si salió
+    // «no vinculado» se ofrece el selector con la lista de Classroom.
+    let linkHtml = "";
+    if (canEdit && state.roster) {
+      if (st.classroomUserId) {
+        linkHtml = `<div style="margin:2px 0 8px"><span class="muted">Vinculado a mano con Classroom: <strong>${esc(st.classroomName || st.classroomUserId)}</strong></span> <button type="button" class="small ghost" data-sg-unlink="${esc(st.id)}">Desvincular</button></div>`;
+      } else if (detail && detail.reason === "Alumno no vinculado con Classroom") {
+        const takenByOther = new Set(groupStudents.filter(x => x.id !== st.id && x.classroomUserId).map(x => x.classroomUserId));
+        const opts = Object.entries(state.roster)
+          .sort((x, y) => String((x[1] && x[1].name) || "").localeCompare(String((y[1] && y[1].name) || ""), "es"))
+          .map(([uid, r]) => `<option value="${esc(uid)}"${takenByOther.has(uid) ? " disabled" : ""}>${esc((r && r.name) || uid)}${takenByOther.has(uid) ? " (ya vinculado a otra ficha)" : ""}</option>`).join("");
+        linkHtml = `<div style="margin:2px 0 8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><label style="font-weight:600">Vincular con Classroom <select id="sg-link-sel-${esc(st.id)}" style="width:auto;max-width:100%"><option value="">Elige su nombre en Classroom…</option>${opts}</select></label> <button type="button" class="small gold" data-sg-link="${esc(st.id)}">Vincular con Classroom</button></div>`;
+      }
+    }
     return `<div class="docline" style="align-items:center">
       <div style="flex:1"><strong>${esc(st.name || "Alumno/a")}</strong><br><span class="muted">${esc(avgLine)}</span></div>
       ${badge}
       <input type="text" inputmode="decimal" data-sg-input="${esc(st.id)}" value="${esc(value)}" placeholder="0–10" aria-label="Calificación de ${esc(st.name || "alumno")}" style="width:74px;text-align:center;font-weight:700" ${canEdit ? "" : "disabled"}>
-    </div>`;
+    </div>` + linkHtml;
   }
   function render(msg, err) {
     const subj = subjects[state.subjectIndex];
@@ -3342,6 +3357,38 @@ async function setupSubjectGradesCard(cls, crCourseId, students) {
       const row = inp.closest(".docline");
       const b = row ? row.querySelector("[data-sg-sugg-badge]") : null;
       if (b) b.remove();
+    }));
+    // v42.55: guardar/quitar el vínculo manual en la ficha
+    // (classroomUserId + classroomName) y recalcular el promedio.
+    box.querySelectorAll("[data-sg-link]").forEach(btn => btn.addEventListener("click", async () => {
+      const st = groupStudents.find(x => x.id === btn.getAttribute("data-sg-link"));
+      const selEl = box.querySelector("#sg-link-sel-" + (st && st.id));
+      const uid = selEl ? selEl.value : "";
+      if (!st || !uid) { render("", "Elige primero el nombre de Classroom de " + ((st && st.name) || "la alumna") + "."); return; }
+      const name = (state.roster && state.roster[uid] && state.roster[uid].name) || uid;
+      captureTyped(); btn.disabled = true;
+      try {
+        await db.collection("students").doc(st.id).update({ classroomUserId: uid, classroomName: name });
+        st.classroomUserId = uid; st.classroomName = name;
+        state.suggestionsReady = false; render();
+        await loadSuggestions(); captureTyped();
+        render("Vinculado: " + (st.name || "la ficha") + " quedó vinculado con «" + name + "» de Classroom.");
+      } catch (e) { render("", "No se pudo vincular: " + (e.message || e)); }
+    }));
+    box.querySelectorAll("[data-sg-unlink]").forEach(btn => btn.addEventListener("click", async () => {
+      const st = groupStudents.find(x => x.id === btn.getAttribute("data-sg-unlink"));
+      if (!st) return;
+      captureTyped(); btn.disabled = true;
+      try {
+        await db.collection("students").doc(st.id).update({
+          classroomUserId: firebase.firestore.FieldValue.delete(),
+          classroomName: firebase.firestore.FieldValue.delete(),
+        });
+        delete st.classroomUserId; delete st.classroomName;
+        state.suggestionsReady = false; render();
+        await loadSuggestions(); captureTyped();
+        render("Vínculo manual quitado de " + (st.name || "la ficha") + ".");
+      } catch (e) { render("", "No se pudo desvincular: " + (e.message || e)); }
     }));
     const retryBtn = box.querySelector("#sg-retry");
     if (retryBtn) retryBtn.addEventListener("click", async () => {
@@ -3899,9 +3946,10 @@ function fmtDateTimeEs(iso) {
 }
 
 async function connectClassroom() {
-  const errEl = $("cr-err");
+  const errEl = () => $("cr-err"); // v42.55: nodo vigente, no el capturado
+  clearAccountErrors();
   if (CLASSROOM_CLIENT_ID === "PONER_CLIENT_ID_AQUI") {
-    if (errEl) showErr(errEl, "La conexión con Classroom aún no está configurada (falta el ID de cliente de Google).");
+    if (errEl()) showErr(errEl(), "La conexión con Classroom aún no está configurada (falta el ID de cliente de Google).");
     return;
   }
   try {
@@ -3925,19 +3973,20 @@ async function connectClassroom() {
               classroomConnected = !!d.connected;
               classroomEmail = (d.email || "").trim();
               classroomCourses = [];
+              clearAccountErrors(); // v42.55: éxito limpia el error viejo
               renderSection();
             } catch (e) {
-              if (errEl) showErr(errEl, "No se pudo conectar con Google Classroom: " + (e.message || e));
+              if (errEl()) showErr(errEl(), "No se pudo conectar con Google Classroom: " + (e.message || e));
             }
-          } else if (errEl) {
-            showErr(errEl, "No se completó la conexión con Google. Intenta de nuevo.");
+          } else if (errEl()) {
+            showErr(errEl(), "No se completó la conexión con Google. Intenta de nuevo.");
           }
         }
       });
     }
     classroomCodeClient.requestCode();
   } catch (e) {
-    if (errEl) showErr(errEl, "No se pudo conectar: " + (e.message || e));
+    if (errEl()) showErr(errEl(), "No se pudo conectar: " + (e.message || e));
   }
 }
 
@@ -3953,6 +4002,7 @@ async function disconnectClassroom() {
   classroomEmail = "";
   classroomCourses = [];
   classroomOpenCourse = "";
+  clearAccountErrors(); // v42.55
   renderSection();
 }
 
@@ -3981,9 +4031,10 @@ async function fetchDriveConnection(teacherUid) {
 }
 
 async function connectDrive() {
-  const errEl = $("drive-err");
+  const errEl = () => $("drive-err"); // v42.55: nodo vigente, no el capturado
+  clearAccountErrors();
   if (DRIVE_CLIENT_ID === "PONER_CLIENT_ID_DRIVE_AQUI") {
-    if (errEl) showErr(errEl, "La conexión con Drive aún no está configurada (falta el ID de cliente de Google).");
+    if (errEl()) showErr(errEl(), "La conexión con Drive aún no está configurada (falta el ID de cliente de Google).");
     return;
   }
   try {
@@ -4002,32 +4053,34 @@ async function connectDrive() {
               const fn = firebase.functions().httpsCallable("exchangeDriveCode");
               const r = await fn({ code: resp.code });
               driveConn = { email: r.data.email, connectedAt: new Date() };
+              clearAccountErrors(); // v42.55
               renderSection();
             } catch (e) {
-              if (errEl) showErr(errEl, "No se pudo conectar tu Drive: " + (e.message || e));
+              if (errEl()) showErr(errEl(), "No se pudo conectar tu Drive: " + (e.message || e));
             }
-          } else if (errEl) {
-            showErr(errEl, "No se completó la conexión con Google. Intenta de nuevo.");
+          } else if (errEl()) {
+            showErr(errEl(), "No se completó la conexión con Google. Intenta de nuevo.");
           }
         }
       });
     }
     driveCodeClient.requestCode();
   } catch (e) {
-    if (errEl) showErr(errEl, "No se pudo conectar: " + (e.message || e));
+    if (errEl()) showErr(errEl(), "No se pudo conectar: " + (e.message || e));
   }
 }
 
 async function disconnectDrive() {
-  const errEl = $("drive-err");
+  const errEl = () => $("drive-err"); // v42.55
   try {
     await loadFunctionsScript();
     const fn = firebase.functions().httpsCallable("disconnectDrive");
     await fn({});
     driveConn = null;
+    clearAccountErrors(); // v42.55
     renderSection();
   } catch (e) {
-    if (errEl) showErr(errEl, "No se pudo desconectar: " + (e.message || e));
+    if (errEl()) showErr(errEl(), "No se pudo desconectar: " + (e.message || e));
   }
 }
 
@@ -4064,9 +4117,10 @@ async function fetchCalendarConnection(teacherUid) {
 }
 
 async function connectCalendar() {
-  const errEl = $("cal-err");
+  const errEl = () => $("cal-err"); // v42.55: nodo vigente, no el capturado
+  clearAccountErrors();
   if (!CALENDAR_CLIENT_ID) {
-    if (errEl) showErr(errEl, "La conexión con el calendario aún no está configurada (falta el ID de cliente de Google).");
+    if (errEl()) showErr(errEl(), "La conexión con el calendario aún no está configurada (falta el ID de cliente de Google).");
     return;
   }
   try {
@@ -4085,32 +4139,34 @@ async function connectCalendar() {
               const fn = firebase.functions().httpsCallable("exchangeCalendarCode");
               const r = await fn({ code: resp.code });
               calendarConn = { email: r.data.email, connectedAt: new Date() };
+              clearAccountErrors(); // v42.55
               renderAccount();
             } catch (e) {
-              if (errEl) showErr(errEl, "No se pudo conectar tu calendario: " + (e.message || e));
+              if (errEl()) showErr(errEl(), "No se pudo conectar tu calendario: " + (e.message || e));
             }
-          } else if (errEl) {
-            showErr(errEl, "No se completó la conexión con Google. Intenta de nuevo.");
+          } else if (errEl()) {
+            showErr(errEl(), "No se completó la conexión con Google. Intenta de nuevo.");
           }
         }
       });
     }
     calendarCodeClient.requestCode();
   } catch (e) {
-    if (errEl) showErr(errEl, "No se pudo conectar: " + (e.message || e));
+    if (errEl()) showErr(errEl(), "No se pudo conectar: " + (e.message || e));
   }
 }
 
 async function disconnectCalendar() {
-  const errEl = $("cal-err");
+  const errEl = () => $("cal-err"); // v42.55
   try {
     await loadFunctionsScript();
     const fn = firebase.functions().httpsCallable("disconnectCalendar");
     await fn({});
     calendarConn = null;
+    clearAccountErrors(); // v42.55
     renderAccount();
   } catch (e) {
-    if (errEl) showErr(errEl, "No se pudo desconectar: " + (e.message || e));
+    if (errEl()) showErr(errEl(), "No se pudo desconectar: " + (e.message || e));
   }
 }
 
@@ -4177,6 +4233,17 @@ function normPersonName(name) {
 // adivina y devuelve null. Así el nombre del portal se mantiene
 // independiente del nombre en Classroom.
 function matchPortalStudent(rosterEntry, portalStudents) {
+  // v42.55: vínculo manual PRIMERO. Si la maestra vinculó a mano una
+  // ficha con esta cuenta de Classroom (classroomUserId en la ficha,
+  // ej. Carmen = «Lethy Villalobos» en Classroom), ese vínculo manda
+  // sobre correo y nombre. Si dos fichas reclaman la misma cuenta no
+  // se adivina. Sin scope de correos nuevo: el id sale del roster.
+  const manualUid = rosterEntry && (rosterEntry.userId || rosterEntry.uid);
+  if (manualUid) {
+    const byManual = (portalStudents || []).filter(st => st && st.classroomUserId && st.classroomUserId === manualUid);
+    if (byManual.length === 1) return byManual[0];
+    if (byManual.length > 1) return null;
+  }
   const em = normEmail(rosterEntry && rosterEntry.email);
   if (em) {
     const byEmail = (portalStudents || []).filter(st =>
@@ -4208,6 +4275,42 @@ function matchPortalStudent(rosterEntry, portalStudents) {
   // más una palabra difusa. Si casa con dos fichas no se adivina.
   const byFuzzy = (portalStudents || []).filter(st => nameWordsFuzzySubsetMatch(nm, normPersonName(st.name)));
   return byFuzzy.length === 1 ? byFuzzy[0] : null;
+}
+
+// Resuelve qué cuenta de Classroom corresponde a cada ficha
+// (v42.55): PRIMERO los vínculos manuales (classroomUserId), que
+// apartan su ficha y su cuenta del emparejamiento automático;
+// después correo/nombre con matchPortalStudent, y si dos cuentas
+// casan con la misma ficha queda ambiguo (no se adivina). Devuelve
+// { studentId: classroomUserId }. Puro.
+function resolveClassroomUids(roster, portalStudents) {
+  const students = portalStudents || [];
+  const out = {};
+  const claimedStudents = new Set();
+  const claimedUids = new Set();
+  const manualClaims = {};
+  students.forEach(st => {
+    if (st && st.classroomUserId && roster && roster[st.classroomUserId]) {
+      manualClaims[st.classroomUserId] = (manualClaims[st.classroomUserId] || 0) + 1;
+    }
+  });
+  students.forEach(st => {
+    if (st && st.classroomUserId && roster && roster[st.classroomUserId]
+      && manualClaims[st.classroomUserId] === 1) {
+      out[st.id] = st.classroomUserId;
+      claimedStudents.add(st.id);
+      claimedUids.add(st.classroomUserId);
+    }
+  });
+  const rest = students.filter(st => st && !claimedStudents.has(st.id));
+  const claims = {};
+  Object.entries(roster || {}).forEach(([uid, r]) => {
+    if (claimedUids.has(uid)) return;
+    const match = matchPortalStudent({ ...(r || {}), userId: uid }, rest);
+    if (match) { out[match.id] = uid; claims[match.id] = (claims[match.id] || 0) + 1; }
+  });
+  Object.keys(claims).forEach(id => { if (claims[id] > 1) delete out[id]; });
+  return out;
 }
 // Distancia de edición (Levenshtein) acotada: devuelve 0, 1 o 2+
 // (2 = «más de 1», sin calcular el valor exacto). Pura.
@@ -5182,7 +5285,7 @@ async function showCourseWork(courseId, clsArg) {
       const rosterList = await classroomFetchAllPages("/courses/" + encodeURIComponent(courseId) + "/students?pageSize=100", "students");
       (rosterList || []).forEach(s => {
         const prof = s.profile || {};
-        roster[s.userId] = { name: (prof.name && prof.name.fullName) || s.userId, photoUrl: prof.photoUrl || "", email: prof.emailAddress || "" };
+        roster[s.userId] = { userId: s.userId, name: (prof.name && prof.name.fullName) || s.userId, photoUrl: prof.photoUrl || "", email: prof.emailAddress || "" };
       });
     } catch (e) { /* sin lista no se pueden mostrar nombres; se sigue con userIds */ }
     // Fichas del portal de este curso, para vincular cada alumno de
@@ -5197,9 +5300,10 @@ async function showCourseWork(courseId, clsArg) {
       const portalCourseId = portalCourseIdOfClassroomId(courseId);
       if (portalCourseId) {
         const portalStudents = await fetchStudents(portalCourseId, me ? me.uid : "");
-        Object.entries(roster).forEach(([uid, r]) => {
-          const match = matchPortalStudent(r, portalStudents);
-          if (match) portalByUid[uid] = match;
+        const uidByStudent = resolveClassroomUids(roster, portalStudents);
+        Object.entries(uidByStudent).forEach(([studentId, uid]) => {
+          const st = portalStudents.find(x => x.id === studentId);
+          if (st) portalByUid[uid] = st;
         });
       }
     } catch (e) { portalByUid = {}; }
@@ -7507,6 +7611,17 @@ function gradingScopeLineHtml() {
     : `<p class="err">Permiso para calificar: no. Desconecta y vuelve a conectar Classroom para aceptarlo.</p>`;
 }
 
+
+// v42.55: limpia los errores viejos de Mi cuenta (push, Classroom,
+// Drive, Calendario). Se llama al re-renderizar Mi cuenta y al éxito
+// de cada conexión/activación, para que un error anterior no siga
+// visible cuando ya quedó resuelto.
+function clearAccountErrors() {
+  ["cr-err", "drive-err", "cal-err", "push-err"].forEach(id => {
+    const el = $(id);
+    if (el) el.textContent = "";
+  });
+}
 async function renderAccount() {
   const s = $("section");
   const must = me.mustChangePassword === true;
@@ -7593,6 +7708,7 @@ async function renderAccount() {
     <div style="margin-top:14px"><button id="btn-change-pass" class="gold">Cambiar contraseña</button></div>
     <div id="pw-msg" class="okmsg"></div><div id="pw-err" class="err"></div>
   </div>`;
+  clearAccountErrors(); // v42.55: sin errores viejos al re-renderizar
   // Cambiar mi foto: se guarda en mi ficha y se propaga a las fichas de
   // mis alumnos. La vista previa se actualiza en su lugar, sin recargar,
   // para no borrar el mensaje de confirmación.
@@ -8365,7 +8481,7 @@ async function renderDiplomas() {
   <div class="card"><h3>${esc(expanded.studentName || "")} — ${esc(diploma.name)}</h3>
     <p class="hint">Plan: ${planLabel(expanded.paymentPlan)} · Pagadas ${expPaid.length} de ${totalClasses || "?"} semanas${expPaid.length ? " (semanas " + expPaid.join(", ") + ")" : ""}</p>
     <h4>Pagos</h4>
-    ${expPayments.length ? expPayments.map(p => `<div class="docline"><span><b>${esc(p.date || "")}</b> · ${fmtMoney(p.amount)} · Semanas: ${(p.weeks || []).join(", ") || "—"}</span><span>${p.confirmed ? `<span class="badge">Confirmado</span>` : `<span class="badge off">Pendiente</span>`} ${p.receiptUrl ? `<a target="_blank" rel="noopener" href="${esc(p.receiptUrl)}">Ver comprobante</a>` : ""} ${!p.confirmed && canManage ? `<button class="small" data-confirm-payment="${p.id}">Confirmar</button>` : ""}</span></div>`).join("") : `<p class="muted">Aún no hay pagos registrados.</p>`}
+    ${expPayments.length ? expPayments.map(p => `<div class="docline"><span><b>${esc(p.date || "")}</b> · ${fmtMoney(p.amount)} · Semanas: ${(p.weeks || []).join(", ") || "—"}</span><span>${p.confirmed ? `<span class="badge">Confirmado</span>` : `<span class="badge off">Pendiente</span>`}${visionBadgeHtml(p)} ${p.receiptUrl ? `<a target="_blank" rel="noopener" href="${esc(p.receiptUrl)}">Ver comprobante</a>` : ""} ${!p.confirmed && canManage ? `<button class="small" data-confirm-payment="${p.id}">Confirmar</button>` : ""}</span></div>`).join("") : `<p class="muted">Aún no hay pagos registrados.</p>`}
     ${canManage ? `<h4 style="margin-top:14px">Registrar un pago</h4>` : ""}
     ${totalClasses ? (canManage ? `
     <div class="row">
@@ -9785,6 +9901,29 @@ function visionBadgeHtml(p) {
   const why = v.reason === "pdf" ? " (PDF: revisar a mano)" : "";
   return ` <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#eee;color:#555">Vision: revisar a mano${why}</span>`;
 }
+
+// Estado de Vision de un comprobante (v42.55): "coincide",
+// "no-coincide", "no-legible" o "" si aún no hay marca (la revisión
+// es asíncrona). Dudoso = todo lo que NO coincide: no-coincide,
+// no-legible o sin visionCheck todavía. Puro.
+function paymentVisionStatus(p) {
+  const v = (p && p.visionCheck) || null;
+  return v && typeof v.status === "string" ? v.status : "";
+}
+function isDoubtfulPayment(p) { return paymentVisionStatus(p) !== "coincide"; }
+function isVisionMatchPayment(p) { return paymentVisionStatus(p) === "coincide"; }
+// Filtro «Solo dudosos» de la cola (v42.55). Puro.
+function filterPaymentsQueue(list, onlyDoubtful) {
+  const arr = list || [];
+  return onlyDoubtful ? arr.filter(isDoubtfulPayment) : arr.slice();
+}
+// Comprobantes confirmables en lote: SOLO los pendientes que Vision
+// marcó «coincide». Nunca se confirma nada solo: la maestra pulsa el
+// botón y confirma en dos pasos contra su estado de cuenta. Puro.
+function batchConfirmablePayments(list) {
+  return (list || []).filter(p => p && p.status === "pendiente" && isVisionMatchPayment(p));
+}
+let paymentsQueueOnlyDoubtful = false;
 // Un comprobante pendiente en la cola: alumno, curso, semanas, monto,
 // fecha del comprobante y enlace para verlo, con Confirmar y Rechazar.
 function paymentItemHtml(p, studentName, courseName) {
@@ -9920,7 +10059,48 @@ async function renderPaymentsQueue() {
   try {
     const list = await fetchPendingPayments(paymentsQueueStudents);
     if (!document.body.contains(box)) return;
-    box.innerHTML = list.length ? list.map(p => paymentItemHtml(p, p.studentName, (courses[p.courseId] && courses[p.courseId].name) || p.courseId || "—")).join("") : `<p class="muted">No hay comprobantes pendientes de revisión en este curso.</p>`;
+    // v42.55: filtro «Solo dudosos» y confirmación en lote de los
+    // «coincide» (dos pasos, a petición de la maestra; nunca solo).
+    const doubtfulCount = list.filter(isDoubtfulPayment).length;
+    const batchList = batchConfirmablePayments(list);
+    const shown = filterPaymentsQueue(list, paymentsQueueOnlyDoubtful);
+    const toolbar = list.length ? `<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px">
+      <label style="font-weight:600"><input type="checkbox" id="pay-queue-only-doubtful" style="width:auto"${paymentsQueueOnlyDoubtful ? " checked" : ""}> Solo dudosos (${doubtfulCount})</label>
+      <button type="button" class="small gold" id="pay-queue-batch" ${batchList.length ? "" : "disabled"}>Confirmar en lote los que coinciden (${batchList.length})</button>
+      <span class="muted">${shown.length} de ${list.length} comprobantes</span>
+    </div><div id="pay-queue-batch-confirm"></div>` : "";
+    box.innerHTML = toolbar + (shown.length ? shown.map(p => paymentItemHtml(p, p.studentName, (courses[p.courseId] && courses[p.courseId].name) || p.courseId || "—")).join("")
+      : list.length ? `<p class="muted">No hay comprobantes dudosos: todos los pendientes coinciden según Vision.</p>`
+      : `<p class="muted">No hay comprobantes pendientes de revisión en este curso.</p>`);
+    const onlyCb = box.querySelector("#pay-queue-only-doubtful");
+    if (onlyCb) onlyCb.addEventListener("change", () => { paymentsQueueOnlyDoubtful = onlyCb.checked; renderPaymentsQueue(); });
+    const batchBtn = box.querySelector("#pay-queue-batch");
+    if (batchBtn) batchBtn.addEventListener("click", () => {
+      showErr($("pay-queue-err"), ""); showOk($("pay-queue-msg"), "");
+      const total = batchList.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+      showTwoStepConfirm(box.querySelector("#pay-queue-batch-confirm"), {
+        text: "Se confirmarán " + batchList.length + " pago" + (batchList.length === 1 ? "" : "s") + " que Vision marcó «coincide» (total $" + total + "). Confirma solo si ya viste esos depósitos en tu estado de cuenta; los dudosos quedan pendientes.",
+        yesLabel: "Sí, confirmar en lote",
+        onCancel: () => showOk($("pay-queue-msg"), "No se confirmó nada."),
+        onConfirm: async () => {
+          batchBtn.disabled = true;
+          let okCount = 0, failCount = 0;
+          for (const p of batchList) {
+            try {
+              await db.collection("students").doc(p.studentId).collection("payments").doc(p.id).update({
+                status: "confirmado",
+                confirmedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                confirmedBy: me.uid
+              });
+              okCount++;
+            } catch (e) { failCount++; }
+          }
+          await renderPaymentsQueue();
+          if (okCount) showOk($("pay-queue-msg"), "Confirmados en lote: " + okCount + " pago" + (okCount === 1 ? "" : "s") + ". Las semanas quedan marcadas como pagadas.");
+          if (failCount) showErr($("pay-queue-err"), "No se pudieron confirmar " + failCount + " pago(s); siguen en la cola para revisarlos uno por uno.");
+        },
+      });
+    });
     box.querySelectorAll("[data-receipt]").forEach(a => a.addEventListener("click", async (e) => {
       e.preventDefault();
       try { const url = await storage.ref(a.getAttribute("data-receipt")).getDownloadURL(); window.open(url, "_blank"); }
@@ -10352,6 +10532,7 @@ async function renderStudents() {
         </div>
         ${(isAdmin || isManager || st.teacherId === me.uid) ? `<div class="ficha-panel${fichaPanelClass(st.id, "classroom")}" data-ficha-panel="classroom" data-student="${st.id}"><div class="st-ficha-sec"><h4>Classroom</h4>
           ${st.classroomEnrolled ? `<p>✓ Inscrito en Classroom${st.classroomEnrolledEmail ? " con " + esc(st.classroomEnrolledEmail) : ""}.</p>` : `<p class="muted">Aún no está inscrito en el curso de Classroom de su maestra.</p>`}
+          ${st.classroomUserId ? `<p>Vinculado a mano con Classroom como <strong>${esc(st.classroomName || st.classroomUserId)}</strong> (se usa primero para el promedio de tareas; se cambia o se quita en Calificación de la materia, en la página de la clase).</p>` : ""}
           ${st.classroomEnrollError ? `<p class="err">No quedó inscrito en Classroom: ${esc(st.classroomEnrollError)}</p>` : ""}
           ${st.classroomEnrolled ? "" : `<div style="margin-top:10px"><button class="small gold" data-add-classroom="${st.id}">Agregar a Classroom</button></div>`}
           <div id="cr-msg-${st.id}" class="okmsg"></div><div id="cr-err-${st.id}" class="err"></div>
