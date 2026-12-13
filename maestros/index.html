@@ -1686,7 +1686,8 @@ const PORTAL_NEWS = [
   { id: "tutorial-guiado", date: "2026-12-08", audience: "maestros", title: "Hay un tutorial guiado al entrar", text: "Al entrar al portal verás un recorrido corto por cada sección, con lo nuevo de cada una. Cuando lo termines ya no aparecerá solo; puedes repetirlo cuando quieras con el botón 'Ver tutorial guiado' en la Guía." },
   { id: "semana-por-grupo", date: "2026-12-12", audience: "maestros", title: "Tu grupo ya lleva su propia semana", text: "Ya cargamos los temarios de Psicología Educativa, Asistente Educativo y Educación Especial, y ahora cada grupo lleva su semana actual, aunque haya varios grupos del mismo curso. Para decir en qué semana va tu grupo: entra a Mis clases, busca la tarjeta de tu grupo y en 'Semana actual de esta clase' elige la semana que estás dando. Se guarda sola y de ahí en adelante avanza sola cada semana; solo vuelve a elegir si tu grupo se recorre por vacaciones o una clase cancelada. Hazlo antes de tu próxima clase: con tu semana elegida, tus alumnos ven solo el material que les toca y sus pagos se fechan con las clases de tu grupo. Si tienes dos grupos, elige la semana en cada uno." },
   { id: "calificacion-materia-maestras", date: "2026-12-12", audience: "maestros", title: "Califica cada materia de 0 a 10", text: "En la página de tu clase (botón dorado 'Ver material y Classroom') está la nueva sección 'Calificación de la materia': elige la materia y el portal te sugiere el promedio de las tareas calificadas de cada alumno; acepta la sugerencia, escribe la calificación a mano o modifícala. Antes de publicar los alumnos no ven nada; con 'Publicar calificaciones' ya la ven en su portal, y después puedes corregirla u ocultarla. En la lista solo aparecen los alumnos que sí cursaron esa materia: quien entró después la tomará al final del curso." },
-  { id: "calificacion-materia-alumnos", date: "2026-12-12", audience: "alumnos", title: "Tu calificación de la materia en el portal", text: "Cuando tu maestro publique la calificación de una materia (de 0 a 10), la verás en Material y tareas, arriba, y en la tarjeta 'Mis calificaciones' con las materias que ya terminaste y la que vas cursando. Si aún no hay calificaciones publicadas, ahí mismo te lo dice." }
+  { id: "calificacion-materia-alumnos", date: "2026-12-12", audience: "alumnos", title: "Tu calificación de la materia en el portal", text: "Cuando tu maestro publique la calificación de una materia (de 0 a 10), la verás en Material y tareas, arriba, y en la tarjeta 'Mis calificaciones' con las materias que ya terminaste y la que vas cursando. Si aún no hay calificaciones publicadas, ahí mismo te lo dice." },
+  { id: "promedio-classroom-maestras", date: "2026-12-12", audience: "maestros", title: "El promedio sugerido ya sale de tus calificaciones de Classroom", text: "En 'Calificación de la materia' el promedio sugerido ahora se calcula con las calificaciones reales de Classroom, incluidas las que aún no devuelves (la fila lo marca: 'incluye N sin devolver'). Cada alumno muestra de cuántas tareas sale su promedio, y si no hay promedio la fila dice el motivo: Classroom no conectado, alumno no vinculado con Classroom o sin tareas calificadas de esa materia. La sugerencia nunca se publica sola: tú aceptas, escribes a mano o modificas, y solo al publicar la ve el alumno." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -1726,7 +1727,7 @@ const GUIDE_STEPS_MAESTROS = [
   { title: "Da de alta a tus alumnos", text: "En Mis alumnos pulsa Dar de alta y escribe sus datos; el portal ya te pone el siguiente ID (GEC-…) en automático, solo confírmalo al guardar. El correo de Classroom sirve para vincular sus tareas aunque su nombre en Classroom sea distinto.", goto: "alumnos" },
   { title: "Vincula la cuenta de un alumno", text: "En la ficha del alumno pulsa Vincular cuenta existente y confirma el correo y el curso: así entra a su portal y ve todos sus cursos con un solo inicio de sesión. Si te equivocas, puedes desvincularla desde la misma ficha.", goto: "alumnos" },
   { title: "Revisa preguntas y comprobantes", text: "En Mis alumnos están las preguntas de tus alumnos (respóndelas ahí) y los comprobantes por revisar: confirma cada pago con tu estado de cuenta. En Inicio ves cuántos hay pendientes. Captura tus datos para recibir pagos en Mi cuenta (Mis datos para recibir pagos): banco, titular, número de tarjeta y CLABE; tus alumnos los copian desde su portal para pagarte. Si un alumno te pagó sin subir comprobante, regístralo tú desde su ficha, en Pagos.", goto: "alumnos" },
-  { title: "Califica la materia de 0 a 10", text: "En Mis clases pulsa el botón dorado 'Ver material y Classroom' de tu grupo: abajo está 'Calificación de la materia'. Elige la materia (sale la que va tu grupo) y el portal sugiere el promedio de las tareas calificadas de cada alumno; acepta la sugerencia, escribe la calificación a mano o modifícala (0 a 10, un decimal). 'Guardar borrador' lo deja solo para ti: los alumnos no ven nada hasta que pulses 'Publicar calificaciones'. Después puedes corregir cualquier calificación y el alumno verá la nueva, u ocultarlas con 'Ocultar calificaciones'. En la lista solo aparecen los alumnos que sí cursaron esa materia: quien entró al grupo cuando la materia ya había pasado no aparece, porque la tomará al final del curso.", goto: "clases" },
+  { title: "Califica la materia de 0 a 10", text: "En Mis clases pulsa el botón dorado 'Ver material y Classroom' de tu grupo: abajo está 'Calificación de la materia'. Elige la materia (sale la que va tu grupo) y el portal sugiere el promedio de las calificaciones reales de Classroom de cada alumno, incluidas las que aún no devuelves (la fila dice de cuántas tareas sale, o el motivo si no hay promedio); acepta la sugerencia, escribe la calificación a mano o modifícala (0 a 10, un decimal). 'Guardar borrador' lo deja solo para ti: los alumnos no ven nada hasta que pulses 'Publicar calificaciones'. Después puedes corregir cualquier calificación y el alumno verá la nueva, u ocultarlas con 'Ocultar calificaciones'. En la lista solo aparecen los alumnos que sí cursaron esa materia: quien entró al grupo cuando la materia ya había pasado no aparece, porque la tomará al final del curso.", goto: "clases" },
   { title: "Publica avisos", text: "En Avisos escribe un aviso y publícalo en uno o en varios cursos a la vez (o en todos): los alumnos de cada curso lo ven en su portal.", goto: "avisos" },
   { title: "Deja una sugerencia", text: "En Sugerencias escribe cómo mejorar el Portal de maestros o el Portal de alumnos: el administrador las revisa y marca si ya están hechas. Ahí ves también el estado de las que enviaste.", goto: "sugerencias" },
   { title: "Revisa las novedades del portal", text: "En Avisos, abajo, están las Novedades del portal: lo nuevo de cada versión, como el material por semana, Mis pagos y las tareas.", goto: "avisos", scroll: "news-block" },
@@ -2933,19 +2934,71 @@ function formatSubjectGrade(n) {
   return Number.isInteger(v) ? String(v) : v.toFixed(1);
 }
 // Promedio sugerido (0–10, un decimal) de las tareas calificadas de
-// una materia: cada tarea aporta assignedGrade/maxPoints*10. Solo
-// cuentan notas finales (assignedGrade); el borrador de Classroom
-// (draftGrade) no cuenta. Sin tareas calificadas: null. Pura.
-function subjectGradeSuggestion(gradedWorks) {
+// una materia, con su detalle (v42.53): cada tarea aporta
+// nota/maxPoints*10. Cuenta la nota final (assignedGrade) y también
+// la que la maestra ya puso pero aún no devuelve (draftGrade), marcada
+// en draftCount para decirlo en la fila («incluye N sin devolver»): es
+// su propia nota y la sugerencia nunca se publica sola. Una tarea
+// calificada SIN maxPoints no entra al promedio (antes se asumía 100 y
+// eso falseaba la cuenta); se cuenta aparte en noPointsCount. Sin
+// tareas que promediar: average null. Pura.
+function subjectGradeSuggestionDetail(gradedWorks) {
   const vals = [];
+  let draftCount = 0, noPointsCount = 0;
   (gradedWorks || []).forEach(w => {
-    if (!w || typeof w.assignedGrade !== "number" || isNaN(w.assignedGrade)) return;
-    const max = (typeof w.maxPoints === "number" && w.maxPoints > 0) ? w.maxPoints : 100;
-    vals.push(Math.max(0, Math.min(10, (w.assignedGrade / max) * 10)));
+    if (!w) return;
+    const assigned = (typeof w.assignedGrade === "number" && !isNaN(w.assignedGrade)) ? w.assignedGrade : null;
+    const draft = (typeof w.draftGrade === "number" && !isNaN(w.draftGrade)) ? w.draftGrade : null;
+    const grade = assigned != null ? assigned : draft;
+    if (grade == null) return;
+    if (!(typeof w.maxPoints === "number" && w.maxPoints > 0)) { noPointsCount++; return; }
+    if (assigned == null) draftCount++;
+    vals.push(Math.max(0, Math.min(10, (grade / w.maxPoints) * 10)));
   });
-  if (!vals.length) return null;
-  const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
-  return Math.round(avg * 10) / 10;
+  const average = vals.length
+    ? Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10
+    : null;
+  return { average, count: vals.length, draftCount, noPointsCount };
+}
+function subjectGradeSuggestion(gradedWorks) {
+  return subjectGradeSuggestionDetail(gradedWorks).average;
+}
+// ¿La numeración del temario es por materia? Los títulos traen su
+// número («1.0 …», «2.0 …», «3.0 …» en orden, como Industrial):
+// entonces el primer número del título de una tarea («3.3 …») es su
+// materia. En Administrativo los títulos no traen número y la
+// numeración de temas se repite entre materias (1.1 en Administración,
+// Liderazgo y Excel): ahí manda el tema de Classroom. Pura.
+function syllabusNumberingBySubject(syllabus) {
+  const mods = Array.isArray(syllabus) ? syllabus : [];
+  if (!mods.length) return false;
+  return mods.every((m, i) => {
+    const mm = /^\s*(\d+)\.0\b/.exec((m && m.title) || "");
+    return mm && Number(mm[1]) === i + 1;
+  });
+}
+// Materia de una tarea para el promedio sugerido (v42.53):
+// { kind: "module", idx } | { kind: "general" }. PRIMERO el tema de
+// Classroom (como el material). Respaldo por número SOLO si la
+// numeración del temario es por materia: primer número del prefijo =
+// materia («3.3» → Materia 3 en Industrial, aunque el tema no case).
+// Sin eso, una tarea de Administrativo numerada «2.1» caía en Excel
+// (único 2.1 del temario) aunque fuera de Liderazgo: por eso en
+// Administrativo no hay respaldo por número y manda el tema. Pura.
+function classifySubjectGradeWork(w, topics, syllabus) {
+  const modules = (Array.isArray(syllabus) ? syllabus : []).map(x => (x && x.title) || "");
+  const tid = (w && w.topicId) ? String(w.topicId) : "";
+  const topic = tid ? (topics || []).find(t => t && t.topicId && String(t.topicId) === tid) : undefined;
+  const byTopic = moduleIdxForTopicName(topic ? (topic.name || "") : "", modules);
+  if (byTopic !== null) return { kind: "module", idx: byTopic };
+  if (syllabusNumberingBySubject(syllabus)) {
+    const num = topicNumberOf((w && w.title) || "");
+    if (num) {
+      const idx = Number(num.split(".")[0]) - 1;
+      if (idx >= 0 && idx < modules.length) return { kind: "module", idx };
+    }
+  }
+  return { kind: "general" };
 }
 // Rango de semanas (1-based, inclusive) de una materia en el
 // calendario del curso, o null si la materia no está. Pura.
@@ -3027,8 +3080,9 @@ async function setupSubjectGradesCard(cls, crCourseId, students) {
   const state = {
     subjectIndex: (currentSubject != null && subjects[currentSubject]) ? currentSubject : 0,
     docs: {},        // studentId -> documento guardado de la materia
-    suggestions: {}, // studentId -> promedio sugerido o null
+    suggestions: {}, // studentId -> {average,count,draftCount,noPointsCount,reason}
     suggestionsReady: false,
+    suggestionInfo: { status: "", worksCount: null, error: "" },
     typed: {},       // studentId -> texto capturado sin guardar
   };
 
@@ -3049,28 +3103,66 @@ async function setupSubjectGradesCard(cls, crCourseId, students) {
   async function loadSuggestions() {
     state.suggestions = {};
     state.suggestionsReady = false;
-    if (!canEdit || !crCourseId || !classroomConnected) { state.suggestionsReady = true; return; }
+    state.suggestionInfo = { status: "", worksCount: null, error: "" };
+    const reasonAll = reason => {
+      groupStudents.forEach(st => {
+        state.suggestions[st.id] = { average: null, count: 0, draftCount: 0, noPointsCount: 0, reason };
+      });
+      state.suggestionsReady = true;
+    };
+    if (!canEdit) { state.suggestionInfo.status = "gestora"; reasonAll(""); return; }
+    if (!crCourseId) { state.suggestionInfo.status = "sin-aula"; reasonAll("Sin aula de Classroom vinculada"); return; }
+    if (!classroomConnected) { state.suggestionInfo.status = "sin-conexion"; reasonAll("Classroom no conectado"); return; }
     try {
-      if (!crCache[crCourseId]) { state.suggestionsReady = true; return; }
-      await crEnsureAllSubs(crCourseId);
+      if (!crCache[crCourseId]) {
+        state.suggestionInfo = { status: "error", worksCount: null, error: "No se pudieron cargar las tareas de Classroom." };
+        reasonAll("No se pudieron cargar las tareas de Classroom");
+        return;
+      }
       const c = crCache[crCourseId];
       const works = (c.works || []).filter(w => w && w.state === "PUBLISHED"
-        && classifyMaterialModule(w, c.topics || [], syllabus).idx === state.subjectIndex);
+        && classifySubjectGradeWork(w, c.topics || [], syllabus).idx === state.subjectIndex);
+      state.suggestionInfo.worksCount = works.length;
+      // Solo las entregas de las tareas de ESTA materia (antes se
+      // pedían las de todas las tareas del curso).
+      const missing = works.filter(w => !(w.id in (c.subsByWork || {})));
+      const loaded = await Promise.all(missing.map(w => crLoadTaskSubs(crCourseId, w.id)));
+      const failed = loaded.filter(ok2 => !ok2).length;
+      if (failed) {
+        state.suggestionInfo.status = "error";
+        state.suggestionInfo.error = "No se pudieron cargar las entregas de " + failed + " tarea" + (failed === 1 ? "" : "s") + " de esta materia.";
+      }
       const uidByStudent = {};
+      const claims = {};
       Object.entries(c.roster || {}).forEach(([uid, r]) => {
         const match = matchPortalStudent(r, groupStudents);
-        if (match) uidByStudent[match.id] = uid;
+        if (match) { uidByStudent[match.id] = uid; claims[match.id] = (claims[match.id] || 0) + 1; }
       });
+      // Dos cuentas de Classroom que casan con la misma ficha: ambiguo,
+      // no se adivina (queda «no vinculado»).
+      Object.keys(claims).forEach(id => { if (claims[id] > 1) delete uidByStudent[id]; });
       groupStudents.forEach(st => {
         const uid = uidByStudent[st.id];
-        if (!uid) { state.suggestions[st.id] = null; return; }
+        if (!uid) {
+          state.suggestions[st.id] = { average: null, count: 0, draftCount: 0, noPointsCount: 0, reason: "Alumno no vinculado con Classroom" };
+          return;
+        }
         const graded = works.map(w => {
-          const sub = (c.subsByWork[w.id] || []).find(s => s.userId === uid);
-          return sub && sub.assignedGrade != null ? { assignedGrade: sub.assignedGrade, maxPoints: w.maxPoints || 100 } : null;
+          const sub = (c.subsByWork[w.id] || []).find(x => x.userId === uid);
+          return sub ? { assignedGrade: sub.assignedGrade, draftGrade: sub.draftGrade, maxPoints: w.maxPoints } : null;
         }).filter(Boolean);
-        state.suggestions[st.id] = subjectGradeSuggestion(graded);
+        const detail = subjectGradeSuggestionDetail(graded);
+        detail.reason = detail.average == null
+          ? (detail.noPointsCount ? "Tareas calificadas sin puntos: no se pueden promediar" : "Sin tareas calificadas de esta materia")
+          : "";
+        state.suggestions[st.id] = detail;
       });
-    } catch (e) { /* sin sugerencia: captura manual */ }
+      if (!state.suggestionInfo.status) state.suggestionInfo.status = "ok";
+    } catch (e) {
+      state.suggestionInfo = { status: "error", worksCount: state.suggestionInfo.worksCount, error: "No se pudo calcular el promedio: " + (e.message || e) };
+      reasonAll("No se pudo calcular el promedio de Classroom");
+      return;
+    }
     state.suggestionsReady = true;
   }
   function eligibleStudents() {
@@ -3089,15 +3181,27 @@ async function setupSubjectGradesCard(cls, crCourseId, students) {
   }
   function rowHtml(st) {
     const doc = state.docs[st.id] || null;
-    const sugg = state.suggestionsReady ? state.suggestions[st.id] : undefined;
+    const detail = state.suggestionsReady ? state.suggestions[st.id] : undefined;
+    const sugg = detail && typeof detail.average === "number" ? detail.average : undefined;
     let value = "";
     if (state.typed[st.id] != null) value = state.typed[st.id];
     else if (doc && typeof doc.grade === "number") value = formatSubjectGrade(doc.grade);
     else if (typeof sugg === "number") value = formatSubjectGrade(sugg);
-    const avgLine = !state.suggestionsReady
-      ? "Calculando promedio de tareas…"
-      : (typeof sugg === "number" ? "Promedio de tareas: " + formatSubjectGrade(sugg)
-        : (doc && typeof doc.suggestedAverage === "number" ? "Promedio de tareas al capturar: " + formatSubjectGrade(doc.suggestedAverage) : "Sin tareas calificadas"));
+    let avgLine;
+    if (!state.suggestionsReady) avgLine = "Calculando promedio de tareas…";
+    else if (detail && typeof detail.average === "number") {
+      avgLine = "Promedio de " + detail.count + " tarea" + (detail.count === 1 ? "" : "s") + ": " + formatSubjectGrade(detail.average)
+        + (detail.draftCount ? " · incluye " + detail.draftCount + " sin devolver" : "")
+        + (detail.noPointsCount ? " · " + detail.noPointsCount + " sin puntos no cuenta" + (detail.noPointsCount === 1 ? "" : "n") : "");
+    } else if (detail && detail.reason) {
+      avgLine = detail.reason
+        + (doc && typeof doc.suggestedAverage === "number" ? " · Promedio al capturar: " + formatSubjectGrade(doc.suggestedAverage) : "");
+    } else {
+      // Gestora (solo lectura): la sugerencia guardada al capturar.
+      avgLine = doc && typeof doc.suggestedAverage === "number"
+        ? "Promedio de tareas al capturar: " + formatSubjectGrade(doc.suggestedAverage)
+        : "Sin tareas calificadas";
+    }
     let badge = "";
     if (doc && doc.published === true) badge = `<span class="badge teacher">Publicada</span>`;
     else if (doc) badge = `<span class="badge warnb">Borrador</span>`;
@@ -3117,6 +3221,8 @@ async function setupSubjectGradesCard(cls, crCourseId, students) {
       Escala de 0 a 10. El promedio de tareas se sugiere solo; puedes escribir o modificar la calificación a mano.${canEdit ? "" : "<br>Vista de gestora: solo lectura, sin editar."}</p>
       <label>Materia</label>
       <select id="sg-subject" style="width:100%">${subjects.map(s2 => `<option value="${s2.index}"${s2.index === state.subjectIndex ? " selected" : ""}>Materia ${s2.index + 1} · ${esc(s2.name)}</option>`).join("")}</select>
+      ${canEdit && state.suggestionsReady && state.suggestionInfo.worksCount != null ? `<p class="muted">Tareas de esta materia en Classroom: ${state.suggestionInfo.worksCount}</p>` : ""}
+      ${canEdit && state.suggestionInfo.error ? `<p class="err">${esc(state.suggestionInfo.error)} <button class="small" type="button" id="sg-retry">Reintentar</button></p>` : ""}
       <div style="margin-top:8px">${yes.length ? yes.map(rowHtml).join("") : `<p class="muted">Ningún alumno de este grupo cursó esta materia todavía.</p>`}</div>
       ${no.length ? `<p class="muted">No aparecen ${no.map(st => esc(st.name || "alumno/a")).join(", ")}: entraron al grupo cuando esta materia ya había pasado. La tomarán al final del curso y ahí sí aparecerán en esta lista.</p>` : ""}
       ${canEdit ? `<div style="margin-top:14px;display:grid;gap:8px">
@@ -3142,6 +3248,16 @@ async function setupSubjectGradesCard(cls, crCourseId, students) {
       const b = row ? row.querySelector("[data-sg-sugg-badge]") : null;
       if (b) b.remove();
     }));
+    const retryBtn = box.querySelector("#sg-retry");
+    if (retryBtn) retryBtn.addEventListener("click", async () => {
+      captureTyped();
+      if (crCourseId && classroomConnected && !crCache[crCourseId]) {
+        try { await showCourseWork(crCourseId, cls); } catch (e) { /* loadSuggestions avisa */ }
+      }
+      await loadSuggestions();
+      captureTyped();
+      render();
+    });
     const draftBtn = box.querySelector("#sg-draft");
     if (draftBtn) draftBtn.addEventListener("click", () => saveGrades("draft"));
     const pubBtn = box.querySelector("#sg-publish");
@@ -3212,7 +3328,7 @@ async function setupSubjectGradesCard(cls, crCourseId, students) {
           subjectName: subj.name,
           grade: value,
           published: publish,
-          suggestedAverage: (typeof state.suggestions[st.id] === "number") ? state.suggestions[st.id]
+          suggestedAverage: (state.suggestions[st.id] && typeof state.suggestions[st.id].average === "number") ? state.suggestions[st.id].average
             : (doc && typeof doc.suggestedAverage === "number" ? doc.suggestedAverage : null),
           updatedAt: now,
           updatedBy: me.uid,
@@ -3637,6 +3753,25 @@ async function classroomWrite(path, method, body) {
 async function classroomFetchSoft(path) {
   return classroomApi(path, { soft: true });
 }
+// Lista completa de Classroom siguiendo nextPageToken (v42.53): las
+// listas con pageSize (tareas 50, alumnos/entregas 100) se cortaban en
+// silencio al pasar de ese tamaño. `keys` es la clave de la lista en la
+// respuesta (o varias, p. ej. temas llega en singular "topic"). Con
+// soft=true devuelve null si la primera página falla (lectura opcional).
+async function classroomFetchAllPages(path, keys, soft) {
+  const keyList = Array.isArray(keys) ? keys : [keys];
+  const items = [];
+  let pageToken = "";
+  do {
+    const sep = path.includes("?") ? "&" : "?";
+    const url = pageToken ? path + sep + "pageToken=" + encodeURIComponent(pageToken) : path;
+    const data = soft ? await classroomFetchSoft(url) : await classroomFetch(url);
+    if (!data) return items.length ? items : null;
+    keyList.forEach(k => { if (Array.isArray(data[k])) items.push(...data[k]); });
+    pageToken = data.nextPageToken || "";
+  } while (pageToken);
+  return items;
+}
 
 const MONTHS_SHORT_ES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 function fmtDueDateEs(dueDate, dueTime) {
@@ -3936,7 +4071,8 @@ function normPersonName(name) {
 }
 // Relaciona una entrada del roster de Classroom con una ficha del
 // portal: PRIMERO POR CORREO (el correo de Classroom contra el campo
-// `email` de la ficha, o `accountEmail` de su cuenta vinculada), y solo
+// `email` de la ficha, `accountEmail` de su cuenta vinculada o
+// `classroomEnrolledEmail` con el que se inscribió), y solo
 // si no hay correo o no coincide con ninguna ficha, por nombre
 // normalizado. Si el correo coincide con más de una ficha, no se
 // adivina y devuelve null. Así el nombre del portal se mantiene
@@ -3944,14 +4080,37 @@ function normPersonName(name) {
 function matchPortalStudent(rosterEntry, portalStudents) {
   const em = normEmail(rosterEntry && rosterEntry.email);
   if (em) {
-    const byEmail = (portalStudents || []).filter(st => normEmail(st.email || st.accountEmail) === em);
+    const byEmail = (portalStudents || []).filter(st =>
+      [st.email, st.accountEmail, st.classroomEnrolledEmail].some(x => normEmail(x) === em));
     if (byEmail.length === 1) return byEmail[0];
     if (byEmail.length > 1) return null;
   }
   const nm = normPersonName(rosterEntry && rosterEntry.name);
   if (!nm) return null;
   const byName = (portalStudents || []).filter(st => normPersonName(st.name) === nm);
-  return byName.length === 1 ? byName[0] : null;
+  if (byName.length === 1) return byName[0];
+  if (byName.length > 1) return null;
+  // v42.53: sin correo del roster (Classroom no lo entrega sin el
+  // permiso de correos) el nombre exacto casi nunca casaba: la ficha
+  // trae el nombre legal completo y Classroom el nombre visible. Se
+  // acepta subconjunto de palabras (todas las palabras de un nombre
+  // están en el otro, mínimo dos palabras en el corto para no casar
+  // solo por el nombre de pila) y SOLO si casa con una única ficha;
+  // ambiguo no se adivina.
+  const bySubset = (portalStudents || []).filter(st => nameWordsSubsetMatch(nm, normPersonName(st.name)));
+  return bySubset.length === 1 ? bySubset[0] : null;
+}
+// ¿Un nombre (ya normalizado) es subconjunto de palabras del otro?
+// "enrique martinez" ⊂ "enrique martinez dominguez". El nombre corto
+// necesita al menos dos palabras. Pura.
+function nameWordsSubsetMatch(a, b) {
+  const wa = String(a || "").split(" ").filter(Boolean);
+  const wb = String(b || "").split(" ").filter(Boolean);
+  if (!wa.length || !wb.length) return false;
+  const [small, big] = wa.length <= wb.length ? [wa, wb] : [wb, wa];
+  if (small.length < 2) return false;
+  const bigSet = new Set(big);
+  return small.every(w => bigSet.has(w));
 }
 // Nombre para mostrar de un alumno de Classroom en la vista del
 // maestro: el nombre de Classroom, y si su ficha del portal tiene otro
@@ -4032,8 +4191,7 @@ async function crLoadTaskSubs(courseId, workId) {
   if (!c) return false;
   if (workId in (c.subsByWork || {})) return true;
   try {
-    const subs = await classroomFetch("/courses/" + encodeURIComponent(courseId) + "/courseWork/" + encodeURIComponent(workId) + "/studentSubmissions?pageSize=100");
-    c.subsByWork[workId] = subs.studentSubmissions || [];
+    c.subsByWork[workId] = await classroomFetchAllPages("/courses/" + encodeURIComponent(courseId) + "/courseWork/" + encodeURIComponent(workId) + "/studentSubmissions?pageSize=100", "studentSubmissions");
   } catch (e) {
     const el = $("cr-count-" + workId);
     if (el) el.textContent = "No se pudo contar las entregas.";
@@ -4066,8 +4224,7 @@ async function crReloadTask(courseId, workId) {
   if (!c) return;
   const y = crSaveScroll();
   try {
-    const subs = await classroomFetch("/courses/" + encodeURIComponent(courseId) + "/courseWork/" + encodeURIComponent(workId) + "/studentSubmissions?pageSize=100");
-    c.subsByWork[workId] = subs.studentSubmissions || [];
+    c.subsByWork[workId] = await classroomFetchAllPages("/courses/" + encodeURIComponent(courseId) + "/courseWork/" + encodeURIComponent(workId) + "/studentSubmissions?pageSize=100", "studentSubmissions");
   } catch (e) {
     // Se deja la lista anterior; el error ya se muestra en la tarea.
   }
@@ -4833,13 +4990,12 @@ async function showCourseWork(courseId, clsArg) {
   const scrollY = (crScrollRestoreY != null) ? crScrollRestoreY : crSaveScroll();
   box.innerHTML = `<p class="muted">Cargando tareas…</p>`;
   try {
-    const data = await classroomFetch(crCourseWorkListUrl(courseId));
-    const works = data.courseWork || [];
+    const works = await classroomFetchAllPages(crCourseWorkListUrl(courseId), "courseWork");
     // Lista de alumnos (nombre, foto y correo por userId) y maestros del curso.
     const roster = {};
     try {
-      const st = await classroomFetch("/courses/" + encodeURIComponent(courseId) + "/students?pageSize=100");
-      (st.students || []).forEach(s => {
+      const rosterList = await classroomFetchAllPages("/courses/" + encodeURIComponent(courseId) + "/students?pageSize=100", "students");
+      (rosterList || []).forEach(s => {
         const prof = s.profile || {};
         roster[s.userId] = { name: (prof.name && prof.name.fullName) || s.userId, photoUrl: prof.photoUrl || "", email: prof.emailAddress || "" };
       });
@@ -4864,8 +5020,8 @@ async function showCourseWork(courseId, clsArg) {
     } catch (e) { portalByUid = {}; }
     const teachers = {};
     try {
-      const t = await classroomFetchSoft("/courses/" + encodeURIComponent(courseId) + "/teachers?pageSize=50");
-      if (t) (t.teachers || []).forEach(x => {
+      const teacherList = await classroomFetchAllPages("/courses/" + encodeURIComponent(courseId) + "/teachers?pageSize=50", "teachers", true);
+      if (teacherList) teacherList.forEach(x => {
         const prof = x.profile || {};
         teachers[x.userId] = { name: (prof.name && prof.name.fullName) || x.userId, photoUrl: prof.photoUrl || "" };
       });
@@ -4873,12 +5029,12 @@ async function showCourseWork(courseId, clsArg) {
     // Temas, avisos y materiales: si fallan (permiso viejo), la pestaña
     // sigue igual y esas secciones simplemente no aparecen.
     let topics = null;
-    const tData = await classroomFetchSoft("/courses/" + encodeURIComponent(courseId) + "/topics?pageSize=50");
+    const tData = await classroomFetchAllPages("/courses/" + encodeURIComponent(courseId) + "/topics?pageSize=50", ["topic", "topics"], true);
     // OJO (27 nov 2026): topics.list devuelve la lista bajo la clave
     // EN SINGULAR ("topic"); leer "topics" dejaba 0 temas aunque Google
     // devolviera los 5 (diagnóstico en vivo 14:33). La plural queda
     // como respaldo.
-    if (tData) topics = tData.topic || tData.topics || [];
+    if (tData) topics = tData;
     // Si la lectura de temas falla, classroomFetchSoft devuelve null
     // en silencio y todo el material caía en "Material general" aunque
     // trajera tema asignado en Classroom (27 nov 2026: el usuario SÍ
@@ -4888,11 +5044,11 @@ async function showCourseWork(courseId, clsArg) {
     // del título como respaldo.
     if (!tData) console.warn("[portal] no se pudieron cargar los temas de Classroom del curso " + courseId + "; los materiales se agrupan por el número del título.");
     let announcements = null;
-    const aData = await classroomFetchSoft("/courses/" + encodeURIComponent(courseId) + "/announcements?pageSize=20");
-    if (aData) announcements = aData.announcements || [];
+    const aData = await classroomFetchAllPages("/courses/" + encodeURIComponent(courseId) + "/announcements?pageSize=20", "announcements", true);
+    if (aData) announcements = aData;
     let materials = null;
-    const mData = await classroomFetchSoft("/courses/" + encodeURIComponent(courseId) + "/courseWorkMaterials?pageSize=50");
-    if (mData) materials = mData.courseWorkMaterial || [];
+    const mData = await classroomFetchAllPages("/courses/" + encodeURIComponent(courseId) + "/courseWorkMaterials?pageSize=50", "courseWorkMaterial", true);
+    if (mData) materials = mData;
     crCache[courseId] = { works, roster, teachers, portalByUid, subsByWork: {}, topics, announcements, materials, nwMaterials: [] };
     const topicOptions = (topics || []).map(t => `<option value="${esc(t.topicId)}">${esc(t.name)}</option>`).join("");
     const rosterEntries = Object.entries(roster).sort((a, b) => (a[1].name || "").localeCompare(b[1].name || "", "es"));
