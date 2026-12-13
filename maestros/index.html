@@ -547,6 +547,9 @@ async function refreshPushSection() {
   statusEl.textContent = pushStatusText(st);
   if (btnOn) btnOn.style.display = st === "on" ? "none" : "";
   if (btnOff) btnOff.style.display = st === "on" ? "" : "none";
+  const btnTest = $("push-test");
+  if (btnTest) btnTest.style.display = st === "on" ? "" : "none";
+  refreshInstallButton();
   if (btnOn) btnOn.disabled = (st === "unconfigured" || st === "unsupported" || st === "denied");
 }
 async function enablePush() {
@@ -600,6 +603,59 @@ function bindPushSection() {
   if (btnOn) btnOn.addEventListener("click", enablePush);
   if (btnOff) btnOff.addEventListener("click", disablePush);
   refreshPushSection();
+}
+// Aviso de prueba (v42.54): el servidor manda push solo a uno mismo
+// (callable sendTestPush, con límite de 1 por minuto y 10 al día) y
+// devuelve cuántos teléfonos recibieron, para comprobar la entrega.
+async function sendTestPush() {
+  const msg = $("push-msg"), err = $("push-err"), btn = $("push-test");
+  if (msg) msg.textContent = "";
+  if (err) err.textContent = "";
+  if (btn) btn.disabled = true;
+  try {
+    const fn = firebase.functions().httpsCallable("sendTestPush");
+    const res = await fn({ portal: "maestros" });
+    const d = (res && res.data) || {};
+    if (d.sent > 0) {
+      if (msg) msg.textContent = "Aviso de prueba enviado a " + d.sent + " teléfono(s). Debe llegarte en unos segundos.";
+    } else if (err) {
+      err.textContent = "No se pudo entregar el aviso de prueba" + (d.failed ? " (" + d.failed + " fallido(s))" : "") + ". Revisa que los avisos estén activados en este teléfono.";
+    }
+  } catch (e) {
+    if (err) err.textContent = (e && e.message) || "No se pudo enviar el aviso de prueba.";
+  } finally { if (btn) btn.disabled = false; }
+}
+// Instalar como app (v42.54): el portal ya es instalable (manifest +
+// service worker network-first, v42.8); aquí solo se captura el aviso
+// del navegador para ofrecer el botón en Mi cuenta. Si el navegador
+// no lo ofrece (iPhone, ya instalado), se muestra la pista manual.
+let deferredInstallPrompt = null;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  refreshInstallButton();
+});
+window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; refreshInstallButton(); });
+function refreshInstallButton() {
+  const btn = $("pwa-install");
+  const hint = $("pwa-install-hint");
+  const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+  if (btn) btn.style.display = (!standalone && deferredInstallPrompt) ? "" : "none";
+  if (hint) hint.style.display = (!standalone && !deferredInstallPrompt) ? "" : "none";
+}
+async function installPortalApp() {
+  if (!deferredInstallPrompt) return;
+  const promptEvent = deferredInstallPrompt;
+  deferredInstallPrompt = null;
+  try { await promptEvent.prompt(); } catch (e) { /* el usuario decide */ }
+  refreshInstallButton();
+}
+function bindPushExtras() {
+  const btnTest = $("push-test");
+  if (btnTest) btnTest.addEventListener("click", sendTestPush);
+  const btnInstall = $("pwa-install");
+  if (btnInstall) btnInstall.addEventListener("click", installPortalApp);
+  refreshInstallButton();
 }
 
 const MONTHS_ES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
@@ -1687,6 +1743,8 @@ const PORTAL_NEWS = [
   { id: "semana-por-grupo", date: "2026-12-12", audience: "maestros", title: "Tu grupo ya lleva su propia semana", text: "Ya cargamos los temarios de Psicología Educativa, Asistente Educativo y Educación Especial, y ahora cada grupo lleva su semana actual, aunque haya varios grupos del mismo curso. Para decir en qué semana va tu grupo: entra a Mis clases, busca la tarjeta de tu grupo y en 'Semana actual de esta clase' elige la semana que estás dando. Se guarda sola y de ahí en adelante avanza sola cada semana; solo vuelve a elegir si tu grupo se recorre por vacaciones o una clase cancelada. Hazlo antes de tu próxima clase: con tu semana elegida, tus alumnos ven solo el material que les toca y sus pagos se fechan con las clases de tu grupo. Si tienes dos grupos, elige la semana en cada uno." },
   { id: "calificacion-materia-maestras", date: "2026-12-12", audience: "maestros", title: "Califica cada materia de 0 a 10", text: "En la página de tu clase (botón dorado 'Ver material y Classroom') está la nueva sección 'Calificación de la materia': elige la materia y el portal te sugiere el promedio de las tareas calificadas de cada alumno; acepta la sugerencia, escribe la calificación a mano o modifícala. Antes de publicar los alumnos no ven nada; con 'Publicar calificaciones' ya la ven en su portal, y después puedes corregirla u ocultarla. En la lista solo aparecen los alumnos que sí cursaron esa materia: quien entró después la tomará al final del curso." },
   { id: "calificacion-materia-alumnos", date: "2026-12-12", audience: "alumnos", title: "Tu calificación de la materia en el portal", text: "Cuando tu maestro publique la calificación de una materia (de 0 a 10), la verás en Material y tareas, arriba, y en la tarjeta 'Mis calificaciones' con las materias que ya terminaste y la que vas cursando. Si aún no hay calificaciones publicadas, ahí mismo te lo dice." },
+  { id: "avisos-preguntas-clase", date: "2026-12-12", audience: "ambos", title: "Avisos de preguntas y recordatorio de clase", text: "Con los avisos activados en tu teléfono (Mi cuenta → Notificaciones): a la maestra le llega aviso cuando un alumno le hace una pregunta, al alumno cuando su maestro le responde, y a cada alumno un recordatorio 30 minutos antes de su clase para entrar desde el portal. En Mi cuenta también puedes enviarte un aviso de prueba para comprobar que llegan, e instalar el portal como app en tu pantalla de inicio." },
+  { id: "inicio-alumnos-pago-calificacion", date: "2026-12-12", audience: "alumnos", title: "Tu pago próximo y tu última calificación en Inicio", text: "En Inicio ahora ves, además de tu próxima clase, un aviso amable si tienes semanas por pagar o tu próximo pago (con botón a los datos para pagar) y tu última calificación de materia publicada." },
   { id: "promedio-classroom-maestras", date: "2026-12-12", audience: "maestros", title: "El promedio sugerido ya sale de tus calificaciones de Classroom", text: "En 'Calificación de la materia' el promedio sugerido ahora se calcula con las calificaciones reales de Classroom, incluidas las que aún no devuelves (la fila lo marca: 'incluye N sin devolver'). Cada alumno muestra de cuántas tareas sale su promedio, y si no hay promedio la fila dice el motivo: Classroom no conectado, alumno no vinculado con Classroom o sin tareas calificadas de esa materia. La sugerencia nunca se publica sola: tú aceptas, escribes a mano o modificas, y solo al publicar la ve el alumno." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
@@ -3101,9 +3159,11 @@ async function setupSubjectGradesCard(cls, crCourseId, students) {
   // (solo maestra/admin con aula conectada). Sin aula o sin
   // conexión no hay sugerencia: se captura a mano.
   async function loadSuggestions() {
+    const gen = (state.suggestionsGen = (state.suggestionsGen || 0) + 1);
+    const subjectIndex = state.subjectIndex;
     state.suggestions = {};
     state.suggestionsReady = false;
-    state.suggestionInfo = { status: "", worksCount: null, error: "" };
+    state.suggestionInfo = { status: "cargando", worksCount: null, error: "" };
     const reasonAll = reason => {
       groupStudents.forEach(st => {
         state.suggestions[st.id] = { average: null, count: 0, draftCount: 0, noPointsCount: 0, reason };
@@ -3114,21 +3174,49 @@ async function setupSubjectGradesCard(cls, crCourseId, students) {
     if (!crCourseId) { state.suggestionInfo.status = "sin-aula"; reasonAll("Sin aula de Classroom vinculada"); return; }
     if (!classroomConnected) { state.suggestionInfo.status = "sin-conexion"; reasonAll("Classroom no conectado"); return; }
     try {
-      if (!crCache[crCourseId]) {
+      // La tarjeta pide y ESPERA las tareas/entregas de la materia
+      // antes de mostrar motivos (fallo en vivo v42.53: al entrar en
+      // fresco salía «Sin tareas calificadas» y solo al pulsar «Ver
+      // calificaciones» aparecía el promedio). Si la caché aún no
+      // existe se carga la vista de Classroom aquí mismo; si la
+      // caché se reemplaza a media carga (showCourseWork la recrea
+      // con subsByWork vacío) se repite sobre la caché vigente.
+      // Mientras tanto suggestionsReady sigue en false y la tarjeta
+      // muestra «Cargando calificaciones de Classroom…».
+      let c = null, works = [], failed = 0;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if (gen !== state.suggestionsGen) return; // cambió la materia
+        if (!crCache[crCourseId]) {
+          try { await showCourseWork(crCourseId, cls); } catch (e) { /* se avisa abajo */ }
+        }
+        c = crCache[crCourseId] || null;
+        if (!c) break;
+        works = (c.works || []).filter(w => w && w.state === "PUBLISHED"
+          && classifySubjectGradeWork(w, c.topics || [], syllabus).idx === subjectIndex);
+        // Solo las entregas de las tareas de ESTA materia, esperadas
+        // y verificadas en la caché vigente antes de calcular.
+        const res = await crEnsureWorksSubs(crCourseId, works);
+        failed = res.failed;
+        c = res.cache;
+        if (!c) break;
+        const freshWorks = (c.works || []).filter(w => w && w.state === "PUBLISHED"
+          && classifySubjectGradeWork(w, c.topics || [], syllabus).idx === subjectIndex);
+        const sameWorks = freshWorks.length === works.length
+          && freshWorks.every((w, i) => w.id === works[i].id);
+        works = freshWorks;
+        if (sameWorks && works.every(w => w.id in (c.subsByWork || {}))) break;
+        if (attempt === 2) break;
+      }
+      if (gen !== state.suggestionsGen) return;
+      if (!c) {
         state.suggestionInfo = { status: "error", worksCount: null, error: "No se pudieron cargar las tareas de Classroom." };
         reasonAll("No se pudieron cargar las tareas de Classroom");
         return;
       }
-      const c = crCache[crCourseId];
-      const works = (c.works || []).filter(w => w && w.state === "PUBLISHED"
-        && classifySubjectGradeWork(w, c.topics || [], syllabus).idx === state.subjectIndex);
       state.suggestionInfo.worksCount = works.length;
-      // Solo las entregas de las tareas de ESTA materia (antes se
-      // pedían las de todas las tareas del curso).
-      const missing = works.filter(w => !(w.id in (c.subsByWork || {})));
-      const loaded = await Promise.all(missing.map(w => crLoadTaskSubs(crCourseId, w.id)));
-      const failed = loaded.filter(ok2 => !ok2).length;
-      if (failed) {
+      const missingCount = works.filter(w => !(w.id in (c.subsByWork || {}))).length;
+      if (failed || missingCount) {
+        failed = Math.max(failed, missingCount);
         state.suggestionInfo.status = "error";
         state.suggestionInfo.error = "No se pudieron cargar las entregas de " + failed + " tarea" + (failed === 1 ? "" : "s") + " de esta materia.";
       }
@@ -3153,17 +3241,20 @@ async function setupSubjectGradesCard(cls, crCourseId, students) {
         }).filter(Boolean);
         const detail = subjectGradeSuggestionDetail(graded);
         detail.reason = detail.average == null
-          ? (detail.noPointsCount ? "Tareas calificadas sin puntos: no se pueden promediar" : "Sin tareas calificadas de esta materia")
+          ? (failed ? "No se pudieron cargar las calificaciones de Classroom"
+            : detail.noPointsCount ? "Tareas calificadas sin puntos: no se pueden promediar"
+            : "Sin tareas calificadas de esta materia")
           : "";
         state.suggestions[st.id] = detail;
       });
-      if (!state.suggestionInfo.status) state.suggestionInfo.status = "ok";
+      if (!state.suggestionInfo.status || state.suggestionInfo.status === "cargando") state.suggestionInfo.status = "ok";
     } catch (e) {
+      if (gen !== state.suggestionsGen) return;
       state.suggestionInfo = { status: "error", worksCount: state.suggestionInfo.worksCount, error: "No se pudo calcular el promedio: " + (e.message || e) };
       reasonAll("No se pudo calcular el promedio de Classroom");
       return;
     }
-    state.suggestionsReady = true;
+    if (gen === state.suggestionsGen) state.suggestionsReady = true;
   }
   function eligibleStudents() {
     const range = subjectWeekRange(calendar, state.subjectIndex);
@@ -3188,7 +3279,7 @@ async function setupSubjectGradesCard(cls, crCourseId, students) {
     else if (doc && typeof doc.grade === "number") value = formatSubjectGrade(doc.grade);
     else if (typeof sugg === "number") value = formatSubjectGrade(sugg);
     let avgLine;
-    if (!state.suggestionsReady) avgLine = "Calculando promedio de tareas…";
+    if (!state.suggestionsReady) avgLine = "Cargando calificaciones de Classroom…";
     else if (detail && typeof detail.average === "number") {
       avgLine = "Promedio de " + detail.count + " tarea" + (detail.count === 1 ? "" : "s") + ": " + formatSubjectGrade(detail.average)
         + (detail.draftCount ? " · incluye " + detail.draftCount + " sin devolver" : "")
@@ -3221,13 +3312,14 @@ async function setupSubjectGradesCard(cls, crCourseId, students) {
       Escala de 0 a 10. El promedio de tareas se sugiere solo; puedes escribir o modificar la calificación a mano.${canEdit ? "" : "<br>Vista de gestora: solo lectura, sin editar."}</p>
       <label>Materia</label>
       <select id="sg-subject" style="width:100%">${subjects.map(s2 => `<option value="${s2.index}"${s2.index === state.subjectIndex ? " selected" : ""}>Materia ${s2.index + 1} · ${esc(s2.name)}</option>`).join("")}</select>
+      ${canEdit && !state.suggestionsReady ? `<p class="muted">Cargando calificaciones de Classroom…</p>` : ""}
       ${canEdit && state.suggestionsReady && state.suggestionInfo.worksCount != null ? `<p class="muted">Tareas de esta materia en Classroom: ${state.suggestionInfo.worksCount}</p>` : ""}
       ${canEdit && state.suggestionInfo.error ? `<p class="err">${esc(state.suggestionInfo.error)} <button class="small" type="button" id="sg-retry">Reintentar</button></p>` : ""}
       <div style="margin-top:8px">${yes.length ? yes.map(rowHtml).join("") : `<p class="muted">Ningún alumno de este grupo cursó esta materia todavía.</p>`}</div>
       ${no.length ? `<p class="muted">No aparecen ${no.map(st => esc(st.name || "alumno/a")).join(", ")}: entraron al grupo cuando esta materia ya había pasado. La tomarán al final del curso y ahí sí aparecerán en esta lista.</p>` : ""}
       ${canEdit ? `<div style="margin-top:14px;display:grid;gap:8px">
-        <button class="gold" type="button" id="sg-publish" style="width:100%">Publicar calificaciones</button>
-        <div class="row"><button class="ghost" type="button" id="sg-draft">Guardar borrador</button>${anyPublished ? `<button class="ghost" type="button" id="sg-hide">Ocultar calificaciones</button>` : ""}</div>
+        <button class="gold" type="button" id="sg-publish" style="width:100%" ${state.suggestionsReady ? "" : "disabled"}>Publicar calificaciones</button>
+        <div class="row"><button class="ghost" type="button" id="sg-draft" ${state.suggestionsReady ? "" : "disabled"}>Guardar borrador</button>${anyPublished ? `<button class="ghost" type="button" id="sg-hide">Ocultar calificaciones</button>` : ""}</div>
       </div>
       <p class="muted">Antes de publicar, los alumnos no ven nada. Después puedes corregir cualquier calificación y el alumno verá la nueva. Si dejas un campo vacío y publicas, esa calificación se quita.</p>` : `<p class="muted">Antes de publicar, los alumnos no ven nada; aquí ves borradores y publicadas tal como están capturadas.</p>`}
       <div id="sg-confirm"></div>
@@ -3236,7 +3328,10 @@ async function setupSubjectGradesCard(cls, crCourseId, students) {
     if (sel) sel.addEventListener("change", async () => {
       state.subjectIndex = Number(sel.value) || 0;
       state.typed = {};
-      box.querySelector("#sg-msg").textContent = "";
+      state.suggestions = {};
+      state.suggestionsReady = false;
+      state.suggestionInfo = { status: "cargando", worksCount: null, error: "" };
+      render();
       await loadDocs();
       render();
       await loadSuggestions();
@@ -3250,6 +3345,10 @@ async function setupSubjectGradesCard(cls, crCourseId, students) {
     }));
     const retryBtn = box.querySelector("#sg-retry");
     if (retryBtn) retryBtn.addEventListener("click", async () => {
+      captureTyped();
+      state.suggestionsReady = false;
+      state.suggestionInfo = { status: "cargando", worksCount: null, error: "" };
+      render();
       captureTyped();
       if (crCourseId && classroomConnected && !crCache[crCourseId]) {
         try { await showCourseWork(crCourseId, cls); } catch (e) { /* loadSuggestions avisa */ }
@@ -4098,7 +4197,62 @@ function matchPortalStudent(rosterEntry, portalStudents) {
   // solo por el nombre de pila) y SOLO si casa con una única ficha;
   // ambiguo no se adivina.
   const bySubset = (portalStudents || []).filter(st => nameWordsSubsetMatch(nm, normPersonName(st.name)));
-  return bySubset.length === 1 ? bySubset[0] : null;
+  if (bySubset.length === 1) return bySubset[0];
+  if (bySubset.length > 1) return null;
+  // v42.54: error de una letra en un apellido («miriam belman» en
+  // Classroom contra la ficha «Miriam Adriana Beman Guerrero»)
+  // dejaba a la alumna «no vinculada». Se acepta subconjunto difuso
+  // SOLO si es único: cada palabra del nombre corto casa con una
+  // palabra distinta del largo, exacta o a distancia de edición 1
+  // (palabras de 4+ letras), con al menos una palabra exacta y a lo
+  // más una palabra difusa. Si casa con dos fichas no se adivina.
+  const byFuzzy = (portalStudents || []).filter(st => nameWordsFuzzySubsetMatch(nm, normPersonName(st.name)));
+  return byFuzzy.length === 1 ? byFuzzy[0] : null;
+}
+// Distancia de edición (Levenshtein) acotada: devuelve 0, 1 o 2+
+// (2 = «más de 1», sin calcular el valor exacto). Pura.
+function editDistanceAtMost1(a, b) {
+  if (a === b) return 0;
+  const la = a.length, lb = b.length;
+  if (Math.abs(la - lb) > 1) return 2;
+  let i = 0, j = 0, edits = 0;
+  while (i < la && j < lb) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++edits > 1) return 2;
+    if (la === lb) { i++; j++; }
+    else if (la > lb) i++;
+    else j++;
+  }
+  if (i < la || j < lb) edits++;
+  return edits > 1 ? 2 : edits;
+}
+// ¿El nombre corto es subconjunto difuso seguro del largo (o al
+// revés)? Mínimo dos palabras en el corto, al menos una exacta, a
+// lo más una a distancia 1 (4+ letras) y palabras distintas del
+// largo para cada palabra del corto. Pura.
+function nameWordsFuzzySubsetMatch(a, b) {
+  const wa = String(a || "").split(" ").filter(Boolean);
+  const wb = String(b || "").split(" ").filter(Boolean);
+  if (!wa.length || !wb.length) return false;
+  const [small, big] = wa.length <= wb.length ? [wa, wb] : [wb, wa];
+  if (small.length < 2) return false;
+  const used = new Set();
+  let exact = 0, fuzzy = 0;
+  for (const w of small) {
+    let hit = -1;
+    for (let k = 0; k < big.length; k++) {
+      if (!used.has(k) && big[k] === w) { hit = k; break; }
+    }
+    if (hit >= 0) { used.add(hit); exact++; continue; }
+    if (w.length < 4 || fuzzy >= 1) return false;
+    const near = [];
+    for (let k = 0; k < big.length; k++) {
+      if (!used.has(k) && big[k].length >= 4 && editDistanceAtMost1(w, big[k]) === 1) near.push(k);
+    }
+    if (near.length !== 1) return false;
+    used.add(near[0]); fuzzy++;
+  }
+  return exact >= 1 && fuzzy === 1;
 }
 // ¿Un nombre (ya normalizado) es subconjunto de palabras del otro?
 // "enrique martinez" ⊂ "enrique martinez dominguez". El nombre corto
@@ -4200,6 +4354,37 @@ async function crLoadTaskSubs(courseId, workId) {
     return false;
   }
   return true;
+}
+// Carga y ESPERA las entregas de las tareas dadas, verificando que
+// queden en la caché VIGENTE (v42.54). showCourseWork recrea
+// crCache[courseId] con subsByWork vacío: si eso pasa a media carga,
+// las entregas cargadas quedan en el objeto viejo y la tarjeta
+// calculaba sin notas («Sin tareas calificadas») hasta que «Ver
+// calificaciones» volvía a cargarlas. Aquí se reintenta sobre la
+// caché vigente (y ante un fallo de carga) hasta 3 veces; devuelve
+// { ok, failed, cache } y nunca da por cargada una tarea que no
+// esté en la caché actual.
+async function crEnsureWorksSubs(courseId, works) {
+  const list = works || [];
+  let failed = 0;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const c = crCache[courseId];
+    if (!c) return { ok: false, failed: list.length, cache: null };
+    const missing = list.filter(w => !(w.id in (c.subsByWork || {})));
+    if (!missing.length) return { ok: true, failed: 0, cache: c };
+    const loaded = await Promise.all(missing.map(w => crLoadTaskSubs(courseId, w.id)));
+    failed = loaded.filter(x => !x).length;
+    const now = crCache[courseId] || null;
+    if (now && list.every(w => w.id in (now.subsByWork || {}))) {
+      return { ok: true, failed: 0, cache: now };
+    }
+    if (!now) return { ok: false, failed: list.length, cache: null };
+    // Caché reemplazada o carga fallida: se repite con lo que falte
+    // en la caché vigente.
+  }
+  const c = crCache[courseId] || null;
+  const missingCount = c ? list.filter(w => !(w.id in (c.subsByWork || {}))).length : list.length;
+  return { ok: missingCount === 0, failed: Math.max(failed, missingCount), cache: c };
 }
 // Carga las entregas de TODAS las tareas del curso que falten (solo las
 // que faltan, en paralelo): solo se usa cuando algo las necesita todas a
@@ -7363,9 +7548,12 @@ async function renderAccount() {
     <label style="font-weight:600"><input type="checkbox" id="notif-sound" style="width:auto"${notifSoundEnabled() ? " checked" : ""}> Sonido de notificación</label>
     <div id="push-box" style="margin-top:14px">
       <p class="hint" style="margin-bottom:6px"><strong>Avisos en este teléfono:</strong> <span id="push-status">Revisando…</span></p>
-      <p class="hint">Te avisan aunque el portal esté cerrado: cuando un alumno sube su comprobante, se publica un aviso o se confirma un pago. En iPhone hay que instalar el portal en inicio y tener iOS 16.4 o más.</p>
+      <p class="hint">Te avisan aunque el portal esté cerrado: cuando un alumno sube su comprobante, te hace una pregunta, se publica un aviso o se confirma un pago. Con «Enviar aviso de prueba» compruebas que llegan a tu teléfono. En iPhone hay que instalar el portal en inicio y tener iOS 16.4 o más.</p>
       <button id="push-enable" class="gold" type="button">Activar avisos en este teléfono</button>
       <button id="push-disable" class="ghost" type="button" style="display:none">Desactivar avisos en este teléfono</button>
+      <button id="push-test" class="ghost" type="button" style="display:none">Enviar aviso de prueba</button>
+      <button id="pwa-install" class="ghost" type="button" style="display:none">Instalar el portal como app</button>
+      <p class="hint" id="pwa-install-hint" style="display:none">También puedes instalarlo desde el menú del navegador: «Agregar a pantalla de inicio».</p>
       <div id="push-msg" class="okmsg"></div><div id="push-err" class="err"></div>
     </div>
   </div>
@@ -7504,6 +7692,7 @@ async function renderAccount() {
   if (snd) snd.addEventListener("change", () => setNotifSoundEnabled(snd.checked));
   // Avisos push en el teléfono (PWA, v42.8): se activan con un toque.
   bindPushSection();
+  bindPushExtras();
   // Mi calendario de Google: conectar y desconectar (tarjeta de
   // "Conexiones de Google" de arriba).
   const btnCalConnect = $("btn-cal-connect");

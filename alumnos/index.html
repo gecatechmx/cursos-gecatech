@@ -347,6 +347,9 @@ async function refreshPushSection() {
   statusEl.textContent = pushStatusText(st);
   if (btnOn) btnOn.style.display = st === "on" ? "none" : "";
   if (btnOff) btnOff.style.display = st === "on" ? "" : "none";
+  const btnTest = $("push-test");
+  if (btnTest) btnTest.style.display = st === "on" ? "" : "none";
+  refreshInstallButton();
   if (btnOn) btnOn.disabled = (st === "unconfigured" || st === "unsupported" || st === "denied");
 }
 async function enablePush() {
@@ -400,6 +403,59 @@ function bindPushSection() {
   if (btnOn) btnOn.addEventListener("click", enablePush);
   if (btnOff) btnOff.addEventListener("click", disablePush);
   refreshPushSection();
+}
+// Aviso de prueba (v42.54): el servidor manda push solo a uno mismo
+// (callable sendTestPush, con límite de 1 por minuto y 10 al día) y
+// devuelve cuántos teléfonos recibieron, para comprobar la entrega.
+async function sendTestPush() {
+  const msg = $("push-msg"), err = $("push-err"), btn = $("push-test");
+  if (msg) msg.textContent = "";
+  if (err) err.textContent = "";
+  if (btn) btn.disabled = true;
+  try {
+    const fn = firebase.functions().httpsCallable("sendTestPush");
+    const res = await fn({ portal: "alumnos" });
+    const d = (res && res.data) || {};
+    if (d.sent > 0) {
+      if (msg) msg.textContent = "Aviso de prueba enviado a " + d.sent + " teléfono(s). Debe llegarte en unos segundos.";
+    } else if (err) {
+      err.textContent = "No se pudo entregar el aviso de prueba" + (d.failed ? " (" + d.failed + " fallido(s))" : "") + ". Revisa que los avisos estén activados en este teléfono.";
+    }
+  } catch (e) {
+    if (err) err.textContent = (e && e.message) || "No se pudo enviar el aviso de prueba.";
+  } finally { if (btn) btn.disabled = false; }
+}
+// Instalar como app (v42.54): el portal ya es instalable (manifest +
+// service worker network-first, v42.8); aquí solo se captura el aviso
+// del navegador para ofrecer el botón en Mi cuenta. Si el navegador
+// no lo ofrece (iPhone, ya instalado), se muestra la pista manual.
+let deferredInstallPrompt = null;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  refreshInstallButton();
+});
+window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; refreshInstallButton(); });
+function refreshInstallButton() {
+  const btn = $("pwa-install");
+  const hint = $("pwa-install-hint");
+  const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+  if (btn) btn.style.display = (!standalone && deferredInstallPrompt) ? "" : "none";
+  if (hint) hint.style.display = (!standalone && !deferredInstallPrompt) ? "" : "none";
+}
+async function installPortalApp() {
+  if (!deferredInstallPrompt) return;
+  const promptEvent = deferredInstallPrompt;
+  deferredInstallPrompt = null;
+  try { await promptEvent.prompt(); } catch (e) { /* el usuario decide */ }
+  refreshInstallButton();
+}
+function bindPushExtras() {
+  const btnTest = $("push-test");
+  if (btnTest) btnTest.addEventListener("click", sendTestPush);
+  const btnInstall = $("pwa-install");
+  if (btnInstall) btnInstall.addEventListener("click", installPortalApp);
+  refreshInstallButton();
 }
 const storage = firebase.storage();
 
@@ -675,6 +731,8 @@ const PORTAL_NEWS = [
   { id: "semana-por-grupo", date: "2026-12-12", audience: "maestros", title: "Tu grupo ya lleva su propia semana", text: "Ya cargamos los temarios de Psicología Educativa, Asistente Educativo y Educación Especial, y ahora cada grupo lleva su semana actual, aunque haya varios grupos del mismo curso. Para decir en qué semana va tu grupo: entra a Mis clases, busca la tarjeta de tu grupo y en 'Semana actual de esta clase' elige la semana que estás dando. Se guarda sola y de ahí en adelante avanza sola cada semana; solo vuelve a elegir si tu grupo se recorre por vacaciones o una clase cancelada. Hazlo antes de tu próxima clase: con tu semana elegida, tus alumnos ven solo el material que les toca y sus pagos se fechan con las clases de tu grupo. Si tienes dos grupos, elige la semana en cada uno." },
   { id: "calificacion-materia-maestras", date: "2026-12-12", audience: "maestros", title: "Califica cada materia de 0 a 10", text: "En la página de tu clase (botón dorado 'Ver material y Classroom') está la nueva sección 'Calificación de la materia': elige la materia y el portal te sugiere el promedio de las tareas calificadas de cada alumno; acepta la sugerencia, escribe la calificación a mano o modifícala. Antes de publicar los alumnos no ven nada; con 'Publicar calificaciones' ya la ven en su portal, y después puedes corregirla u ocultarla. En la lista solo aparecen los alumnos que sí cursaron esa materia: quien entró después la tomará al final del curso." },
   { id: "calificacion-materia-alumnos", date: "2026-12-12", audience: "alumnos", title: "Tu calificación de la materia en el portal", text: "Cuando tu maestro publique la calificación de una materia (de 0 a 10), la verás en Material y tareas, arriba, y en la tarjeta 'Mis calificaciones' con las materias que ya terminaste y la que vas cursando. Si aún no hay calificaciones publicadas, ahí mismo te lo dice." },
+  { id: "avisos-preguntas-clase", date: "2026-12-12", audience: "ambos", title: "Avisos de preguntas y recordatorio de clase", text: "Con los avisos activados en tu teléfono (Mi cuenta → Notificaciones): a la maestra le llega aviso cuando un alumno le hace una pregunta, al alumno cuando su maestro le responde, y a cada alumno un recordatorio 30 minutos antes de su clase para entrar desde el portal. En Mi cuenta también puedes enviarte un aviso de prueba para comprobar que llegan, e instalar el portal como app en tu pantalla de inicio." },
+  { id: "inicio-alumnos-pago-calificacion", date: "2026-12-12", audience: "alumnos", title: "Tu pago próximo y tu última calificación en Inicio", text: "En Inicio ahora ves, además de tu próxima clase, un aviso amable si tienes semanas por pagar o tu próximo pago (con botón a los datos para pagar) y tu última calificación de materia publicada." },
   { id: "promedio-classroom-maestras", date: "2026-12-12", audience: "maestros", title: "El promedio sugerido ya sale de tus calificaciones de Classroom", text: "En 'Calificación de la materia' el promedio sugerido ahora se calcula con las calificaciones reales de Classroom, incluidas las que aún no devuelves (la fila lo marca: 'incluye N sin devolver'). Cada alumno muestra de cuántas tareas sale su promedio, y si no hay promedio la fila dice el motivo: Classroom no conectado, alumno no vinculado con Classroom o sin tareas calificadas de esa materia. La sugerencia nunca se publica sola: tú aceptas, escribes a mano o modificas, y solo al publicar la ve el alumno." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
@@ -709,14 +767,14 @@ function newsItemHtml(n, nowMs) {
 // sección Guía del menú (v42.50: salió de Inicio).
 const GUIDE_KEY_ALUMNOS = "gecatechGuideSeenAlumnos";
 const GUIDE_STEPS_ALUMNOS = [
-  { title: "Ve tu próxima clase y entra", text: "En Inicio ves tu próxima clase con su cuenta regresiva: pulsa Entrar a mi clase para unirte por Meet. En el menú, Mi clase trae el horario, tu maestro, los avisos de tu curso y en qué semana vas (\u201cVas en la semana N\u201d, la semana de tu grupo).", section: "inicio", goLabel: "Ir a Inicio" },
+  { title: "Ve tu próxima clase y entra", text: "En Inicio ves tu próxima clase con su cuenta regresiva: pulsa Entrar a mi clase para unirte por Meet. Ahí mismo te avisa si tienes semanas por pagar o tu próximo pago, y tu última calificación publicada. En el menú, Mi clase trae el horario, tu maestro, los avisos de tu curso y en qué semana vas (\u201cVas en la semana N\u201d, la semana de tu grupo).", section: "inicio", goLabel: "Ir a Inicio" },
   { title: "Ve el material de tu curso", text: "En el menú entra a Material y tareas: ahí está todo junto por clase — la presentación, la grabación y la tarea de cada clase — desde la materia en la que entraste al curso, hacia adelante, hasta la semana actual de tu grupo. En Mi clase ves en qué semana vas.", section: "material", goLabel: "Ir a Material y tareas" },
   { title: "Ve tus tareas y calificaciones", text: "En Material y tareas busca la tarea de tu clase: ves si ya la entregaste y tu calificación. Si tu nombre en Classroom es distinto, se vinculan por tu correo. También ves los archivos que entregaste en cada tarea. Para entregar desde el portal, primero conecta tu Google en Mi cuenta y luego pulsa Entregar en la tarea: sube el archivo desde tu teléfono o pega el enlace de Drive.", section: "material", goLabel: "Ir a Material y tareas" },
   { title: "Ve la calificación de tu materia", text: "En Material y tareas, arriba, ves la calificación de la materia más reciente que publicó tu maestro (de 0 a 10), y en la tarjeta 'Mis calificaciones' están las materias que ya terminaste con su calificación y la que vas cursando marcada 'En curso'. Si todavía no hay calificaciones publicadas, ahí mismo te lo dice.", section: "material", goLabel: "Ir a Material y tareas" },
   { title: "Sube tu comprobante de pago", text: "En el menú entra a Pagos: ahí copias los datos de tu maestro en Datos para pagar y, en Mis pagos, eliges las semanas que pagas, escribes el monto y la fecha de la transferencia, y subes la foto de tu comprobante. Si te lo rechazan, puedes volver a enviarlo; si lo envías 3 veces en el mismo día, espera al día siguiente.", section: "pagos", goLabel: "Ir a Pagos" },
   { title: "Pregunta a tu maestro", text: "En el menú entra a Preguntar a mi maestro y escribe tu duda: tu maestro te responde ahí mismo.", section: "preguntar", goLabel: "Ir a Preguntar a mi maestro" },
   { title: "Deja una sugerencia", text: "En el menú entra a Sugerencias y escribe cómo mejorar el portal: tu maestro y el administrador la ven y marcan si ya está hecha.", section: "sugerencias", goLabel: "Ir a Sugerencias" },
-  { title: "Cambia tu contraseña", text: "En el menú entra a Mi cuenta: ahí cambias tu contraseña cuando quieras, conectas tu Google para entregar tareas y activas los avisos en tu teléfono.", section: "cuenta", goLabel: "Ir a Mi cuenta" },
+  { title: "Cambia tu contraseña", text: "En el menú entra a Mi cuenta: ahí cambias tu contraseña cuando quieras, conectas tu Google para entregar tareas, activas los avisos en tu teléfono (te recuerdan tu clase 30 minutos antes y cuando tu maestro te responde), te envías un aviso de prueba e instalas el portal como app.", section: "cuenta", goLabel: "Ir a Mi cuenta" },
   { title: "Cambia entre tu vista de alumna y de maestra", text: "Si además de alumno/a también eres maestro/a del portal (con la misma cuenta), arriba a la derecha sale el botón 'Ver como maestra': te lleva a tu portal de maestros sin volver a entrar, y ahí sale 'Ver como alumna' para volver. Cada vista muestra solo lo suyo: como maestra ves solo tus alumnos; como alumna, solo tus cursos, tus pagos y tus tareas." }
 ];
 function guideStepsHtmlAlumnos() {
@@ -1799,12 +1857,39 @@ function pendingTaskNearAlumnos(workData, nowMs) {
   cand.sort((a, b) => workDueMillis(a) - workDueMillis(b));
   return cand[0] || null;
 }
+// Aviso de pago para Inicio (v42.54), a partir de las semanas
+// pagables (payableWeeks, las mismas de Pagos): si hay semanas ya
+// vencidas sin pagar ni en revisión, avisa el total; si no, y la
+// siguiente semana cae dentro de 7 días, avisa como pago próximo.
+// Sin semanas o con todo pagado: null (no se inventa deuda). Pura.
+function homePaymentNotice(weeks, today) {
+  const list = Array.isArray(weeks) ? weeks : [];
+  const due = list.filter(w => w && !w.future);
+  if (due.length) {
+    return { kind: "due", count: due.length, total: computeTotal(due), nextDate: due[0].date || "" };
+  }
+  const next = list.find(w => w && w.future);
+  if (next && today && next.date && next.date <= addDaysYMD(today, 7)) {
+    return { kind: "upcoming", count: 1, total: next.price | 0, nextDate: next.date };
+  }
+  return null;
+}
+// Texto del aviso de pago de Inicio. Puro.
+function homePaymentNoticeText(notice, courseName) {
+  if (!notice) return "";
+  const curso = courseName || "tu curso";
+  if (notice.kind === "due") {
+    return "Tienes " + notice.count + (notice.count === 1 ? " semana" : " semanas") + " por pagar en " + curso + " ($" + notice.total + "). Puedes pagar por transferencia y subir tu comprobante.";
+  }
+  return "Tu próximo pago de " + curso + " es de $" + notice.total + " (semana del " + fmtRecDate(notice.nextDate) + "). En Pagos están los datos para pagar.";
+}
 let homePendientesToken = 0;
 async function loadHomePendientesAlumnos() {
   const slot = $("home-pendientes");
   if (!slot) return;
   const token = ++homePendientesToken;
   const items = [];
+  const gradeCards = [];
   await Promise.all((myEnrollments || []).map(async st => {
     const course = coursesById[st.courseId] || {};
     const courseName = course.name || "tu curso";
@@ -1812,6 +1897,11 @@ async function loadHomePendientesAlumnos() {
       const snap = await db.collection("students").doc(st.id).collection("payments").get();
       const pays = []; snap.forEach(d => pays.push({ id: d.id, ...d.data() }));
       if (hasRejectedPaymentPending(pays)) items.push({ text: `Tienes un comprobante rechazado en ${courseName}: revisa el motivo y vuelve a enviarlo.`, section: "pagos", enrollmentId: st.id, label: "Ir a Pagos" });
+      // v42.54: aviso amable de pago en Inicio (mismas semanas que Pagos).
+      const blocked = new Set();
+      pays.forEach(p2 => { if (p2.status === "confirmado" || p2.status === "pendiente") (p2.weeks || []).forEach(w => blocked.add(w)); });
+      const notice = homePaymentNotice(payableWeeks({ courseStart: st.classStartDate || course.startDate || st.startDate || "", totalWeeks: 0, studentStart: st.startDate || "", today: todayYMD(), blockedWeeks: [...blocked] }), todayYMD());
+      if (notice) items.push({ text: homePaymentNoticeText(notice, courseName), section: "pagos", enrollmentId: st.id, label: "Ver datos para pagar" });
     } catch (e) {}
     try {
       const snap = await db.collection("students").doc(st.id).collection("docs").orderBy("uploadedAt").get();
@@ -1820,12 +1910,26 @@ async function loadHomePendientesAlumnos() {
       if (missing.length) items.push({ text: `Te faltan documentos de inscripción en ${courseName}: ${missing.map(i => i.type).join(", ")}.`, section: "documentos", enrollmentId: st.id, label: "Ir a Mis documentos" });
     } catch (e) {}
     try {
+      // v42.54: última calificación publicada en Inicio (solo
+      // publicadas; las reglas impiden leer borradores).
+      const gsnap = await db.collection("students").doc(st.id).collection("subjectGrades").where("published", "==", true).get();
+      const grades = []; gsnap.forEach(d => grades.push(d.data() || {}));
+      const latest = subjectGradesViewModel(grades, null).latest;
+      if (latest) gradeCards.push({ courseName, subjectName: latest.subjectName || ("Materia " + (latest.subjectIndex + 1)), grade: latest.grade, enrollmentId: st.id });
+    } catch (e) {}
+    try {
       const workData = cacheGet("work-" + st.id, 30 * 60 * 1000) || await fetchWork(st);
       const task = pendingTaskNearAlumnos(workData);
       if (task) items.push({ text: `Tarea sin entregar en ${courseName}: ${task.title || "tu tarea"}${fmtWorkDue(task) ? " (entrega: " + fmtWorkDue(task) + ")" : ""}.`, section: "material", enrollmentId: st.id, label: "Ir a Material y tareas" });
     } catch (e) {}
   }));
   if (token !== homePendientesToken) return;
+  const gel = $("home-calificacion");
+  if (gel) {
+    gel.innerHTML = gradeCards.map(g =>
+      `<div class="card"><h2>Tu última calificación</h2><div style="display:flex;align-items:center;gap:14px"><div style="font-size:34px;font-weight:900;color:#1d7a1d">${esc(formatSubjectGradeAlumno(g.grade))}</div><div><strong>${esc(g.subjectName)}</strong><br><span class="muted">${esc(g.courseName)} · de 0 a 10</span></div></div><p><button class="small gold" type="button" data-go-section="material" data-go-enrollment="${esc(g.enrollmentId)}">Ver Mis calificaciones</button></p></div>`).join("");
+    wireGoSectionButtonsAlumnos(gel);
+  }
   const el = $("home-pendientes");
   if (!el) return;
   if (!items.length) { el.innerHTML = ""; return; }
@@ -1853,6 +1957,7 @@ function renderInicioAlumnos() {
     : "";
   s.innerHTML = heroSlot + inviteSlot +
     `<div id="home-pendientes"><p class="muted">Revisando tus pendientes…</p></div>
+    <div id="home-calificacion"></div>
     <div class="quick-grid">
       <button type="button" class="quick-card" data-go-section="material"><span class="quick-ic">📚</span>Material y tareas<small>Presentación, grabación y tarea de cada clase</small></button>
       <button type="button" class="quick-card" data-go-section="pagos"><span class="quick-ic">💳</span>Pagos<small>Datos para pagar y subir tu comprobante</small></button>
@@ -3306,9 +3411,12 @@ function renderAccount() {
     <label style="font-weight:600"><input type="checkbox" id="notif-sound" style="width:auto"${notifSoundEnabled() ? " checked" : ""}> Sonido de notificación</label>
     <div id="push-box" style="margin-top:14px">
       <p class="hint" style="margin-bottom:6px"><strong>Avisos en este teléfono:</strong> <span id="push-status">Revisando…</span></p>
-      <p class="hint">Te avisan aunque el portal esté cerrado: cuando se publica un aviso en tu curso o se confirma o rechaza tu pago. En iPhone hay que instalar el portal en inicio y tener iOS 16.4 o más.</p>
+      <p class="hint">Te avisan aunque el portal esté cerrado: 30 minutos antes de tu clase, cuando tu maestro te responde una pregunta, se publica un aviso en tu curso o se confirma o rechaza tu pago. Con «Enviar aviso de prueba» compruebas que llegan a tu teléfono. En iPhone hay que instalar el portal en inicio y tener iOS 16.4 o más.</p>
       <button id="push-enable" class="gold" type="button">Activar avisos en este teléfono</button>
       <button id="push-disable" class="ghost" type="button" style="display:none">Desactivar avisos en este teléfono</button>
+      <button id="push-test" class="ghost" type="button" style="display:none">Enviar aviso de prueba</button>
+      <button id="pwa-install" class="ghost" type="button" style="display:none">Instalar el portal como app</button>
+      <p class="hint" id="pwa-install-hint" style="display:none">También puedes instalarlo desde el menú del navegador: «Agregar a pantalla de inicio».</p>
       <div id="push-msg" class="okmsg"></div><div id="push-err" class="err"></div>
     </div>
   </div>
@@ -3327,6 +3435,7 @@ function renderAccount() {
   if (snd) snd.addEventListener("change", () => setNotifSoundEnabled(snd.checked));
   // Avisos push en el teléfono (PWA, v42.8): se activan con un toque.
   bindPushSection();
+  bindPushExtras();
   // Google Classroom (v42.37): estado de la conexión para entregar.
   fetchStudentClassroomConnection().then(() => renderStudentGoogleBox());
   $("btn-change-pass").addEventListener("click", async () => {
