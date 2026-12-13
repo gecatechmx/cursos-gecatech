@@ -514,6 +514,79 @@ button.final-phone{background:none;border:none;padding:0;color:#fff;cursor:point
 /* Desplegable de cursos del hero: altura limitada con scroll interno */
 .hero .dropdown-panel{max-height:min(46vh,380px);max-height:min(46dvh,380px)}
 .teacher-box.teacher-compact{display:flex;flex-direction:row;align-items:center;gap:8px;min-height:76px;padding:10px;background:#fff;border:1px solid #e3e6ea;border-radius:14px;margin:10px 0}.teacher-box.teacher-compact .teacher-photo{width:56px;height:56px;min-width:56px;object-fit:cover;border-radius:10px;margin:0}.teacher-box.teacher-compact .teacher-compact-info{flex:1;min-width:0}.teacher-box.teacher-compact .teacher-name{font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.teacher-box.teacher-compact .teacher-schedule{font-size:13px;line-height:1.4;color:#5b6470;margin-top:3px}.teacher-box.teacher-compact .wa-circle{flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center}.teacher-box.teacher-compact .wa-circle svg{width:22px;height:22px;fill:#fff;display:block}
+
+/* ===== INICIO bloque trasplantable: maestros compactos (12 dic 2026) =====
+   Pedido de Anghelo: «poner más pequeño lo de los maestros, ocupa mucho
+   espacio». Solo CSS, sin tocar HTML: foto chica a la izquierda, nombre,
+   horario y teléfono en filas cortas, WhatsApp y copiar solo con ícono.
+   Conserva maestros, horarios, enlaces wa.me por maestro, filtros
+   ?maestro=/?curso= y «Ver detalles» (vive fuera de .teacher-box).
+   Al publicar: pegar este bloque antes de </style> en el index.html
+   vigente del repo (incluye Miss Kory y maestros actuales). */
+.teacher-box{display:grid;grid-template-columns:56px minmax(0,1fr) auto;column-gap:12px;align-items:center;padding:10px 12px;border-radius:14px}
+.teacher-box .teacher-photo{grid-column:1;grid-row:1/span 3;width:56px;height:56px;aspect-ratio:1;border-radius:50%;margin:0;border:2px solid var(--gold)}
+.teacher-box>label{display:none}
+.teacher-box .teacher-name{grid-column:2;font-size:16.5px;line-height:1.15}
+.teacher-box .teacher-schedule{grid-column:2;gap:1px;font-size:13px;line-height:1.35;margin-top:2px}
+.teacher-box .teacher-schedule li::before{font-size:12px;line-height:1.35}
+.teacher-box .teacher-phone{grid-column:2;font-size:13.5px;margin-top:2px}
+.teacher-box .teacher-actions{grid-column:3;grid-row:1/span 3;flex-direction:column;gap:6px;margin:0;flex-wrap:nowrap}
+.teacher-box .teacher-actions .btn,.teacher-box .teacher-actions .copy-btn{flex:0 0 auto;min-width:0;width:44px;height:44px;min-height:44px;padding:0;font-size:0;line-height:1;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.teacher-box .teacher-actions .btn-wa::before{content:"💬";font-size:20px}
+.teacher-box .teacher-actions .copy-btn::before{content:"📋";font-size:17px}
+/* Selector de maestro y lista FAQ de maestros, también compactos */
+.teacher-picker{padding:14px 16px;margin-bottom:16px}
+.teacher-picker h3{font-size:19px;margin-bottom:2px}
+.teacher-picker p{font-size:13.5px;margin-bottom:10px}
+.teacher-picker-btns{gap:6px}
+.teacher-picker .tp-status{margin-top:8px;font-size:13px}
+.faq-teachers{gap:6px}
+.faq-teachers li{font-size:13.5px;line-height:1.4}
+.teacher-contact{padding:10px 12px;margin-top:8px;border-radius:14px}
+.teacher-contact-head{gap:10px;margin-bottom:0}
+.teacher-contact-photo{width:48px;height:48px;flex-basis:48px}
+.teacher-contact .t-name{font-size:16.5px}
+.teacher-contact .t-phone{font-size:14px}
+.teacher-contact .t-actions{margin-top:8px;gap:6px}
+.teacher-contact .t-actions a,.teacher-contact .t-actions .copy-btn{min-width:0;padding:8px 10px;font-size:13.5px;min-height:40px}
+@media (max-width:420px){.teacher-box{grid-template-columns:48px minmax(0,1fr) auto;column-gap:10px;padding:9px 10px}.teacher-box .teacher-photo{width:48px;height:48px}.teacher-box .teacher-name{font-size:15.5px}}
+/* ===== FIN bloque trasplantable: maestros compactos ===== */
+/* ===== INICIO bloque trasplantable: selector de maestros compacto (12 dic 2026) =====
+   Pedido de Anghelo (captura): la caja «¿Buscas a un maestro en
+   particular?» ocupaba mas de una pantalla en el telefono, con una
+   pastilla grande por fila. Titulo y texto cortos (los pone el script
+   del final), pastillas chicas que se acomodan 2-3 por fila.
+   Conserva el filtro ?maestro= exacto y «Ver a todos».
+   Al publicar: pegar este bloque antes del cierre del primer style
+   y el script «selector de maestros compacto» antes del cierre del
+   body en el index.html vigente del repo (incluye Miss Kory y
+   maestros actuales). */
+.teacher-picker{padding:12px 14px;border-radius:16px;margin-bottom:16px}
+.teacher-picker h3{font-size:17px;line-height:1.2;margin:0 0 2px}
+.teacher-picker p{font-size:12.5px;line-height:1.4;margin:0 0 8px}
+.teacher-picker-btns{gap:6px}
+.teacher-picker .tp-btn{font-size:13px;font-weight:700;padding:7px 11px;min-height:36px;line-height:1.2}
+.teacher-picker .tp-status{margin-top:8px;font-size:12.5px;line-height:1.4}
+.course-picker{margin-top:14px;padding-top:12px}
+@media (max-width:420px){.teacher-picker{padding:11px 12px}.teacher-picker .tp-btn{font-size:12.5px;padding:7px 10px}}
+/* ===== FIN bloque trasplantable: selector de maestros compacto ===== */
+</style>
+
+<style>
+/* MENÚ HAMBURGUESA (teléfono): en pantallas anchas se conserva el botón «Menú» actual */
+.nav-menu-btn .burger{display:none;flex-direction:column;justify-content:center;gap:5px;width:22px;height:18px}
+.nav-menu-btn .burger i{display:block;height:2.5px;border-radius:2px;background:currentColor;transition:transform .2s ease,opacity .2s ease}
+.dropdown.open .nav-menu-btn .burger i:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
+.dropdown.open .nav-menu-btn .burger i:nth-child(2){opacity:0}
+.dropdown.open .nav-menu-btn .burger i:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
+.nav-panel .panel-sep{border-top:1px solid var(--line);margin:6px 4px;padding:8px 8px 2px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.nav-panel a.panel-wa{background:var(--wa);color:#fff;font-weight:800;justify-content:center;margin-top:6px}
+.nav-panel a.panel-wa:hover{background:var(--wa-dark)}
+@media(max-width:860px){
+  .nav-menu-btn{padding:10px 12px;min-width:48px;justify-content:center}
+  .nav-menu-btn .burger{display:inline-flex}
+  .nav-menu-btn .menu-label,.nav-menu-btn .chev{display:none}
+}
 </style>
 </head>
 <body>
@@ -527,9 +600,18 @@ button.final-phone{background:none;border:none;padding:0;color:#fff;cursor:point
     <div class="top-actions">
       <nav aria-label="Secciones de la página">
         <div class="dropdown" data-dropdown>
-          <button type="button" class="nav-menu-btn" aria-haspopup="true" aria-expanded="false">Menú <span class="chev" aria-hidden="true">▾</span></button>
+          <button type="button" class="nav-menu-btn" aria-haspopup="true" aria-expanded="false" aria-label="Abrir menú"><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span><span class="menu-label">Menú</span> <span class="chev" aria-hidden="true">▾</span></button>
           <div class="dropdown-panel nav-panel" role="menu">
-            <a href="#cursos">Cursos disponibles</a>
+            <a href="#inicio">Inicio</a>
+            <a href="#cursos">Cursos</a>
+            <div class="panel-sep" aria-hidden="true">Páginas de curso</div>
+            <a class="sub" href="industrial.html">Auxiliar en Ingeniería Industrial</a>
+            <a class="sub" href="administrativo.html">Auxiliar Administrativo</a>
+            <a class="sub" href="recursos-humanos.html">Auxiliar en Recursos Humanos</a>
+            <a class="sub" href="asistente-educativo.html">Asistente Educativo</a>
+            <a class="sub" href="psicologia-educativa.html">Psicología Educativa</a>
+            <a class="sub" href="educacion-especial.html">Educación Especial</a>
+            <div class="panel-sep" aria-hidden="true">En esta página</div>
             <a class="sub" href="#industrial">Auxiliar en Ingeniería Industrial</a>
             <a class="sub" href="#administrativo">Auxiliar Administrativo</a>
             <a class="sub" href="#rrhh">Auxiliar en Recursos Humanos</a>
@@ -544,6 +626,10 @@ button.final-phone{background:none;border:none;padding:0;color:#fff;cursor:point
             <a href="#quienes-somos">Nosotros</a>
             <a href="#opiniones">Opiniones</a>
             <a href="#faq">Preguntas frecuentes</a>
+            <div class="panel-sep" aria-hidden="true">Portales</div>
+            <a href="/alumnos/">Portal de alumnos</a>
+            <a href="/maestros/">Portal de maestros</a>
+            <a class="panel-wa" href="https://wa.me/526391743891?text=Hola%2C%20quiero%20informes%20de%20los%20cursos%20de%20Gecatech" target="_blank" rel="noopener">Pedir informes por WhatsApp</a>
           </div>
         </div>
       </nav>
@@ -560,7 +646,7 @@ button.final-phone{background:none;border:none;padding:0;color:#fff;cursor:point
   </div>
 </header>
 
-<main>
+<main id="inicio">
   <!-- HERO -->
   <div class="hero">
     <div class="wrap hero-grid">
@@ -1706,6 +1792,53 @@ button.final-phone{background:none;border:none;padding:0;color:#fff;cursor:point
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyFromUrl);
   else applyFromUrl();
 })();
+</script>
+
+<script>
+/* MENÚ HAMBURGUESA: la etiqueta accesible sigue al estado del panel */
+(function(){
+  var btn=document.querySelector('.nav-menu-btn');
+  if(!btn) return;
+  var dd=btn.closest('[data-dropdown]');
+  function sync(){ btn.setAttribute('aria-label', dd && dd.classList.contains('open') ? 'Cerrar menú' : 'Abrir menú'); }
+  if(dd && window.MutationObserver){ new MutationObserver(sync).observe(dd,{attributes:true,attributeFilter:['class']}); }
+  sync();
+})();
+</script>
+<script>
+/* ===== INICIO bloque trasplantable: selector de maestros compacto =====
+   Acorta titulo, texto y nombres visibles de las pastillas; el nombre
+   completo queda en aria-label/title y el estado del filtro sigue
+   usando el mapa NAMES original. No toca data-teacher ni el filtro
+   ?maestro=. Incluye claves actuales (kory, andrea) para el vigente. */
+(function(){
+  var picker=document.getElementById('elegir-maestro');
+  if(!picker) return;
+  var SHORT={moni:'Miss Moni',adriana:'Miss Adriana',elisa:'Miss Elisa',jazmin:'Miss Jazmin',denny:'Miss Denny',lizeth:'Miss Lizeth',lupita:'Miss Lupita',claudia:'Miss Claudia',eribet:'Miss Eribet',anghelo:'Profe Anghelo',kory:'Miss Kory',andrea:'Miss Andrea',all:'Ver todos'};
+  var h3=picker.querySelector(':scope > h3');
+  if(h3) h3.textContent='\u00bfBuscas a un maestro?';
+  var intro=picker.querySelector(':scope > p:not(.tp-status)');
+  if(intro) intro.textContent='Toca su nombre y solo se ver\u00e1 su tarjeta en su curso.';
+  picker.querySelectorAll('.tp-btn[data-teacher]').forEach(function(b){
+    var full=b.textContent.replace(/\s+/g,' ').trim();
+    var short=SHORT[b.getAttribute('data-teacher')];
+    if(short && short!==full){ b.setAttribute('aria-label',full); b.title=full; b.textContent=short; }
+  });
+  var cp=document.getElementById('elegir-curso');
+  if(cp){
+    var SHORTC={industrial:'Industrial',administrativo:'Administrativo',rrhh:'Recursos Humanos',asistente:'Asistente',psicologia:'Psicolog\u00eda',especial:'Educ. Especial',all:'Ver todos'};
+    var ch3=cp.querySelector('h3');
+    if(ch3) ch3.textContent='\u00bfBuscas un curso?';
+    var cint=cp.querySelector('p:not(.tp-status)');
+    if(cint) cint.textContent='Toca un curso y solo se ver\u00e1 su tarjeta.';
+    cp.querySelectorAll('.tp-btn[data-course]').forEach(function(b){
+      var full=b.textContent.replace(/\s+/g,' ').trim();
+      var short=SHORTC[b.getAttribute('data-course')];
+      if(short && short!==full){ b.setAttribute('aria-label',full); b.title=full; b.textContent=short; }
+    });
+  }
+})();
+/* ===== FIN bloque trasplantable: selector de maestros compacto ===== */
 </script>
 </body>
 </html>
