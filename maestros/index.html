@@ -1750,7 +1750,8 @@ const PORTAL_NEWS = [
   { id: "avisos-preguntas-clase", date: "2026-12-12", audience: "ambos", title: "Avisos de preguntas y recordatorio de clase", text: "Con los avisos activados en tu teléfono (Mi cuenta → Notificaciones): a la maestra le llega aviso cuando un alumno le hace una pregunta, al alumno cuando su maestro le responde, y a cada alumno un recordatorio media hora antes de su clase para entrar desde el portal. En Mi cuenta también puedes enviarte un aviso de prueba para comprobar que llegan, e instalar el portal como app en tu pantalla de inicio." },
   { id: "inicio-alumnos-pago-calificacion", date: "2026-12-12", audience: "alumnos", title: "Tu pago próximo y tu última calificación en Inicio", text: "En Inicio ahora ves, además de tu próxima clase, un aviso amable si tienes semanas por pagar o tu próximo pago (con botón a los datos para pagar) y tu última calificación de materia publicada." },
   { id: "promedio-classroom-maestras", date: "2026-12-12", audience: "maestros", title: "El promedio sugerido ya sale de tus calificaciones de Classroom", text: "En 'Calificación de la materia' el promedio sugerido ahora se calcula con las calificaciones reales de Classroom, incluidas las que aún no devuelves (la fila lo marca: 'incluye N sin devolver'). Cada alumno muestra de cuántas tareas sale su promedio, y si no hay promedio la fila dice el motivo: Classroom no conectado, alumno no vinculado con Classroom o sin tareas calificadas de esa materia. La sugerencia nunca se publica sola: tú aceptas, escribes a mano o modificas, y solo al publicar la ve el alumno." },
-  { id: "comprobantes-dudosos-vinculo-classroom", date: "2026-12-12", audience: "maestros", title: "Comprobantes dudosos, confirmación en lote y vínculo manual con Classroom", text: "En Comprobantes por revisar activa «Solo dudosos» para ver únicamente los que Vision marcó no coincide o revisar a mano, o que aún no tienen marca. Los que Vision marcó «coincide» se pueden confirmar en lote con el botón de la cola, siempre con confirmación en dos pasos y contra tu estado de cuenta: nunca se confirma nada solo. Vision también revisa los comprobantes de diplomado. Y si una alumna sale «no vinculado con Classroom» en Calificación de la materia (su nombre en Classroom es otro), pulsa «Vincular con Classroom», elige su nombre de la lista y guarda: el promedio usará ese vínculo primero, y puedes desvincularlo cuando quieras." }
+  { id: "comprobantes-dudosos-vinculo-classroom", date: "2026-12-12", audience: "maestros", title: "Comprobantes dudosos, confirmación en lote y vínculo manual con Classroom", text: "En Comprobantes por revisar activa «Solo dudosos» para ver únicamente los que Vision marcó no coincide o revisar a mano, o que aún no tienen marca. Los que Vision marcó «coincide» se pueden confirmar en lote con el botón de la cola, siempre con confirmación en dos pasos y contra tu estado de cuenta: nunca se confirma nada solo. Vision también revisa los comprobantes de diplomado. Y si una alumna sale «no vinculado con Classroom» en Calificación de la materia (su nombre en Classroom es otro), pulsa «Vincular con Classroom», elige su nombre de la lista y guarda: el promedio usará ese vínculo primero, y puedes desvincularlo cuando quieras." },
+  { id: "preguntas-sobre-tareas", date: "2026-12-14", audience: "ambos", title: "Pregunta sobre una tarea desde Material y tareas", text: "En Material y tareas, cada tarea trae el botón «Preguntar sobre esta tarea»: escribe tu duda y tu maestro la recibe ligada a esa tarea, con aviso en su teléfono. La respuesta llega en «Preguntar a mi maestro» (con aviso en tu teléfono si activaste las notificaciones) y ahí pueden seguir la conversación con más comentarios. Las preguntas generales siguen como siempre en «Preguntar a mi maestro». Para las maestras: en Mis alumnos, en Preguntas de alumnos, la pregunta dice «Sobre la tarea: …» y se responde ahí mismo; si la tarjeta Classroom de Inicio no logra contar las tareas por revisar, ahora lo dice y trae botón «Reintentar» en vez de quedarse en «Cargando…»." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -1789,7 +1790,7 @@ const GUIDE_STEPS_MAESTROS = [
   { title: "Elige la semana actual de tu grupo", text: "En Mis clases, en la tarjeta de tu grupo, en 'Semana actual de esta clase' elige la semana que estás dando: se guarda sola y avanza sola cada semana; solo vuelve a elegir si tu grupo se recorre por vacaciones o una clase cancelada. Cada grupo lleva su semana aunque sea el mismo curso: si tienes dos grupos, elige la semana en cada uno. Con tu semana elegida, tus alumnos ven solo el material que les toca y sus pagos se fechan con las clases de tu grupo. La 'Materia actual de este grupo' mueve solo ese grupo a la primera semana de esa materia.", goto: "clases" },
   { title: "Da de alta a tus alumnos", text: "En Mis alumnos pulsa Dar de alta y escribe sus datos; el portal ya te pone el siguiente ID (GEC-…) en automático, solo confírmalo al guardar. El correo de Classroom sirve para vincular sus tareas aunque su nombre en Classroom sea distinto.", goto: "alumnos" },
   { title: "Vincula la cuenta de un alumno", text: "En la ficha del alumno pulsa Vincular cuenta existente y confirma el correo y el curso: así entra a su portal y ve todos sus cursos con un solo inicio de sesión. Si te equivocas, puedes desvincularla desde la misma ficha.", goto: "alumnos" },
-  { title: "Revisa preguntas y comprobantes", text: "En Mis alumnos están las preguntas de tus alumnos (respóndelas ahí) y los comprobantes por revisar: confirma cada pago con tu estado de cuenta. Activa «Solo dudosos» para ver solo los que Vision marcó no coincide o revisar a mano (o aún sin marca); los que Vision marcó «coincide» puedes confirmarlos en lote con confirmación en dos pasos, nunca se confirma nada solo. Vision también marca los comprobantes de diplomado. En Inicio ves cuántos hay pendientes. Captura tus datos para recibir pagos en Mi cuenta (Mis datos para recibir pagos): banco, titular, número de tarjeta y CLABE; tus alumnos los copian desde su portal para pagarte. Si un alumno te pagó sin subir comprobante, regístralo tú desde su ficha, en Pagos.", goto: "alumnos" },
+  { title: "Revisa preguntas y comprobantes", text: "En Mis alumnos están las preguntas de tus alumnos (respóndelas ahí; si la duda es de una tarea, la pregunta dice «Sobre la tarea: …» y después pueden seguir la conversación con más comentarios en la misma pregunta) y los comprobantes por revisar: confirma cada pago con tu estado de cuenta. Activa «Solo dudosos» para ver solo los que Vision marcó no coincide o revisar a mano (o aún sin marca); los que Vision marcó «coincide» puedes confirmarlos en lote con confirmación en dos pasos, nunca se confirma nada solo. Vision también marca los comprobantes de diplomado. En Inicio ves cuántos hay pendientes. Captura tus datos para recibir pagos en Mi cuenta (Mis datos para recibir pagos): banco, titular, número de tarjeta y CLABE; tus alumnos los copian desde su portal para pagarte. Si un alumno te pagó sin subir comprobante, regístralo tú desde su ficha, en Pagos.", goto: "alumnos" },
   { title: "Califica la materia de 0 a 10", text: "En Mis clases pulsa el botón dorado 'Ver material y Classroom' de tu grupo: abajo está 'Calificación de la materia'. Elige la materia (sale la que va tu grupo) y el portal sugiere el promedio de las calificaciones reales de Classroom de cada alumno, incluidas las que aún no devuelves (la fila dice de cuántas tareas sale, o el motivo si no hay promedio); acepta la sugerencia, escribe la calificación a mano o modifícala (0 a 10, un decimal). 'Guardar borrador' lo deja solo para ti: los alumnos no ven nada hasta que pulses 'Publicar calificaciones'. Después puedes corregir cualquier calificación y el alumno verá la nueva, u ocultarlas con 'Ocultar calificaciones'. En la lista solo aparecen los alumnos que sí cursaron esa materia: quien entró al grupo cuando la materia ya había pasado no aparece, porque la tomará al final del curso. Si alguien sale «no vinculado con Classroom» porque su nombre en Classroom es otro, pulsa «Vincular con Classroom» en su fila, elige su nombre de la lista y guarda; el vínculo se usa primero para el promedio y puedes desvincularlo.", goto: "clases" },
   { title: "Publica avisos", text: "En Avisos escribe un aviso y publícalo en uno o en varios cursos a la vez (o en todos): los alumnos de cada curso lo ven en su portal.", goto: "avisos" },
   { title: "Deja una sugerencia", text: "En Sugerencias escribe cómo mejorar el Portal de maestros o el Portal de alumnos: el administrador las revisa y marca si ya están hechas. Ahí ves también el estado de las que enviaste.", goto: "sugerencias" },
@@ -1919,8 +1920,8 @@ function closeGuideOverlay() {
 // material de Classroom duplicado (prendido por defecto).
 function tourStepsFor(role) {
   const steps = [
-    { id: "inicio", tab: "inicio", title: "Inicio", text: "Aquí ves de un vistazo lo que necesita atención: preguntas y comprobantes pendientes, y el resumen de cobros. El botón 'Revisar tareas' abre la página de la clase que tiene entregas por revisar." },
-    { id: "alumnos", tab: "alumnos", title: "Mis alumnos", text: "Tus alumnos por curso y clase, y el botón 'Dar de alta' para registrar uno nuevo. La ficha de cada alumno tiene pestañas: Datos, Documentos, Pagos, Preguntas y Classroom. La gestión de tus clases ya no está aquí: está en Mis clases. En Documentos, cada documento dice si ya se copió a tu Drive; si alguno no se copió, ahí mismo sale el botón 'Reintentar respaldo'." },
+    { id: "inicio", tab: "inicio", title: "Inicio", text: "Aquí ves de un vistazo lo que necesita atención: preguntas y comprobantes pendientes, y el resumen de cobros. El botón 'Revisar tareas' abre la página de la clase que tiene entregas por revisar. Si la tarjeta Classroom no logra contarlas, lo dice y trae botón 'Reintentar'." },
+    { id: "alumnos", tab: "alumnos", title: "Mis alumnos", text: "Tus alumnos por curso y clase, y el botón 'Dar de alta' para registrar uno nuevo. La ficha de cada alumno tiene pestañas: Datos, Documentos, Pagos, Preguntas y Classroom. Si un alumno pregunta sobre una tarea desde su Material y tareas, su pregunta llega ligada a esa tarea («Sobre la tarea: …») y pueden seguir la conversación ahí mismo. La gestión de tus clases ya no está aquí: está en Mis clases. En Documentos, cada documento dice si ya se copió a tu Drive; si alguno no se copió, ahí mismo sale el botón 'Reintentar respaldo'." },
     { id: "clases", tab: "clases", title: "Mis clases", text: "Tus clases: el calendario y el registro de clases. Al inicio de la tarjeta de cada clase está el botón dorado 'Ver material y Classroom': ahí están su aula, el material y tareas, las entregas por revisar y las grabaciones. En Material y tareas hay un interruptor 'Ocultar material de Classroom duplicado' (prendido por defecto): esconde solo el vídeo de Classroom que ya está registrado como Grabación, para que no se vea dos veces; lo demás del material (p. ej. el resumen) se sigue viendo, las Grabaciones siempre se ven y tus alumnos lo ven igual." },
     { id: "semana-grupo", tab: "clases", title: "Semana de tu grupo", text: "Cada grupo lleva su propia semana, aunque haya varios grupos del mismo curso. En la tarjeta de tu grupo, en 'Semana actual de esta clase', elige la semana que estás dando: avanza sola cada semana y solo vuelves a elegir si tu grupo se recorre. Hazlo antes de tu próxima clase." },
     { id: "calificacion", tab: "clases", title: "Calificación de la materia", text: "En la página de tu clase (botón dorado 'Ver material y Classroom') calificas cada materia de 0 a 10: el portal sugiere el promedio de tareas de cada alumno y tú aceptas o escribes la calificación. Nada se ve hasta que pulses 'Publicar calificaciones'; después puedes corregir u ocultar. Solo aparecen los alumnos que sí cursaron la materia. Si alguien sale «no vinculado con Classroom», vincúlalo a mano con «Vincular con Classroom» en su fila." },
@@ -2340,7 +2341,14 @@ function studentsCardHtml(studentCount, loading) {
     : (studentCount === 1 ? "1 alumno" : studentCount + " alumnos") + (seeAll() ? " en toda la escuela." : " en tus cursos.");
   return `<span class="home-kicker">Mis alumnos</span><strong class="home-num">${loading ? "…" : studentCount === null ? "—" : studentCount + (studentCount === 1 ? " alumno" : " alumnos")}</strong><span class="home-txt">${esc(studentsTxt)}</span><div class="home-actions"><button class="small" type="button" data-goto="alumnos">Ver Mis alumnos</button></div>`;
 }
-function gradingCardHtml(pendingTasks, loading) {
+// errorKind (v42.56): "sin-conexion" (Classroom no conectado) o
+// "no-contado" (el conteo falló o tardó demasiado). Sin errorKind, la
+// tarjeta se comporta como siempre.
+function gradingCardHtml(pendingTasks, loading, errorKind) {
+  if (!loading && errorKind) {
+    const sinConexion = errorKind === "sin-conexion";
+    return `<span class="home-kicker">Classroom</span><strong class="home-num">${sinConexion ? "Sin conexión" : "No se pudo contar"}</strong><span class="home-txt">${sinConexion ? "Conecta Classroom en Mi cuenta para ver tus tareas por revisar." : "Classroom tardó demasiado en responder. Inténtalo de nuevo."}</span><div class="home-actions"><button class="small gold" type="button" data-retry-grading>Reintentar</button><button class="small" type="button" data-goto-grading>Revisar tareas</button></div>`;
+  }
   const tasksTxt = loading ? "Cargando…" : pendingTasks === null
     ? "Conecta Classroom para ver tus tareas por revisar."
     : pendingTasks === 0 ? "No tienes entregas pendientes de calificar." : pendingTasks === 1 ? "1 entrega pendiente de calificar." : pendingTasks + " entregas pendientes de calificar.";
@@ -2420,6 +2428,11 @@ function bindHomeGoto(scope) {
   // entregas por revisar (página por clase, o Mis clases con insignia
   // si hay pendientes en varias clases).
   scope.querySelectorAll("[data-goto-grading]").forEach(b => b.addEventListener("click", () => goToPendingGrading()));
+  // v42.56: "Reintentar" de la tarjeta Classroom vuelve a contar.
+  scope.querySelectorAll("[data-retry-grading]").forEach(b => b.addEventListener("click", () => {
+    setHomeCard("home-grading", gradingCardHtml(null, true));
+    refreshGradingCard();
+  }));
 }
 // Asistente del portal (v42.6 fase 1: solo contesta; v42.8 fase 2:
 // también HACE: lista deudores, prepara avisos y cuenta alumnos;
@@ -2701,9 +2714,26 @@ async function refreshInicio(myCourseIds) {
   // aparte, en segundo plano, y se guarda para la próxima visita.
   refreshGradingCard();
 }
+// ¿Hay un conteo guardado que la tarjeta ya está mostrando? Con caché
+// válida, un fallo de refresco no la reemplaza por el error (v42.56).
+function hasCachedGrading() {
+  const g = cacheGet("grading", 10 * 60 * 1000);
+  if (g !== null && g !== undefined) return true;
+  const ini = cacheGet("inicio", 10 * 60 * 1000);
+  return !!(ini && ini.pendingTasks !== undefined && ini.pendingTasks !== null);
+}
 async function refreshGradingCard() {
   try {
     const res = await withTimeout(countPendingGrading(), 20000, "calificaciones de Classroom");
+    if (res === null || res === undefined) {
+      // v42.56: antes esto no pintaba nada y la tarjeta se quedaba en
+      // "… Cargando..." para siempre si no había caché. Ahora dice qué
+      // pasó y trae Reintentar; con caché válida se queda el conteo.
+      if (!hasCachedGrading()) {
+        setHomeCard("home-grading", gradingCardHtml(null, false, classroomConnected ? "no-contado" : "sin-conexion"));
+      }
+      return;
+    }
     if (res !== null && res !== undefined) {
       // Compatibilidad con la caché vieja (número): se guarda el objeto
       // { total, byCrCourse }; al leer, un número se trata como total.
@@ -2720,7 +2750,12 @@ async function refreshGradingCard() {
       setHomeCard("home-grading", gradingCardHtml(total, false));
     }
   } catch (e) {
-    // Se queda el valor guardado (o "Sin conexión" si no había nada).
+    // v42.56: timeout o error del conteo. Con caché válida se queda el
+    // valor guardado; sin caché, la tarjeta dice "No se pudo contar"
+    // con Reintentar, en vez de quedarse en "Cargando…".
+    if (!hasCachedGrading()) {
+      setHomeCard("home-grading", gradingCardHtml(null, false, "no-contado"));
+    }
   }
 }
 
@@ -9770,6 +9805,24 @@ async function fetchCobrosSummary() {
     return summarizeCobros(students, today);
   } catch (e) { return null; }
 }
+// Pregunta ligada a una tarea (v42.56): taskRef {classId, courseWorkId,
+// title} en la pregunta; sin taskRef es general, como siempre.
+function questionTaskTitle(q) {
+  const t = q && q.taskRef && typeof q.taskRef.title === "string" ? q.taskRef.title.trim() : "";
+  return t;
+}
+function questionTaskLabelHtml(q) {
+  const t = questionTaskTitle(q);
+  return t ? `<br><span class="muted">Sobre la tarea: <strong>${esc(t)}</strong></span>` : "";
+}
+// Hilo de la conversación (v42.56): questions/{id}/replies en orden de
+// llegada; la primera respuesta sigue siendo el campo answer.
+function sortRepliesAsc(list) {
+  return [...(list || [])].sort((a, b) => tsMillis(a.createdAt) - tsMillis(b.createdAt));
+}
+function repliesHtml(list, studentName) {
+  return sortRepliesAsc(list).map(r => `<p style="margin:6px 0 6px 14px"><strong>${r.authorRole === "maestro" ? esc(r.authorName || "Maestro/a") : esc(studentName || r.authorName || "Alumno/a")}:</strong> ${esc(r.text || "")} <span class="muted">${fmtAvDate(r.createdAt)}</span></p>`).join("");
+}
 function questionItemHtml(q, answererNames, readOnly, ficha) {
   const courseName = (courses[q.courseId] && courses[q.courseId].name) || q.courseId || "—";
   const pending = q.status !== "respondida";
@@ -9784,7 +9837,13 @@ function questionItemHtml(q, answererNames, readOnly, ficha) {
   // ancho y dice "Enviar respuesta", como en el mockup aprobado.
   const mainForm = `<div class="row"><div><label>Tu respuesta</label><textarea id="q-ans-${q.id}" rows="2" placeholder="Escribe tu respuesta…"></textarea></div></div><div style="margin-top:8px"><button class="small gold" data-answer-q="${q.id}">Responder</button> <button class="small" type="button" data-suggest-q="${q.id}">Sugerir respuesta</button></div><div id="q-ans-err-${q.id}" class="err"></div>`;
   const fichaForm = `<div class="row"><div><label>Tu respuesta</label><textarea id="ficha-q-ans-${q.id}" rows="2" placeholder="Escribe tu respuesta…"></textarea></div></div><div style="margin-top:8px"><button class="gold" style="width:100%" data-ficha-answer-q="${q.id}">Enviar respuesta</button></div><div id="ficha-q-ans-err-${q.id}" class="err"></div>`;
-  return `<div class="docline" style="align-items:flex-start"><div style="flex:1"><strong>${esc(q.studentName || "Alumno/a")}</strong> · ${esc(courseName)} ${chip} <span class="muted">${fmtAvDate(q.createdAt)}</span><br>${esc(q.text || "")}${pending ? "" : `<br><strong>Respuesta${answerer ? " de " + esc(answerer) : ""}:</strong> ${esc(q.answer || "")}${q.answeredAt ? ` <span class="muted">${fmtAvDate(q.answeredAt)}</span>` : ""}`}</div></div>`
+  // Hilo (v42.56): comentarios ya escritos (se cargan al pintar la
+  // lista) y, ya respondida, caja para seguir la conversación. La
+  // primera respuesta sigue con Responder/Enviar respuesta de arriba.
+  const replyPrefix = ficha ? "ficha-q-reply-" : "q-reply-";
+  const threadHtml = `<div data-q-replies="${esc(q.id)}" data-q-student="${esc(q.studentName || "Alumno/a")}"></div>`
+    + (!pending && !readOnly ? `<div class="row"><div><label>Seguir la conversación</label><textarea id="${replyPrefix}${q.id}" rows="2" maxlength="1000" placeholder="Escribe un comentario más…"></textarea></div></div><div style="margin-top:8px"><button class="small gold" type="button" data-reply-q="${q.id}" data-reply-prefix="${replyPrefix}">Enviar comentario</button></div><div id="${replyPrefix}err-${q.id}" class="err"></div>` : "");
+  return `<div class="docline" style="align-items:flex-start"><div style="flex:1"><strong>${esc(q.studentName || "Alumno/a")}</strong> · ${esc(courseName)} ${chip} <span class="muted">${fmtAvDate(q.createdAt)}</span>${questionTaskLabelHtml(q)}<br>${esc(q.text || "")}${pending ? "" : `<br><strong>Respuesta${answerer ? " de " + esc(answerer) : ""}:</strong> ${esc(q.answer || "")}${q.answeredAt ? ` <span class="muted">${fmtAvDate(q.answeredAt)}</span>` : ""}`}${threadHtml}</div></div>`
     + (pending && !readOnly ? (ficha ? fichaForm : mainForm) : "");
 }
 // Guarda la respuesta a una pregunta (misma escritura en Firestore
@@ -9811,6 +9870,60 @@ async function saveQuestionAnswer(id, prefix) {
     return false;
   }
 }
+// Comentario del maestro en el hilo (v42.56): se guarda en
+// questions/{id}/replies y la pregunta queda respondida (el aviso push
+// al alumno sale del trigger de respuestas). Devuelve true si se guardó.
+async function saveQuestionReply(id, prefix) {
+  const ta = $(prefix + id);
+  const errEl = $(prefix + "err-" + id);
+  const text = ta ? ta.value.trim() : "";
+  if (errEl) showErr(errEl, "");
+  if (!text) { if (errEl) showErr(errEl, "Escribe tu comentario antes de enviarlo."); return false; }
+  if (text.length > 1000) { if (errEl) showErr(errEl, "Tu comentario no puede pasar de 1000 caracteres."); return false; }
+  try {
+    await db.collection("questions").doc(id).collection("replies").add({
+      authorUid: me.uid,
+      authorRole: "maestro",
+      authorName: me.name || "",
+      text,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    await db.collection("questions").doc(id).update({
+      status: "respondida",
+      answeredAt: firebase.firestore.FieldValue.serverTimestamp(),
+      answeredBy: me.uid
+    });
+    return true;
+  } catch (e) {
+    if (errEl) showErr(errEl, "No se pudo enviar tu comentario. Inténtalo de nuevo.");
+    return false;
+  }
+}
+// Carga los hilos de las preguntas pintadas en box y cablea "Enviar
+// comentario". onSent se llama tras enviar (para recargar la lista).
+async function loadQuestionRepliesMaestros(box, onSent) {
+  if (!box) return;
+  const holders = box.querySelectorAll("[data-q-replies]");
+  await Promise.all([...holders].map(async (holder) => {
+    const qid = holder.getAttribute("data-q-replies");
+    try {
+      const snap = await db.collection("questions").doc(qid).collection("replies").get();
+      const arr = []; snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
+      if (document.body.contains(holder)) holder.innerHTML = repliesHtml(arr, holder.getAttribute("data-q-student") || "");
+    } catch (e) { /* sin hilo visible, la pregunta sigue ahí */ }
+  }));
+  box.querySelectorAll("[data-reply-q]").forEach(b => b.addEventListener("click", async () => {
+    const id = b.getAttribute("data-reply-q");
+    const prefix = b.getAttribute("data-reply-prefix") || "q-reply-";
+    b.disabled = true;
+    try {
+      if (await saveQuestionReply(id, prefix)) {
+        showOk($("q-teacher-msg"), "Comentario enviado.");
+        if (typeof onSent === "function") await onSent();
+      }
+    } finally { b.disabled = false; }
+  }));
+}
 async function renderQuestionsBox() {
   const box = $("questions-box");
   if (!box) return;
@@ -9829,6 +9942,10 @@ async function renderQuestionsBox() {
     }
     if (!document.body.contains(box)) return;
     box.innerHTML = list.length ? list.map(q => questionItemHtml(q, answererNames)).join("") : `<p class="muted">Aún no hay preguntas de alumnos.</p>`;
+    loadQuestionRepliesMaestros(box, async () => {
+      await renderQuestionsBox();
+      document.querySelectorAll("[id^='ficha-questions-']").forEach(el => { el.dataset.loaded = ""; });
+    });
     box.querySelectorAll("[data-answer-q]").forEach(b => b.addEventListener("click", async () => {
       const id = b.getAttribute("data-answer-q");
       showErr($("q-teacher-err"), ""); showOk($("q-teacher-msg"), "");
@@ -10328,6 +10445,11 @@ async function loadFichaQuestions(studentId) {
     const answererNames = {};
     if (me) answererNames[me.uid] = me.name || "";
     box2.innerHTML = mine.length ? mine.map(q => questionItemHtml(q, answererNames, false, true)).join("") : `<p class="muted">Este alumno aún no ha hecho preguntas.</p>`;
+    loadQuestionRepliesMaestros(box2, async () => {
+      box2.dataset.loaded = "";
+      await loadFichaQuestions(studentId);
+      await renderQuestionsBox();
+    });
     // Responder ahí mismo: cada pendiente tiene su caja (ids
     // ficha-q-ans-*) y su botón dorado "Enviar respuesta".
     box2.querySelectorAll("[data-ficha-answer-q]").forEach(b => b.addEventListener("click", async () => {

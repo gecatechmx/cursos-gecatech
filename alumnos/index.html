@@ -738,7 +738,8 @@ const PORTAL_NEWS = [
   { id: "avisos-preguntas-clase", date: "2026-12-12", audience: "ambos", title: "Avisos de preguntas y recordatorio de clase", text: "Con los avisos activados en tu teléfono (Mi cuenta → Notificaciones): a la maestra le llega aviso cuando un alumno le hace una pregunta, al alumno cuando su maestro le responde, y a cada alumno un recordatorio media hora antes de su clase para entrar desde el portal. En Mi cuenta también puedes enviarte un aviso de prueba para comprobar que llegan, e instalar el portal como app en tu pantalla de inicio." },
   { id: "inicio-alumnos-pago-calificacion", date: "2026-12-12", audience: "alumnos", title: "Tu pago próximo y tu última calificación en Inicio", text: "En Inicio ahora ves, además de tu próxima clase, un aviso amable si tienes semanas por pagar o tu próximo pago (con botón a los datos para pagar) y tu última calificación de materia publicada." },
   { id: "promedio-classroom-maestras", date: "2026-12-12", audience: "maestros", title: "El promedio sugerido ya sale de tus calificaciones de Classroom", text: "En 'Calificación de la materia' el promedio sugerido ahora se calcula con las calificaciones reales de Classroom, incluidas las que aún no devuelves (la fila lo marca: 'incluye N sin devolver'). Cada alumno muestra de cuántas tareas sale su promedio, y si no hay promedio la fila dice el motivo: Classroom no conectado, alumno no vinculado con Classroom o sin tareas calificadas de esa materia. La sugerencia nunca se publica sola: tú aceptas, escribes a mano o modificas, y solo al publicar la ve el alumno." },
-  { id: "comprobantes-dudosos-vinculo-classroom", date: "2026-12-12", audience: "maestros", title: "Comprobantes dudosos, confirmación en lote y vínculo manual con Classroom", text: "En Comprobantes por revisar activa «Solo dudosos» para ver únicamente los que Vision marcó no coincide o revisar a mano, o que aún no tienen marca. Los que Vision marcó «coincide» se pueden confirmar en lote con el botón de la cola, siempre con confirmación en dos pasos y contra tu estado de cuenta: nunca se confirma nada solo. Vision también revisa los comprobantes de diplomado. Y si una alumna sale «no vinculado con Classroom» en Calificación de la materia (su nombre en Classroom es otro), pulsa «Vincular con Classroom», elige su nombre de la lista y guarda: el promedio usará ese vínculo primero, y puedes desvincularlo cuando quieras." }
+  { id: "comprobantes-dudosos-vinculo-classroom", date: "2026-12-12", audience: "maestros", title: "Comprobantes dudosos, confirmación en lote y vínculo manual con Classroom", text: "En Comprobantes por revisar activa «Solo dudosos» para ver únicamente los que Vision marcó no coincide o revisar a mano, o que aún no tienen marca. Los que Vision marcó «coincide» se pueden confirmar en lote con el botón de la cola, siempre con confirmación en dos pasos y contra tu estado de cuenta: nunca se confirma nada solo. Vision también revisa los comprobantes de diplomado. Y si una alumna sale «no vinculado con Classroom» en Calificación de la materia (su nombre en Classroom es otro), pulsa «Vincular con Classroom», elige su nombre de la lista y guarda: el promedio usará ese vínculo primero, y puedes desvincularlo cuando quieras." },
+  { id: "preguntas-sobre-tareas", date: "2026-12-14", audience: "ambos", title: "Pregunta sobre una tarea desde Material y tareas", text: "En Material y tareas, cada tarea trae el botón «Preguntar sobre esta tarea»: escribe tu duda y tu maestro la recibe ligada a esa tarea, con aviso en su teléfono. La respuesta llega en «Preguntar a mi maestro» (con aviso en tu teléfono si activaste las notificaciones) y ahí pueden seguir la conversación con más comentarios. Las preguntas generales siguen como siempre en «Preguntar a mi maestro». Para las maestras: en Mis alumnos, en Preguntas de alumnos, la pregunta dice «Sobre la tarea: …» y se responde ahí mismo; si la tarjeta Classroom de Inicio no logra contar las tareas por revisar, ahora lo dice y trae botón «Reintentar» en vez de quedarse en «Cargando…»." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -777,7 +778,7 @@ const GUIDE_STEPS_ALUMNOS = [
   { title: "Ve tus tareas y calificaciones", text: "En Material y tareas busca la tarea de tu clase: ves si ya la entregaste y tu calificación. Si tu nombre en Classroom es distinto, se vinculan por tu correo. También ves los archivos que entregaste en cada tarea. Para entregar desde el portal, primero conecta tu Google en Mi cuenta y luego pulsa Entregar en la tarea: sube el archivo desde tu teléfono o pega el enlace de Drive.", section: "material", goLabel: "Ir a Material y tareas" },
   { title: "Ve la calificación de tu materia", text: "En Material y tareas, arriba, ves la calificación de la materia más reciente que publicó tu maestro (de 0 a 10), y en la tarjeta 'Mis calificaciones' están las materias que ya terminaste con su calificación y la que vas cursando marcada 'En curso'. Si todavía no hay calificaciones publicadas, ahí mismo te lo dice.", section: "material", goLabel: "Ir a Material y tareas" },
   { title: "Sube tu comprobante de pago", text: "En el menú entra a Pagos: ahí copias los datos de tu maestro en Datos para pagar y, en Mis pagos, eliges las semanas que pagas, escribes el monto y la fecha de la transferencia, y subes la foto de tu comprobante. Si te lo rechazan, puedes volver a enviarlo; si lo envías 3 veces en el mismo día, espera al día siguiente.", section: "pagos", goLabel: "Ir a Pagos" },
-  { title: "Pregunta a tu maestro", text: "En el menú entra a Preguntar a mi maestro y escribe tu duda: tu maestro te responde ahí mismo.", section: "preguntar", goLabel: "Ir a Preguntar a mi maestro" },
+  { title: "Pregunta a tu maestro", text: "En el menú entra a Preguntar a mi maestro y escribe tu duda: tu maestro te responde ahí mismo. Si tu duda es de una tarea, en Material y tareas pulsa «Preguntar sobre esta tarea» en esa tarea: tu maestro la recibe ligada a la tarea y la respuesta llega en Preguntar a mi maestro, donde pueden seguir la conversación.", section: "preguntar", goLabel: "Ir a Preguntar a mi maestro" },
   { title: "Deja una sugerencia", text: "En el menú entra a Sugerencias y escribe cómo mejorar el portal: tu maestro y el administrador la ven y marcan si ya está hecha.", section: "sugerencias", goLabel: "Ir a Sugerencias" },
   { title: "Cambia tu contraseña", text: "En el menú entra a Mi cuenta: ahí cambias tu contraseña cuando quieras, conectas tu Google para entregar tareas, activas los avisos en tu teléfono (te recuerdan tu clase media hora antes y cuando tu maestro te responde), te envías un aviso de prueba e instalas el portal como app.", section: "cuenta", goLabel: "Ir a Mi cuenta" },
   { title: "Cambia entre tu vista de alumna y de maestra", text: "Si además de alumno/a también eres maestro/a del portal (con la misma cuenta), arriba a la derecha sale el botón 'Ver como maestra': te lleva a tu portal de maestros sin volver a entrar, y ahí sale 'Ver como alumna' para volver. Cada vista muestra solo lo suyo: como maestra ves solo tus alumnos; como alumna, solo tus cursos, tus pagos y tus tareas." }
@@ -906,7 +907,7 @@ function tourStepsAlumnos() {
   const steps = [
     { id: "menu", target: "tabs", openMenu: true, title: "El menú", text: "El portal ahora se ordena por secciones, como el de maestros: Inicio, Mi clase, Material y tareas, Pagos y más. En el teléfono el menú se abre con el botón ☰ de arriba a la izquierda." },
     { id: "material", section: "material", scroll: "Material y tareas", title: "Material y tareas", text: "En Material y tareas está todo junto por clase: la presentación, la grabación y la tarea de cada clase, desde la materia en la que entraste. Ya no hay botón intermedio: el material sale directo. En Mi clase ves en qué semana va tu grupo." },
-    { id: "entregar", section: "material", scroll: "Material y tareas", title: "Entregar tu tarea", text: "En cada tarea pulsa Entregar: sube el archivo desde tu teléfono o pega el enlace de Drive. Primero conecta tu Google en Mi cuenta, con la misma cuenta con la que estás inscrito en Classroom." },
+    { id: "entregar", section: "material", scroll: "Material y tareas", title: "Entregar tu tarea", text: "En cada tarea pulsa Entregar: sube el archivo desde tu teléfono o pega el enlace de Drive. Primero conecta tu Google en Mi cuenta, con la misma cuenta con la que estás inscrito en Classroom. Y si tienes una duda de esa tarea, pulsa «Preguntar sobre esta tarea»: tu maestro la recibe ligada a la tarea y te responde en Preguntar a mi maestro." },
     { id: "calificaciones", section: "material", scroll: "Mis calificaciones", title: "Mis calificaciones", text: "En Material y tareas ves la calificación de la materia que publicó tu maestro (de 0 a 10) y la tarjeta 'Mis calificaciones' con las materias que ya terminaste y la que vas cursando." },
     { id: "pagos", section: "pagos", scroll: "Mis pagos", title: "Pagos", text: "En Pagos copias los datos de tu maestro y subes tu comprobante: elige las clases que vas a pagar, escribe el monto y la fecha de la transferencia. Tu maestro lo confirma con su estado de cuenta." },
     { id: "sugerencias", section: "sugerencias", scroll: "Sugerencias", title: "Sugerencias", text: "En Sugerencias escribes cómo mejorar el portal de alumnos o el de maestros, y ves las que enviaste y su estado." },
@@ -2835,7 +2836,12 @@ function renderGroupedCourseMaterialHtml(grouped, st) {
     const canDeliver = w.assignedGrade == null && w.submissionState !== "TURNED_IN";
     const cwId = w.courseWorkId || w.id || "";
     const entregarHtml = canDeliver ? `<div style="margin-top:8px" data-entregar-wrap><button class="small gold" type="button" data-entregar-open>Entregar</button><div class="hidden" data-entregar-form data-student-id="${esc((st && st.id) || "")}" data-course-id="${esc(w.courseId || "")}" data-coursework-id="${esc(cwId)}" data-submission-id="${esc(w.submissionId || "")}"><div class="row" style="margin-top:8px"><button class="small gold" type="button" data-entregar-tab="file">Subir archivo</button><button class="small" type="button" data-entregar-tab="link">Enlace de Drive</button></div><div data-entregar-pane="file" style="margin-top:8px"><label>Archivo (foto o PDF, máx. 5 MB)</label><input type="file" accept="image/*,application/pdf" data-entregar-file><p class="muted">Se sube a tu Drive y se adjunta a tu entrega en Classroom.</p></div><div data-entregar-pane="link" class="hidden" style="margin-top:8px"><label>Enlace de Drive</label><input type="url" placeholder="https://drive.google.com/file/d/..." data-entregar-link><p class="muted">Pega el enlace del archivo en tu Drive.</p></div><p style="margin-top:8px"><button class="small gold" type="button" data-entregar-submit>Enviar entrega</button> <button class="small gold hidden" type="button" data-entregar-connect>Conectar con Google</button></p><div class="okmsg" data-entregar-msg></div><div class="err" data-entregar-err></div></div></div>` : "";
-    return `<div class="cmat-item cmat-item-tarea"><span class="cmat-tag cmat-tag-tarea">Tarea</span><div class="cmat-info"><div class="cmat-name">${esc(it.title || "Tarea")} <span class="cmat-chip" style="background:${chip.bg};color:${chip.fg}">${esc(chip.label)}</span></div><div class="cmat-meta">Fecha de entrega: ${due ? esc(due) : "Sin fecha de entrega"}</div>${descHtml(w.description)}${grade}${myFiles}${w.alternateLink ? `<br><a target="_blank" rel="noopener" href="${esc(w.alternateLink)}">Abrir en Classroom</a>` : ""}${entregarHtml}</div></div>`;
+    // Preguntar sobre esta tarea (v42.56): siempre visible, también si
+    // ya entregó o ya tiene calificación (la duda puede ser de la
+    // calificación). La pregunta nace ligada a la tarea (taskRef) y la
+    // conversación vive en "Preguntar a mi maestro".
+    const preguntarHtml = `<div style="margin-top:8px" data-preguntar-wrap><button class="small" type="button" data-preguntar-open>Preguntar sobre esta tarea</button><div class="hidden" data-preguntar-form data-student-id="${esc((st && st.id) || "")}" data-class-id="${esc((st && st.classId) || "")}" data-coursework-id="${esc(cwId)}" data-task-title="${esc(w.title || it.title || "Tarea")}"><label style="margin-top:8px">Tu pregunta sobre esta tarea</label><textarea rows="3" maxlength="1000" placeholder="Escribe tu duda sobre esta tarea…" data-preguntar-text></textarea><p style="margin-top:8px"><button class="small gold" type="button" data-preguntar-submit>Enviar pregunta</button></p><div class="okmsg" data-preguntar-msg></div><div class="err" data-preguntar-err></div></div></div>`;
+    return `<div class="cmat-item cmat-item-tarea"><span class="cmat-tag cmat-tag-tarea">Tarea</span><div class="cmat-info"><div class="cmat-name">${esc(it.title || "Tarea")} <span class="cmat-chip" style="background:${chip.bg};color:${chip.fg}">${esc(chip.label)}</span></div><div class="cmat-meta">Fecha de entrega: ${due ? esc(due) : "Sin fecha de entrega"}</div>${descHtml(w.description)}${grade}${myFiles}${w.alternateLink ? `<br><a target="_blank" rel="noopener" href="${esc(w.alternateLink)}">Abrir en Classroom</a>` : ""}${entregarHtml}${preguntarHtml}</div></div>`;
   };
   const blockHtml = (b, headTitle) => `<div class="cmat-clase"><div class="cmat-head"><span class="cmat-week">${esc(b.key)}</span><span class="cmat-title">${esc(headTitle)}</span>${b.date ? `<span class="cmat-date">${esc(fmtRecDate(b.date))}</span>` : ""}</div>${b.items.map(itemHtml).join("")}</div>`;
   let html = blocks.map(b => blockHtml(b, b.title || ("Clase " + b.key))).join("");
@@ -2894,6 +2900,7 @@ function renderCourseMaterialResult(st, matData, workData, errs) {
   box.innerHTML = weekLine + html + (hasUsableSource ? renderGroupedCourseMaterialHtml(grouped, st) : "");
   bindDescToggles(box);
   wireEntregarForms(box, st);
+  wirePreguntarForms(box, st);
 }
 // Invitaciones pendientes a Classroom (v42.30): se consulta UNA VEZ por
 // carga del portal (no en bucle): el servidor revisa con el token de
@@ -3328,9 +3335,79 @@ function questionStatusChip(q) {
     ? `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#dcebf7;color:#0b2a4a">Respondida</span>`
     : `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#c9a227;color:#fff">Pendiente</span>`;
 }
+// Pregunta ligada a una tarea (v42.56): taskRef {classId, courseWorkId,
+// title} viaja en la pregunta; sin taskRef es una pregunta general, como
+// siempre. La etiqueta solo dice de qué tarea es.
+function questionTaskTitle(q) {
+  const t = q && q.taskRef && typeof q.taskRef.title === "string" ? q.taskRef.title.trim() : "";
+  return t;
+}
+function questionTaskLabelHtml(q) {
+  const t = questionTaskTitle(q);
+  return t ? `<br><span class="muted">Sobre la tarea: <strong>${esc(t)}</strong></span>` : "";
+}
+// Hilo de la conversación (v42.56): respuestas en
+// questions/{id}/replies, en orden de llegada. La primera respuesta del
+// maestro sigue siendo el campo answer de la pregunta (como siempre);
+// los comentarios del hilo van después.
+function sortRepliesAsc(list) {
+  return [...(list || [])].sort((a, b) => tsMillis(a.createdAt) - tsMillis(b.createdAt));
+}
+function repliesHtml(list) {
+  return sortRepliesAsc(list).map(r => `<p style="margin:6px 0 6px 14px"><strong>${r.authorRole === "maestro" ? "Tu maestro" : "Tú"}:</strong> ${esc(r.text || "")} <span class="muted">${fmtAvDate(r.createdAt)}</span></p>`).join("");
+}
 function renderQuestionsHtml(list) {
   if (!list.length) return `<p class="muted">Aún no has hecho preguntas en este curso.</p>`;
-  return list.map(q => `<p><strong>${esc(q.text || "")}</strong> ${questionStatusChip(q)} <span class="muted">${fmtAvDate(q.createdAt)}</span>${q.status === "respondida" && (q.answer || "").trim() ? `<br><strong>Respuesta de tu maestro:</strong> ${esc(q.answer)}${q.answeredAt ? ` <span class="muted">${fmtAvDate(q.answeredAt)}</span>` : ""}` : ""}</p>`).join("");
+  return list.map(q => `<div style="margin-bottom:14px"><p><strong>${esc(q.text || "")}</strong> ${questionStatusChip(q)} <span class="muted">${fmtAvDate(q.createdAt)}</span>${questionTaskLabelHtml(q)}${q.status === "respondida" && (q.answer || "").trim() ? `<br><strong>Respuesta de tu maestro:</strong> ${esc(q.answer)}${q.answeredAt ? ` <span class="muted">${fmtAvDate(q.answeredAt)}</span>` : ""}` : ""}</p><div data-q-replies="${esc(q.id)}"></div><div data-q-followup="${esc(q.id)}"><label>Seguir la conversación</label><textarea rows="2" maxlength="1000" placeholder="Escribe un comentario más…" data-q-followup-text></textarea><p style="margin-top:6px"><button class="small gold" type="button" data-q-followup-send="${esc(q.id)}">Enviar comentario</button></p><div class="okmsg" data-q-followup-msg></div><div class="err" data-q-followup-err></div></div></div>`).join("");
+}
+// Carga los comentarios del hilo de cada pregunta y cablea el envío.
+// Si un hilo no carga, la pregunta se sigue viendo (sin comentarios).
+async function loadQuestionRepliesAlumnos(box, st) {
+  if (!box) return;
+  const holders = box.querySelectorAll("[data-q-replies]");
+  await Promise.all([...holders].map(async (holder) => {
+    const qid = holder.getAttribute("data-q-replies");
+    try {
+      const snap = await db.collection("questions").doc(qid).collection("replies").get();
+      const arr = []; snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
+      if (document.body.contains(holder)) holder.innerHTML = repliesHtml(arr);
+    } catch (e) { /* sin hilo visible, la pregunta sigue ahí */ }
+  }));
+  box.querySelectorAll("[data-q-followup-send]").forEach(b => b.addEventListener("click", async () => {
+    const qid = b.getAttribute("data-q-followup-send");
+    const wrap = box.querySelector('[data-q-followup="' + qid + '"]');
+    const ta = wrap ? wrap.querySelector("[data-q-followup-text]") : null;
+    const msgEl = wrap ? wrap.querySelector("[data-q-followup-msg]") : null;
+    const errEl = wrap ? wrap.querySelector("[data-q-followup-err]") : null;
+    const text = ta ? ta.value.trim() : "";
+    if (msgEl) showOk(msgEl, ""); if (errEl) showErr(errEl, "");
+    if (!text) { if (errEl) showErr(errEl, "Escribe tu comentario antes de enviarlo."); return; }
+    if (text.length > MAX_QUESTION_LEN) { if (errEl) showErr(errEl, "Tu comentario no puede pasar de 1000 caracteres."); return; }
+    b.disabled = true;
+    try {
+      await db.collection("questions").doc(qid).collection("replies").add({
+        authorUid: myUid || "",
+        authorRole: "alumno",
+        authorName: myName || "",
+        text,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      // La pregunta vuelve a pendiente para que tu maestro la vea en
+      // su contador; si esto falla, el comentario ya quedó y el aviso
+      // push de la respuesta igual le llega.
+      try {
+        await db.collection("questions").doc(qid).update({
+          status: "pendiente",
+          lastStudentReplyAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      } catch (e) {}
+      if (ta) ta.value = "";
+      if (msgEl) showOk(msgEl, "Comentario enviado.");
+      await loadStudentQuestions(st);
+    } catch (e) {
+      if (errEl) showErr(errEl, "No se pudo enviar tu comentario. Inténtalo de nuevo.");
+    } finally { b.disabled = false; }
+  }));
 }
 async function loadStudentQuestions(st) {
   const box = $("q-list-" + st.id);
@@ -3344,9 +3421,74 @@ async function loadStudentQuestions(st) {
     const snap = await db.collection("questions").where("studentAuthUid", "==", myUid).get();
     const arr = []; snap.forEach(d => { const q = { id: d.id, ...d.data() }; if (q.studentId === st.id) arr.push(q); });
     box.innerHTML = renderQuestionsHtml(sortQuestionsDesc(arr));
+    loadQuestionRepliesAlumnos(box, st);
   } catch (e) {
     box.innerHTML = `<p class="err">No se pudieron cargar tus preguntas. Inténtalo de nuevo.</p>`;
   }
+}
+// Documento de una pregunta (v42.56): sin taskRef es la pregunta
+// general de siempre; con taskRef {classId, courseWorkId, title} queda
+// ligada a esa tarea de Classroom. teacherId/courseId salen de la ficha
+// (las reglas los amarran a la ficha; el título es solo para mostrar).
+function buildQuestionDoc(st, text, taskRef) {
+  const doc = {
+    studentId: st.id,
+    studentName: myName || "",
+    studentAuthUid: myUid || "",
+    teacherId: st.teacherId || "",
+    courseId: st.courseId || "",
+    text,
+    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+    status: "pendiente",
+    answer: "",
+    answeredAt: null,
+    answeredBy: ""
+  };
+  if (taskRef && taskRef.courseWorkId) {
+    doc.taskRef = {
+      classId: String(taskRef.classId || ""),
+      courseWorkId: String(taskRef.courseWorkId),
+      title: String(taskRef.title || "Tarea").slice(0, 300)
+    };
+  }
+  return doc;
+}
+// Botón "Preguntar sobre esta tarea" en Material y tareas (v42.56):
+// abre un formulario en la fila de la tarea y envía la pregunta ligada
+// a ella. La respuesta se ve en "Preguntar a mi maestro".
+function wirePreguntarForms(box, st) {
+  if (!box) return;
+  box.querySelectorAll("[data-preguntar-wrap]").forEach(wrap => {
+    const openBtn = wrap.querySelector("[data-preguntar-open]");
+    const form = wrap.querySelector("[data-preguntar-form]");
+    if (!openBtn || !form) return;
+    openBtn.addEventListener("click", () => {
+      const hidden = form.classList.toggle("hidden");
+      openBtn.textContent = hidden ? "Preguntar sobre esta tarea" : "Cerrar pregunta";
+    });
+    const submitBtn = form.querySelector("[data-preguntar-submit]");
+    if (submitBtn) submitBtn.addEventListener("click", async () => {
+      const ta = form.querySelector("[data-preguntar-text]");
+      const msgEl = form.querySelector("[data-preguntar-msg]");
+      const errEl = form.querySelector("[data-preguntar-err]");
+      const text = ta ? ta.value.trim() : "";
+      if (msgEl) showOk(msgEl, ""); if (errEl) showErr(errEl, "");
+      if (!text) { if (errEl) showErr(errEl, "Escribe tu pregunta antes de enviarla."); return; }
+      if (text.length > MAX_QUESTION_LEN) { if (errEl) showErr(errEl, "Tu pregunta no puede pasar de 1000 caracteres."); return; }
+      submitBtn.disabled = true;
+      try {
+        await db.collection("questions").add(buildQuestionDoc(st, text, {
+          classId: form.getAttribute("data-class-id") || "",
+          courseWorkId: form.getAttribute("data-coursework-id") || "",
+          title: form.getAttribute("data-task-title") || "Tarea"
+        }));
+        if (ta) ta.value = "";
+        if (msgEl) showOk(msgEl, "Pregunta enviada. Tu maestro te responderá en «Preguntar a mi maestro».");
+      } catch (e) {
+        if (errEl) showErr(errEl, "No se pudo enviar tu pregunta. Inténtalo de nuevo.");
+      } finally { submitBtn.disabled = false; }
+    });
+  });
 }
 async function sendStudentQuestion(st) {
   const ta = $("q-text-" + st.id);
@@ -3358,19 +3500,7 @@ async function sendStudentQuestion(st) {
   if (text.length > MAX_QUESTION_LEN) { showErr($("q-err-" + st.id), "Tu pregunta no puede pasar de 1000 caracteres."); return; }
   btn.disabled = true;
   try {
-    await db.collection("questions").add({
-      studentId: st.id,
-      studentName: myName || "",
-      studentAuthUid: myUid || "",
-      teacherId: st.teacherId || "",
-      courseId: st.courseId || "",
-      text,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-      status: "pendiente",
-      answer: "",
-      answeredAt: null,
-      answeredBy: ""
-    });
+    await db.collection("questions").add(buildQuestionDoc(st, text, null));
     ta.value = "";
     const cnt = $("q-count-" + st.id); if (cnt) cnt.textContent = "0";
     showOk($("q-msg-" + st.id), "Pregunta enviada. Tu maestro te responderá aquí mismo.");
