@@ -1,0 +1,695 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() { return request.auth != null; }
+    function myProfile() { return get(/databases/$(database)/documents/teachers/$(request.auth.uid)); }
+    // isAdmin NO lee el perfil de maestro con get(): una regla que usa get()
+    // sobre la misma colección que se consulta (teachers) hace que Firestore
+    // niegue las consultas de lista (Alumnos/Maestros) y las escrituras que
+    // dependen de isAdmin(). Por eso el permiso de admin vive en su propia
+    // colección `admins/{uid}` (un documento por admin, creado a mano por el
+    // administrador): exists() sobre otra colección sí funciona en consultas.
+    function isAdmin() { return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    // isManager: la gestora vive en su propia colección `managers/{uid}`
+    // (un documento por gestora, creado por el dueño con el botón "Hacer
+    // gestor"): es el mismo patrón que isAdmin() — una regla que usa
+    // get() sobre la colección teachers haría que Firestore negara las
+    // consultas de lista (Alumnos/Clases/Maestros), así que el privilegio
+    // se comprueba con exists() sobre otra colección. La ficha
+    // teachers/{uid}.role ("manager") es solo la etiqueta que muestra el
+    // portal; el permiso real es este documento.
+    function isManager() { return isSignedIn() && exists(/databases/$(database)/documents/managers/$(request.auth.uid)); }
+    // isTeacher: tiene ficha en teachers/{uid} (una maestra con cuenta
+    // en el portal). Se usa solo en reglas de colecciones distintas a
+    // teachers (como portalSuggestions), donde exists() sobre teachers
+    // no rompe las consultas de lista.
+    function isTeacher() { return isSignedIn() && exists(/databases/$(database)/documents/teachers/$(request.auth.uid)); }
+    // Rol real de quien escribe, para validar el campo `role` que el
+    // cliente firma en sus documentos (p. ej. portalSuggestions): el
+    // privilegio manda (admin, gestora, maestra); quien no es ninguno
+    // de los tres es alumno del portal.
+    function myRole() {
+      return isAdmin() ? "admin" : isManager() ? "manager" : isTeacher() ? "teacher" : "student";
+    }
+    // El dueño del portal (Anghelo): solo su cuenta puede dar o quitar
+    // el rol de gestora (y el de administrador).
+    function isOwner() { return isSignedIn() && request.auth.uid == "K8wtJKKNkkg1Pv9bmBxxlgdpdSG3"; }
+    function myCourses() { return myProfile().data.courses; }
+    // Datos de una inscripción de diplomado de pago (para las reglas de sus
+    // subcolecciones pagos y tareas). Se lee el documento padre, que no es
+    // parte de la colección que se consulta.
+    function enrollmentDoc(enrollmentId) { return get(/databases/$(database)/documents/diplomaEnrollments/$(enrollmentId)); }
+    function isEnrollmentTeacher(enrollmentId) {
+      return isSignedIn() && exists(/databases/$(database)/documents/diplomaEnrollments/$(enrollmentId))
+        && enrollmentDoc(enrollmentId).data.teacherId == request.auth.uid;
+    }
+    // Pregunta padre del hilo de comentarios (v42.56): se lee el
+    // documento questions/{id}, que no es la colección que se consulta.
+    function questionDoc(questionId) { return get(/databases/$(database)/documents/questions/$(questionId)); }
+    function isEnrollmentStudent(enrollmentId) {
+      return isSignedIn() && exists(/databases/$(database)/documents/diplomaEnrollments/$(enrollmentId))
+        && enrollmentDoc(enrollmentId).data.studentAuthUid == request.auth.uid;
+    }
+
+    // Perfiles de maestros: el admin los crea y los activa/desactiva; la
+    // gestora también puede crear cuentas de maestro (solo con rol
+    // "teacher"). Solo el dueño puede cambiar el campo `role` (dar o
+    // quitar el rol de gestora): el admin puede tocar lo demás, pero
+    // nunca el rol.
+    // Bootstrap: el propio admin puede crear su perfil en su primer inicio de sesión.
+    // El maestro actualiza SU propio perfil solo para marcar su cambio de
+    // contraseña (passwordChangedAt / mustChangePassword), para cambiar
+    // su foto (photoUrl), para guardar su WhatsApp (whatsapp) y para
+    // añadir un curso a SU propia lista (courses, cuando registra una
+    // clase de un curso nuevo): la contraseña en sí nunca se guarda en
+    // Firestore. Todo lo demás de su perfil solo lo toca el admin.
+    // DECISIÓN (27 nov 2026, hallazgo 9: NO se quita `courses` de esta
+    // lista): una maestra normal escribe legítimamente su propio
+    // `courses` desde su sesión cuando registra una clase de un curso
+    // nuevo para ella — el formulario de registro de clases de la
+    // pestaña Alumnos es alcanzable por ella (canManageClasses =
+    // isAdmin || selTeacher === me.uid) y su guardado escribe
+    // teachers/{teacher.uid}.courses cuando el curso es nuevo para ella
+    // (con manejo explícito de teacher.uid === me.uid). Quitar
+    // `courses` rompería ese flujo con un error de permiso. Riesgo
+    // residual aceptado: una maestra puede auto-añadirse un curso, pero
+    // eso solo afecta a su propio alcance (sus clases y sus alumnos).
+    match /teachers/{uid} {
+      allow read: if isAdmin() || isManager() || request.auth.uid == uid;
+      allow create: if isAdmin() || (request.auth.uid == uid && request.auth.token.email == 'anghelo.carrillo@gecatechmx.com')
+        || (isManager() && request.resource.data.role == "teacher");
+      allow update: if (isAdmin() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']))
+        || (isOwner() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role']))
+        || (request.auth.uid == uid
+          // v42.35: 'tourCompleted' es la marca del tutorial guiado
+          // (el portal la escribe al terminarlo, para que no vuelva a
+          // aparecer en otro dispositivo). Solo ese campo, nada más.
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['passwordChangedAt', 'mustChangePassword', 'photoUrl', 'courses', 'whatsapp', 'tourCompleted']));
+      allow delete: if false;
+      match /docsSeen/{studentId} {
+        // Marca de "visto" de la papelería (v42.40): la maestra guarda
+        // qué documentos de cada alumno ya revisó, para la insignia
+        // "Nuevo" de la pestaña Documentos y el contador "Documentos
+        // por revisar" de Inicio. Solo la propia maestra escribe su
+        // marca; el admin y la gestora solo leen (para ver la ficha
+        // con su insignia). El alumno nunca la toca.
+        allow read: if isAdmin() || isManager() || request.auth.uid == uid;
+        allow write: if request.auth.uid == uid;
+      }
+    }
+    // Colección `admins/{uid}`: un documento por administrador (creado a
+    // mano). El portal lee SOLO su propio documento al entrar para saber
+    // si tiene privilegios de administrador (ver loadAdminFlag): por eso
+    // la lectura es solo para uno mismo y no se puede listar. Nadie
+    // escribe desde el portal: solo el administrador crea o borra estos
+    // documentos a mano en la consola.
+    match /admins/{uid} {
+      allow read: if isSignedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+    // Colección `managers/{uid}`: un documento por gestora (lo crea y lo
+    // borra el dueño con el botón "Hacer gestor" / "Quitar gestor" del
+    // portal, junto con el campo role de la ficha). El portal no lee
+    // este documento directamente: el privilegio se comprueba con
+    // isManager() (exists), igual que isAdmin(). Solo el dueño escribe
+    // aquí; nadie más puede darse el rol de gestora.
+    match /managers/{uid} {
+      allow read: if isSignedIn() && request.auth.uid == uid;
+      allow write: if isOwner();
+    }
+    // Clases (grupos) de un maestro: curso + días + horario. El maestro
+    // crea, lee y actualiza solo las suyas; el admin todo; BORRAR es
+    // solo-servidor (deleteClass, hallazgo 11), nadie borra directo.
+    // El alumno NO lee esta colección: la etiqueta de su clase viaja denormalizada en
+    // su ficha (classLabel), igual que el WhatsApp y la foto de su maestro.
+    // Al crear una clase de un curso nuevo para el maestro, el portal añade
+    // ese curso a su lista de cursos (ver el hasOnly de /teachers): por eso
+    // la creación no exige que el curso ya esté en su lista, solo que exista.
+    match /classes/{classId} {
+      allow read: if isAdmin() || isManager() || resource.data.teacherId == request.auth.uid;
+      allow create: if isAdmin()
+        || (request.resource.data.teacherId == request.auth.uid
+          && request.resource.data.keys().hasAll(['teacherId', 'courseId', 'days', 'startTime', 'endTime'])
+          && request.resource.data.days.size() > 0
+          && request.resource.data.startTime != "" && request.resource.data.endTime != ""
+          && exists(/databases/$(database)/documents/courses/$(request.resource.data.courseId)));
+      allow update: if isAdmin()
+        || (resource.data.teacherId == request.auth.uid
+          && request.resource.data.teacherId == resource.data.teacherId);
+      // Borrar una clase es solo-servidor (27 nov 2026, hallazgo 11):
+      // la callable deleteClass borra vía Admin SDK (que no pasa por
+      // reglas). El botón "Eliminar" del gestor de clases del portal
+      // lo llamará a él; ningún cliente borra directo en `classes`.
+      allow delete: if false;
+    }
+    // Cursos: todos los que entran los ven; solo el admin los edita.
+    // El temario (syllabus) y la materia actual (currentClass) YA NO
+    // viven en el documento del curso: están en el documento privado
+    // `courses/{courseId}/private/config` (ver el match anidado abajo),
+    // que el alumno nunca lee. El documento del curso solo lleva los
+    // campos públicos (name, schedule, durationMonths, startDate,
+    // teacher, classroomUrl, recordings, showDiplomas).
+    // NOTA: get() es sobre teachers, OTRA colección distinta a courses,
+    // así que no afecta a las consultas de lista (mismo patrón que las
+    // reglas que leen otra colección). Verificar en vivo al publicar.
+    match /courses/{courseId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+      // Grabaciones (v42.29): la maestra del curso puede agregar y
+      // quitar grabaciones (solo el campo recordings, nada más del
+      // documento). Mismo patrón que la excepción estrecha de
+      // currentClass/manualWeek en private/config (courseId in
+      // myCourses()). Quién puede quitar cuál grabación se controla en
+      // el portal (botón Quitar solo para las propias o si es admin);
+      // la regla solo limita el campo, no los elementos del arreglo.
+      allow update: if isAdmin() || (isSignedIn() && isTeacher() && courseId in myCourses() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['recordings']));
+      // Documento privado del curso (`private/config`): temario
+      // (syllabus) y materia actual (currentClass). Lo leen el admin,
+      // la gestora y la maestra del curso; solo el admin lo crea o lo
+      // borra; la maestra del curso solo puede cambiar `currentClass`
+      // y `manualWeek` (lo que escribe el selector de materia del portal
+      // y la corrección manual de semana). Nada más
+      // del documento privado. La excepción estrecha de la maestra para
+      // marcar la materia actual vive AQUÍ, no en el documento del
+      // curso (antes: update con hasOnly(['currentClass']) sobre
+      // /courses/{courseId}, eliminado 27 nov 2026, hallazgo 2).
+      match /private/{docId} {
+        allow read: if isAdmin() || isManager() || (isSignedIn() && isTeacher() && courseId in myCourses());
+        allow write: if isAdmin();
+        allow update: if isAdmin() || (isSignedIn() && isTeacher() && courseId in myCourses() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['currentClass', 'manualWeek']));
+      }
+    }
+    // Alumnos: el admin ve y edita todo; cada maestro solo sus alumnos
+    // (teacherId == su uid) y solo en los cursos que imparte.
+    // Un alumno solo puede leer su propia ficha (authUid == su uid). No puede
+    // listar toda la colección: una consulta sin filtro por authUid se niega,
+    // porque la regla solo se cumple para las fichas con su authUid.
+    // El alumno NO puede crear ni borrar fichas de alumno. Solo puede
+    // actualizar SU propia ficha para marcar su cambio de contraseña
+    // (passwordChangedAt / mustChangePassword): la contraseña en sí
+    // nunca se guarda en Firestore. Todo lo demás de su ficha solo lo
+    // tocan el admin o su maestro.
+    // La rama del maestro en `allow update` está limitada (27 nov 2026,
+    // hallazgo 10) a los campos que escriben los flujos del portal de
+    // maestros: el formulario de edición (name, curp, phone, email,
+    // startDate, generation, diplomas, classId, classLabel,
+    // classMeetUrl, currentClass, active y studentId — el cambio de ID
+    // desde el formulario, incluido el salto automático al siguiente
+    // ID libre que sugiere el servidor), "Crear cuenta" (authUid,
+    // accountEmail, linkedAt y los datos denormalizados del maestro:
+    // teacherName, teacherWhatsApp, teacherClassroomUrl,
+    // teacherPhotoUrl) y "Desvincular cuenta" / "Quitar acceso"
+    // (borran authUid, accountEmail, linkedAt y linkedBy). Lo que
+    // sigue bloqueado es la reasignación a otro maestro u otro curso:
+    // NUNCA teacherId ni courseId.
+    match /students/{studentId} {
+      // El maestro de diplomado ya NO lee las fichas de alumnos directo:
+      // la lista para inscribir (solo nombre, curso y maestro) la sirve la
+      // callable listDiplomaPickerStudents, que nunca devuelve CURP,
+      // teléfono ni correo. Por eso aquí ya no hay rama de diplomado.
+      allow read: if resource.data.authUid == request.auth.uid || isAdmin() || isManager() || resource.data.teacherId == request.auth.uid;
+      allow create: if isAdmin() || isManager() || (request.resource.data.teacherId == request.auth.uid
+        && request.resource.data.courseId in myCourses());
+      // Archivar/restaurar (campos archived, archivedAt, archivedBy,
+      // v42.17): el admin sin restricción; la gestora puede archivar y
+      // restaurar alumnos de CUALQUIER curso (solo esos 3 campos); cada
+      // maestra puede archivar y restaurar solo a SUS alumnos
+      // (teacherId propio, solo esos 3 campos). La rama general de la
+      // gestora sigue excluyendo esos campos, y la rama de edición de
+      // la maestra (su hasOnly de 25 campos, v42.51 suma classStartDate
+      // y v42.55 classroomUserId/classroomName del vínculo manual con
+      // Classroom: solo la maestra de la ficha o el admin lo guardan;
+      // la gestora y el alumno nunca)
+      // no los incluye; la del
+      // alumno tampoco los toca.
+      allow update: if isAdmin() || (isManager()
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['archived', 'archivedAt', 'archivedBy', 'classroomUserId', 'classroomName'])) || (isManager()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['archived', 'archivedAt', 'archivedBy'])) || (resource.data.teacherId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['archived', 'archivedAt', 'archivedBy'])) || (resource.data.teacherId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'curp', 'phone', 'email', 'startDate', 'generation', 'diplomas', 'classId', 'classLabel', 'classMeetUrl', 'currentClass', 'behindWeek', 'active', 'studentId', 'authUid', 'accountEmail', 'linkedAt', 'linkedBy', 'teacherName', 'teacherWhatsApp', 'teacherClassroomUrl', 'teacherPhotoUrl', 'classStartDate', 'classroomUserId', 'classroomName']))
+        || (resource.data.authUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['passwordChangedAt', 'mustChangePassword']));
+      allow delete: if isAdmin() || resource.data.teacherId == request.auth.uid;
+      match /docs/{docId} {
+        // El alumno lee, sube y borra solo sus propios documentos (los de la
+        // ficha cuya authUid es su uid). Maestro y admin, como antes.
+        allow read, write: if isAdmin() || get(/databases/$(database)/documents/students/$(studentId)).data.teacherId == request.auth.uid
+          || get(/databases/$(database)/documents/students/$(studentId)).data.authUid == request.auth.uid;
+      }
+      // Mis pagos (cursos): el alumno sube su comprobante directo en la
+      // subcolección `payments` de su ficha y su maestro lo confirma o lo
+      // rechaza directo, sin pasar por Cloud Functions. Las reglas leen la
+      // ficha padre con get() para saber quién es el maestro (teacherId) y
+      // quién es el alumno (authUid): es el mismo patrón del bloque
+      // `match /docs/{docId}` de arriba.
+      // NOTA: el match es RELATIVO (`match /payments/{paymentId}`): las
+      // rutas anidadas se añaden a la del padre (`students/{studentId}`).
+      // Escribir la ruta completa aquí la duplicaría y nunca coincidiría.
+      // El comprobante por sí solo NO verifica que el dinero llegó a la
+      // cuenta: eso lo confirma el maestro con su estado de cuenta antes
+      // de pulsar "Confirmar pago".
+      // SOLO QUEDA LA RAMA MANUAL (27 nov 2026, hallazgo 4): el cliente
+      // ya NO puede crear un pago normal directo — esos pagos los crea
+      // la callable createStudentPayment, que escribe vía Admin SDK (sin
+      // pasar por reglas). La rama normal (comprobante + status
+      // "pendiente" + manual == false) se eliminó de esta regla.
+      match /payments/{paymentId} {
+        allow read: if isAdmin() || isManager()
+          || get(/databases/$(database)/documents/students/$(studentId)).data.teacherId == request.auth.uid
+          || get(/databases/$(database)/documents/students/$(studentId)).data.authUid == request.auth.uid;
+        // Pago MANUAL sin comprobante (el maestro/admin registra un pago
+        // recibido en efectivo o por otro medio, directo en el portal):
+        // nace ya confirmado, con receiptPath y receiptHash VACÍOS. Solo
+        // lo puede crear el admin o el maestro de ESTA ficha: el alumno
+        // NUNCA puede auto-confirmarse un pago con manual == true.
+        allow create: if isSignedIn()
+          && request.resource.data.studentId == studentId
+          // studentAuthUid igual al de la ficha, O sin cuenta vinculada
+          // (30 nov 2026, Pendientes 37): la ficha no tiene authUid
+          // (campo ausente = null) y el portal manda "" — antes eso
+          // bloqueaba el pago manual con un error genérico. Con cuenta
+          // vinculada sigue exigiendo la igualdad de arriba.
+          && (request.resource.data.studentAuthUid == get(/databases/$(database)/documents/students/$(studentId)).data.authUid
+            || (get(/databases/$(database)/documents/students/$(studentId)).data.authUid == null && request.resource.data.studentAuthUid == ""))
+          && request.resource.data.teacherId == get(/databases/$(database)/documents/students/$(studentId)).data.teacherId
+          && request.resource.data.courseId == get(/databases/$(database)/documents/students/$(studentId)).data.courseId
+          && request.resource.data.weeks is list
+          && request.resource.data.weeks.size() > 0
+          && request.resource.data.amount is number
+          && request.resource.data.amount > 0
+          && request.resource.data.receiptDate is string
+          && request.resource.data.receiptDate != ""
+          // Rama manual: sin comprobante, solo admin o maestro de la
+          // ficha; nace confirmado por quien lo escribe.
+          && request.resource.data.manual == true
+          && (isAdmin()
+            || get(/databases/$(database)/documents/students/$(studentId)).data.teacherId == request.auth.uid)
+          && request.resource.data.receiptPath is string
+          && request.resource.data.receiptPath == ""
+          && request.resource.data.receiptHash is string
+          && request.resource.data.receiptHash == ""
+          && request.resource.data.status == "confirmado"
+          && request.resource.data.confirmedBy == request.auth.uid
+          && request.resource.data.method is string
+          && request.resource.data.method != "";
+        allow update: if (isAdmin()
+            || get(/databases/$(database)/documents/students/$(studentId)).data.teacherId == request.auth.uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'confirmedAt', 'confirmedBy', 'rejectReason']);
+        allow delete: if isAdmin();
+      }
+      // Calificación de la materia (v42.52): un documento por materia
+      // en la subcolección `subjectGrades` de la ficha, con id
+      // determinista `materia-<subjectIndex+1>` (materia-1 = primera
+      // materia del temario). Campos: courseId, subjectIndex (0-based),
+      // subjectName (nombre a mostrar, foto al guardar), grade (0 a 10,
+      // un decimal; el decimal lo valida el portal), published
+      // (false = borrador: el alumno NO lo ve), suggestedAverage
+      // (promedio de tareas sugerido al guardar, o null), updatedAt,
+      // updatedBy y publishedAt (null si nunca se publicó).
+      // Permisos: captura/publica/corrige/oculta/borra SOLO la maestra
+      // de la ficha o el administrador; la gestora SOLO lee; el alumno
+      // lee únicamente SUS calificaciones PUBLICADAS (su consulta lleva
+      // where published == true, para que la regla se pueda comprobar
+      // en lista). Mismo patrón get() al padre que docs/payments, sin
+      // .exists sobre get() (lección v42.49): si la ficha no existe,
+      // get().data da error y la regla niega.
+      function validSubjectGrade(d, gradeId) {
+        return d.keys().hasOnly(['courseId', 'subjectIndex', 'subjectName', 'grade', 'published', 'suggestedAverage', 'updatedAt', 'updatedBy', 'publishedAt'])
+          && d.courseId == get(/databases/$(database)/documents/students/$(studentId)).data.courseId
+          && d.subjectIndex is int && d.subjectIndex >= 0 && d.subjectIndex < 60
+          && gradeId == 'materia-' + string(d.subjectIndex + 1)
+          && d.subjectName is string && d.subjectName.size() > 0 && d.subjectName.size() <= 200
+          && d.grade is number && d.grade >= 0 && d.grade <= 10
+          && d.published is bool
+          && (d.suggestedAverage == null || (d.suggestedAverage is number && d.suggestedAverage >= 0 && d.suggestedAverage <= 10))
+          && d.updatedAt is number
+          && d.updatedBy == request.auth.uid
+          && (d.publishedAt == null || d.publishedAt is number);
+      }
+      match /subjectGrades/{gradeId} {
+        allow read: if isAdmin() || isManager()
+          || get(/databases/$(database)/documents/students/$(studentId)).data.teacherId == request.auth.uid
+          || (get(/databases/$(database)/documents/students/$(studentId)).data.authUid == request.auth.uid
+            && resource.data.published == true);
+        allow create, update: if (isAdmin()
+            || get(/databases/$(database)/documents/students/$(studentId)).data.teacherId == request.auth.uid)
+          && validSubjectGrade(request.resource.data, gradeId);
+        allow delete: if isAdmin()
+          || get(/databases/$(database)/documents/students/$(studentId)).data.teacherId == request.auth.uid;
+      }
+    }
+    // Avisos del maestro: cualquier usuario autenticado los lee (no son
+    // datos sensibles; cada portal solo consulta los de sus cursos). Solo el
+    // admin, la gestora o el maestro dueño del aviso puede crearlo,
+    // editarlo o borrarlo.
+    // La rama de la maestra (27 nov 2026, hallazgo 3) además exige que el
+    // aviso sea para un curso de SU lista (myCourses()) y que vaya
+    // firmado con SU nombre de perfil (teacherName == myProfile().data.name):
+    // sin esto cualquier maestra podía publicar un aviso falso en
+    // cualquier curso firmando como cualquier otra maestra. El admin y
+    // la gestora publican en nombre de la maestra elegida en el
+    // formulario (teacherObj), así que a ellos no se les aplica el
+    // amarre de nombre.
+    // Endurecimiento (27 nov 2026, aviso a varios cursos): el documento
+    // tiene que llevar título y mensaje no vacíos, active == true y
+    // courseId string; groupId string y courseCount número solo si están
+    // presentes. Los avisos viejos (sin groupId ni courseCount) siguen
+    // pasando: esos campos son opcionales.
+    match /announcements/{announcementId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.title is string && request.resource.data.title.size() > 0
+        && request.resource.data.text is string && request.resource.data.text.size() > 0
+        && request.resource.data.active == true
+        && request.resource.data.courseId is string
+        && (!('groupId' in request.resource.data) || request.resource.data.groupId is string)
+        && (!('courseCount' in request.resource.data) || request.resource.data.courseCount is number)
+        && (isAdmin() || isManager() || (request.resource.data.teacherId == request.auth.uid && request.resource.data.courseId in myCourses() && request.resource.data.teacherName == myProfile().data.name));
+      allow update, delete: if isAdmin() || isManager() || resource.data.teacherId == request.auth.uid;
+    }
+    // Preguntas de alumnos ("Preguntar al maestro"): el alumno escribe
+    // directo en la colección `questions` y su maestro responde directo,
+    // sin pasar por Cloud Functions. studentAuthUid va denormalizado en
+    // el documento para poder filtrar sin get() anidados en las
+    // consultas. El alumno nunca ve el avance ni la semana: esta
+    // colección no los guarda.
+    // La regla amarra teacherId y courseId a los de la ficha del alumno
+    // (27 nov 2026, hallazgo 6): sin esto el alumno podía dirigir su
+    // pregunta a cualquier maestro o curso. El texto además no puede
+    // pasar de 1000 caracteres (igual que el maxlength del formulario).
+    // studentName NO se amarra a la ficha a propósito: el portal envía
+    // `myName`, que es el nombre de la PRIMERA inscripción del alumno
+    // (alumnos, `if (list.length) myName = list[0].name || ""`), no el
+    // nombre de la ficha de ESTA pregunta — puede ser "" o distinto del
+    // nombre de esta ficha cuando el alumno tiene dos inscripciones con
+    // nombres diferentes. Amarrarlo rompería preguntas legítimas; si el
+    // cliente pasa a enviar st.name, entonces sí se podrá amarrar.
+    // v42.56: la pregunta puede nacer ligada a una tarea de Classroom
+    // (taskRef {classId, courseWorkId, title}, opcional; sin taskRef es
+    // la pregunta general de siempre). Las reglas no pueden comprobar
+    // que la tarea exista en Classroom (no hay acceso a Google desde
+    // reglas): el título es solo para mostrar y teacherId/courseId
+    // siguen amarrados a la ficha, así que un taskRef inventado solo
+    // cambiaría la etiqueta que ve su propio maestro.
+    // El hilo vive en questions/{id}/replies: la primera respuesta del
+    // maestro sigue siendo answer/status de la pregunta; los
+    // comentarios posteriores van en la subcolección. Cuando el alumno
+    // comenta, su cliente vuelve a poner status "pendiente" (única
+    // escritura del alumno sobre la pregunta, junto a
+    // lastStudentReplyAt) para que el contador del maestro lo vea.
+    match /questions/{questionId} {
+      allow create: if isSignedIn()
+        && get(/databases/$(database)/documents/students/$(request.resource.data.studentId)).data.authUid == request.auth.uid
+        && request.resource.data.studentAuthUid == request.auth.uid
+        && request.resource.data.studentId != ""
+        && request.resource.data.teacherId != ""
+        && request.resource.data.courseId != ""
+        && request.resource.data.teacherId == get(/databases/$(database)/documents/students/$(request.resource.data.studentId)).data.teacherId
+        && request.resource.data.courseId == get(/databases/$(database)/documents/students/$(request.resource.data.studentId)).data.courseId
+        && request.resource.data.text is string
+        && request.resource.data.text != ""
+        && request.resource.data.text.size() <= 1000
+        && request.resource.data.status == "pendiente"
+        && (!('taskRef' in request.resource.data)
+          || (request.resource.data.taskRef is map
+            && request.resource.data.taskRef.keys().hasOnly(['classId', 'courseWorkId', 'title'])
+            && request.resource.data.taskRef.classId is string
+            && request.resource.data.taskRef.courseWorkId is string
+            && request.resource.data.taskRef.courseWorkId != ""
+            && request.resource.data.taskRef.title is string
+            && request.resource.data.taskRef.title.size() <= 300));
+      allow read: if isAdmin() || isManager()
+        || resource.data.teacherId == request.auth.uid
+        || resource.data.studentAuthUid == request.auth.uid;
+      allow update: if ((isAdmin() || isManager() || resource.data.teacherId == request.auth.uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answer', 'status', 'answeredAt', 'answeredBy']))
+        || (resource.data.studentAuthUid == request.auth.uid
+          && request.resource.data.status == "pendiente"
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'lastStudentReplyAt']));
+      allow delete: if isAdmin();
+      // Hilo de comentarios: leen y escriben solo las dos partes de la
+      // pregunta (alumno dueño y maestro de la ficha; admin/gestora
+      // igual que en la pregunta). Forma exacta, texto 1-1000, rol
+      // firmado acorde a quién escribe. Sin edición; borra solo admin.
+      match /replies/{replyId} {
+        allow read: if isAdmin() || isManager()
+          || questionDoc(questionId).data.teacherId == request.auth.uid
+          || questionDoc(questionId).data.studentAuthUid == request.auth.uid;
+        allow create: if isSignedIn()
+          && request.resource.data.keys().hasOnly(['authorUid', 'authorRole', 'authorName', 'text', 'createdAt'])
+          && request.resource.data.authorUid == request.auth.uid
+          && request.resource.data.authorName is string
+          && request.resource.data.authorName.size() <= 120
+          && request.resource.data.text is string
+          && request.resource.data.text != ""
+          && request.resource.data.text.size() <= 1000
+          && ((request.resource.data.authorRole == "alumno"
+              && questionDoc(questionId).data.studentAuthUid == request.auth.uid)
+            || (request.resource.data.authorRole == "maestro"
+              && (questionDoc(questionId).data.teacherId == request.auth.uid || isAdmin() || isManager())));
+        allow update: if false;
+        allow delete: if isAdmin();
+      }
+    }
+    // Datos bancarios del maestro para recibir pagos (Mis pagos): un
+    // documento por maestro (id = su uid). El maestro guarda SOLO los
+    // suyos y el admin cualquiera; la gestora NO puede leer ni escribir.
+    // El alumno NO lee directo: su portal pide los datos con la callable
+    // getTeacherPaymentInfo, que verifica que sea alumno de ese maestro.
+    // Las reglas no pueden comprobar "es alumno de este maestro" (no hay
+    // consultas en reglas, solo get() por ruta exacta), por eso la lectura
+    // del alumno pasa por el servidor.
+    function validTeacherPayment(d) {
+      return d.teacherId is string
+        && d.bank is string && d.bank != ""
+        && d.holder is string && d.holder != ""
+        && d.cardNumber is string && d.clabe is string
+        && (d.cardNumber != "" || d.clabe != "")
+        && (d.cardNumber == "" || d.cardNumber.matches("^[0-9]{16}$"))
+        && (d.clabe == "" || d.clabe.matches("^[0-9]{18}$"));
+    }
+    match /teacherPayments/{teacherId} {
+      allow read: if isAdmin() || request.auth.uid == teacherId;
+      allow create: if (isAdmin() || request.auth.uid == teacherId)
+        && request.resource.data.teacherId == teacherId
+        && validTeacherPayment(request.resource.data);
+      allow update: if (isAdmin() || request.auth.uid == teacherId)
+        && validTeacherPayment(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["teacherId", "bank", "holder", "cardNumber", "clabe", "updatedAt", "updatedBy"]);
+      allow delete: if false;
+    }
+    // Catálogo de diplomados: cualquiera autenticado lo lee; solo el admin
+    // lo gestiona. El mapa `diplomas` vive dentro del documento del alumno
+    // (el maestro actualiza a sus alumnos y el admin a cualquiera, según las
+    // reglas de /students). Lo mismo para showDiplomas en /courses
+    // (escritura solo admin, regla ya existente).
+    // DIPLOMADOS DE PAGO (sistema aparte de los diplomados opcionales de
+    // arriba): el documento puede llevar además teacherId, teacherName,
+    // priceFull, priceWeekly, priceHalf (MXN), totalClasses y classes
+    // [{title, url}]. Los documentos viejos que solo tienen name/createdAt
+    // se tratan como "sin configurar". El maestro asignado a un diplomado
+    // solo puede editar su lista de clases (`classes`), nada más: el cambio
+    // se comprueba con diff().affectedKeys().hasOnly(['classes']).
+    // NOTA: diff() es parte de las reglas v2; verificar en vivo al publicar.
+    match /diplomas/{diplomaId} {
+      allow read: if isSignedIn();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (resource.data.teacherId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['classes']));
+    }
+    // Inscripciones a diplomados de pago: cada documento apunta a un alumno
+    // YA registrado (students/{id}, nunca se duplica al alumno) y al maestro
+    // del diplomado. Campos denormalizados para poder consultar sin get()
+    // anidados: studentName, diplomaName y studentAuthUid (copiado de la
+    // ficha del alumno al inscribirlo; vacío si el alumno aún no tiene
+    // cuenta de acceso).
+    match /diplomaEnrollments/{enrollmentId} {
+      allow read: if isAdmin() || isManager() || resource.data.teacherId == request.auth.uid
+        || resource.data.studentAuthUid == request.auth.uid
+        || get(/databases/$(database)/documents/students/$(resource.data.studentId)).data.authUid == request.auth.uid;
+      // v42.55: la inscripción nace con la forma exacta del portal y
+      // status "activo" (antes el maestro podía crearla con cualquier
+      // campo). El alumno nunca crea inscripciones.
+      allow create: if (isAdmin()
+        || (request.resource.data.teacherId == request.auth.uid
+          && get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.diplomas != null
+          && request.resource.data.diplomaId in get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.diplomas))
+        && exists(/databases/$(database)/documents/students/$(request.resource.data.studentId))
+        && request.resource.data.keys().hasOnly(['studentId', 'diplomaId', 'diplomaName', 'teacherId', 'teacherName', 'studentName', 'studentAuthUid', 'paymentPlan', 'status', 'createdAt'])
+        && request.resource.data.studentId is string && request.resource.data.studentId != ""
+        && request.resource.data.diplomaId is string && request.resource.data.diplomaId != ""
+        && request.resource.data.diplomaName is string
+        && request.resource.data.teacherId is string && request.resource.data.teacherId != ""
+        && request.resource.data.teacherName is string
+        && request.resource.data.studentName is string
+        && request.resource.data.studentAuthUid is string
+        && request.resource.data.paymentPlan in ['completo', 'semanal', 'mitad']
+        && request.resource.data.status == "activo"
+        && request.resource.data.createdAt is number;
+      // El maestro solo cambia el estado (cancelar/reactivar); el
+      // admin conserva acceso total. El alumno nunca actualiza.
+      allow update: if isAdmin()
+        || (resource.data.teacherId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && request.resource.data.status in ['activo', 'cancelado', 'completado']);
+      allow delete: if isAdmin();
+      // Pagos (v42.55, espejo de los pagos de curso): el alumno crea
+      // SOLO su comprobante sin confirmar (confirmed == false, con
+      // receiptPath bajo diplomados/{teacherId}/{studentId}/ y sin
+      // campos de confirmación ni visionCheck: la marca de Vision la
+      // escribe el servidor). El maestro/admin registra el pago ya
+      // confirmado, firmado por quien escribe. Solo el maestro/admin
+      // confirma (update de confirmed/confirmedBy/confirmedAt).
+      function validDiplomaPaymentBase(d) {
+        return d.amount is number && d.amount > 0 && d.amount <= 100000
+          && d.date is string && d.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && d.weeks is list && d.weeks.size() > 0 && d.weeks.size() <= 60
+          && d.createdAt is number;
+      }
+      match /payments/{paymentId} {
+        allow read: if isAdmin() || isEnrollmentTeacher(enrollmentId) || isEnrollmentStudent(enrollmentId);
+        allow create: if validDiplomaPaymentBase(request.resource.data)
+          && ((isEnrollmentStudent(enrollmentId)
+            && request.resource.data.keys().hasOnly(['amount', 'date', 'weeks', 'receiptName', 'receiptPath', 'confirmed', 'createdAt'])
+            && request.resource.data.confirmed == false
+            && request.resource.data.receiptName is string
+            && request.resource.data.receiptName.size() > 0
+            && request.resource.data.receiptName.size() <= 255
+            && request.resource.data.receiptPath is string
+            && request.resource.data.receiptPath.matches('^diplomados/' + enrollmentDoc(enrollmentId).data.teacherId + '/' + enrollmentDoc(enrollmentId).data.studentId + '/[^/]+$'))
+          || ((isAdmin() || isEnrollmentTeacher(enrollmentId))
+            && request.resource.data.keys().hasOnly(['amount', 'date', 'weeks', 'confirmed', 'confirmedBy', 'confirmedAt', 'createdAt'])
+            && request.resource.data.confirmed == true
+            && request.resource.data.confirmedBy == request.auth.uid
+            && request.resource.data.confirmedAt is number));
+        allow update: if (isAdmin() || isEnrollmentTeacher(enrollmentId))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['confirmed', 'confirmedBy', 'confirmedAt'])
+          && request.resource.data.confirmed == true
+          && request.resource.data.confirmedBy == request.auth.uid
+          && request.resource.data.confirmedAt is number;
+        allow delete: if isAdmin();
+      }
+      // Trabajos / proyectos (v42.55): el alumno los sube SOLO como
+      // "entregado", con filePath bajo
+      // diplomados/{teacherId}/{studentId}/tareas/; nunca nacen
+      // "revisado". El maestro/admin los marca revisados (update de
+      // solo status). Si el maestro/admin crea uno a mano, la misma
+      // forma validada.
+      function validDiplomaTask(d, enrollmentId) {
+        return d.keys().hasOnly(['title', 'fileName', 'filePath', 'uploadedAt', 'status'])
+          && d.title is string && d.title.size() > 0 && d.title.size() <= 200
+          && d.fileName is string && d.fileName.size() > 0 && d.fileName.size() <= 255
+          && d.filePath is string
+          && d.filePath.matches('^diplomados/' + enrollmentDoc(enrollmentId).data.teacherId + '/' + enrollmentDoc(enrollmentId).data.studentId + '/tareas/[^/]+$')
+          && d.uploadedAt is number;
+      }
+      match /tasks/{taskId} {
+        allow read: if isAdmin() || isEnrollmentTeacher(enrollmentId) || isEnrollmentStudent(enrollmentId);
+        allow create: if validDiplomaTask(request.resource.data, enrollmentId)
+          && ((isEnrollmentStudent(enrollmentId) && request.resource.data.status == "entregado")
+            || ((isAdmin() || isEnrollmentTeacher(enrollmentId))
+              && request.resource.data.status in ['entregado', 'revisado']));
+        allow update: if (isAdmin() || isEnrollmentTeacher(enrollmentId))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && request.resource.data.status == "revisado";
+        allow delete: if isAdmin();
+      }
+    }
+    // Respaldo en Drive: la conexión de cada maestro (token de Google) y
+    // las carpetas creadas en su Drive. Solo el admin y el propio maestro
+    // pueden leerlas; NADIE escribe desde el portal: solo las Cloud
+    // Functions (Admin SDK) crean, actualizan o borran estos documentos.
+    match /driveConnections/{teacherId} {
+      allow read: if isAdmin() || request.auth.uid == teacherId;
+      allow write: if false;
+    }
+    match /driveFolders/{teacherId} {
+      allow read: if isAdmin() || request.auth.uid == teacherId;
+      allow write: if false;
+    }
+    // Conexión persistente de Classroom: el permiso de Google de cada
+    // maestro (refresh token). NADIE lee ni escribe desde el portal:
+    // solo las Cloud Functions (Admin SDK) crean, actualizan o borran
+    // estos documentos.
+    match /classroomConnections/{userId} {
+      allow read, write: if false;
+    }
+    // Conexión de Google del ALUMNO (v42.37): el permiso de Google de
+    // cada alumno (refresh token) para entregar tareas desde el portal.
+    // Igual que classroomConnections: NADIE lee ni escribe desde el
+    // portal; solo las Cloud Functions (Admin SDK) crean, actualizan o
+    // borran estos documentos.
+    match /studentClassroomConnections/{userId} {
+      allow read, write: if false;
+    }
+    // Tutorial guiado del ALUMNO (v42.37): la marca de terminado vive
+    // en su propio documento (un alumno puede tener varias fichas, así
+    // que no va en la ficha). Solo el propio alumno lee y escribe su
+    // documento; nadie más.
+    match /studentTours/{uid} {
+      allow read, write: if isSignedIn() && request.auth.uid == uid;
+    }
+    // Conexión de Google Calendar de cada maestro (permiso de Google
+    // para crear el evento de su clase con Meet). Solo el admin y la
+    // propia maestra pueden leerla; NADIE escribe desde el portal: solo
+    // las Cloud Functions (Admin SDK) crean, actualizan o borran estos
+    // documentos. Igual que driveConnections.
+    match /calendarConnections/{teacherId} {
+      allow read: if isAdmin() || request.auth.uid == teacherId;
+      allow write: if false;
+    }
+    // Tokens de notificaciones push (PWA, v42.8): un documento por
+    // usuario (id = su uid) con la subcolección `tokens` (un documento
+    // por teléfono, id = sha256 del token). Cada quien registra y borra
+    // SOLO sus propios tokens, desde Mi cuenta y solo si acepta el
+    // permiso. El servidor los lee con Admin SDK para mandar las push
+    // (comprobante, aviso, pago confirmado/rechazado) y borra los
+    // inválidos; nadie más los lee ni los escribe.
+    match /fcmTokens/{uid} {
+      allow read, write: if isSignedIn() && request.auth.uid == uid;
+      match /tokens/{tokenId} {
+        allow read, write: if isSignedIn() && request.auth.uid == uid;
+      }
+    }
+    // Borradores de avisos del asistente (fase 2, v42.8): los crea la
+    // callable askPortalAssistant y los publica assistantConfirmAction,
+    // ambas con Admin SDK. NADIE lee ni escribe desde el portal: el
+    // borrador viaja en la respuesta de la callable y la confirmación
+    // es otra callable (así el cliente no puede cambiar el texto ni los
+    // cursos del borrador). Igual que classroomConnections.
+    match /assistantDrafts/{draftId} {
+      allow read, write: if false;
+    }
+
+    // Sugerencias del portal (v42.41): maestras, gestora, admin y
+    // alumnos dejan sugerencias para mejorar el Portal de maestros o
+    // el de alumnos. Sin funciones ni avisos push en v1: el admin las
+    // revisa en su sección "Sugerencias". Solo texto y nombre del
+    // autor: nada de datos bancarios ni PII sensible.
+    match /portalSuggestions/{suggestionId} {
+      allow create: if isSignedIn()
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.authorName is string
+        && request.resource.data.authorName != ""
+        && request.resource.data.authorName.size() <= 100
+        && request.resource.data.text is string
+        && request.resource.data.text != ""
+        && request.resource.data.text.size() <= 1000
+        && request.resource.data.portal in ["maestros", "alumnos", "ambos"]
+        && request.resource.data.status == "nueva"
+        // El rol debe ser el real de quien escribe (myRole(): admin,
+        // gestora, maestra o alumno).
+        && request.resource.data.role == myRole();
+      // Leer: las propias para todos; todas solo el admin. Las
+      // consultas de lista deben filtrar por authorUid (igual que en
+      // questions), salvo el admin que las lista todas.
+      allow read: if isAdmin() || resource.data.authorUid == request.auth.uid;
+      // Solo el admin cambia el estado (nueva/revisada/hecha).
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status"])
+        && request.resource.data.status in ["nueva", "revisada", "hecha"];
+      allow delete: if isAdmin();
+    }
+  }
+}
