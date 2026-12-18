@@ -298,7 +298,7 @@ const PUSH_SW_URL = "/firebase-messaging-sw.js";
 // él no hay app instalable ni push. Silencioso: si falla, el portal
 // sigue igual y Mi cuenta lo dice.
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register(PUSH_SW_URL).catch(() => {});
+  navigator.serviceWorker.register(PUSH_SW_URL).then(reg => { if (reg && reg.update) reg.update().catch(() => {}); }).catch(() => {});
 }
 function loadMessagingScript() {
   return new Promise((resolve, reject) => {
@@ -360,6 +360,31 @@ async function refreshPushSection() {
   refreshInstallButton();
   if (btnOn) btnOn.disabled = (st === "unconfigured" || st === "unsupported" || st === "denied");
 }
+// v42.67: si el permiso ya está concedido, al entrar se refresca y se
+// vuelve a guardar el token de este teléfono (FCM lo rota y el registro
+// pudo borrarse; sin esto el aviso no llegaba hasta reactivar a mano) y
+// se enlaza onMessage para el aviso con el portal abierto. Nunca pide
+// permiso: eso sigue siendo solo con el toque en Mi cuenta.
+let pushForegroundBound = false;
+async function refreshPushToken() {
+  try {
+    if (!FCM_VAPID_KEY || !pushSupported() || Notification.permission !== "granted") return;
+    const uid = pushUid(); if (!uid) return;
+    await loadMessagingScript();
+    const reg = await navigator.serviceWorker.ready;
+    const messaging = firebase.messaging();
+    const token = await messaging.getToken({ vapidKey: FCM_VAPID_KEY, serviceWorkerRegistration: reg });
+    if (!token) return;
+    await db.collection("fcmTokens").doc(uid).collection("tokens").doc(await sha256Hex(token)).set({ token, platform: "web", updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+    if (!pushForegroundBound) {
+      pushForegroundBound = true;
+      messaging.onMessage((payload) => {
+        const n = (payload && payload.notification) || (payload && payload.data) || {};
+        if (typeof showNotifToast === "function") showNotifToast(n.title || "Portal Gecatech", n.body || "");
+      });
+    }
+  } catch (e) { /* silencioso: Mi cuenta muestra el estado real */ }
+}
 async function enablePush() {
   const msg = $("push-msg"), err = $("push-err");
   if (msg) msg.textContent = "";
@@ -376,11 +401,7 @@ async function enablePush() {
     const uid = pushUid();
     if (!uid) throw new Error("No se pudo identificar tu sesión. Vuelve a entrar.");
     await db.collection("fcmTokens").doc(uid).collection("tokens").doc(await sha256Hex(token)).set({ token, platform: "web", createdAt: firebase.firestore.FieldValue.serverTimestamp() });
-    // Con el portal abierto, el aviso también salta como ventanita.
-    messaging.onMessage((payload) => {
-      const n = (payload && payload.notification) || {};
-      if (typeof showNotifToast === "function") showNotifToast(n.title || "Portal Gecatech", n.body || "");
-    });
+    await refreshPushToken(); // enlaza el aviso con el portal abierto
     if ($("push-err")) $("push-err").textContent = ""; // v42.55: éxito limpia el error viejo
     if (msg) msg.textContent = "Avisos activados en este teléfono.";
     refreshPushSection();
@@ -621,6 +642,7 @@ auth.onAuthStateChanged((user) => {
     myUid = user.uid;
     myEmail = user.email || "";
     enterApp();
+    refreshPushToken(); // v42.67
   } else {
     showLoginForm();
   }
@@ -758,7 +780,8 @@ const PORTAL_NEWS = [
   { id: "pendientes-directo", date: "2026-12-18", audience: "maestros", title: "Documentos y tareas pendientes, directo desde Inicio", text: "En Inicio, «Revisar documentos» y «Revisar tareas» ya no te dejan buscando alumno por alumno: abren la lista «Pendientes por revisar» con lo que te falta, con pestañas Documentos y Tareas y el filtro «Solo pendientes» prendido. Cada renglón dice el alumno, el curso y qué documento o tarea es, resaltado en ámbar. En documentos, «Abrir» te lleva a la ficha del alumno, en Documentos, con ese documento resaltado, y al abrirlo se marca como visto. En tareas ves cada entrega sin calificar: puedes escribir la nota y guardarla ahí mismo, o «Abrir» para ir a la clase con esa tarea desplegada. Si quieres ver también lo ya revisado, apaga «Solo pendientes»." },
   { id: "documentos-sincronizados", date: "2026-12-18", audience: "ambos", title: "Tus documentos se comparten entre tus cursos", text: "Si un alumno está en más de un curso, el documento que suba en uno de ellos aparece solo en sus demás cursos, sin subirlo otra vez: también si lo sube su maestro en una ficha. Cada maestro lo ve en su ficha como documento nuevo por revisar y se respalda en su Drive como una subida normal. Si ya estaba el mismo documento en el otro curso, no se duplica. Eliminar un documento lo quita solo de ese curso; en los demás se queda." },
   { id: "alta-otro-curso-aprueba-alumno", date: "2026-12-18", audience: "ambos", title: "Alta en otro curso: solicita la maestra nueva, aprueba el alumno", text: "Si un alumno ya está en Gecatech con otra maestra y quiere entrar a tu curso, en Mis alumnos, en «¿Ya es alumno de otro curso?», escribe su ID: verás solo datos mínimos (nombre parcial y curso actual, sin teléfono, correo ni documentos), elige tu clase, fecha de ingreso y semana de entrada y pulsa «Enviar solicitud al alumno». Cada maestra solicita solo para su propio curso. El alumno ve el aviso en Inicio de su portal, con tu curso y horario, y aprueba o rechaza: solo al aprobar nace su ficha en tu curso, con código GEC nuevo, el mismo correo y contraseña, sus documentos copiados y la invitación a tu Classroom. Si rechaza o no responde en 7 días, no se crea nada. Si aún no tiene cuenta de acceso, su maestra actual debe crearla primero en su ficha. Si el alumno ya es tuyo en otro curso, el alta sigue siendo directa como antes. Abajo del buscador ves tus solicitudes enviadas y su estado." },
-  { id: "mejoras-alumnos-v4266", date: "2026-12-18", audience: "alumnos", title: "Tu portal de alumno, más claro: Mis pendientes y tu próxima clase en tu hora", text: "En Inicio ahora ves tu próxima clase con fecha y hora en tu zona y el botón para entrar por Meet, y la lista «Mis pendientes» junta en un solo lugar tus tareas sin entregar (con aviso de cuándo vencen), documentos faltantes y pagos por subir, además de recordarte tu clase de hoy o mañana; cada botón te lleva exactamente a esa tarea, documento, pago o clase y lo resalta. En Mis pagos cada comprobante dice su estado claro: en revisión, aceptado o no coincide con el motivo. En Mi clase y Material ves en qué semana vas y tu materia en curso, sin mostrar el total del curso. Y en Inicio tienes el botón de WhatsApp con tu maestra para pedir ayuda." }
+  { id: "mejoras-alumnos-v4266", date: "2026-12-18", audience: "alumnos", title: "Tu portal de alumno, más claro: Mis pendientes y tu próxima clase en tu hora", text: "En Inicio ahora ves tu próxima clase con fecha y hora en tu zona y el botón para entrar por Meet, y la lista «Mis pendientes» junta en un solo lugar tus tareas sin entregar (con aviso de cuándo vencen), documentos faltantes y pagos por subir, además de recordarte tu clase de hoy o mañana; cada botón te lleva exactamente a esa tarea, documento, pago o clase y lo resalta. En Mis pagos cada comprobante dice su estado claro: en revisión, aceptado o no coincide con el motivo. En Mi clase y Material ves en qué semana vas y tu materia en curso, sin mostrar el total del curso. Y en Inicio tienes el botón de WhatsApp con tu maestra para pedir ayuda." },
+  { id: "plantilla-y-avisos-v4267", date: "2026-12-18", audience: "ambos", title: "La tarea ya no sale dos veces y los avisos llegan sin entrar al portal", text: "En Publicación automática tu plantilla de tarea ahora queda guardada y escondida: arriba solo ves «Plantilla guardada» con el botón «Editar plantilla» para desplegarla, y abajo la tarea aparece una sola vez como «Tarea de esta clase», con el aviso de que viene de tu plantilla y puedes cambiarla solo para esa clase sin tocar la plantilla. Además reforzamos los avisos push para que lleguen aunque el portal esté cerrado: se envían con urgencia alta, el teléfono refresca su registro al entrar si ya diste permiso y los registros vencidos se limpian solos. Si aun así no te llegan, revisa en Mi cuenta que estén activados, que el navegador tenga permiso de notificaciones y que el ahorro de batería no esté frenando Chrome; en iPhone solo funcionan con el portal instalado en la pantalla de inicio (iOS 16.4 o más). Ningún aviso por internet se puede garantizar al instante: sin conexión o con el teléfono apagado llega al volver la señal, dentro de un día." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {

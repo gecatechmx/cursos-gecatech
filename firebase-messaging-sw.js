@@ -32,9 +32,11 @@ const messaging = firebase.messaging();
 messaging.onBackgroundMessage((payload) => {
   const n = (payload && payload.notification) || {};
   const data = (payload && payload.data) || {};
-  const title = n.title || "Portal Gecatech";
+  const title = n.title || data.title || "Portal Gecatech";
   const options = {
-    body: n.body || "",
+    body: n.body || data.body || "",
+    tag: "gecatech-" + (data.url || "/maestros/"),
+    renotify: true,
     icon: "/icons/icon-192.png",
     badge: "/icons/icon-192.png",
     data: { url: data.url || "/maestros/" },
@@ -62,7 +64,7 @@ self.addEventListener("notificationclick", (event) => {
 // demás pasa a la red sin tocarse. Estrategia network-first con
 // respaldo de caché: si hay internet, siempre se sirve lo nuevo; sin
 // internet, se abre lo último que se visitó.
-const PWA_CACHE = "gecatech-portal-v1";
+const PWA_CACHE = "gecatech-portal-v2"; // v42.67: refresca el shell
 const PWA_SHELL = [
   "/maestros/",
   "/alumnos/",
