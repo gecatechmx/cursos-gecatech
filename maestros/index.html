@@ -1413,6 +1413,7 @@ function enterApp() {
     diplomados: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5.2"/><path d="M9.2 13.4 7.6 20l4.4-2.3L16.4 20l-1.6-6.6"/><path d="M12 7.2v1.6M10.4 9h3.2"/></svg>',
     cuenta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h3M11 16h9"/><circle cx="16" cy="8" r="2.2"/><circle cx="9" cy="16" r="2.2"/></svg>',
     guia: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 0 1 4.9.8c0 1.6-2.5 2-2.5 3.4"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>',
+    automatica: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg>',
     sugerencias: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg>'
   };
   // Un maestro solo de diplomados (sin cursos) no ve "Mis alumnos": ve
@@ -1423,10 +1424,10 @@ function enterApp() {
   // ve Maestros pero no Cursos y Diplomados; un maestro normal no ve
   // ninguna de las dos.
   const defs = isAdmin
-    ? [["inicio", "Inicio", ""], ["alumnos", "Alumnos", ""], ["clases", "Mis clases", ""], ["avisos", "Avisos", ""], ["sugerencias", "Sugerencias", ""], ["adminview", "Vista administrador", "ADMIN"], ["maestros", "Maestros", "ADMIN"], ["cursos", "Cursos y Diplomados", "ADMIN"], ["diplomados", "Diplomados", ""], ["guia", "Guía", ""], ["cuenta", "Mi cuenta", ""]]
+    ? [["inicio", "Inicio", ""], ["alumnos", "Alumnos", ""], ["clases", "Mis clases", ""], ["automatica", "Publicación automática", "ADMIN"], ["avisos", "Avisos", ""], ["sugerencias", "Sugerencias", ""], ["adminview", "Vista administrador", "ADMIN"], ["maestros", "Maestros", "ADMIN"], ["cursos", "Cursos y Diplomados", "ADMIN"], ["diplomados", "Diplomados", ""], ["guia", "Guía", ""], ["cuenta", "Mi cuenta", ""]]
     : isManager
     ? [["inicio", "Inicio", ""], ["alumnos", "Alumnos", ""], ["clases", "Mis clases", ""], ["avisos", "Avisos", ""], ["sugerencias", "Sugerencias", ""], ["maestros", "Maestros", "ADMIN"], ["diplomados", "Diplomados", ""], ["guia", "Guía", ""], ["cuenta", "Mi cuenta", ""]]
-    : [["inicio", "Inicio", ""], ["alumnos", "Mis alumnos", ""], ["clases", "Mis clases", ""], ["avisos", "Avisos", ""], ["sugerencias", "Sugerencias", ""], ...(isDiplomaTeacher ? [["diplomados", "Diplomados", ""]] : []), ["guia", "Guía", ""], ["cuenta", "Mi cuenta", ""]];
+    : [["inicio", "Inicio", ""], ["alumnos", "Mis alumnos", ""], ["clases", "Mis clases", ""], ...(me.autoPublishEnabled === true ? [["automatica", "Publicación automática", ""]] : []), ["avisos", "Avisos", ""], ["sugerencias", "Sugerencias", ""], ...(isDiplomaTeacher ? [["diplomados", "Diplomados", ""]] : []), ["guia", "Guía", ""], ["cuenta", "Mi cuenta", ""]];
   // Si la pestaña actual no existe para este usuario (por ejemplo, un
   // maestro solo de diplomados que arrancaba en "alumnos"), caer a su
   // primera pestaña. "clase" (página por clase, v42.33) no está en el
@@ -1509,6 +1510,7 @@ async function renderSection() {
     if (currentTab === "inicio") await renderInicio();
     else if (currentTab === "adminview") await renderAdminView();
     else if (currentTab === "clases") await renderClasses();
+    else if (currentTab === "automatica") await renderAutomatica();
     else if (currentTab === "clase") await renderClassPage();
     else if (currentTab === "avisos") await renderAvisos();
     else if (currentTab === "sugerencias") await renderSuggestions();
@@ -1525,6 +1527,191 @@ async function renderSection() {
     if (s) s.innerHTML = `<div class="card"><h2>No se pudo cargar esta sección</h2><p class="err">${esc(e.message || e)}</p><p class="hint">Intenta recargar la página. Si el error sigue, avisa al administrador.</p></div>`;
   }
   fijarBarra();
+}
+
+// ---------- Publicación automática: piloto Eribet (v42.63) ----------
+// Sección «Publicación automática»: solo la ve la maestra habilitada
+// por el administrador (me.autoPublishEnabled) y el admin. La maestra
+// activa su clase, deja el material después de cada clase, agrega la
+// grabación al día siguiente en la mañana (Meet la lanza por la
+// madrugada) y el servidor publica solo tema + material + tarea en su
+// Classroom esa mañana, ya con grabación; sin grabación no publica. Todo el trabajo pesado y los permisos viven en las funciones
+// getAutoPublishState / saveAutoPublishConfig / saveAutoPublishDraft /
+// publishAutoPublishNow / setAutoPublishEnabled; aquí solo se pinta.
+function autoPubEstadoTexto(status) {
+  return {
+    "listo": "Listo ✓ Se publica solo la mañana siguiente a la hora configurada",
+    "esperando-grabacion": "Esperando grabación ⏳ Agrega el enlace en la mañana; no se publica incompleto",
+    "publicado": "Publicado ✓",
+    "sin-material": "Sin material: no se publicó",
+    "sin-conexion": "Classroom desconectado: reconecta y pulsa «Publicar ahora»",
+    "error": "Error al publicar: pulsa «Publicar ahora» para reintentar",
+    "cancelado": "Cancelado",
+  }[status] || status || "";
+}
+async function renderAutomatica() {
+  const s = $("section");
+  s.innerHTML = `<div class="card"><h2>Publicación automática</h2><p class="hint">Cargando…</p></div>`;
+  let state;
+  try {
+    const fn = firebase.functions().httpsCallable("getAutoPublishState");
+    state = (await fn({})).data;
+  } catch (e) {
+    s.innerHTML = `<div class="card"><h2>Publicación automática</h2><p class="err">${esc(e.message || e)}</p></div>`;
+    return;
+  }
+  const cfg = state.config || {};
+  const clases = state.clases || [];
+  const claseSel = clases.find(c => c.classId === cfg.classId) || clases.find(c => c.classroomCourseId) || clases[0] || null;
+  const publishTime = cfg.publishTime || (claseSel ? claseSel.publishTimeDefault : "08:00");
+  const classDate = claseSel ? claseSel.lastClassDate : "";
+  const adminPanel = isAdmin ? `
+    <div class="card" id="auto-pub-admin"><h3>Habilitar maestras (solo administrador)</h3>
+    <p class="hint">Piloto: habilita solo a la maestra que va a probar. Al desactivar se cancelan sus publicaciones pendientes.</p>
+    <div id="auto-pub-teachers">Cargando maestras…</div><p class="err" id="auto-pub-admin-err"></p></div>` : "";
+  s.innerHTML = `
+  <div class="card" id="auto-pub-card">
+    <h2>Publicación automática</h2>
+    <p class="hint">Deja el material de tu clase, agrega la grabación al día siguiente en la mañana (Meet la lanza por la madrugada) y el portal lo publica solo en tu Classroom esa mañana, ya con grabación: tema, material y tarea. Sin grabación no se publica incompleto. La tarea nace desde el portal, así se entrega, califica y devuelve aquí mismo.</p>
+    ${state.classroomConnected ? `<p class="ok">Tu Classroom está conectado ✓</p>` : `<p class="err">Tu Classroom no está conectado. Conéctalo primero en Mi cuenta → Conexiones de Google; sin conexión no se puede activar.</p>`}
+    <h3>1. Activa tu clase</h3>
+    <label>Tu clase
+      <select id="auto-pub-class">
+        ${clases.map(c => `<option value="${esc(c.classId)}" ${claseSel && c.classId === claseSel.classId ? "selected" : ""}>${esc(c.courseName)}${c.label ? " · " + esc(c.label) : ""} · ${esc(classScheduleText(c.days, c.startTime, c.endTime))}${c.classroomCourseId ? "" : " (sin Classroom enlazado)"}</option>`).join("")}
+      </select>
+    </label>
+    <label>Hora de publicación (mañana siguiente, hora de tu clase)
+      <input type="time" id="auto-pub-time" value="${esc(publishTime)}">
+    </label>
+    <p class="hint">Por defecto se publica al día siguiente a las 8:00 a. m., ya con la grabación (Meet la lanza por la madrugada).</p>
+    <label>Título de tu plantilla de tarea
+      <input type="text" id="auto-pub-template-title" value="${esc(cfg.templateTitle || "")}">
+    </label>
+    <label>Descripción de tu plantilla de tarea
+      <textarea id="auto-pub-template-desc" rows="3">${esc(cfg.templateDescription || "")}</textarea>
+    </label>
+    <label><input type="checkbox" id="auto-pub-active" ${cfg.active ? "checked" : ""}> Publicación automática activa</label>
+    <p><button class="gold" id="auto-pub-save-config" type="button">${cfg.classId ? "Guardar cambios" : "Activar"}</button></p>
+    <p class="err" id="auto-pub-config-err"></p><p class="ok" id="auto-pub-config-ok"></p>
+  </div>
+  <div class="card" id="auto-pub-draft">
+    <h3>2. Deja el material de tu clase</h3>
+    <p class="hint">Tras la clase deja título, presentación y tarea. Al día siguiente en la mañana agrega el enlace de la grabación y marca listo: se publica todo junto esa mañana.</p>
+    <label>Fecha de la clase
+      <input type="date" id="auto-pub-date" value="${esc(classDate)}">
+    </label>
+    <label>Título de la clase
+      <input type="text" id="auto-pub-title" placeholder="Ej. 2.3 Clase 6 — Comunicación efectiva">
+    </label>
+    <label>Presentación: sube el archivo (PDF o PowerPoint, máximo 25 MB)
+      <input type="file" id="auto-pub-file" accept=".pdf,.ppt,.pptx,application/pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation">
+    </label>
+    <label>…o pega el enlace de Drive de la presentación
+      <input type="url" id="auto-pub-presentation" placeholder="https://drive.google.com/…">
+    </label>
+    <label>Enlace(s) de la grabación (agrégalo en la mañana; uno por línea; ábrela «cualquiera con el enlace» en Drive)
+      <textarea id="auto-pub-recordings" rows="2" placeholder="https://drive.google.com/…"></textarea>
+    </label>
+    <label>Título de la tarea
+      <input type="text" id="auto-pub-task-title" value="${esc(cfg.templateTitle || "")}">
+    </label>
+    <label>Descripción de la tarea
+      <textarea id="auto-pub-task-desc" rows="3">${esc(cfg.templateDescription || "")}</textarea>
+    </label>
+    <p><button class="gold" id="auto-pub-save-draft" type="button">Dejar listo para publicar</button></p>
+    <p class="err" id="auto-pub-draft-err"></p><p class="ok" id="auto-pub-draft-ok"></p>
+  </div>
+  <div class="card" id="auto-pub-history">
+    <h3>3. Tus publicaciones</h3>
+    ${(state.pendientes || []).length ? (state.pendientes || []).map(p => `
+      <div style="border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px">
+        <strong>${esc(p.title || "Clase del " + p.classDate)}</strong> · ${esc(p.classDate)}<br>
+        <span>${esc(autoPubEstadoTexto(p.status))}</span>
+        ${p.error ? `<br><span class="err">${esc(p.error)}</span>` : ""}
+        ${p.materialLink ? `<br><a href="${esc(p.materialLink)}" target="_blank" rel="noopener">Ver material en Classroom</a>` : ""}
+        ${p.tareaLink ? ` · <a href="${esc(p.tareaLink)}" target="_blank" rel="noopener">Ver tarea en Classroom</a>` : ""}
+        ${(p.status === "listo" || p.status === "sin-conexion" || p.status === "error") ? `<br><button class="small gold" type="button" data-auto-pub-now="${esc(p.id)}" style="margin-top:6px">Publicar ahora</button>` : ""}
+      </div>`).join("") : `<p class="muted">Todavía no hay publicaciones. Deja el material de tu próxima clase y aquí verás su estado.</p>`}
+    <p class="err" id="auto-pub-now-err"></p>
+  </div>
+  ${adminPanel}`;
+  const call = async (name, data) => (await firebase.functions().httpsCallable(name)(data)).data;
+  $("auto-pub-save-config").addEventListener("click", async () => {
+    showErr($("auto-pub-config-err"), ""); showOk($("auto-pub-config-ok"), "");
+    try {
+      await call("saveAutoPublishConfig", {
+        classId: $("auto-pub-class").value,
+        publishTime: $("auto-pub-time").value,
+        templateTitle: $("auto-pub-template-title").value,
+        templateDescription: $("auto-pub-template-desc").value,
+        active: $("auto-pub-active").checked,
+      });
+      showOk($("auto-pub-config-ok"), "Listo: tu publicación automática quedó guardada.");
+      renderAutomatica();
+    } catch (e) { showErr($("auto-pub-config-err"), e.message || e); }
+  });
+  $("auto-pub-save-draft").addEventListener("click", async () => {
+    showErr($("auto-pub-draft-err"), ""); showOk($("auto-pub-draft-ok"), "");
+    const btn = $("auto-pub-save-draft"); btn.disabled = true;
+    try {
+      let presentationUrl = $("auto-pub-presentation").value.trim();
+      const file = $("auto-pub-file").files[0];
+      if (file) {
+        if (file.size > 25 * 1024 * 1024) throw new Error("La presentación es muy grande: máximo 25 MB.");
+        const path = "auto-publicacion/" + me.uid + "/" + Date.now() + "_" + file.name.replace(/[^A-Za-z0-9._-]/g, "_");
+        await storage.ref(path).put(file);
+        presentationUrl = await storage.ref(path).getDownloadURL();
+      }
+      const res = await call("saveAutoPublishDraft", {
+        classDate: $("auto-pub-date").value,
+        title: $("auto-pub-title").value,
+        presentationUrl,
+        recordingLinks: $("auto-pub-recordings").value.split(/\n+/).map(u => u.trim()).filter(Boolean),
+        taskTitle: $("auto-pub-task-title").value,
+        taskDescription: $("auto-pub-task-desc").value,
+      });
+      showOk($("auto-pub-draft-ok"), res.status === "esperando-grabacion" ? "Guardado ✓ Esperando grabación: agrégala en la mañana y marca listo; no se publica incompleto." : "Listo ✓ Se publica solo mañana a las " + publishTime + " (hora de tu clase), ya con grabación. Puedes corregirlo hasta esa hora.");
+      renderAutomatica();
+    } catch (e) { showErr($("auto-pub-draft-err"), e.message || e); }
+    finally { btn.disabled = false; }
+  });
+  s.querySelectorAll("[data-auto-pub-now]").forEach(b => b.addEventListener("click", async () => {
+    showErr($("auto-pub-now-err"), "");
+    b.disabled = true;
+    try {
+      const res = await call("publishAutoPublishNow", { id: b.getAttribute("data-auto-pub-now") });
+      if (!res.ok) showErr($("auto-pub-now-err"), res.error || "No se pudo publicar todavía.");
+      renderAutomatica();
+    } catch (e) { showErr($("auto-pub-now-err"), e.message || e); b.disabled = false; }
+  }));
+  if (isAdmin) {
+    try {
+      const snap = await db.collection("teachers").get();
+      const rows = [];
+      snap.forEach(d => {
+        const t = d.data() || {};
+        if (t.role === "admin" || t.role === "manager") return;
+        rows.push({ uid: d.id, name: t.name || t.email || d.id, enabled: t.autoPublishEnabled === true });
+      });
+      rows.sort((a, b) => a.name.localeCompare(b.name));
+      $("auto-pub-teachers").innerHTML = rows.map(t => `
+        <div style="display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px">
+          <span>${esc(t.name)} ${t.enabled ? "✓ habilitada" : ""}</span>
+          <button class="small ${t.enabled ? "ghost" : "gold"}" type="button" data-auto-pub-toggle="${esc(t.uid)}" data-enabled="${t.enabled ? "1" : ""}">${t.enabled ? "Desactivar" : "Habilitar"}</button>
+        </div>`).join("") || `<p class="muted">No hay maestras registradas.</p>`;
+      s.querySelectorAll("[data-auto-pub-toggle]").forEach(b => b.addEventListener("click", async () => {
+        showErr($("auto-pub-admin-err"), "");
+        b.disabled = true;
+        try {
+          await call("setAutoPublishEnabled", { uid: b.getAttribute("data-auto-pub-toggle"), enabled: !b.getAttribute("data-enabled") });
+          renderAutomatica();
+        } catch (e) { showErr($("auto-pub-admin-err"), e.message || e); b.disabled = false; }
+      }));
+    } catch (e) {
+      const el = $("auto-pub-teachers");
+      if (el) el.innerHTML = `<p class="err">No se pudieron cargar las maestras.</p>`;
+    }
+  }
 }
 
 // ---------- Vista administrador (solo admin) ----------
@@ -1763,7 +1950,9 @@ const PORTAL_NEWS = [
   { id: "ver-mi-entrega", date: "2026-12-16", audience: "alumnos", title: "Ve el archivo que entregaste, desde el portal", text: "En Material y tareas, en cada tarea entregada, devuelta o calificada, pulsa «Ver mi entrega»: ahí ves los archivos que entregaste en Classroom y puedes abrirlos sin salir del portal. Necesitas tu Google conectado en Mi cuenta (la misma cuenta de Classroom); si no, el portal te lo dice y puedes abrir la tarea en Classroom como siempre. Si tu entrega no tiene archivo, también te lo dice." },
   { id: "visor-presentaciones", date: "2026-12-16", audience: "ambos", title: "Ve las presentaciones sin salir del portal", text: "En Material y tareas, en cada presentación pulsa «Ver presentación»: se abre dentro del portal, diapositiva por diapositiva, con pantalla completa y botón para descargar el archivo original. Ya no necesitas PowerPoint ni otra app en tu teléfono. Si el visor no carga, ahí mismo queda el enlace para abrirla en Drive." },
   { id: "calificar-tarea-externa", date: "2026-12-17", audience: "maestros", title: "Si una tarea no se deja calificar aquí, el portal ya te dice por qué", text: "Google solo deja calificar y devolver desde el portal las tareas que el propio portal creó. Si la tarea se creó directo en Classroom (o con otra herramienta), al guardar la nota el portal ahora te lo dice claro: «Esta tarea se creó fuera del portal, por eso Google no deja calificarla aquí. Califícala directo en Google Classroom y el portal reflejará la nota.» No desconectes ni reconectes tu cuenta por eso: no es un problema de permisos. Las tareas creadas desde el portal se siguen calificando aquí como siempre." },
-  { id: "tareas-desde-el-portal", date: "2026-12-17", audience: "maestros", title: "Las tareas de tus clases nocturnas ya nacen desde el portal", text: "La publicación automática de tus clases de la noche (Industrial y Administrativo) ahora crea el tema, el material y la tarea de Classroom desde el portal, con tu conexión guardada. Así la tarea se puede entregar, calificar y devolver desde el portal, sin ir a Classroom. Las tareas viejas, creadas fuera del portal, se siguen calificando directo en Classroom. Mantén tu Classroom conectado en Mi cuenta para que funcione." }
+  { id: "tareas-desde-el-portal", date: "2026-12-17", audience: "maestros", title: "Las tareas de tus clases nocturnas ya nacen desde el portal", text: "La publicación automática de tus clases de la noche (Industrial y Administrativo) ahora crea el tema, el material y la tarea de Classroom desde el portal, con tu conexión guardada. Así la tarea se puede entregar, calificar y devolver desde el portal, sin ir a Classroom. Las tareas viejas, creadas fuera del portal, se siguen calificando directo en Classroom. Mantén tu Classroom conectado en Mi cuenta para que funcione." },
+  { id: "publicacion-automatica-piloto", date: "2026-12-17", audience: "maestros", title: "Publicación automática de tu clase (piloto)", text: "Nueva sección «Publicación automática» para la maestra habilitada por el administrador (piloto con Recursos Humanos): activas tu clase una vez; después de cada clase dejas el título, la presentación y la tarea, y al día siguiente en la mañana agregas el enlace de la grabación (Meet la lanza por la madrugada) y marcas listo: el portal publica solo el tema, el material y la tarea en tu Classroom esa mañana, ya con grabación (por defecto 8:00 a. m.). La tarea nace desde el portal, así se entrega, califica y devuelve aquí mismo. Sin grabación no se publica incompleto: queda «Esperando grabación» y el portal te avisa. Si no dejas material no se publica nada y el portal te avisa; si tu Classroom se desconecta, la tarjeta te lo dice y con «Publicar ahora» lo publicas tras reconectar. Mantén tu Classroom conectado en Mi cuenta." },
+  { id: "estado-classroom-ficha", date: "2026-12-17", audience: "maestros", title: "La ficha ya dice si el alumno sigue en Classroom", text: "En Mis alumnos, en la pestaña Classroom de la ficha, el portal ahora consulta el aula real al abrirla y con el botón «Actualizar estado de Classroom»: dice si el alumno está inscrito, si tiene invitación pendiente o si ya no está en Classroom. Si lo sacaste del aula, la ficha lo refleja y vuelve a salir el botón «Agregar a Classroom» para invitarlo otra vez. Si tu Classroom no está conectado, el portal te lo dice y no cambia el estado guardado." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -1933,16 +2122,17 @@ function closeGuideOverlay() {
 function tourStepsFor(role) {
   const steps = [
     { id: "inicio", tab: "inicio", title: "Inicio", text: "Aquí ves de un vistazo lo que necesita atención: preguntas y comprobantes pendientes, y el resumen de cobros. El botón 'Revisar tareas' abre la página de la clase que tiene entregas por revisar. Si la tarjeta Classroom no logra contarlas, lo dice y trae botón 'Reintentar'." },
-    { id: "alumnos", tab: "alumnos", title: "Mis alumnos", text: "Tus alumnos por curso y clase, y el botón 'Dar de alta' para registrar uno nuevo. Si ya es alumno de otro curso, arriba del alta está «¿Ya es alumno de otro curso?»: con su ID se jalan sus datos y documentos y entra con el mismo correo y contraseña. La ficha de cada alumno tiene pestañas: Datos, Documentos, Pagos, Preguntas y Classroom. Si un alumno pregunta sobre una tarea desde su Material y tareas, su pregunta llega ligada a esa tarea («Sobre la tarea: …») y pueden seguir la conversación ahí mismo. La gestión de tus clases ya no está aquí: está en Mis clases. En Documentos, cada documento dice si ya se copió a tu Drive; si alguno no se copió, ahí mismo sale el botón 'Reintentar respaldo'." },
+    { id: "alumnos", tab: "alumnos", title: "Mis alumnos", text: "Tus alumnos por curso y clase, y el botón 'Dar de alta' para registrar uno nuevo. Si ya es alumno de otro curso, arriba del alta está «¿Ya es alumno de otro curso?»: con su ID se jalan sus datos y documentos y entra con el mismo correo y contraseña. La ficha de cada alumno tiene pestañas: Datos, Documentos, Pagos, Preguntas y Classroom. Si un alumno pregunta sobre una tarea desde su Material y tareas, su pregunta llega ligada a esa tarea («Sobre la tarea: …») y pueden seguir la conversación ahí mismo. La pestaña Classroom de la ficha consulta el aula real: dice si el alumno está inscrito, invitado o ya no está, y si lo sacaste de Classroom vuelve a salir «Agregar a Classroom» para invitarlo otra vez. La gestión de tus clases ya no está aquí: está en Mis clases. En Documentos, cada documento dice si ya se copió a tu Drive; si alguno no se copió, ahí mismo sale el botón 'Reintentar respaldo'." },
     { id: "clases", tab: "clases", title: "Mis clases", text: "Tus clases: el calendario y el registro de clases. Al inicio de la tarjeta de cada clase está el botón dorado 'Ver material y Classroom': ahí están su aula, el material y tareas, las entregas por revisar y las grabaciones. En Material y tareas hay un interruptor 'Ocultar material de Classroom duplicado' (prendido por defecto): esconde solo el vídeo de Classroom que ya está registrado como Grabación, para que no se vea dos veces; lo demás del material (p. ej. el resumen) se sigue viendo, las Grabaciones siempre se ven y tus alumnos lo ven igual." },
     { id: "semana-grupo", tab: "clases", title: "Semana de tu grupo", text: "Cada grupo lleva su propia semana, aunque haya varios grupos del mismo curso. En la tarjeta de tu grupo, en 'Semana actual de esta clase', elige la semana que estás dando: avanza sola cada semana y solo vuelves a elegir si tu grupo se recorre. Hazlo antes de tu próxima clase." },
     { id: "calificacion", tab: "clases", title: "Calificación de la materia", text: "En la página de tu clase (botón dorado 'Ver material y Classroom') calificas cada materia de 0 a 10: el portal sugiere el promedio de tareas de cada alumno y tú aceptas o escribes la calificación. Nada se ve hasta que pulses 'Publicar calificaciones'; después puedes corregir u ocultar. Solo aparecen los alumnos que sí cursaron la materia. Si alguien sale «no vinculado con Classroom», vincúlalo a mano con «Vincular con Classroom» en su fila." },
-    { id: "conexiones", tab: "cuenta", target: "account-connections-card", title: "Conexiones de Google", text: "Classroom, Drive y tu calendario de Google están juntos aquí, en Mi cuenta. Si el portal te pide el permiso nuevo, desconecta y vuelve a conectar Classroom una sola vez: así tus alumnas quedan inscritas en Classroom al darlas de alta. La tarjeta muestra con qué correo está conectado cada uno y si Classroom tiene el permiso para calificar. Ojo: las tareas creadas fuera del portal (directo en Classroom) no se pueden calificar aquí, Google no lo permite; el portal te lo dirá y esa tarea se califica directo en Classroom. Las tareas de las clases nocturnas de Anghelo ya nacen desde el portal, así que esas sí se entregan, califican y devuelven aquí; para eso su Classroom debe seguir conectado." },
+    { id: "conexiones", tab: "cuenta", target: "account-connections-card", title: "Conexiones de Google", text: "Classroom, Drive y tu calendario de Google están juntos aquí, en Mi cuenta. Si el portal te pide el permiso nuevo, desconecta y vuelve a conectar Classroom una sola vez: así tus alumnas quedan inscritas en Classroom al darlas de alta. La tarjeta muestra con qué correo está conectado cada uno y si Classroom tiene el permiso para calificar. Ojo: las tareas creadas fuera del portal (directo en Classroom) no se pueden calificar aquí, Google no lo permite; el portal te lo dirá y esa tarea se califica directo en Classroom. Las tareas de las clases nocturnas de Anghelo ya nacen desde el portal, así que esas sí se entregan, califican y devuelven aquí; para eso su Classroom debe seguir conectado. Y si tienes la Publicación automática habilitada, tu Classroom conectado es lo que permite que tu clase se publique sola la mañana siguiente, ya con la grabación." },
     { id: "avisos", tab: "avisos", title: "Avisos", text: "Publica un aviso en uno o en varios cursos a la vez. Abajo están las Novedades del portal: lo nuevo de cada versión." },
     { id: "sugerencias", tab: "sugerencias", title: "Sugerencias", text: role === "admin" ? "Aquí ves todas las sugerencias de maestras, gestora y alumnos, y marcas su estado: nueva, revisada o hecha. También puedes dejar la tuya." : "Deja una sugerencia para mejorar el Portal de maestros o el de alumnos. El administrador las revisa y marca su estado." },
     { id: "cuenta", tab: "cuenta", title: "Mi cuenta", text: "Tu perfil, tus datos para recibir pagos y tus conexiones con Google. Aquí también cambias tu contraseña." },
   ];
-  if (role === "admin") steps.splice(8, 0, { id: "admin", tab: "adminview", title: "Vista administrador", text: "Solo para el administrador: todo lo de la escuela en un solo lugar (alumnos, pagos y calendario de todas las maestras). En Maestros se gestionan las maestras y sus clases." });
+  if (role === "admin" || (typeof me !== "undefined" && me && me.autoPublishEnabled === true)) steps.splice(4, 0, { id: "automatica", tab: "automatica", target: "auto-pub-card", title: "Publicación automática", text: "Piloto: activa tu clase una vez; después de cada clase deja el título, la presentación y la tarea, y al día siguiente en la mañana agrega el enlace de la grabación (Meet la lanza por la madrugada) y marca listo: el portal publica solo el tema, el material y la tarea en tu Classroom esa mañana, ya con grabación. Sin grabación queda «Esperando grabación» y no se publica incompleto. Si no dejas material no se publica nada y te avisa; si tu Classroom se desconecta, reconecta en Mi cuenta y pulsa «Publicar ahora»." });
+  if (role === "admin") steps.splice(9, 0, { id: "admin", tab: "adminview", title: "Vista administrador", text: "Solo para el administrador: todo lo de la escuela en un solo lugar (alumnos, pagos y calendario de todas las maestras). En Maestros se gestionan las maestras y sus clases." });
   // v42.48: solo con doble rol, un paso extra al final. El typeof evita
   // romper las pruebas viejas que extraen esta función sin prelude.
   if (typeof isDualRole !== "undefined" && isDualRole) steps.push({ id: "roleswitch", tab: "inicio", target: "btn-role-switch", title: "Cambia de vista", text: "Como también eres alumno/a, arriba a la derecha está el botón 'Ver como alumna': te lleva a tu portal de alumnos sin volver a entrar, y ahí puedes volver con 'Ver como maestra'." });
@@ -8147,6 +8337,40 @@ async function addStudentToClassroomOnServer(docId) {
   }
 }
 // END-V42-23-ADD-STUDENT-TO-CLASSROOM-CLIENT
+// Estado real de Classroom (v42.64): consulta el aula con el token de
+// la maestra y actualiza la ficha (inscrito/invitado/no-esta). Nunca
+// lanza; si no se puede consultar devuelve ok:false con el motivo y
+// el servidor no cambia el estado guardado.
+async function refreshStudentClassroomStatusOnServer(docId) {
+  try {
+    await loadFunctionsScript();
+    const fn = firebase.functions().httpsCallable("refreshStudentClassroomStatus");
+    const res = await fn({ studentId: docId });
+    return (res && res.data) || { ok: false, message: "El servidor no respondió." };
+  } catch (e) {
+    return { ok: false, message: (e && e.message) || String(e) };
+  }
+}
+const classroomStatusChecked = new Set();
+async function refreshClassroomStatusUi(id, force) {
+  if (!force && classroomStatusChecked.has(id)) return;
+  classroomStatusChecked.add(id);
+  const msg = $("cr-msg-" + id), err = $("cr-err-" + id);
+  const r = await refreshStudentClassroomStatusOnServer(id);
+  if (r && r.ok) {
+    const texto = r.status === "inscrito" ? "✓ Inscrito en Classroom" + (r.email ? " con " + r.email : "") + "."
+      : r.status === "invitado" ? "Invitación pendiente en Classroom: el alumno debe aceptarla en su correo o en Classroom para quedar inscrito."
+      : "No está en Classroom. Puedes volver a invitarlo con «Agregar a Classroom».";
+    const box = $("cr-estado-" + id);
+    if (box) box.innerHTML = `<p${r.status === "inscrito" ? "" : ' class="muted"'}>${esc(texto)}</p>`;
+    const add = document.querySelector(`[data-add-classroom="${id}"]`);
+    if (add) add.parentElement.classList.toggle("hidden", r.status === "inscrito");
+    if (force) showOk(msg, "Estado actualizado desde Classroom.");
+  } else if (force) {
+    showErr(err, (r && r.message) || "No se pudo consultar el estado en Classroom.");
+  }
+}
+
 // BEGIN-V42-26-CREATE-CLASSROOM-COURSE-CLIENT
 // Crear el aula en Classroom al registrar la clase (v42.26, mejor
 // esfuerzo): la callable createClassroomCourse crea el aula con el
@@ -10517,6 +10741,7 @@ function setFichaTab(studentId, tab) {
   ficha.querySelectorAll("[data-ficha-tab]").forEach(b => b.classList.toggle("active", b.getAttribute("data-ficha-tab") === tab));
   ficha.querySelectorAll("[data-ficha-panel]").forEach(p => p.classList.toggle("hidden", p.getAttribute("data-ficha-panel") !== tab));
   if (tab === "preguntas") loadFichaQuestions(studentId);
+  if (tab === "classroom") refreshClassroomStatusUi(studentId, false);
 }
 // Preguntas de un alumno en su ficha (v42.34): la lista con el estado
 // y la respuesta, y cada pendiente con su propia caja de respuesta
@@ -10744,10 +10969,11 @@ async function renderStudents() {
           </div>
         </div>
         ${(isAdmin || isManager || st.teacherId === me.uid) ? `<div class="ficha-panel${fichaPanelClass(st.id, "classroom")}" data-ficha-panel="classroom" data-student="${st.id}"><div class="st-ficha-sec"><h4>Classroom</h4>
-          ${st.classroomEnrolled ? `<p>✓ Inscrito en Classroom${st.classroomEnrolledEmail ? " con " + esc(st.classroomEnrolledEmail) : ""}.</p>` : `<p class="muted">Aún no está inscrito en el curso de Classroom de su maestra.</p>`}
+          <div id="cr-estado-${st.id}">${st.classroomStatus === "invitado" ? `<p class="muted">Invitación pendiente en Classroom: el alumno debe aceptarla en su correo o en Classroom para quedar inscrito.</p>` : st.classroomStatus === "no-esta" ? `<p class="muted">No está en Classroom. Puedes volver a invitarlo con «Agregar a Classroom».</p>` : st.classroomEnrolled ? `<p>✓ Inscrito en Classroom${st.classroomEnrolledEmail ? " con " + esc(st.classroomEnrolledEmail) : ""}.</p>` : `<p class="muted">Aún no está inscrito en el curso de Classroom de su maestra.</p>`}</div>
           ${st.classroomUserId ? `<p>Vinculado a mano con Classroom como <strong>${esc(st.classroomName || st.classroomUserId)}</strong> (se usa primero para el promedio de tareas; se cambia o se quita en Calificación de la materia, en la página de la clase).</p>` : ""}
           ${st.classroomEnrollError ? `<p class="err">No quedó inscrito en Classroom: ${esc(st.classroomEnrollError)}</p>` : ""}
-          ${st.classroomEnrolled ? "" : `<div style="margin-top:10px"><button class="small gold" data-add-classroom="${st.id}">Agregar a Classroom</button></div>`}
+          <div style="margin-top:10px" class="${st.classroomEnrolled && st.classroomStatus !== "no-esta" && st.classroomStatus !== "invitado" ? "hidden" : ""}"><button class="small gold" data-add-classroom="${st.id}">Agregar a Classroom</button></div>
+          <div style="margin-top:10px"><button class="small ghost" data-refresh-classroom="${st.id}">Actualizar estado de Classroom</button></div>
           <div id="cr-msg-${st.id}" class="okmsg"></div><div id="cr-err-${st.id}" class="err"></div>
           <p class="muted">Al dar de alta a un alumno, el portal le manda la invitación al curso de Classroom de su maestra; el alumno debe aceptarla en su correo o en Classroom para quedar inscrito. Si algo falla, aquí sale el motivo.</p>
         </div></div>` : ""}
@@ -11114,6 +11340,7 @@ async function renderStudents() {
     s.querySelectorAll(`[data-ficha="${id}"]`).forEach(x => { x.textContent = hidden ? "Ver ficha" : "Cerrar ficha"; });
     // Si se abre en la pestaña Preguntas, se cargan sus preguntas.
     if (!hidden && fichaActiveTab(id) === "preguntas") loadFichaQuestions(id);
+    if (!hidden && fichaActiveTab(id) === "classroom") refreshClassroomStatusUi(id, false);
     // (v42.40) Al abrir la ficha se actualiza la insignia "Nuevo" de
     // la pestaña Documentos con los documentos que su maestra no ha visto.
     if (!hidden) {
@@ -11248,6 +11475,12 @@ async function renderStudents() {
         } finally { b.disabled = false; b.textContent = label; }
       },
     });
+  }));
+  s.querySelectorAll("[data-refresh-classroom]").forEach(b => b.addEventListener("click", async () => {
+    const id = b.getAttribute("data-refresh-classroom");
+    showErr($("cr-err-" + id), ""); showOk($("cr-msg-" + id), "");
+    b.disabled = true;
+    try { await refreshClassroomStatusUi(id, true); } finally { b.disabled = false; }
   }));
   // Agregar a Classroom desde la ficha del alumno (v42.23, flujo v42.30):
   // reintenta la invitación al curso de Classroom de su maestra (para
