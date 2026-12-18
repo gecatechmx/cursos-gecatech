@@ -753,7 +753,10 @@ const PORTAL_NEWS = [
   { id: "calificar-tarea-externa", date: "2026-12-17", audience: "maestros", title: "Si una tarea no se deja calificar aquí, el portal ya te dice por qué", text: "Google solo deja calificar y devolver desde el portal las tareas que el propio portal creó. Si la tarea se creó directo en Classroom (o con otra herramienta), al guardar la nota el portal ahora te lo dice claro: «Esta tarea se creó fuera del portal, por eso Google no deja calificarla aquí. Califícala directo en Google Classroom y el portal reflejará la nota.» No desconectes ni reconectes tu cuenta por eso: no es un problema de permisos. Las tareas creadas desde el portal se siguen calificando aquí como siempre." },
   { id: "tareas-desde-el-portal", date: "2026-12-17", audience: "maestros", title: "Las tareas de tus clases nocturnas ya nacen desde el portal", text: "La publicación automática de tus clases de la noche (Industrial y Administrativo) ahora crea el tema, el material y la tarea de Classroom desde el portal, con tu conexión guardada. Así la tarea se puede entregar, calificar y devolver desde el portal, sin ir a Classroom. Las tareas viejas, creadas fuera del portal, se siguen calificando directo en Classroom. Mantén tu Classroom conectado en Mi cuenta para que funcione." },
   { id: "publicacion-automatica-piloto", date: "2026-12-17", audience: "maestros", title: "Publicación automática de tu clase (piloto)", text: "Nueva sección «Publicación automática» para la maestra habilitada por el administrador (piloto con Recursos Humanos): activas tu clase una vez; después de cada clase dejas el título, la presentación y la tarea, y al día siguiente en la mañana agregas el enlace de la grabación (Meet la lanza por la madrugada) y marcas listo: el portal publica solo el tema, el material y la tarea en tu Classroom esa mañana, ya con grabación (por defecto 8:00 a. m.). La tarea nace desde el portal, así se entrega, califica y devuelve aquí mismo. Sin grabación no se publica incompleto: queda «Esperando grabación» y el portal te avisa. Si no dejas material no se publica nada y el portal te avisa; si tu Classroom se desconecta, la tarjeta te lo dice y con «Publicar ahora» lo publicas tras reconectar. Mantén tu Classroom conectado en Mi cuenta." },
-  { id: "estado-classroom-ficha", date: "2026-12-17", audience: "maestros", title: "La ficha ya dice si el alumno sigue en Classroom", text: "En Mis alumnos, en la pestaña Classroom de la ficha, el portal ahora consulta el aula real al abrirla y con el botón «Actualizar estado de Classroom»: dice si el alumno está inscrito, si tiene invitación pendiente o si ya no está en Classroom. Si lo sacaste del aula, la ficha lo refleja y vuelve a salir el botón «Agregar a Classroom» para invitarlo otra vez. Si tu Classroom no está conectado, el portal te lo dice y no cambia el estado guardado." }
+  { id: "estado-classroom-ficha", date: "2026-12-17", audience: "maestros", title: "La ficha ya dice si el alumno sigue en Classroom", text: "En Mis alumnos, en la pestaña Classroom de la ficha, el portal ahora consulta el aula real al abrirla y con el botón «Actualizar estado de Classroom»: dice si el alumno está inscrito, si tiene invitación pendiente o si ya no está en Classroom. Si lo sacaste del aula, la ficha lo refleja y vuelve a salir el botón «Agregar a Classroom» para invitarlo otra vez. Si tu Classroom no está conectado, el portal te lo dice y no cambia el estado guardado." },
+  { id: "pendientes-directo", date: "2026-12-18", audience: "maestros", title: "Documentos y tareas pendientes, directo desde Inicio", text: "En Inicio, «Revisar documentos» y «Revisar tareas» ya no te dejan buscando alumno por alumno: abren la lista «Pendientes por revisar» con lo que te falta, con pestañas Documentos y Tareas y el filtro «Solo pendientes» prendido. Cada renglón dice el alumno, el curso y qué documento o tarea es, resaltado en ámbar. En documentos, «Abrir» te lleva a la ficha del alumno, en Documentos, con ese documento resaltado, y al abrirlo se marca como visto. En tareas ves cada entrega sin calificar: puedes escribir la nota y guardarla ahí mismo, o «Abrir» para ir a la clase con esa tarea desplegada. Si quieres ver también lo ya revisado, apaga «Solo pendientes»." },
+  { id: "documentos-sincronizados", date: "2026-12-18", audience: "ambos", title: "Tus documentos se comparten entre tus cursos", text: "Si un alumno está en más de un curso, el documento que suba en uno de ellos aparece solo en sus demás cursos, sin subirlo otra vez: también si lo sube su maestro en una ficha. Cada maestro lo ve en su ficha como documento nuevo por revisar y se respalda en su Drive como una subida normal. Si ya estaba el mismo documento en el otro curso, no se duplica. Eliminar un documento lo quita solo de ese curso; en los demás se queda." },
+  { id: "alta-otro-curso-aprueba-alumno", date: "2026-12-18", audience: "ambos", title: "Alta en otro curso: solicita la maestra nueva, aprueba el alumno", text: "Si un alumno ya está en Gecatech con otra maestra y quiere entrar a tu curso, en Mis alumnos, en «¿Ya es alumno de otro curso?», escribe su ID: verás solo datos mínimos (nombre parcial y curso actual, sin teléfono, correo ni documentos), elige tu clase, fecha de ingreso y semana de entrada y pulsa «Enviar solicitud al alumno». Cada maestra solicita solo para su propio curso. El alumno ve el aviso en Inicio de su portal, con tu curso y horario, y aprueba o rechaza: solo al aprobar nace su ficha en tu curso, con código GEC nuevo, el mismo correo y contraseña, sus documentos copiados y la invitación a tu Classroom. Si rechaza o no responde en 7 días, no se crea nada. Si aún no tiene cuenta de acceso, su maestra actual debe crearla primero en su ficha. Si el alumno ya es tuyo en otro curso, el alta sigue siendo directa como antes. Abajo del buscador ves tus solicitudes enviadas y su estado." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -787,7 +790,7 @@ function newsItemHtml(n, nowMs) {
 // sección Guía del menú (v42.50: salió de Inicio).
 const GUIDE_KEY_ALUMNOS = "gecatechGuideSeenAlumnos";
 const GUIDE_STEPS_ALUMNOS = [
-  { title: "Ve tu próxima clase y entra", text: "En Inicio ves tu próxima clase con su cuenta regresiva: pulsa Entrar a mi clase para unirte por Meet. Ahí mismo te avisa si tienes semanas por pagar o tu próximo pago, y tu última calificación publicada. En el menú, Mi clase trae el horario, tu maestro, los avisos de tu curso y en qué semana vas (\u201cVas en la semana N\u201d, la semana de tu grupo).", section: "inicio", goLabel: "Ir a Inicio" },
+  { title: "Ve tu próxima clase y entra", text: "En Inicio ves tu próxima clase con su cuenta regresiva: pulsa Entrar a mi clase para unirte por Meet. Si una maestra te solicita para otro curso, ahí mismo ves el aviso «¿Aceptas entrar a este curso?» y tú apruebas o rechazas: solo al aprobar se crea tu ficha en ese curso, con tu misma cuenta y tus documentos copiados. Ahí mismo te avisa si tienes semanas por pagar o tu próximo pago, y tu última calificación publicada. En el menú, Mi clase trae el horario, tu maestro, los avisos de tu curso y en qué semana vas (\u201cVas en la semana N\u201d, la semana de tu grupo).", section: "inicio", goLabel: "Ir a Inicio" },
   { title: "Ve el material de tu curso", text: "En el menú entra a Material y tareas: ahí está todo junto por clase — la presentación, la grabación y la tarea de cada clase — desde la materia en la que entraste al curso, hacia adelante, hasta la semana actual de tu grupo. En la presentación pulsa «Ver presentación» para verla diapositiva por diapositiva sin salir del portal, sin PowerPoint. En Mi clase ves en qué semana vas.", section: "material", goLabel: "Ir a Material y tareas" },
   { title: "Ve tus tareas y calificaciones", text: "En Material y tareas busca la tarea de tu clase: ves si ya la entregaste y tu calificación. Si tu nombre en Classroom es distinto, se vinculan por tu correo. Con el botón «Ver mi entrega» de cada tarea entregada ves y abres los archivos que entregaste. Para entregar desde el portal, primero conecta tu Google en Mi cuenta y luego pulsa Entregar en la tarea: sube el archivo desde tu teléfono o pega el enlace de Drive.", section: "material", goLabel: "Ir a Material y tareas" },
   { title: "Ve la calificación de tu materia", text: "En Material y tareas, arriba, ves la calificación de la materia más reciente que publicó tu maestro (de 0 a 10), y en la tarjeta 'Mis calificaciones' están las materias que ya terminaste con su calificación y la que vas cursando marcada 'En curso'. Si todavía no hay calificaciones publicadas, ahí mismo te lo dice.", section: "material", goLabel: "Ir a Material y tareas" },
@@ -923,7 +926,7 @@ function tourStepsAlumnos() {
     { id: "material", section: "material", scroll: "Material y tareas", title: "Material y tareas", text: "En Material y tareas está todo junto por clase: la presentación, la grabación y la tarea de cada clase, desde la materia en la que entraste. Ya no hay botón intermedio: el material sale directo. En Mi clase ves en qué semana va tu grupo." },
     { id: "entregar", section: "material", scroll: "Material y tareas", title: "Entregar tu tarea", text: "En cada tarea pulsa Entregar: sube el archivo desde tu teléfono o pega el enlace de Drive. Primero conecta tu Google en Mi cuenta, con la misma cuenta con la que estás inscrito en Classroom. Cuando ya entregaste, pulsa «Ver mi entrega» en esa tarea para ver y abrir el archivo que entregaste. Y si tienes una duda de esa tarea, pulsa «Preguntar sobre esta tarea»: tu maestro la recibe ligada a la tarea y te responde en Preguntar a mi maestro." },
     { id: "calificaciones", section: "material", scroll: "Mis calificaciones", title: "Mis calificaciones", text: "En Material y tareas ves la calificación de la materia que publicó tu maestro (de 0 a 10) y la tarjeta 'Mis calificaciones' con las materias que ya terminaste y la que vas cursando." },
-    { id: "pagos", section: "pagos", scroll: "Mis pagos", title: "Pagos", text: "En Pagos copias los datos de tu maestro y subes tu comprobante: elige las clases que vas a pagar, escribe el monto y la fecha de la transferencia. Tu maestro lo confirma con su estado de cuenta." },
+    { id: "pagos", section: "pagos", scroll: "Mis pagos", title: "Pagos", text: "En Pagos copias los datos de tu maestro y subes tu comprobante: elige las clases que vas a pagar, escribe el monto y la fecha de la transferencia. Tu maestro lo confirma con su estado de cuenta. En Mis documentos subes tu papelería (INE, CURP, acta y comprobantes): si estás en más de un curso, el documento que subas en uno aparece solo en los demás, sin subirlo otra vez." },
     { id: "sugerencias", section: "sugerencias", scroll: "Sugerencias", title: "Sugerencias", text: "En Sugerencias escribes cómo mejorar el portal de alumnos o el de maestros, y ves las que enviaste y su estado." },
     { id: "cuenta", section: "cuenta", scroll: "Mi cuenta", title: "Mi cuenta", text: "Tu contraseña, tus avisos en este teléfono y tu conexión con Google para entregar tareas desde el portal." },
   ];
@@ -1957,6 +1960,61 @@ async function loadHomePendientesAlumnos() {
     `<p>${esc(it.text)} <button class="small gold" type="button" data-go-section="${esc(it.section)}" data-go-enrollment="${esc(it.enrollmentId)}">${esc(it.label)}</button></p>`).join("") + `</div>`;
   wireGoSectionButtonsAlumnos(el);
 }
+// Solicitudes de alta en otro curso (v42.65): la maestra del curso
+// nuevo solicita y el alumno aprueba o rechaza aquí, en Inicio. Solo
+// al aprobar nace su ficha en ese curso, con la misma cuenta y sus
+// documentos copiados. Sin respuesta en 7 días, la solicitud expira.
+function enrollmentRequestCardHtml(q) {
+  return `<div class="card" style="background:#fff8e1;border:1px solid #c9a227">
+    <h2>¿Aceptas entrar a este curso?</h2>
+    <p><strong>${esc(q.teacherName || "Una maestra")}</strong> te solicita para <strong>${esc(q.courseName || q.courseId)}</strong>${q.classLabel ? " · " + esc(q.classLabel) : ""}.</p>
+    <p class="muted">Fecha de ingreso: ${esc(fmtRecDate(q.startDate) || q.startDate || "—")} · Tu cuenta: la misma de siempre · Documentos: se copian a este curso · Pagos y calificaciones: separados por curso.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+      <button type="button" class="btn gold" data-enr-approve="${esc(q.id)}">Acepto, darme de alta</button>
+      <button type="button" class="btn" data-enr-reject="${esc(q.id)}">No acepto</button>
+    </div>
+    <div id="enr-req-msg-${esc(q.id)}" class="okmsg"></div>
+    <div id="enr-req-err-${esc(q.id)}" class="err"></div>
+  </div>`;
+}
+async function loadEnrollmentRequestsAlumnos() {
+  const slot = $("enrollment-requests");
+  if (!slot) return;
+  try {
+    const fn = firebase.functions().httpsCallable("enrollExistingStudent");
+    const r = await fn({ action: "listRequests", role: "student" });
+    const list = (r && r.data && r.data.requests) || [];
+    if (!list.length) { slot.innerHTML = ""; return; }
+    slot.innerHTML = list.map(enrollmentRequestCardHtml).join("");
+    const decide = async (id, approve, btn) => {
+      const msg = $("enr-req-msg-" + id), err = $("enr-req-err-" + id);
+      if (err) err.textContent = "";
+      slot.querySelectorAll("button").forEach(b => { b.disabled = true; });
+      try {
+        const fn2 = firebase.functions().httpsCallable("enrollExistingStudent");
+        const r2 = await fn2({ action: "decideRequest", requestId: id, approve });
+        const d = (r2 && r2.data) || {};
+        if (approve && d.status === "aprobada") {
+          const data = await loadEnrollments();
+          myEnrollments = data.list;
+          coursesById = data.courses;
+          if (d.docId) selectedEnrollmentId = d.docId;
+          renderAlumnoNav();
+          renderInicioAlumnos();
+          const slot2 = $("enrollment-requests");
+          if (slot2) slot2.innerHTML = `<div class="card" style="background:#e6f5ec;border:1px solid #137547"><h2>Alta aprobada ✓</h2><p>Ya estás dado de alta en el curso nuevo${d.studentId ? " con el ID " + esc(d.studentId) : ""}. En tu portal ahora ves tus cursos con la misma cuenta.${d.classroomMessage ? " " + esc(d.classroomMessage) : ""}</p></div>`;
+        } else {
+          slot.innerHTML = `<div class="card"><h2>No aceptaste el alta</h2><p>No se creó ninguna ficha ni se copió ningún dato. La maestra recibe el aviso.</p></div>`;
+        }
+      } catch (e) {
+        if (err) err.textContent = "No se pudo responder: " + ((e && e.message) || e);
+        slot.querySelectorAll("button").forEach(b => { b.disabled = false; });
+      }
+    };
+    slot.querySelectorAll("[data-enr-approve]").forEach(b => b.addEventListener("click", () => decide(b.getAttribute("data-enr-approve"), true, b)));
+    slot.querySelectorAll("[data-enr-reject]").forEach(b => b.addEventListener("click", () => decide(b.getAttribute("data-enr-reject"), false, b)));
+  } catch (e) { slot.innerHTML = ""; }
+}
 function renderInicioAlumnos() {
   const s = $("section");
   const list = myEnrollments || [];
@@ -1975,7 +2033,7 @@ function renderInicioAlumnos() {
         return `<p><strong>${esc(inv.courseName || "Tu curso")}</strong> — ${esc((inv.teacherName || "").trim() || "Tu maestro/a")} te invitó a su aula de Google Classroom. Acepta la invitación para entrar a tu clase.${url ? `<br><a class="btn gold" target="_blank" rel="noopener" href="${esc(url)}" style="margin-top:8px">Ir a Classroom</a>` : ""}</p>`;
       }).join("")}</div>`
     : "";
-  s.innerHTML = heroSlot + inviteSlot +
+  s.innerHTML = `<div id="enrollment-requests"></div>` + heroSlot + inviteSlot +
     `<div id="home-pendientes"><p class="muted">Revisando tus pendientes…</p></div>
     <div id="home-calificacion"></div>
     <div class="quick-grid">
@@ -1988,6 +2046,7 @@ function renderInicioAlumnos() {
     <div class="card"><h2>Avisos recientes</h2><div id="home-avisos">${homeAvisosHtmlAlumnos()}</div></div>`;
   if (nextClassInfo) { renderNextClassHero(); tickCountdown(); stopCountdown(); cdTimer = setInterval(tickCountdown, 1000); }
   wireGoSectionButtonsAlumnos(s);
+  loadEnrollmentRequestsAlumnos();
   loadHomePendientesAlumnos();
 }
 function renderMiClaseAlumnos() {
@@ -4328,6 +4387,7 @@ async function renderDocs(box, st) {
         <div><label>¿Qué documento es?</label><select id="doc-type-${st.id}"><option value="">Elige qué documento es…</option>${DOC_TYPES.map(t => `<option value="${t}">${t}</option>`).join("")}</select></div>
         <div><label>Archivo PDF (máx. ${MAX_FILE_MB} MB)</label><input id="up-${st.id}" type="file" accept="application/pdf"></div>
       </div>
+      <p class="hint">Si estás en más de un curso, el documento que subas aquí aparece solo en tus demás cursos. Eliminar uno lo quita solo de este curso.</p>
       <div id="doc-dup-${st.id}" class="hint"></div>
       <div style="margin-top:10px"><button class="small gold" id="btn-up-${st.id}">Subir documento</button></div>
       <div id="up-msg-${st.id}" class="okmsg"></div><div id="up-err-${st.id}" class="err"></div>`;
@@ -4355,7 +4415,7 @@ async function renderDocs(box, st) {
         panel.id = "del-doc-panel-" + st.id;
         box.appendChild(panel);
       }
-      panel.innerHTML = `<div style="background:#fdeecb;color:#7a5c00;border-radius:8px;padding:10px 12px;margin-top:8px"><p style="margin:0"><strong>¿Eliminar este documento?</strong> Se quita de tu lista y no se puede recuperar.</p><div style="margin-top:10px"><button class="small gold" type="button" data-del-doc-yes>Sí, eliminar</button> <button class="small ghost" type="button" data-del-doc-cancel>Cancelar</button></div></div>`;
+      panel.innerHTML = `<div style="background:#fdeecb;color:#7a5c00;border-radius:8px;padding:10px 12px;margin-top:8px"><p style="margin:0"><strong>¿Eliminar este documento de este curso?</strong> Se quita de tu lista en este curso y no se puede recuperar. Si estás en otro curso, ahí se queda.</p><div style="margin-top:10px"><button class="small gold" type="button" data-del-doc-yes>Sí, eliminar</button> <button class="small ghost" type="button" data-del-doc-cancel>Cancelar</button></div></div>`;
       panel.scrollIntoView({ behavior: "auto", block: "nearest" });
       panel.querySelector("[data-del-doc-cancel]").addEventListener("click", () => {
         panel.innerHTML = `<p class="muted">Eliminación cancelada: tu documento sigue en la lista.</p>`;

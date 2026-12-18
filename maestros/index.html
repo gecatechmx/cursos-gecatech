@@ -1432,7 +1432,7 @@ function enterApp() {
   // maestro solo de diplomados que arrancaba en "alumnos"), caer a su
   // primera pestaña. "clase" (página por clase, v42.33) no está en el
   // menú y se conserva: el menú marca "Mis clases" como activa.
-  if (currentTab !== "clase" && !defs.some(([id]) => id === currentTab)) currentTab = defs[0][0];
+  if (currentTab !== "clase" && currentTab !== "pendientes" && !defs.some(([id]) => id === currentTab)) currentTab = defs[0][0];
   const sideTitle = document.createElement("p");
   sideTitle.className = "side-title";
   sideTitle.textContent = "Menú";
@@ -1442,7 +1442,7 @@ function enterApp() {
     b.type = "button";
     b.setAttribute("data-nav-tab", id);
     b.innerHTML = (NAV_ICONS[id] || "") + "<span>" + label + "</span>" + (tag ? '<em class="side-tag">' + tag + "</em>" : "");
-    b.className = (currentTab === id || (currentTab === "clase" && id === "clases")) ? "active" : "";
+    b.className = (currentTab === id || (currentTab === "clase" && id === "clases") || (currentTab === "pendientes" && id === "inicio")) ? "active" : "";
     b.addEventListener("click", () => { closeMobileMenu(); currentTab = id; enterApp(); });
     tabs.appendChild(b);
   });
@@ -1512,6 +1512,7 @@ async function renderSection() {
     else if (currentTab === "clases") await renderClasses();
     else if (currentTab === "automatica") await renderAutomatica();
     else if (currentTab === "clase") await renderClassPage();
+    else if (currentTab === "pendientes") await renderPendientes();
     else if (currentTab === "avisos") await renderAvisos();
     else if (currentTab === "sugerencias") await renderSuggestions();
     else if (currentTab === "guia") renderGuide();
@@ -1952,7 +1953,10 @@ const PORTAL_NEWS = [
   { id: "calificar-tarea-externa", date: "2026-12-17", audience: "maestros", title: "Si una tarea no se deja calificar aquí, el portal ya te dice por qué", text: "Google solo deja calificar y devolver desde el portal las tareas que el propio portal creó. Si la tarea se creó directo en Classroom (o con otra herramienta), al guardar la nota el portal ahora te lo dice claro: «Esta tarea se creó fuera del portal, por eso Google no deja calificarla aquí. Califícala directo en Google Classroom y el portal reflejará la nota.» No desconectes ni reconectes tu cuenta por eso: no es un problema de permisos. Las tareas creadas desde el portal se siguen calificando aquí como siempre." },
   { id: "tareas-desde-el-portal", date: "2026-12-17", audience: "maestros", title: "Las tareas de tus clases nocturnas ya nacen desde el portal", text: "La publicación automática de tus clases de la noche (Industrial y Administrativo) ahora crea el tema, el material y la tarea de Classroom desde el portal, con tu conexión guardada. Así la tarea se puede entregar, calificar y devolver desde el portal, sin ir a Classroom. Las tareas viejas, creadas fuera del portal, se siguen calificando directo en Classroom. Mantén tu Classroom conectado en Mi cuenta para que funcione." },
   { id: "publicacion-automatica-piloto", date: "2026-12-17", audience: "maestros", title: "Publicación automática de tu clase (piloto)", text: "Nueva sección «Publicación automática» para la maestra habilitada por el administrador (piloto con Recursos Humanos): activas tu clase una vez; después de cada clase dejas el título, la presentación y la tarea, y al día siguiente en la mañana agregas el enlace de la grabación (Meet la lanza por la madrugada) y marcas listo: el portal publica solo el tema, el material y la tarea en tu Classroom esa mañana, ya con grabación (por defecto 8:00 a. m.). La tarea nace desde el portal, así se entrega, califica y devuelve aquí mismo. Sin grabación no se publica incompleto: queda «Esperando grabación» y el portal te avisa. Si no dejas material no se publica nada y el portal te avisa; si tu Classroom se desconecta, la tarjeta te lo dice y con «Publicar ahora» lo publicas tras reconectar. Mantén tu Classroom conectado en Mi cuenta." },
-  { id: "estado-classroom-ficha", date: "2026-12-17", audience: "maestros", title: "La ficha ya dice si el alumno sigue en Classroom", text: "En Mis alumnos, en la pestaña Classroom de la ficha, el portal ahora consulta el aula real al abrirla y con el botón «Actualizar estado de Classroom»: dice si el alumno está inscrito, si tiene invitación pendiente o si ya no está en Classroom. Si lo sacaste del aula, la ficha lo refleja y vuelve a salir el botón «Agregar a Classroom» para invitarlo otra vez. Si tu Classroom no está conectado, el portal te lo dice y no cambia el estado guardado." }
+  { id: "estado-classroom-ficha", date: "2026-12-17", audience: "maestros", title: "La ficha ya dice si el alumno sigue en Classroom", text: "En Mis alumnos, en la pestaña Classroom de la ficha, el portal ahora consulta el aula real al abrirla y con el botón «Actualizar estado de Classroom»: dice si el alumno está inscrito, si tiene invitación pendiente o si ya no está en Classroom. Si lo sacaste del aula, la ficha lo refleja y vuelve a salir el botón «Agregar a Classroom» para invitarlo otra vez. Si tu Classroom no está conectado, el portal te lo dice y no cambia el estado guardado." },
+  { id: "pendientes-directo", date: "2026-12-18", audience: "maestros", title: "Documentos y tareas pendientes, directo desde Inicio", text: "En Inicio, «Revisar documentos» y «Revisar tareas» ya no te dejan buscando alumno por alumno: abren la lista «Pendientes por revisar» con lo que te falta, con pestañas Documentos y Tareas y el filtro «Solo pendientes» prendido. Cada renglón dice el alumno, el curso y qué documento o tarea es, resaltado en ámbar. En documentos, «Abrir» te lleva a la ficha del alumno, en Documentos, con ese documento resaltado, y al abrirlo se marca como visto. En tareas ves cada entrega sin calificar: puedes escribir la nota y guardarla ahí mismo, o «Abrir» para ir a la clase con esa tarea desplegada. Si quieres ver también lo ya revisado, apaga «Solo pendientes»." },
+  { id: "documentos-sincronizados", date: "2026-12-18", audience: "ambos", title: "Tus documentos se comparten entre tus cursos", text: "Si un alumno está en más de un curso, el documento que suba en uno de ellos aparece solo en sus demás cursos, sin subirlo otra vez: también si lo sube su maestro en una ficha. Cada maestro lo ve en su ficha como documento nuevo por revisar y se respalda en su Drive como una subida normal. Si ya estaba el mismo documento en el otro curso, no se duplica. Eliminar un documento lo quita solo de ese curso; en los demás se queda." },
+  { id: "alta-otro-curso-aprueba-alumno", date: "2026-12-18", audience: "ambos", title: "Alta en otro curso: solicita la maestra nueva, aprueba el alumno", text: "Si un alumno ya está en Gecatech con otra maestra y quiere entrar a tu curso, en Mis alumnos, en «¿Ya es alumno de otro curso?», escribe su ID: verás solo datos mínimos (nombre parcial y curso actual, sin teléfono, correo ni documentos), elige tu clase, fecha de ingreso y semana de entrada y pulsa «Enviar solicitud al alumno». Cada maestra solicita solo para su propio curso. El alumno ve el aviso en Inicio de su portal, con tu curso y horario, y aprueba o rechaza: solo al aprobar nace su ficha en tu curso, con código GEC nuevo, el mismo correo y contraseña, sus documentos copiados y la invitación a tu Classroom. Si rechaza o no responde en 7 días, no se crea nada. Si aún no tiene cuenta de acceso, su maestra actual debe crearla primero en su ficha. Si el alumno ya es tuyo en otro curso, el alta sigue siendo directa como antes. Abajo del buscador ves tus solicitudes enviadas y su estado." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -1989,9 +1993,9 @@ const GUIDE_STEPS_MAESTROS = [
   { title: "Conecta Classroom, Drive y Calendario", text: "En Mi cuenta conecta tus cuentas de Google: Classroom para las tareas y el material, Drive para respaldar los documentos y Calendario para generar los enlaces de Meet. La tarjeta muestra con qué correo quedó conectado cada uno; en Classroom también dice si tienes el permiso para calificar. Si algún documento no se copió a tu Drive, en la ficha del alumno, en Documentos, sale el botón 'Reintentar respaldo'.", goto: "cuenta" },
   { title: "Genera el enlace de Meet de tu clase", text: "En Mis clases, en la tarjeta de tu clase, pulsa Generar enlace fijo: se crea un enlace fijo en tu calendario de Google y tus alumnos entran con él cada semana. Para ver el material y las tareas de la clase pulsa el botón dorado 'Ver material y Classroom' al inicio de su tarjeta: ahí está también el material por semana que ven tus alumnos (botón Ver material). La semana actual se calcula sola por fecha, en la zona horaria de la clase. La semana y la materia actual de tu grupo las marcas tú en esa misma tarjeta solo si tu grupo se recorre: los alumnos ven el material desde la materia en la que entraron hasta la semana actual de tu grupo. En la página de la clase, en Material y tareas, el interruptor 'Ocultar material de Classroom duplicado' (prendido por defecto) esconde solo el vídeo de Classroom que ya registraste como Grabación, para que no se vea dos veces; lo demás de ese material (p. ej. el resumen en PDF) se sigue viendo, y tus alumnos lo ven igual.", goto: "clases" },
   { title: "Elige la semana actual de tu grupo", text: "En Mis clases, en la tarjeta de tu grupo, en 'Semana actual de esta clase' elige la semana que estás dando: se guarda sola y avanza sola cada semana; solo vuelve a elegir si tu grupo se recorre por vacaciones o una clase cancelada. Cada grupo lleva su semana aunque sea el mismo curso: si tienes dos grupos, elige la semana en cada uno. Con tu semana elegida, tus alumnos ven solo el material que les toca y sus pagos se fechan con las clases de tu grupo. La 'Materia actual de este grupo' mueve solo ese grupo a la primera semana de esa materia.", goto: "clases" },
-  { title: "Da de alta a tus alumnos", text: "En Mis alumnos pulsa Dar de alta y escribe sus datos; el portal ya te pone el siguiente ID (GEC-…) en automático, solo confírmalo al guardar. El correo de Classroom sirve para vincular sus tareas aunque su nombre en Classroom sea distinto. Si el alumno ya es de otro curso, arriba del formulario está «¿Ya es alumno de otro curso?»: escribe su ID, pulsa Buscar y se jalan sus datos y documentos; elige clase, fecha de ingreso y semana de entrada, y entra con el mismo correo y contraseña, sin papeles otra vez. Solo puedes jalar alumnos que ya son tuyos.", goto: "alumnos" },
+  { title: "Da de alta a tus alumnos", text: "En Mis alumnos pulsa Dar de alta y escribe sus datos; el portal ya te pone el siguiente ID (GEC-…) en automático, solo confírmalo al guardar. El correo de Classroom sirve para vincular sus tareas aunque su nombre en Classroom sea distinto. Si el alumno ya es de otro curso, arriba del formulario está «¿Ya es alumno de otro curso?»: escribe su ID y pulsa Buscar. Si ya es alumno tuyo, se jalan sus datos y documentos y lo das de alta directo. Si es de otra maestra, verás solo datos mínimos y le envías una solicitud para tu propio curso: él la aprueba o rechaza en su portal y solo al aprobar entra con el mismo correo y contraseña, con sus documentos copiados y la invitación a tu Classroom. Sin respuesta en 7 días, la solicitud expira.", goto: "alumnos" },
   { title: "Vincula la cuenta de un alumno", text: "En la ficha del alumno pulsa Vincular cuenta existente y confirma el correo y el curso: así entra a su portal y ve todos sus cursos con un solo inicio de sesión. Si te equivocas, puedes desvincularla desde la misma ficha.", goto: "alumnos" },
-  { title: "Revisa preguntas y comprobantes", text: "En Mis alumnos están las preguntas de tus alumnos (respóndelas ahí; si la duda es de una tarea, la pregunta dice «Sobre la tarea: …» y después pueden seguir la conversación con más comentarios en la misma pregunta) y los comprobantes por revisar: confirma cada pago con tu estado de cuenta. Activa «Solo dudosos» para ver solo los que Vision marcó no coincide o revisar a mano (o aún sin marca); los que Vision marcó «coincide» puedes confirmarlos en lote con confirmación en dos pasos, nunca se confirma nada solo. Vision también marca los comprobantes de diplomado. En Inicio ves cuántos hay pendientes. Captura tus datos para recibir pagos en Mi cuenta (Mis datos para recibir pagos): banco, titular, número de tarjeta y CLABE; tus alumnos los copian desde su portal para pagarte. Si un alumno te pagó sin subir comprobante, regístralo tú desde su ficha, en Pagos.", goto: "alumnos" },
+  { title: "Revisa preguntas y comprobantes", text: "En Mis alumnos están las preguntas de tus alumnos (respóndelas ahí; si la duda es de una tarea, la pregunta dice «Sobre la tarea: …» y después pueden seguir la conversación con más comentarios en la misma pregunta) y los comprobantes por revisar: confirma cada pago con tu estado de cuenta. Activa «Solo dudosos» para ver solo los que Vision marcó no coincide o revisar a mano (o aún sin marca); los que Vision marcó «coincide» puedes confirmarlos en lote con confirmación en dos pasos, nunca se confirma nada solo. Vision también marca los comprobantes de diplomado. En Inicio ves cuántos hay pendientes, y los botones «Revisar documentos» y «Revisar tareas» abren la lista «Pendientes por revisar» con lo que te falta (pestañas Documentos y Tareas, filtro «Solo pendientes»): cada renglón dice el alumno, el curso y qué documento o tarea es; «Abrir» lleva al documento en la ficha o a la tarea en su clase, y en tareas puedes guardar la nota en el mismo renglón. Captura tus datos para recibir pagos en Mi cuenta (Mis datos para recibir pagos): banco, titular, número de tarjeta y CLABE; tus alumnos los copian desde su portal para pagarte. Si un alumno te pagó sin subir comprobante, regístralo tú desde su ficha, en Pagos.", goto: "alumnos" },
   { title: "Califica la materia de 0 a 10", text: "En Mis clases pulsa el botón dorado 'Ver material y Classroom' de tu grupo: abajo está 'Calificación de la materia'. Elige la materia (sale la que va tu grupo) y el portal sugiere el promedio de las calificaciones reales de Classroom de cada alumno, incluidas las que aún no devuelves (la fila dice de cuántas tareas sale, o el motivo si no hay promedio); acepta la sugerencia, escribe la calificación a mano o modifícala (0 a 10, un decimal). 'Guardar borrador' lo deja solo para ti: los alumnos no ven nada hasta que pulses 'Publicar calificaciones'. Después puedes corregir cualquier calificación y el alumno verá la nueva, u ocultarlas con 'Ocultar calificaciones'. En la lista solo aparecen los alumnos que sí cursaron esa materia: quien entró al grupo cuando la materia ya había pasado no aparece, porque la tomará al final del curso. Si alguien sale «no vinculado con Classroom» porque su nombre en Classroom es otro, pulsa «Vincular con Classroom» en su fila, elige su nombre de la lista y guarda; el vínculo se usa primero para el promedio y puedes desvincularlo.", goto: "clases" },
   { title: "Publica avisos", text: "En Avisos escribe un aviso y publícalo en uno o en varios cursos a la vez (o en todos): los alumnos de cada curso lo ven en su portal.", goto: "avisos" },
   { title: "Deja una sugerencia", text: "En Sugerencias escribe cómo mejorar el Portal de maestros o el Portal de alumnos: el administrador las revisa y marca si ya están hechas. Ahí ves también el estado de las que enviaste.", goto: "sugerencias" },
@@ -2121,8 +2125,8 @@ function closeGuideOverlay() {
 // material de Classroom duplicado (prendido por defecto).
 function tourStepsFor(role) {
   const steps = [
-    { id: "inicio", tab: "inicio", title: "Inicio", text: "Aquí ves de un vistazo lo que necesita atención: preguntas y comprobantes pendientes, y el resumen de cobros. El botón 'Revisar tareas' abre la página de la clase que tiene entregas por revisar. Si la tarjeta Classroom no logra contarlas, lo dice y trae botón 'Reintentar'." },
-    { id: "alumnos", tab: "alumnos", title: "Mis alumnos", text: "Tus alumnos por curso y clase, y el botón 'Dar de alta' para registrar uno nuevo. Si ya es alumno de otro curso, arriba del alta está «¿Ya es alumno de otro curso?»: con su ID se jalan sus datos y documentos y entra con el mismo correo y contraseña. La ficha de cada alumno tiene pestañas: Datos, Documentos, Pagos, Preguntas y Classroom. Si un alumno pregunta sobre una tarea desde su Material y tareas, su pregunta llega ligada a esa tarea («Sobre la tarea: …») y pueden seguir la conversación ahí mismo. La pestaña Classroom de la ficha consulta el aula real: dice si el alumno está inscrito, invitado o ya no está, y si lo sacaste de Classroom vuelve a salir «Agregar a Classroom» para invitarlo otra vez. La gestión de tus clases ya no está aquí: está en Mis clases. En Documentos, cada documento dice si ya se copió a tu Drive; si alguno no se copió, ahí mismo sale el botón 'Reintentar respaldo'." },
+    { id: "inicio", tab: "inicio", title: "Inicio", text: "Aquí ves de un vistazo lo que necesita atención: preguntas y comprobantes pendientes, y el resumen de cobros. Los botones 'Revisar documentos' y 'Revisar tareas' abren la lista «Pendientes por revisar» con lo que te falta, directo, sin buscar alumno por alumno: cada renglón dice quién y qué es, y «Abrir» te lleva al documento o a la tarea exacta. En tareas puedes guardar la nota ahí mismo. Si la tarjeta Classroom no logra contarlas, lo dice y trae botón 'Reintentar'." },
+    { id: "alumnos", tab: "alumnos", title: "Mis alumnos", text: "Tus alumnos por curso y clase, y el botón 'Dar de alta' para registrar uno nuevo. Si ya es alumno de otro curso, arriba del alta está «¿Ya es alumno de otro curso?»: con su ID, si ya es tuyo se jalan sus datos y documentos y entra directo con el mismo correo y contraseña; si es de otra maestra, le envías la solicitud para tu curso y él la aprueba en su portal. La ficha de cada alumno tiene pestañas: Datos, Documentos, Pagos, Preguntas y Classroom. Si un alumno pregunta sobre una tarea desde su Material y tareas, su pregunta llega ligada a esa tarea («Sobre la tarea: …») y pueden seguir la conversación ahí mismo. La pestaña Classroom de la ficha consulta el aula real: dice si el alumno está inscrito, invitado o ya no está, y si lo sacaste de Classroom vuelve a salir «Agregar a Classroom» para invitarlo otra vez. La gestión de tus clases ya no está aquí: está en Mis clases. En Documentos, cada documento dice si ya se copió a tu Drive; si alguno no se copió, ahí mismo sale el botón 'Reintentar respaldo'. Si el alumno está en más de un curso, el documento que suba en uno (o que subas tú aquí) aparece solo en sus demás cursos; eliminar uno lo quita solo de este curso." },
     { id: "clases", tab: "clases", title: "Mis clases", text: "Tus clases: el calendario y el registro de clases. Al inicio de la tarjeta de cada clase está el botón dorado 'Ver material y Classroom': ahí están su aula, el material y tareas, las entregas por revisar y las grabaciones. En Material y tareas hay un interruptor 'Ocultar material de Classroom duplicado' (prendido por defecto): esconde solo el vídeo de Classroom que ya está registrado como Grabación, para que no se vea dos veces; lo demás del material (p. ej. el resumen) se sigue viendo, las Grabaciones siempre se ven y tus alumnos lo ven igual." },
     { id: "semana-grupo", tab: "clases", title: "Semana de tu grupo", text: "Cada grupo lleva su propia semana, aunque haya varios grupos del mismo curso. En la tarjeta de tu grupo, en 'Semana actual de esta clase', elige la semana que estás dando: avanza sola cada semana y solo vuelves a elegir si tu grupo se recorre. Hazlo antes de tu próxima clase." },
     { id: "calificacion", tab: "clases", title: "Calificación de la materia", text: "En la página de tu clase (botón dorado 'Ver material y Classroom') calificas cada materia de 0 a 10: el portal sugiere el promedio de tareas de cada alumno y tú aceptas o escribes la calificación. Nada se ve hasta que pulses 'Publicar calificaciones'; después puedes corregir u ocultar. Solo aparecen los alumnos que sí cursaron la materia. Si alguien sale «no vinculado con Classroom», vincúlalo a mano con «Vincular con Classroom» en su fila." },
@@ -2420,6 +2424,43 @@ async function nextClassInfo() {
 // antes devolvía solo el total y el botón no sabía a dónde llevar.
 let pendingGradingByClass = {}; // id de clase del portal -> pendientes (v42.41)
 let highlightGradingClasses = {}; // clases a marcar con insignia en Mis clases (v42.41)
+// v42.65: detalle de pendientes para la lista «Pendientes por revisar»
+// (lo que ya descargó el conteo, sin lecturas nuevas). null = aún no
+// se cuenta en esta sesión.
+let pendingDocsDetail = null; // [{studentId, studentName, courseName, docId, docType, size, uploadedAt, pending}]
+let pendingTasksDetail = null; // [{crCourseId, crCourseName, workId, workTitle, maxPoints, subId, userId, studentName, late, draftGrade, assignedGrade, fechaMs, alternateLink, pending}]
+let pendientesVista = "documentos"; // pestaña abierta de la lista
+let pendientesSoloPendientes = true; // filtro «Solo pendientes» (prendido por defecto)
+let highlightDocId = ""; // documento a resaltar al abrir la ficha (v42.65)
+let expandTaskAfterNav = null; // { workId } tarea a desplegar en la página de la clase (v42.65)
+const pendingRosterCache = {}; // crCourseId -> { userId: nombre } (solo cursos con pendientes)
+// Renglón de detalle de una entrega (v42.65). Puro: arma el renglón con
+// lo que ya trajo el conteo; el nombre del alumno se resuelve después,
+// al abrir la lista, solo en cursos con pendientes.
+function gradingDetailRow(crCourse, work, sub) {
+  return {
+    crCourseId: String((crCourse && crCourse.id) || ""),
+    crCourseName: (crCourse && crCourse.name) || "",
+    workId: String((work && work.id) || ""),
+    workTitle: (work && work.title) || "Tarea",
+    maxPoints: (work && work.maxPoints) || 100,
+    subId: String((sub && sub.id) || ""),
+    userId: String((sub && sub.userId) || ""),
+    studentName: "",
+    late: !!(sub && sub.late),
+    draftGrade: sub && sub.draftGrade != null ? sub.draftGrade : null,
+    assignedGrade: sub && sub.assignedGrade != null ? sub.assignedGrade : null,
+    fechaMs: tsMillis((sub && (sub.updateTime || sub.creationTime)) || 0),
+    alternateLink: (sub && sub.alternateLink) || "",
+    pending: !!(sub && sub.state === "TURNED_IN" && sub.assignedGrade == null),
+  };
+}
+// Filtro «Solo pendientes» de la lista (v42.65). Puro.
+function pendientesFiltrar(rows, soloPendientes) {
+  const list = (rows || []).slice();
+  list.sort((a, b) => ((b.pending ? 1 : 0) - (a.pending ? 1 : 0)) || ((b.fechaMs || b.uploadedAt || 0) - (a.fechaMs || a.uploadedAt || 0)));
+  return soloPendientes ? list.filter(r => r.pending) : list;
+}
 async function countPendingGrading() {
   try {
     if (!classroomConnected) { await refreshClassroomToken(); }
@@ -2433,15 +2474,23 @@ async function countPendingGrading() {
       if (r.status !== "fulfilled") return;
       (r.value.courseWork || []).forEach(w => subsJobs.push({
         courseId: crs[i].id,
+        course: crs[i],
+        work: w,
         p: classroomFetch("/courses/" + encodeURIComponent(crs[i].id) + "/courseWork/" + encodeURIComponent(w.id) + "/studentSubmissions?pageSize=100"),
       }));
     });
     const subsResults = await Promise.allSettled(subsJobs.map(j => j.p));
     let n = 0;
     const byCrCourse = {};
+    // v42.65: además del conteo se conserva el detalle de cada entrega
+    // (pendiente o ya calificada) con lo ya descargado, para la lista
+    // «Pendientes por revisar». Sin lecturas nuevas: el nombre del
+    // alumno se pide al abrir la lista, solo en cursos con pendientes.
+    const detail = [];
     subsResults.forEach((r, i) => {
       if (r.status !== "fulfilled") return;
       (r.value.studentSubmissions || []).forEach(sub => {
+        if (sub.state === "TURNED_IN") detail.push(gradingDetailRow(subsJobs[i].course, subsJobs[i].work, sub));
         if (sub.state === "TURNED_IN" && sub.assignedGrade == null) {
           n++;
           const cid = subsJobs[i].courseId;
@@ -2449,7 +2498,8 @@ async function countPendingGrading() {
         }
       });
     });
-    return { total: n, byCrCourse };
+    pendingTasksDetail = detail;
+    return { total: n, byCrCourse, detail };
   } catch (e) { return null; }
 }
 // Clase del portal para un curso de Classroom (v42.41): por su
@@ -2500,16 +2550,178 @@ function pickGradingTarget(entries) {
 // califican las entregas (la tarjeta "Entregas por revisar" de la
 // página por clase), no a la lista de Mis clases.
 function goToPendingGrading() {
-  const target = pickGradingTarget(Object.entries(pendingGradingByClass || {}));
-  if (target.mode === "class") {
-    scrollToAfterNav = "classpage-material";
-    openClassPage(target.classId);
-    return;
-  }
-  highlightGradingClasses = {};
-  (target.classIds || []).forEach(id => { highlightGradingClasses[id] = (pendingGradingByClass || {})[id] || 0; });
-  currentTab = "clases";
+  // v42.65: abre la lista «Tareas por revisar» con cada entrega sin
+  // calificar (antes llevaba a la clase y había que buscar tarea por
+  // tarea). Desde cada renglón, «Abrir» lleva a la clase con esa tarea
+  // desplegada y la nota se puede guardar en el mismo renglón.
+  pendientesVista = "tareas";
+  pendientesSoloPendientes = true;
+  currentTab = "pendientes";
   enterApp();
+}
+// "Revisar documentos" de Inicio (v42.65): abre la lista «Documentos
+// por revisar» (antes iba a Mis alumnos sin filtro y había que buscar
+// alumno por alumno).
+function goToPendingDocs() {
+  pendientesVista = "documentos";
+  pendientesSoloPendientes = true;
+  currentTab = "pendientes";
+  enterApp();
+}
+// Renglón de documento en la lista de pendientes (v42.65). Puro.
+function pendientesDocRowHtml(r) {
+  const badge = r.pending
+    ? `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#c9a227;color:#fff">Nuevo</span>`
+    : `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#dcebf7;color:#0b2a4a">✓ Revisado</span>`;
+  const meta = [r.courseName, r.uploadedAt ? fmtAvDate(r.uploadedAt) : "", r.size ? Math.round(r.size / 1024) + " KB" : ""].filter(Boolean).join(" · ");
+  return `<div class="docline" style="align-items:flex-start;flex-wrap:wrap${r.pending ? ";background:#fff6dd;border:1.5px solid #f0bd2e;border-radius:12px;padding:10px 12px" : ""}"><span style="flex:1;min-width:180px"><strong>${esc(r.studentName)}</strong> ${badge}<br>${esc(r.docType)}<br><span class="muted">${esc(meta)}</span></span><button class="small gold" type="button" data-pend-open-doc="${esc(r.studentId)}|${esc(r.docId)}">Abrir</button></div>`;
+}
+// Renglón de tarea en la lista de pendientes (v42.65). Puro. La nota se
+// guarda en el mismo renglón reusando el guardado de la clase
+// (classroomWrite PATCH assignedGrade).
+function pendientesTaskRowHtml(r) {
+  const badge = r.pending
+    ? `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#c9a227;color:#fff">Sin calificar</span>`
+    : `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#dcebf7;color:#0b2a4a">✓ Calificada: ${r.assignedGrade}/${r.maxPoints}</span>`;
+  const meta = [r.crCourseName, r.fechaMs ? "Entregada " + fmtAvDate(r.fechaMs) : "", r.late ? "tarde" : "", r.pending && r.draftGrade != null ? "borrador " + r.draftGrade : ""].filter(Boolean).join(" · ");
+  const grade = r.pending
+    ? `<span><input type="number" min="0" max="${r.maxPoints}" value="${r.draftGrade != null ? r.draftGrade : ""}" id="pend-grade-${esc(r.workId)}-${esc(r.subId)}" style="width:64px" aria-label="Nota"> / ${r.maxPoints} <button class="small gold" type="button" data-pend-grade-save="${esc(r.crCourseId)}|${esc(r.workId)}|${esc(r.subId)}">Guardar nota</button> <span class="okmsg" id="pend-grade-msg-${esc(r.workId)}-${esc(r.subId)}"></span></span>`
+    : "";
+  return `<div class="docline" style="align-items:flex-start;flex-wrap:wrap${r.pending ? ";background:#fff6dd;border:1.5px solid #f0bd2e;border-radius:12px;padding:10px 12px" : ""}"><span style="flex:1;min-width:180px"><strong>${esc(r.studentName || "Alumno/a de Classroom")}</strong> ${badge}<br>${esc(r.workTitle)}<br><span class="muted">${esc(meta)}</span></span><span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="small" type="button" data-pend-open-task="${esc(r.crCourseId)}|${esc(r.workId)}">Abrir</button>${grade}</span></div>`;
+}
+// Nombres de alumnos de Classroom para la lista (v42.65): solo se pide
+// la lista (roster) de los cursos CON pendientes, al abrir la lista;
+// el conteo de Inicio no pide nada nuevo. Si falla, el renglón dice
+// «Alumno/a de Classroom» y «Abrir» sigue llevando a la tarea.
+async function fillPendingTaskNames() {
+  const rows = pendingTasksDetail || [];
+  const courseIds = [...new Set(rows.filter(r => r.pending).map(r => r.crCourseId))].filter(id => id && !pendingRosterCache[id]);
+  if (!courseIds.length) return false;
+  await Promise.allSettled(courseIds.map(async (cid) => {
+    const list = await classroomFetchAllPages("/courses/" + encodeURIComponent(cid) + "/students?pageSize=100", "students");
+    const map = {};
+    (list || []).forEach(st => { const prof = st.profile || {}; map[st.userId] = (prof.name && prof.name.fullName) || ""; });
+    pendingRosterCache[cid] = map;
+  }));
+  let changed = false;
+  rows.forEach(r => {
+    const map = pendingRosterCache[r.crCourseId];
+    if (map && map[r.userId] && r.studentName !== map[r.userId]) { r.studentName = map[r.userId]; changed = true; }
+  });
+  return changed;
+}
+// Lista «Pendientes por revisar» (v42.65): pestañas Documentos/Tareas,
+// filtro «Solo pendientes» prendido por defecto y renglones ámbar con
+// Abrir directo. Roles como hoy: documentos solo de alumnos propios
+// (countPendingDocs) y tareas solo de mi Classroom conectado
+// (countPendingGrading); admin/gestora igual que en las tarjetas.
+async function renderPendientes() {
+  const s = $("section");
+  const esDocs = pendientesVista !== "tareas";
+  s.innerHTML = `<div class="card"><p><button type="button" class="ghost small" data-pend-back>← Inicio</button></p>
+    <h2>Pendientes por revisar</h2>
+    <p class="hint">Lo que te falta, directo, sin buscar alumno por alumno.</p>
+    <div class="row" style="flex-wrap:wrap;gap:8px">
+      <button type="button" class="${esDocs ? "gold" : "ghost"} small" data-pend-tab="documentos">Documentos${pendingDocsDetail ? " (" + pendingDocsDetail.filter(r => r.pending).length + ")" : ""}</button>
+      <button type="button" class="${esDocs ? "ghost" : "gold"} small" data-pend-tab="tareas">Tareas${pendingTasksDetail ? " (" + pendingTasksDetail.filter(r => r.pending).length + ")" : ""}</button>
+      <label style="font-weight:600"><input type="checkbox" id="pend-only" style="width:auto"${pendientesSoloPendientes ? " checked" : ""}> Solo pendientes</label>
+    </div>
+    <div id="pend-list"><p class="muted">Cargando…</p></div>
+  </div>`;
+  s.querySelector("[data-pend-back]").addEventListener("click", () => { currentTab = "inicio"; enterApp(); });
+  s.querySelectorAll("[data-pend-tab]").forEach(b => b.addEventListener("click", () => { pendientesVista = b.getAttribute("data-pend-tab"); renderPendientes(); }));
+  $("pend-only").addEventListener("change", (e) => { pendientesSoloPendientes = !!e.target.checked; renderPendientes(); });
+  const list = $("pend-list");
+  // Si el detalle aún no se contó en esta sesión (p. ej. se llegó con la
+  // tarjeta en caché), se cuenta ahora con el mismo conteo de Inicio.
+  if (esDocs && pendingDocsDetail === null) {
+    const res = await countPendingDocs().catch(() => null);
+    if (currentTab !== "pendientes") return;
+    if (!res) { list.innerHTML = `<p class="err">No se pudieron contar los documentos en este momento.</p><button class="small gold" type="button" data-pend-retry>Reintentar</button>`; bindPendRetry(list); return; }
+    renderPendientes(); return;
+  }
+  if (!esDocs && pendingTasksDetail === null) {
+    const res = await withTimeout(countPendingGrading(), 20000, "calificaciones de Classroom").catch(() => null);
+    if (currentTab !== "pendientes") return;
+    if (!res) {
+      list.innerHTML = `<p class="err">${classroomConnected ? "Classroom tardó demasiado en responder." : "Conecta Classroom en Mi cuenta para ver tus tareas por revisar."}</p><button class="small gold" type="button" data-pend-retry>Reintentar</button>`;
+      bindPendRetry(list); return;
+    }
+    pendingGradingByClass = await mapGradingByClass(res.byCrCourse || {});
+    renderPendientes(); return;
+  }
+  const rows = pendientesFiltrar(esDocs ? pendingDocsDetail : pendingTasksDetail, pendientesSoloPendientes);
+  if (!rows.length) {
+    list.innerHTML = `<p class="okmsg">¡Todo revisado! No tienes ${esDocs ? "documentos" : "tareas"} pendientes.${pendientesSoloPendientes ? " Apaga «Solo pendientes» para ver lo ya revisado." : ""}</p>`;
+  } else {
+    list.innerHTML = rows.map(r => esDocs ? pendientesDocRowHtml(r) : pendientesTaskRowHtml(r)).join("");
+  }
+  bindPendientesRows(list);
+  // Nombres de Classroom en segundo plano (solo cursos con pendientes).
+  if (!esDocs) fillPendingTaskNames().then(changed => { if (changed && currentTab === "pendientes" && pendientesVista === "tareas") renderPendientes(); }).catch(() => {});
+}
+function bindPendRetry(list) {
+  const b = list.querySelector("[data-pend-retry]");
+  if (b) b.addEventListener("click", () => renderPendientes());
+}
+function bindPendientesRows(list) {
+  list.querySelectorAll("[data-pend-open-doc]").forEach(b => b.addEventListener("click", () => {
+    const [studentId, docId] = b.getAttribute("data-pend-open-doc").split("|");
+    const row = (pendingDocsDetail || []).find(r => r.studentId === studentId && r.docId === docId);
+    // Al abrir la caja de documentos se marca visto como hoy (v42.40):
+    // el renglón sale de pendientes en el siguiente conteo.
+    if (row) row.pending = false;
+    highlightDocId = docId;
+    openFichaAfterNav = { studentId, tab: "documentos" };
+    liveGoToMaestros({ tab: "alumnos", courseId: row ? row.courseId : "", teacherId: row ? row.teacherId : "" });
+  }));
+  list.querySelectorAll("[data-pend-open-task]").forEach(b => b.addEventListener("click", async () => {
+    const [crCourseId, workId] = b.getAttribute("data-pend-open-task").split("|");
+    b.disabled = true;
+    try {
+      let classList = [];
+      try {
+        if (seeAll()) { const snap = await db.collection("classes").get(); snap.forEach(d => classList.push({ id: d.id, ...d.data() })); }
+        else classList = await fetchClasses(me.uid);
+      } catch (e) { classList = []; }
+      const cls = portalClassForCrCourse(crCourseId, classList);
+      if (cls) {
+        expandTaskAfterNav = { workId };
+        scrollToAfterNav = "classpage-material";
+        openClassPage(cls.id);
+        return;
+      }
+      // Sin clase del portal enlazada a ese curso: como antes, Mis
+      // clases con insignia en las que tienen pendientes.
+      const target = pickGradingTarget(Object.entries(pendingGradingByClass || {}));
+      highlightGradingClasses = {};
+      (target.classIds || []).forEach(id => { highlightGradingClasses[id] = (pendingGradingByClass || {})[id] || 0; });
+      currentTab = "clases";
+      enterApp();
+    } finally { b.disabled = false; }
+  }));
+  list.querySelectorAll("[data-pend-grade-save]").forEach(b => b.addEventListener("click", async () => {
+    const [crCourseId, workId, subId] = b.getAttribute("data-pend-grade-save").split("|");
+    const row = (pendingTasksDetail || []).find(r => r.crCourseId === crCourseId && r.workId === workId && r.subId === subId);
+    const input = $("pend-grade-" + workId + "-" + subId);
+    const msgEl = $("pend-grade-msg-" + workId + "-" + subId);
+    const n = input ? parseInt(input.value, 10) : NaN;
+    const max = row ? row.maxPoints : 100;
+    if (isNaN(n) || n < 0 || n > max) {
+      if (msgEl) { msgEl.className = "err"; msgEl.textContent = "Escribe una nota entre 0 y " + max + "."; }
+      return;
+    }
+    b.disabled = true;
+    try {
+      // Mismo guardado que en la página de la clase (crRenderTaskSubs).
+      await classroomWrite("/courses/" + encodeURIComponent(crCourseId) + "/courseWork/" + encodeURIComponent(workId) + "/studentSubmissions/" + encodeURIComponent(subId) + "?updateMask=assignedGrade", "PATCH", { assignedGrade: n });
+      if (row) { row.assignedGrade = n; row.pending = false; }
+      if (msgEl) { msgEl.className = "okmsg"; msgEl.textContent = "Nota guardada."; }
+      setTimeout(() => { if (currentTab === "pendientes") renderPendientes(); }, 900);
+    } catch (e) {
+      if (msgEl) { msgEl.className = "err"; msgEl.textContent = "No se pudo guardar: " + (e.message || e); }
+    } finally { b.disabled = false; }
+  }));
 }
 // ---------- Inicio: pinta al instante, refresca en segundo plano · v10 ----------
 // Convierte la próxima clase en los textos que se muestran (y que se
@@ -2560,7 +2772,7 @@ function paymentsCardHtml(pendingPayments, loading) {
   return `<span class="home-kicker">Comprobantes por revisar</span><strong class="home-num">${loading ? "…" : pendingPayments === null ? "—" : "Comprobantes por revisar: " + pendingPayments}</strong><span class="home-txt">${loading ? "Cargando…" : pendingPayments === null ? "No se pudieron contar los comprobantes en este momento." : pendingPayments === 0 ? "No hay comprobantes pendientes de revisión." : "Tus alumnos esperan que confirmes sus pagos."}</span><div class="home-actions"><button class="small" type="button" data-goto="alumnos">Revisar comprobantes</button></div>`;
 }
 function docsCardHtml(pendingDocs, loading) {
-  return `<span class="home-kicker">Documentos por revisar</span><strong class="home-num">${loading ? "…" : pendingDocs === null ? "—" : "Documentos por revisar: " + pendingDocs}</strong><span class="home-txt">${loading ? "Cargando…" : pendingDocs === null ? "No se pudieron contar los documentos en este momento." : pendingDocs === 0 ? "No hay documentos pendientes de revisión." : "Tus alumnos subieron papelería que aún no has visto."}</span><div class="home-actions"><button class="small" type="button" data-goto="alumnos">Revisar documentos</button></div>`;
+  return `<span class="home-kicker">Documentos por revisar</span><strong class="home-num">${loading ? "…" : pendingDocs === null ? "—" : "Documentos por revisar: " + pendingDocs}</strong><span class="home-txt">${loading ? "Cargando…" : pendingDocs === null ? "No se pudieron contar los documentos en este momento." : pendingDocs === 0 ? "No hay documentos pendientes de revisión." : "Tus alumnos subieron papelería que aún no has visto."}</span><div class="home-actions"><button class="small" type="button" data-goto-docs>Revisar documentos</button></div>`;
 }
 // Resumen de cobros de este mes (v42.7): cuánto se cobró (montos
 // confirmados guardados), cuántos deben, cuántos van al corriente y
@@ -2630,6 +2842,8 @@ function bindHomeGoto(scope) {
   // entregas por revisar (página por clase, o Mis clases con insignia
   // si hay pendientes en varias clases).
   scope.querySelectorAll("[data-goto-grading]").forEach(b => b.addEventListener("click", () => goToPendingGrading()));
+  // v42.65: "Revisar documentos" abre la lista de documentos pendientes.
+  scope.querySelectorAll("[data-goto-docs]").forEach(b => b.addEventListener("click", () => goToPendingDocs()));
   // v42.56: "Reintentar" de la tarjeta Classroom vuelve a contar.
   scope.querySelectorAll("[data-retry-grading]").forEach(b => b.addEventListener("click", () => {
     setHomeCard("home-grading", gradingCardHtml(null, true));
@@ -2906,7 +3120,9 @@ async function refreshInicio(myCourseIds) {
     setHomeCard("home-cobros", cobrosCardHtml(null, false));
   }
   if (jobs[6].status === "fulfilled") {
-    fresh.pendingDocs = jobs[6].value;
+    // v42.65: el conteo devuelve { total, detail }; se acepta el número
+    // viejo por si acaso.
+    fresh.pendingDocs = jobs[6].value && typeof jobs[6].value === "object" ? jobs[6].value.total : jobs[6].value;
     setHomeCard("home-docs", docsCardHtml(fresh.pendingDocs, false));
   } else {
     setHomeCard("home-docs", docsCardHtml(null, false));
@@ -3187,6 +3403,19 @@ async function renderClassPage() {
   // Calificación de la materia (v42.52): después de Classroom, para
   // que el promedio sugerido use las tareas ya cargadas.
   try { await setupSubjectGradesCard(c, crCourseId, pageStudents); } catch (e) { /* la tarjeta avisa sola */ }
+  // v42.65: «Abrir» desde la lista de pendientes despliega esa tarea
+  // («Ver quiénes») y baja hasta ella, sin buscarla entre las demás.
+  if (expandTaskAfterNav && expandTaskAfterNav.workId) {
+    const wid = expandTaskAfterNav.workId;
+    expandTaskAfterNav = null;
+    const whoBtn = $("cr-who-" + wid);
+    const namesBox = $("cr-names-" + wid);
+    if (whoBtn && namesBox) {
+      if (namesBox.classList.contains("hidden")) whoBtn.click();
+      whoBtn.scrollIntoView({ behavior: "auto", block: "start" });
+      fijarBarra();
+    }
+  }
   // Bajar al bloque pedido al navegar (v42.41: "Revisar tareas" de
   // Inicio pone scrollToAfterNav="classpage-material"; mismo mecanismo
   // que en Avisos con "news-block").
@@ -10079,16 +10308,34 @@ async function countPendingDocs() {
     const students = [];
     snap.forEach(d => { const v = { id: d.id, ...d.data() }; if (v.archived !== true) students.push(v); });
     let n = 0;
+    // v42.65: además del conteo se conserva el detalle de cada documento
+    // (visto o no) con lo ya leído, para la lista «Documentos por
+    // revisar». Sin lecturas nuevas.
+    const detail = [];
     await Promise.all(students.map(async (st) => {
       try {
         const docsSnap = await db.collection("students").doc(st.id).collection("docs").get();
         const seen = await fetchDocsSeen(st.teacherId, st.id);
         const docs = [];
         docsSnap.forEach(d => docs.push({ id: d.id, ...d.data() }));
-        n += unseenDocs(docs, seen).length;
+        const unseen = new Set(unseenDocs(docs, seen).map(d => d.id));
+        n += unseen.size;
+        docs.forEach(d => detail.push({
+          studentId: st.id,
+          studentName: st.name || "Alumno/a",
+          courseId: st.courseId || "",
+          teacherId: st.teacherId || "",
+          courseName: (courses[st.courseId] && courses[st.courseId].name) || st.courseId || "",
+          docId: d.id,
+          docType: d.type || d.name || "Documento",
+          size: d.size || 0,
+          uploadedAt: tsMillis(d.uploadedAt),
+          pending: unseen.has(d.id),
+        }));
       } catch (e) {}
     }));
-    return n;
+    pendingDocsDetail = detail;
+    return { total: n, detail };
   } catch (e) { return null; }
 }
 // Resumen de cobros de Inicio (v42.7): usa solo los alumnos visibles
@@ -11057,13 +11304,14 @@ async function renderStudents() {
   <div class="card"><h2>${editingStudentId ? "Editar alumno" : "Dar de alta a un alumno"}</h2>
     ${editingStudentId ? "" : `<div style="border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:14px">
       <h3 style="margin-top:0">¿Ya es alumno de otro curso?</h3>
-      <p class="hint">Escribe su ID y se jalan su nombre, correo, teléfono y documentos ya subidos. Entra a este curso con el mismo correo y contraseña, sin cuenta nueva ni papeles otra vez. Solo puedes jalar alumnos que ya son tuyos; el administrador y la gestora pueden jalar cualquiera.</p>
+      <p class="hint">Escribe su ID. Si ya es alumno tuyo en otro curso, se jalan su nombre, correo, teléfono y documentos y lo das de alta directo. Si es de otra maestra, solo verás datos mínimos (nombre parcial y curso actual) y le envías una <strong>solicitud</strong> para tu curso: él la aprueba o rechaza en su portal, y solo al aprobar entra con el mismo correo y contraseña, con sus documentos copiados. Cada maestra solicita solo para su propio curso.</p>
       <div class="row">
         <div><label>ID del alumno</label><input id="enr-code" placeholder="Ej. GEC-0007" autocomplete="off"></div>
         <div style="align-self:end"><button id="btn-enr-search" class="gold" type="button">Buscar</button></div>
       </div>
       <div id="enr-result"></div>
       <div id="enr-msg" class="okmsg"></div><div id="enr-err" class="err"></div>
+      <div id="enr-requests"></div>
     </div>
     <h3>Alumno nuevo</h3>`}
     <div class="row">
@@ -11652,7 +11900,22 @@ async function renderStudents() {
       const box = $("enr-result");
       if (!box) return;
       if (!enrMatches.length) { box.innerHTML = ""; return; }
-      box.innerHTML = enrMatches.map((m, i) => `
+      box.innerHTML = enrMatches.map((m, i) => m.minimal ? `
+        <div style="border:1px solid #f5b301;background:#fff8e1;border-radius:10px;padding:12px;margin-top:12px">
+          <strong>Alumno de otra maestra: ${esc(m.namePartial)}</strong><br>
+          <span class="muted">ID ${esc(m.studentCode)} · Curso actual: ${esc(m.courseName || m.courseId || "—")} · ${m.hasAccount ? "Sí tiene cuenta: entrará con el mismo correo y contraseña." : "Aún no tiene cuenta de acceso."}</span><br>
+          <span class="muted">Por privacidad no se muestra su teléfono, correo ni documentos. Se copian solo si él aprueba la solicitud.</span>
+          ${m.alreadyInCourse ? `<p class="err">Este alumno ya está dado de alta en este curso. No se puede enviar otra solicitud.</p>`
+            : !m.hasAccount ? `<p class="err">Aún no tiene cuenta de acceso, así que no puede aprobar la solicitud en su portal. Su maestra actual debe crearle la cuenta en su ficha y después ya podrás enviarle la solicitud.</p>`
+            : selTeacher !== (me && me.uid) ? `<p class="err">Cada maestra solicita el alta solo para su propio curso: elige tu curso y tu nombre arriba para enviar la solicitud.</p>` : `
+          <div class="row" style="margin-top:10px">
+            <div><label>Tu clase</label><select id="enr-clase-${i}">${courseClasses.length ? courseClasses.map(c => { const wk = classEffectiveWeekIdx(c, myClasses, course); return `<option value="${c.id}" data-week="${wk === null ? "" : wk}"${c.id === formClassId ? " selected" : ""}>${esc(classScheduleText(c.days, c.startTime, c.endTime))}</option>`; }).join("") : `<option value="">Primero registra una clase para este curso</option>`}</select></div>
+            <div><label>Fecha de ingreso a este curso</label><input id="enr-start-${i}" type="date" value="${todayYmd()}"></div>
+          </div>
+          <p class="hint">El alumno verá tu curso, horario y esta fecha en su portal y decidirá. Si no responde en 7 días, la solicitud expira y no se crea nada.</p>
+          ${calendar.length ? `<div class="row"><div><label>Semana de entrada</label><select id="enr-week-${i}"><option value="">Sin asignar</option>${weekOptionsHtml(calendar, formWeekIdx)}</select></div></div>` : ""}
+          <div style="margin-top:12px"><button class="gold" type="button" data-enr-request="${i}">Enviar solicitud al alumno</button></div>`}
+        </div>` : `
         <div style="border:1px solid #86efac;background:#f0fdf4;border-radius:10px;padding:12px;margin-top:12px">
           <strong>✓ Alumno encontrado: ${esc(m.name)}</strong><br>
           <span class="muted">ID ${esc(m.studentCode)} · Correo: ${esc(m.email || "sin correo")} · Teléfono: ${esc(m.phone || "—")}</span><br>
@@ -11700,6 +11963,33 @@ async function renderStudents() {
           b.disabled = false;
         }
       }));
+      box.querySelectorAll("[data-enr-request]").forEach(b => b.addEventListener("click", async () => {
+        const i = parseInt(b.getAttribute("data-enr-request"), 10);
+        const m = enrMatches[i];
+        showErr($("enr-err"), ""); showOk($("enr-msg"), "");
+        if (!selCourse || selTeacher !== (me && me.uid)) { showErr($("enr-err"), "Cada maestra solicita el alta solo para su propio curso."); return; }
+        const claseSel = $("enr-clase-" + i);
+        const classIdVal = claseSel ? claseSel.value : "";
+        if (!classIdVal) { showErr($("enr-err"), "Elige tu clase."); return; }
+        const startDate = ($("enr-start-" + i) ? $("enr-start-" + i).value : "") || "";
+        if (!startDate) { showErr($("enr-err"), "Elige la fecha de ingreso del alumno a este curso."); return; }
+        const weekSel = $("enr-week-" + i);
+        const weekVal = weekSel ? weekSel.value : null;
+        b.disabled = true;
+        try {
+          await loadFunctionsScript();
+          const fn = firebase.functions().httpsCallable("enrollExistingStudent");
+          const r = await fn({ action: "createRequest", studentCode: m.studentCode, sourceDocId: m.sourceDocId, courseId: selCourse, teacherId: selTeacher, classId: classIdVal, startDate, currentWeek: (weekVal !== null && weekVal !== "") ? parseInt(weekVal, 10) : null });
+          if (!r || !r.data || !r.data.ok) throw new Error("El servidor no respondió. Revisa tu conexión e inténtalo de nuevo.");
+          showOk($("enr-msg"), "Solicitud enviada. Todavía no se crea ficha ni se copian documentos: el alumno la aprueba o rechaza en su portal. Si no responde en 7 días, expira.");
+          enrMatches = [];
+          renderEnrResult();
+          loadEnrRequests();
+        } catch (e) {
+          showErr($("enr-err"), "No se pudo enviar la solicitud: " + ((e && e.message) || e));
+          b.disabled = false;
+        }
+      }));
       // Al cambiar la clase, la semana de entrada sigue a la del grupo.
       enrMatches.forEach((m, i) => {
         const claseSel = $("enr-clase-" + i);
@@ -11723,7 +12013,7 @@ async function renderStudents() {
         const r = await fn({ studentCode: code, courseId: selCourse || "" });
         const d = (r && r.data) || {};
         if (!d.found || !Array.isArray(d.matches) || !d.matches.length) {
-          showErr($("enr-err"), "No se encontró ningún alumno con el ID " + code + ". Revisa el ID; si el alumno es de otra maestra, pídele al administrador o a la gestora que lo dé de alta.");
+          showErr($("enr-err"), "No se encontró ningún alumno con el ID " + code + ". Revisa el ID e inténtalo de nuevo.");
           return;
         }
         enrMatches = d.matches;
@@ -11732,6 +12022,25 @@ async function renderStudents() {
         showErr($("enr-err"), "No se pudo buscar: " + ((e && e.message) || e));
       } finally { btnEnrSearch.disabled = false; }
     };
+    // Solicitudes de alta que envié (v42.65): estado sin buscar al alumno.
+    const loadEnrRequests = async () => {
+      const box = $("enr-requests");
+      if (!box) return;
+      try {
+        await loadFunctionsScript();
+        const fn = firebase.functions().httpsCallable("enrollExistingStudent");
+        const r = await fn({ action: "listRequests", role: "teacher" });
+        const list = (r && r.data && r.data.requests) || [];
+        if (!list.length) { box.innerHTML = ""; return; }
+        const label = { pendiente: "⏳ Esperando al alumno", aprobada: "✓ Aprobada", rechazada: "✕ Rechazada por el alumno", expirada: "Expirada sin respuesta", "ya-inscrito": "Ya estaba inscrito" };
+        box.innerHTML = `<h4 style="margin:16px 0 8px">Solicitudes de alta que enviaste</h4>` + list.map(q => `
+          <div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px">
+            <strong>${esc(q.namePartial || q.studentCode)}</strong> <span class="muted">(${esc(q.studentCode)}) → ${esc(q.courseName || q.courseId)}${q.classLabel ? " · " + esc(q.classLabel) : ""}</span><br>
+            <span class="muted">${esc(label[q.status] || q.status)}${q.status === "aprobada" && q.resultStudentId ? " · ID nuevo " + esc(q.resultStudentId) : ""}${q.classroomMessage ? " · " + esc(q.classroomMessage) : ""}</span>
+          </div>`).join("");
+      } catch (e) { /* la lista es informativa: no bloquea el alta */ }
+    };
+    loadEnrRequests();
     btnEnrSearch.addEventListener("click", doEnrSearch);
     const enrCodeInput = $("enr-code");
     if (enrCodeInput) enrCodeInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); doEnrSearch(); } });
@@ -12034,7 +12343,7 @@ async function renderDocsBox(box, studentId, teacherId) {
     const docs = await loadStudentDocs(studentId);
     const check = docChecklist(docs);
     const typed = docs.filter(d => docTypeOf(d));
-    const rowHtml = d => `<div class="docline" style="flex-wrap:wrap"><span>${esc(d.type || d.name)}</span><span class="muted">${d.size ? Math.round(d.size / 1024) + " KB" : ""}</span>
+    const rowHtml = d => `<div class="docline" id="doc-row-${esc(d.id)}" style="flex-wrap:wrap${d.id === highlightDocId ? ";background:#fff6dd;border:1.5px solid #f0bd2e;border-radius:12px;padding:8px 10px" : ""}"><span>${esc(d.type || d.name)}${d.id === highlightDocId ? ` <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#c9a227;color:#fff">Nuevo</span>` : ""}</span><span class="muted">${d.size ? Math.round(d.size / 1024) + " KB" : ""}</span>
         <button type="button" class="small ghost" data-view-doc="${d.id}" data-path="${esc(d.path)}" data-name="${esc(d.type || d.name)}">Ver</button>
         <button type="button" class="small ghost" data-dl="${d.id}" data-path="${esc(d.path)}">Descargar</button>
         <button type="button" class="small ghost" data-del-doc="${d.id}" data-path="${esc(d.path)}" style="color:var(--err)">Eliminar</button>
@@ -12048,9 +12357,16 @@ async function renderDocsBox(box, studentId, teacherId) {
         <div><label>¿Qué documento es?</label><select id="doc-type-${studentId}"><option value="">Elige qué documento es…</option>${DOC_TYPES.map(t => `<option value="${t}">${t}</option>`).join("")}</select></div>
         <div><label>Archivo PDF</label><input id="up-${studentId}" type="file" accept="application/pdf"></div>
       </div>
+      <p class="hint">Si el alumno está en más de un curso, el documento que subas aquí aparece solo en sus demás cursos. Eliminar uno lo quita solo de este curso.</p>
       <div id="doc-dup-${studentId}" class="hint"></div>
       <div style="margin-top:10px"><button class="small gold" id="btn-up-${studentId}">Subir PDF</button></div>
       <div id="up-msg-${studentId}" class="okmsg"></div><div id="up-err-${studentId}" class="err"></div>`;
+    // v42.65: bajar hasta el documento abierto desde «Pendientes por
+    // revisar» (queda resaltado en ámbar con insignia «Nuevo»).
+    if (highlightDocId) {
+      const hl = document.getElementById("doc-row-" + highlightDocId);
+      if (hl) hl.scrollIntoView({ behavior: "auto", block: "center" });
+    }
     box.querySelectorAll("[data-view-doc]").forEach(a => a.addEventListener("click", async (e) => {
       e.preventDefault();
       try { const url = await storage.ref(a.getAttribute("data-path")).getDownloadURL(); openDocViewer(a.getAttribute("data-name") || "Documento", url); }
@@ -12063,7 +12379,7 @@ async function renderDocsBox(box, studentId, teacherId) {
     }));
     box.querySelectorAll("[data-del-doc]").forEach(a => a.addEventListener("click", async (e) => {
       e.preventDefault();
-      if (!confirm("¿Eliminar este documento?")) return;
+      if (!confirm("¿Eliminar este documento de este curso? Si el alumno está en otro curso, ahí se queda.")) return;
       try {
         await storage.ref(a.getAttribute("data-path")).delete();
         await db.collection("students").doc(studentId).collection("docs").doc(a.getAttribute("data-del-doc")).delete();
