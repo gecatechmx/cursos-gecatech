@@ -132,6 +132,7 @@
   .cmat-meta { font-size:12px; color:var(--muted); margin-top:2px; }
   .cmat-chip { font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; white-space:nowrap; }
   .hidden { display:none !important; }
+  .pending-target-highlight { outline:3px solid #c9a227 !important; outline-offset:2px; background:#fff8e1 !important; border-radius:10px; box-shadow:0 0 0 4px rgba(201,162,39,.18); }
 
   /* Visor de presentaciones (v42.60) */
   .pres-viewer-overlay { position:fixed; inset:0; background:rgba(10,18,36,.72); z-index:1200; display:flex; align-items:center; justify-content:center; padding:12px; }
@@ -756,7 +757,8 @@ const PORTAL_NEWS = [
   { id: "estado-classroom-ficha", date: "2026-12-17", audience: "maestros", title: "La ficha ya dice si el alumno sigue en Classroom", text: "En Mis alumnos, en la pestaña Classroom de la ficha, el portal ahora consulta el aula real al abrirla y con el botón «Actualizar estado de Classroom»: dice si el alumno está inscrito, si tiene invitación pendiente o si ya no está en Classroom. Si lo sacaste del aula, la ficha lo refleja y vuelve a salir el botón «Agregar a Classroom» para invitarlo otra vez. Si tu Classroom no está conectado, el portal te lo dice y no cambia el estado guardado." },
   { id: "pendientes-directo", date: "2026-12-18", audience: "maestros", title: "Documentos y tareas pendientes, directo desde Inicio", text: "En Inicio, «Revisar documentos» y «Revisar tareas» ya no te dejan buscando alumno por alumno: abren la lista «Pendientes por revisar» con lo que te falta, con pestañas Documentos y Tareas y el filtro «Solo pendientes» prendido. Cada renglón dice el alumno, el curso y qué documento o tarea es, resaltado en ámbar. En documentos, «Abrir» te lleva a la ficha del alumno, en Documentos, con ese documento resaltado, y al abrirlo se marca como visto. En tareas ves cada entrega sin calificar: puedes escribir la nota y guardarla ahí mismo, o «Abrir» para ir a la clase con esa tarea desplegada. Si quieres ver también lo ya revisado, apaga «Solo pendientes»." },
   { id: "documentos-sincronizados", date: "2026-12-18", audience: "ambos", title: "Tus documentos se comparten entre tus cursos", text: "Si un alumno está en más de un curso, el documento que suba en uno de ellos aparece solo en sus demás cursos, sin subirlo otra vez: también si lo sube su maestro en una ficha. Cada maestro lo ve en su ficha como documento nuevo por revisar y se respalda en su Drive como una subida normal. Si ya estaba el mismo documento en el otro curso, no se duplica. Eliminar un documento lo quita solo de ese curso; en los demás se queda." },
-  { id: "alta-otro-curso-aprueba-alumno", date: "2026-12-18", audience: "ambos", title: "Alta en otro curso: solicita la maestra nueva, aprueba el alumno", text: "Si un alumno ya está en Gecatech con otra maestra y quiere entrar a tu curso, en Mis alumnos, en «¿Ya es alumno de otro curso?», escribe su ID: verás solo datos mínimos (nombre parcial y curso actual, sin teléfono, correo ni documentos), elige tu clase, fecha de ingreso y semana de entrada y pulsa «Enviar solicitud al alumno». Cada maestra solicita solo para su propio curso. El alumno ve el aviso en Inicio de su portal, con tu curso y horario, y aprueba o rechaza: solo al aprobar nace su ficha en tu curso, con código GEC nuevo, el mismo correo y contraseña, sus documentos copiados y la invitación a tu Classroom. Si rechaza o no responde en 7 días, no se crea nada. Si aún no tiene cuenta de acceso, su maestra actual debe crearla primero en su ficha. Si el alumno ya es tuyo en otro curso, el alta sigue siendo directa como antes. Abajo del buscador ves tus solicitudes enviadas y su estado." }
+  { id: "alta-otro-curso-aprueba-alumno", date: "2026-12-18", audience: "ambos", title: "Alta en otro curso: solicita la maestra nueva, aprueba el alumno", text: "Si un alumno ya está en Gecatech con otra maestra y quiere entrar a tu curso, en Mis alumnos, en «¿Ya es alumno de otro curso?», escribe su ID: verás solo datos mínimos (nombre parcial y curso actual, sin teléfono, correo ni documentos), elige tu clase, fecha de ingreso y semana de entrada y pulsa «Enviar solicitud al alumno». Cada maestra solicita solo para su propio curso. El alumno ve el aviso en Inicio de su portal, con tu curso y horario, y aprueba o rechaza: solo al aprobar nace su ficha en tu curso, con código GEC nuevo, el mismo correo y contraseña, sus documentos copiados y la invitación a tu Classroom. Si rechaza o no responde en 7 días, no se crea nada. Si aún no tiene cuenta de acceso, su maestra actual debe crearla primero en su ficha. Si el alumno ya es tuyo en otro curso, el alta sigue siendo directa como antes. Abajo del buscador ves tus solicitudes enviadas y su estado." },
+  { id: "mejoras-alumnos-v4266", date: "2026-12-18", audience: "alumnos", title: "Tu portal de alumno, más claro: Mis pendientes y tu próxima clase en tu hora", text: "En Inicio ahora ves tu próxima clase con fecha y hora en tu zona y el botón para entrar por Meet, y la lista «Mis pendientes» junta en un solo lugar tus tareas sin entregar (con aviso de cuándo vencen), documentos faltantes y pagos por subir, además de recordarte tu clase de hoy o mañana; cada botón te lleva exactamente a esa tarea, documento, pago o clase y lo resalta. En Mis pagos cada comprobante dice su estado claro: en revisión, aceptado o no coincide con el motivo. En Mi clase y Material ves en qué semana vas y tu materia en curso, sin mostrar el total del curso. Y en Inicio tienes el botón de WhatsApp con tu maestra para pedir ayuda." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -790,7 +792,7 @@ function newsItemHtml(n, nowMs) {
 // sección Guía del menú (v42.50: salió de Inicio).
 const GUIDE_KEY_ALUMNOS = "gecatechGuideSeenAlumnos";
 const GUIDE_STEPS_ALUMNOS = [
-  { title: "Ve tu próxima clase y entra", text: "En Inicio ves tu próxima clase con su cuenta regresiva: pulsa Entrar a mi clase para unirte por Meet. Si una maestra te solicita para otro curso, ahí mismo ves el aviso «¿Aceptas entrar a este curso?» y tú apruebas o rechazas: solo al aprobar se crea tu ficha en ese curso, con tu misma cuenta y tus documentos copiados. Ahí mismo te avisa si tienes semanas por pagar o tu próximo pago, y tu última calificación publicada. En el menú, Mi clase trae el horario, tu maestro, los avisos de tu curso y en qué semana vas (\u201cVas en la semana N\u201d, la semana de tu grupo).", section: "inicio", goLabel: "Ir a Inicio" },
+  { title: "Ve tu próxima clase y entra", text: "En Inicio ves tu próxima clase con su cuenta regresiva: pulsa Entrar a mi clase para unirte por Meet. Si una maestra te solicita para otro curso, ahí mismo ves el aviso «¿Aceptas entrar a este curso?» y tú apruebas o rechazas: solo al aprobar se crea tu ficha en ese curso, con tu misma cuenta y tus documentos copiados. Ahí mismo está «Mis pendientes» con tus tareas sin entregar y cuándo vencen, documentos faltantes, pagos por subir y el recordatorio de tu clase, y cada botón te lleva exactamente a lo que te falta y lo resalta; también ves tu última calificación publicada y el botón de WhatsApp con tu maestra. En el menú, Mi clase trae el horario, tu maestro, los avisos de tu curso y en qué semana vas (\u201cVas en la semana N\u201d, la semana de tu grupo).", section: "inicio", goLabel: "Ir a Inicio" },
   { title: "Ve el material de tu curso", text: "En el menú entra a Material y tareas: ahí está todo junto por clase — la presentación, la grabación y la tarea de cada clase — desde la materia en la que entraste al curso, hacia adelante, hasta la semana actual de tu grupo. En la presentación pulsa «Ver presentación» para verla diapositiva por diapositiva sin salir del portal, sin PowerPoint. En Mi clase ves en qué semana vas.", section: "material", goLabel: "Ir a Material y tareas" },
   { title: "Ve tus tareas y calificaciones", text: "En Material y tareas busca la tarea de tu clase: ves si ya la entregaste y tu calificación. Si tu nombre en Classroom es distinto, se vinculan por tu correo. Con el botón «Ver mi entrega» de cada tarea entregada ves y abres los archivos que entregaste. Para entregar desde el portal, primero conecta tu Google en Mi cuenta y luego pulsa Entregar en la tarea: sube el archivo desde tu teléfono o pega el enlace de Drive.", section: "material", goLabel: "Ir a Material y tareas" },
   { title: "Ve la calificación de tu materia", text: "En Material y tareas, arriba, ves la calificación de la materia más reciente que publicó tu maestro (de 0 a 10), y en la tarjeta 'Mis calificaciones' están las materias que ya terminaste con su calificación y la que vas cursando marcada 'En curso'. Si todavía no hay calificaciones publicadas, ahí mismo te lo dice.", section: "material", goLabel: "Ir a Material y tareas" },
@@ -1305,6 +1307,7 @@ function renderNextClassHero() {
     <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-2.8v8.6l-5-2.8"/></svg>Mi próxima clase</h2>
     <p class="hero-course">${esc(info.course.name || "Curso")}</p>
     <p class="hero-meta">${esc(scheduleDisplay)} · Clase en línea por Google Meet · Todas las clases se graban</p>
+    ${nextClassLocalText(info.target, STUDENT_TZ) ? `<p class="hero-meta"><strong>${esc(nextClassLocalText(info.target, STUDENT_TZ))}</strong></p>` : ""}
     <div class="cd" aria-label="Cuenta regresiva para la próxima clase">
       <div><strong id="cd-d">–</strong><span>días</span></div>
       <div><strong id="cd-h">–</strong><span>horas</span></div>
@@ -1447,7 +1450,7 @@ function liveSubscribe(key, query, onChange) {
   liveUnsubs[key] = query.onSnapshot((snap) => {
     if (!livePrimed[key]) { livePrimed[key] = true; onChange(snap, true); return; }
     onChange(snap, false);
-  }, () => {});
+  },   () => {});
 }
 function stopLiveListeners() {
   Object.keys(liveUnsubs).forEach(k => { try { liveUnsubs[k](); } catch (e) {} });
@@ -1791,9 +1794,67 @@ function wireCourseSelectorAlumnos(root) {
     renderAlumnoSection();
   }));
 }
+let pendingTargetAlumno = null;
+function highlightPendingTarget(el) {
+  if (!el) return false;
+  el.classList.add("pending-target-highlight");
+  el.scrollIntoView({ behavior: "smooth", block: "center" });
+  setTimeout(() => el.classList.remove("pending-target-highlight"), 6000);
+  return true;
+}
+function applyPendingTargetAlumno() {
+  const t = pendingTargetAlumno;
+  if (!t) return false;
+  const q = sel => document.querySelector(sel);
+  let el = null;
+  if (t.kind === "clase") el = document.getElementById("next-class");
+  if (t.kind === "tarea" && t.value) {
+    el = [...document.querySelectorAll("[data-pending-task]")].find(x => x.getAttribute("data-pending-task") === t.value);
+    if (el) {
+      const open = el.querySelector("[data-entregar-open]");
+      const form = el.querySelector("[data-entregar-form]");
+      if (open && form && form.classList.contains("hidden")) open.click();
+    }
+  }
+  if (t.kind === "documento" && t.value) {
+    el = [...document.querySelectorAll("[data-pending-doc]")].find(x => x.getAttribute("data-pending-doc") === t.value);
+    const form = q("[data-pending-doc-upload]");
+    const sel = document.getElementById("doc-type-" + t.enrollmentId);
+    if (sel) { sel.value = t.value; sel.dispatchEvent(new Event("change")); }
+    if (form) form.classList.add("pending-target-highlight");
+    const file = document.getElementById("up-" + t.enrollmentId);
+    if (file) setTimeout(() => file.focus({ preventScroll: true }), 450);
+  }
+  if (t.kind === "pago" && t.value) {
+    el = [...document.querySelectorAll("[data-pending-payment]")].find(x => x.getAttribute("data-pending-payment") === t.value);
+    (t.weeks || []).forEach(w => {
+      const cb = [...document.querySelectorAll("input[data-pay-week]")].find(x => x.getAttribute("data-pay-week") === String(w));
+      if (cb && !cb.checked) { cb.checked = true; cb.dispatchEvent(new Event("change")); }
+      const lab = [...document.querySelectorAll("[data-pending-pay-week]")].find(x => x.getAttribute("data-pending-pay-week") === String(w));
+      if (lab) lab.classList.add("pending-target-highlight");
+    });
+  }
+  if (t.kind === "semana" && t.value) {
+    el = [...document.querySelectorAll("[data-pending-pay-week]")].find(x => x.getAttribute("data-pending-pay-week") === String(t.value));
+    const cb = el && el.querySelector("input[data-pay-week]");
+    if (cb && !cb.checked) { cb.checked = true; cb.dispatchEvent(new Event("change")); }
+    const file = document.getElementById("pay-file-" + t.enrollmentId);
+    if (file) setTimeout(() => file.focus({ preventScroll: true }), 450);
+  }
+  if (el && highlightPendingTarget(el)) { pendingTargetAlumno = null; return true; }
+  return false;
+}
 function wireGoSectionButtonsAlumnos(root) {
   (root || document).querySelectorAll("[data-go-section]").forEach(b => b.addEventListener("click", () => {
+    const kind = b.getAttribute("data-pending-kind") || "";
+    pendingTargetAlumno = kind ? {
+      kind,
+      value: b.getAttribute("data-pending-value") || "",
+      enrollmentId: b.getAttribute("data-go-enrollment") || "",
+      weeks: (b.getAttribute("data-pending-weeks") || "").split(",").filter(Boolean),
+    } : null;
     goSectionAlumnos(b.getAttribute("data-go-section"), b.getAttribute("data-go-enrollment") || "");
+    setTimeout(applyPendingTargetAlumno, 80);
   }));
 }
 function goSectionAlumnos(section, enrollmentId) {
@@ -1804,7 +1865,7 @@ function goSectionAlumnos(section, enrollmentId) {
   closeMobileMenuAlumnos();
   renderAlumnoNav();
   renderAlumnoSection();
-  window.scrollTo(0, 0);
+  if (!pendingTargetAlumno) window.scrollTo(0, 0);
 }
 function renderAlumnoSection() {
   if (currentSectionAlumnos !== "inicio") stopCountdown();
@@ -1861,6 +1922,71 @@ function homeAvisosHtmlAlumnos() {
     return `<p><strong>${esc(a.title || "Aviso")}</strong>${isNew ? ` <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#c9a227;color:#fff">Nuevo</span>` : ""} <span class="muted">${esc(a.courseName)} · ${fmtAvDate(a.createdAt)}</span><br>${esc(a.text || "")}</p>`;
   }).join("");
 }
+
+// BEGIN-V4266-ALUMNOS
+// Mejoras del lado de alumnos (v42.66, sin kárdex): próxima clase
+// con fecha/hora en la zona del alumno, Mis pendientes en una lista,
+// recordatorios de tarea/clase dentro del portal, estado claro del
+// comprobante y avance por semana sin mostrar el total del curso.
+// Fecha y hora de la próxima clase en la zona del alumno. Pura.
+function nextClassLocalText(targetMs, tz) {
+  if (!targetMs || !isFinite(targetMs)) return "";
+  try {
+    const f = new Intl.DateTimeFormat("es-MX", { timeZone: tz || undefined, weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", hour12: true });
+    return f.format(new Date(targetMs)) + " (tu hora)";
+  } catch (e) { return ""; }
+}
+// Recordatorio de vencimiento de una tarea. Puro.
+function taskDueReminderLabel(dueMs, nowMs) {
+  if (!isFinite(dueMs)) return "sin fecha de entrega";
+  const now = typeof nowMs === "number" ? nowMs : Date.now();
+  const day = 24 * 60 * 60 * 1000;
+  const diff = dueMs - now;
+  if (diff < -day) return "vencida hace " + Math.ceil(-diff / day) + " días";
+  if (diff < 0) return "venció hoy";
+  if (diff < day) return "vence hoy";
+  if (diff < 2 * day) return "vence mañana";
+  return "vence en " + Math.ceil(diff / day) + " días";
+}
+// Todas las tareas sin entregar (no solo la más cercana), ordenadas
+// por vencimiento; las sin fecha van al final. Solo con entrega
+// vinculada (matched): sin vínculo no se afirma que no entregó. Pura.
+function pendingTasksListAlumnos(workData, nowMs) {
+  if (!workData || !workData.connected || !workData.matched) return [];
+  const now = typeof nowMs === "number" ? nowMs : Date.now();
+  return (Array.isArray(workData.works) ? workData.works : [])
+    .filter(w => w.assignedGrade == null && w.submissionState !== "TURNED_IN")
+    .map(w => ({ title: w.title || "Tarea", courseWorkId: String(w.courseWorkId || w.id || ""), courseId: String(w.courseId || ""), dueMs: workDueMillis(w), dueText: fmtWorkDue(w), reminder: taskDueReminderLabel(workDueMillis(w), now) }))
+    .sort((x, y) => (isFinite(x.dueMs) ? x.dueMs : Infinity) - (isFinite(y.dueMs) ? y.dueMs : Infinity));
+}
+// Estado claro del comprobante para el alumno, con el motivo cuando
+// la lectura automática no coincidió. Nunca confirma nada: la
+// maestra sigue confirmando con su estado de cuenta. Pura.
+function paymentReceiptStateText(p) {
+  if (!p) return "";
+  if (p.status === "confirmado") return "Aceptado: tu maestra ya confirmó este pago.";
+  if (p.status === "rechazado") return "No aceptado" + (p.rejectReason ? ": " + p.rejectReason : ". Revisa el motivo con tu maestra y vuelve a enviarlo.");
+  const v = p.visionCheck || null;
+  if (v && v.status === "coincide") return "En revisión: el monto y la fecha de tu comprobante coinciden; falta que tu maestra lo confirme.";
+  if (v && v.status === "no-coincide") {
+    const det = [];
+    if (v.amountFound == null) det.push("no se encontró el monto que escribiste en la foto");
+    if (!v.dateFound) det.push("no se encontró la fecha que escribiste en la foto");
+    return "En revisión: no coincide" + (det.length ? " (" + det.join("; ") + ")" : "") + ". Tu maestra lo revisa a mano; si te equivocaste, pregúntale antes de reenviar.";
+  }
+  if (v && v.status === "no-legible") return "En revisión: tu comprobante no se pudo leer automáticamente; tu maestra lo revisa a mano.";
+  return "En revisión: tu maestra está revisando tu comprobante.";
+}
+// Avance por semana sin total del curso (regla de Anghelo): semana
+// actual y materia en curso si el servidor la manda. Pura.
+function semanaAvanceHtml(matData) {
+  if (!matData || matData.currentWeek == null) return "";
+  let html = `<strong>Vas en la semana ${esc(String(matData.currentWeek))}</strong>`;
+  if (matData.currentModuleName) html += ` <span class="muted">· Materia en curso: ${esc(matData.currentModuleName)}</span>`;
+  return html;
+}
+// END-V4266-ALUMNOS
+
 // ¿Hay un pago rechazado cuyas semanas no estén ya pagadas o en revisión?
 function hasRejectedPaymentPending(payments) {
   const covered = new Set();
@@ -1889,11 +2015,11 @@ function homePaymentNotice(weeks, today) {
   const list = Array.isArray(weeks) ? weeks : [];
   const due = list.filter(w => w && !w.future);
   if (due.length) {
-    return { kind: "due", count: due.length, total: computeTotal(due), nextDate: due[0].date || "" };
+    return { kind: "due", count: due.length, total: computeTotal(due), nextDate: due[0].date || "", weeks: due };
   }
   const next = list.find(w => w && w.future);
   if (next && today && next.date && next.date <= addDaysYMD(today, 7)) {
-    return { kind: "upcoming", count: 1, total: next.price | 0, nextDate: next.date };
+    return { kind: "upcoming", count: 1, total: next.price | 0, nextDate: next.date, weeks: [next] };
   }
   return null;
 }
@@ -1913,24 +2039,42 @@ async function loadHomePendientesAlumnos() {
   const token = ++homePendientesToken;
   const items = [];
   const gradeCards = [];
+  // Recordatorio de clase dentro del portal (v42.66): si la próxima
+  // clase es hoy o mañana en la zona del alumno, encabeza la lista.
+  if (nextClassInfo && nextClassInfo.target) {
+    const diffH = (nextClassInfo.target - Date.now()) / 36e5;
+    if (diffH >= -2 && diffH <= 36) {
+      const meetMissing = !classMeetUrlOf(nextClassInfo.st);
+      items.push({ text: `Recordatorio: tu clase de ${(nextClassInfo.course && nextClassInfo.course.name) || "tu curso"} es ${nextClassLocalText(nextClassInfo.target, STUDENT_TZ)}.${meetMissing ? " El enlace de Meet de esta clase aún no está disponible." : ""}`, section: "inicio", enrollmentId: (nextClassInfo.st && nextClassInfo.st.id) || "", label: "Ir a mi próxima clase", kind: "clase", value: "next-class" });
+    }
+  }
   await Promise.all((myEnrollments || []).map(async st => {
     const course = coursesById[st.courseId] || {};
     const courseName = course.name || "tu curso";
     try {
       const snap = await db.collection("students").doc(st.id).collection("payments").get();
       const pays = []; snap.forEach(d => pays.push({ id: d.id, ...d.data() }));
-      if (hasRejectedPaymentPending(pays)) items.push({ text: `Tienes un comprobante rechazado en ${courseName}: revisa el motivo y vuelve a enviarlo.`, section: "pagos", enrollmentId: st.id, label: "Ir a Pagos" });
+      if (hasRejectedPaymentPending(pays)) {
+        const coveredNow = new Set();
+        pays.forEach(p2 => { if (p2.status === "confirmado" || p2.status === "pendiente") (p2.weeks || []).forEach(w => coveredNow.add(w)); });
+        pays.filter(p2 => p2.status === "rechazado" && (p2.weeks || []).some(w => !coveredNow.has(w))).forEach(p2 => {
+          const ws = (p2.weeks || []).filter(w => !coveredNow.has(w));
+          items.push({ text: `Comprobante rechazado en ${courseName} (semanas ${ws.join(", ")}): revisa el motivo y vuelve a enviarlo.`, section: "pagos", enrollmentId: st.id, label: "Ir a este pago", kind: "pago", value: p2.id, weeks: ws });
+        });
+      }
       // v42.54: aviso amable de pago en Inicio (mismas semanas que Pagos).
       const blocked = new Set();
       pays.forEach(p2 => { if (p2.status === "confirmado" || p2.status === "pendiente") (p2.weeks || []).forEach(w => blocked.add(w)); });
       const notice = homePaymentNotice(payableWeeks({ courseStart: st.classStartDate || course.startDate || st.startDate || "", totalWeeks: 0, studentStart: st.startDate || "", today: todayYMD(), blockedWeeks: [...blocked] }), todayYMD());
-      if (notice) items.push({ text: homePaymentNoticeText(notice, courseName), section: "pagos", enrollmentId: st.id, label: "Ver datos para pagar" });
+      if (notice) (notice.weeks || []).forEach(w => {
+        items.push({ text: `${notice.kind === "due" ? "Semana por pagar" : "Próximo pago"} en ${courseName}: semana ${w.week} del ${fmtRecDate(w.date)} ($${w.price}).`, section: "pagos", enrollmentId: st.id, label: "Ir a esta semana", kind: "semana", value: String(w.week) });
+      });
     } catch (e) {}
     try {
       const snap = await db.collection("students").doc(st.id).collection("docs").orderBy("uploadedAt").get();
       const docs = []; snap.forEach(d => docs.push({ id: d.id, ...d.data() }));
       const missing = docChecklist(docs).items.filter(i => !i.done);
-      if (missing.length) items.push({ text: `Te faltan documentos de inscripción en ${courseName}: ${missing.map(i => i.type).join(", ")}.`, section: "documentos", enrollmentId: st.id, label: "Ir a Mis documentos" });
+      missing.forEach(i => items.push({ text: `Te falta este documento de inscripción en ${courseName}: ${i.type}.`, section: "documentos", enrollmentId: st.id, label: "Subir " + i.type, kind: "documento", value: i.type }));
     } catch (e) {}
     try {
       // v42.54: última calificación publicada en Inicio (solo
@@ -1942,8 +2086,9 @@ async function loadHomePendientesAlumnos() {
     } catch (e) {}
     try {
       const workData = cacheGet("work-" + st.id, 30 * 60 * 1000) || await fetchWork(st);
-      const task = pendingTaskNearAlumnos(workData);
-      if (task) items.push({ text: `Tarea sin entregar en ${courseName}: ${task.title || "tu tarea"}${fmtWorkDue(task) ? " (entrega: " + fmtWorkDue(task) + ")" : ""}.`, section: "material", enrollmentId: st.id, label: "Ir a Material y tareas" });
+      pendingTasksListAlumnos(workData).forEach(task => {
+        items.push({ text: `Tarea sin entregar en ${courseName}: ${task.title} (${task.reminder}${task.dueText ? ", entrega: " + task.dueText : ""}).${task.courseWorkId ? "" : " No se pudo enlazar esta tarea exacta porque Classroom no entregó su identificador; el botón abre Material y tareas."}`, section: "material", enrollmentId: st.id, label: task.courseWorkId ? "Ir a esta tarea" : "Ir a Material y tareas", kind: task.courseWorkId ? "tarea" : "", value: task.courseWorkId || "" });
+      });
     } catch (e) {}
   }));
   if (token !== homePendientesToken) return;
@@ -1955,9 +2100,9 @@ async function loadHomePendientesAlumnos() {
   }
   const el = $("home-pendientes");
   if (!el) return;
-  if (!items.length) { el.innerHTML = ""; return; }
-  el.innerHTML = `<div class="card"><h2>Pendientes</h2>` + items.map(it =>
-    `<p>${esc(it.text)} <button class="small gold" type="button" data-go-section="${esc(it.section)}" data-go-enrollment="${esc(it.enrollmentId)}">${esc(it.label)}</button></p>`).join("") + `</div>`;
+  if (!items.length) { el.innerHTML = `<div class="card"><h2>Mis pendientes</h2><p class="muted">No tienes pendientes: tareas, documentos y pagos van al corriente.</p></div>`; return; }
+  el.innerHTML = `<div class="card"><h2>Mis pendientes</h2>` + items.map(it =>
+    `<p>${esc(it.text)} <button class="small gold" type="button" data-go-section="${esc(it.section)}" data-go-enrollment="${esc(it.enrollmentId)}" data-pending-kind="${esc(it.kind || "")}" data-pending-value="${esc(it.value || "")}" data-pending-weeks="${esc((it.weeks || []).join(","))}">${esc(it.label)}</button></p>`).join("") + `</div>`;
   wireGoSectionButtonsAlumnos(el);
 }
 // Solicitudes de alta en otro curso (v42.65): la maestra del curso
@@ -2036,6 +2181,7 @@ function renderInicioAlumnos() {
   s.innerHTML = `<div id="enrollment-requests"></div>` + heroSlot + inviteSlot +
     `<div id="home-pendientes"><p class="muted">Revisando tus pendientes…</p></div>
     <div id="home-calificacion"></div>
+    ${(() => { const st0 = list[0]; const ctx0 = st0 ? courseContextAlumnos(st0) : null; const wa0 = ctx0 && ctx0.wa; const label0 = ctx0 && ctx0.contact ? ctx0.contact.label : "informes generales"; return wa0 ? `<div class="card"><h2>¿Necesitas ayuda?</h2><p><a class="btn gold" target="_blank" rel="noopener" href="https://wa.me/${wa0.wa}?text=${encodeURIComponent("Hola, soy alumno/a de Gecatech y necesito ayuda con mi curso.")}">WhatsApp con ${esc(label0)}</a></p><p class="muted">${ctx0 && ctx0.contact ? "Es el WhatsApp de tu maestra de este curso." : "Informes generales de Gecatech."}</p></div>` : ""; })()}
     <div class="quick-grid">
       <button type="button" class="quick-card" data-go-section="material"><span class="quick-ic">📚</span>Material y tareas<small>Presentación, grabación y tarea de cada clase</small></button>
       <button type="button" class="quick-card" data-go-section="pagos"><span class="quick-ic">💳</span>Pagos<small>Datos para pagar y subir tu comprobante</small></button>
@@ -2092,10 +2238,7 @@ function renderMiClaseAlumnos() {
 // 2026): al alumno NO se le muestra cuántas semanas en total dura
 // su curso, solo su semana actual; el totalWeeks que manda el
 // servidor nunca se pinta en este portal.
-function semanaLineHtml(matData) {
-  if (!matData || matData.currentWeek == null) return "";
-  return `<strong>Vas en la semana ${esc(String(matData.currentWeek))}</strong>`;
-}
+function semanaLineHtml(matData) { return semanaAvanceHtml(matData); }
 async function loadMiClaseSemana(st) {
   const el = $("mi-clase-semana-" + st.id);
   if (!el) return;
@@ -2969,6 +3112,8 @@ function renderGroupedCourseMaterialHtml(grouped, st) {
     const grade = (w.assignedGrade != null)
       ? `<br><strong>Calificación:</strong> ${w.assignedGrade}${w.maxPoints != null ? "/" + w.maxPoints : ""}`
       : "";
+    const gradeComment = typeof w.gradeComment === "string" ? w.gradeComment.trim() : "";
+    const gradeCommentHtml = gradeComment ? `<br><strong>Comentario de tu maestra:</strong> ${esc(gradeComment)}` : "";
     const shortAns = typeof w.shortAnswer === "string" ? w.shortAnswer.trim() : "";
     const myFiles = shortAns ? `<br><strong>Mi respuesta:</strong> ${esc(shortAns)}` : "";
     // Ver mi entrega (v42.59): en tarea entregada, devuelta o
@@ -2988,7 +3133,7 @@ function renderGroupedCourseMaterialHtml(grouped, st) {
     // calificación). La pregunta nace ligada a la tarea (taskRef) y la
     // conversación vive en "Preguntar a mi maestro".
     const preguntarHtml = `<div style="margin-top:8px" data-preguntar-wrap><button class="small" type="button" data-preguntar-open>Preguntar sobre esta tarea</button><div class="hidden" data-preguntar-form data-student-id="${esc((st && st.id) || "")}" data-class-id="${esc((st && st.classId) || "")}" data-coursework-id="${esc(cwId)}" data-task-title="${esc(w.title || it.title || "Tarea")}"><label style="margin-top:8px">Tu pregunta sobre esta tarea</label><textarea rows="3" maxlength="1000" placeholder="Escribe tu duda sobre esta tarea…" data-preguntar-text></textarea><p style="margin-top:8px"><button class="small gold" type="button" data-preguntar-submit>Enviar pregunta</button></p><div class="okmsg" data-preguntar-msg></div><div class="err" data-preguntar-err></div></div></div>`;
-    return `<div class="cmat-item cmat-item-tarea"><span class="cmat-tag cmat-tag-tarea">Tarea</span><div class="cmat-info"><div class="cmat-name">${esc(it.title || "Tarea")} <span class="cmat-chip" style="background:${chip.bg};color:${chip.fg}">${esc(chip.label)}</span></div><div class="cmat-meta">Fecha de entrega: ${due ? esc(due) : "Sin fecha de entrega"}</div>${descHtml(w.description)}${grade}${myFiles}${verEntregaHtml}${w.alternateLink ? `<br><a target="_blank" rel="noopener" href="${esc(w.alternateLink)}">Abrir en Classroom</a>` : ""}${entregarHtml}${preguntarHtml}</div></div>`;
+    return `<div class="cmat-item cmat-item-tarea" data-pending-task="${esc(cwId)}"><span class="cmat-tag cmat-tag-tarea">Tarea</span><div class="cmat-info"><div class="cmat-name">${esc(it.title || "Tarea")} <span class="cmat-chip" style="background:${chip.bg};color:${chip.fg}">${esc(chip.label)}</span></div><div class="cmat-meta">Fecha de entrega: ${due ? esc(due) : "Sin fecha de entrega"}</div>${descHtml(w.description)}${grade}${gradeCommentHtml}${myFiles}${verEntregaHtml}${w.alternateLink ? `<br><a target="_blank" rel="noopener" href="${esc(w.alternateLink)}">Abrir en Classroom</a>` : ""}${entregarHtml}${preguntarHtml}</div></div>`;
   };
   const blockHtml = (b, headTitle) => `<div class="cmat-clase"><div class="cmat-head"><span class="cmat-week">${esc(b.key)}</span><span class="cmat-title">${esc(headTitle)}</span>${b.date ? `<span class="cmat-date">${esc(fmtRecDate(b.date))}</span>` : ""}</div>${b.items.map(itemHtml).join("")}</div>`;
   let html = blocks.map(b => blockHtml(b, b.title || ("Clase " + b.key))).join("");
@@ -3020,7 +3165,7 @@ function renderCourseMaterialResult(st, matData, workData, errs) {
   // Tu semana actual (la calcula el servidor por fecha; el temario
   // completo sigue oculto y las semanas futuras no aparecen).
   const weekLine = (matData && matData.currentWeek != null)
-    ? `<p><strong>Vas en la semana ${esc(String(matData.currentWeek))}</strong></p>`
+    ? `<p>${semanaAvanceHtml(matData)}</p>`
     : "";
   if (matData && !matData.connected) {
     html += `<p class="muted">${matData.reason === "no-classroom" ? "Este curso aún no tiene Classroom enlazado. Pídele a tu maestro que lo enlace." : "Tu maestro aún no conectó su Classroom."}</p>`;
@@ -3050,6 +3195,7 @@ function renderCourseMaterialResult(st, matData, workData, errs) {
   wireVerEntregaButtons(box);
   wirePresentationViewerButtons(box);
   wirePreguntarForms(box, st);
+  setTimeout(applyPendingTargetAlumno, 60);
 }
 // Invitaciones pendientes a Classroom (v42.30): se consulta UNA VEZ por
 // carga del portal (no en bucle): el servidor revisa con el token de
@@ -4178,7 +4324,7 @@ function renderPaymentsHtml(list, o) {
   if (pendingWeeks.length) html += `<p><strong>En revisión:</strong> semanas ${esc(pendingWeeks.join(", "))} — tu maestro está revisando tu comprobante.</p>`;
   html += list.map(p => {
     const weeks = (p.weeks || []).slice().sort((a, b) => a - b);
-    return `<p>Semanas ${weeks.length ? esc(weeks.join(", ")) : "—"} · $${esc(p.amount)} · ${esc(p.receiptDate || "—")} ${paymentStatusChip(p)} <span class="muted">${fmtAvDate(p.createdAt)}</span>${p.status === "rechazado" && p.rejectReason ? `<br>Motivo del rechazo: ${esc(p.rejectReason)}` : ""}</p>`;
+    return `<p data-pending-payment="${esc(p.id || "")}">Semanas ${weeks.length ? esc(weeks.join(", ")) : "—"} · $${esc(p.amount)} · ${esc(p.receiptDate || "—")} ${paymentStatusChip(p)} <span class="muted">${fmtAvDate(p.createdAt)}</span><br><span class="muted">${esc(paymentReceiptStateText(p))}</span></p>`;
   }).join("");
   return html;
 }
@@ -4222,10 +4368,11 @@ async function setupPaymentsBlock(st, course) {
   if (!weeks.length) {
     listEl.innerHTML = `<p class="muted">Por ahora no hay semanas por pagar en este curso: las semanas con fecha hasta dentro de 4 semanas ya están pagadas o en revisión, o el curso aún no tiene fecha de inicio registrada.</p>`;
   } else {
-    listEl.innerHTML = weeks.map(w => `<label style="display:block;font-weight:400;color:var(--text);margin:6px 0"><input type="checkbox" style="width:auto" data-pay-week="${w.week}" data-pay-date="${w.date}" data-pay-price="${w.price}"> Semana ${w.week} — ${fmtRecDate(w.date)} — $${w.price}${w.future ? " · por adelantado" : ""}</label>`).join("");
+    listEl.innerHTML = weeks.map(w => `<label data-pending-pay-week="${w.week}" style="display:block;font-weight:400;color:var(--text);margin:6px 0;padding:4px 6px"><input type="checkbox" style="width:auto" data-pay-week="${w.week}" data-pay-date="${w.date}" data-pay-price="${w.price}"> Semana ${w.week} — ${fmtRecDate(w.date)} — $${w.price}${w.future ? " · por adelantado" : ""}</label>`).join("");
     listEl.querySelectorAll("input[data-pay-week]").forEach(cb => cb.addEventListener("change", updateTotal));
   }
   updateTotal();
+  setTimeout(applyPendingTargetAlumno, 60);
   const btn = $("btn-pay-" + st.id);
   if (btn) btn.addEventListener("click", () => sendStudentPayment(st, { getSelected, refresh: () => setupPaymentsBlock(st, course), course }));
 }
@@ -4342,7 +4489,7 @@ function docChecklist(docs) {
 // Filas de la lista de control: ✓ Entregado / ✗ Falta por cada tipo.
 function docChecklistHtml(check) {
   const missing = check.items.filter(i => !i.done).length;
-  return `<div style="margin:6px 0 10px"><div class="muted" style="margin-bottom:4px">${missing === 0 ? "Ya están los 5 documentos." : "Faltan " + missing + " de 5 documentos."}</div>${check.items.map(it => `<div class="docline"><span>${it.done ? "✓" : "✗"} ${esc(it.type)}</span><span class="muted">${it.done ? "Entregado" + (it.count > 1 ? " (" + it.count + ")" : "") : "Falta"}</span></div>`).join("")}</div>`;
+  return `<div style="margin:6px 0 10px"><div class="muted" style="margin-bottom:4px">${missing === 0 ? "Ya están los 5 documentos." : "Faltan " + missing + " de 5 documentos."}</div>${check.items.map(it => `<div class="docline" data-pending-doc="${esc(it.type)}"><span>${it.done ? "✓" : "✗"} ${esc(it.type)}</span><span class="muted">${it.done ? "Entregado" + (it.count > 1 ? " (" + it.count + ")" : "") : "Falta"}</span></div>`).join("")}</div>`;
 }
 // Visor de PDF dentro del portal: abre el documento en una ventana con el
 // PDF incrustado (object application/pdf con respaldo, v42.51).
@@ -4383,7 +4530,7 @@ async function renderDocs(box, st) {
       ${typed.map(rowHtml).join("")}
       ${check.others.length ? `<h4>Otros documentos</h4>${check.others.map(rowHtml).join("")}` : ""}
       ${!docs.length ? `<p class="muted">Aún no has subido documentos. Sube tu INE, CURP, acta de nacimiento y comprobantes en PDF.</p>` : ""}
-      <div class="row">
+      <div class="row" data-pending-doc-upload>
         <div><label>¿Qué documento es?</label><select id="doc-type-${st.id}"><option value="">Elige qué documento es…</option>${DOC_TYPES.map(t => `<option value="${t}">${t}</option>`).join("")}</select></div>
         <div><label>Archivo PDF (máx. ${MAX_FILE_MB} MB)</label><input id="up-${st.id}" type="file" accept="application/pdf"></div>
       </div>
@@ -4446,6 +4593,7 @@ async function renderDocs(box, st) {
       if (hint) hint.textContent = (t && check.items.find(i => i.type === t && i.done)) ? "Ya hay un(a) " + t + " subido(a). Si subes otro, quedará como uno más." : "";
     };
     typeSel.addEventListener("change", updateDupHint);
+    setTimeout(applyPendingTargetAlumno, 60);
     $("btn-up-" + st.id).addEventListener("click", async () => {
       const input = $("up-" + st.id);
       const file = input.files[0];
