@@ -544,6 +544,29 @@ async function pushStatus() {
 function pushStatusText(st) {
   return { on: "Activados en este teléfono.", off: "Desactivados en este teléfono.", denied: "Bloqueados en este navegador: actívalos en los ajustes del navegador.", unsupported: "Este navegador no admite avisos push.", unconfigured: "Aún no configurados por el administrador." }[st] || "";
 }
+
+// v42.68: diagnóstico visible de avisos (permiso, SW, token, último
+// envío de prueba y batería baja) para saber dónde se corta la cadena.
+async function refreshPushDiag() {
+  const el = $("push-diag"); if (!el) return;
+  const parts = [];
+  parts.push("Permiso: " + (("Notification" in window) ? Notification.permission : "no admite"));
+  try {
+    const reg = await navigator.serviceWorker.getRegistration("/");
+    parts.push("Registro en segundo plano: " + (reg ? ("activo (" + reg.scope + ")") : "no registrado"));
+    if (reg && Notification.permission === "granted") {
+      await loadMessagingScript();
+      const token = await firebase.messaging().getToken({ vapidKey: FCM_VAPID_KEY, serviceWorkerRegistration: reg });
+      const uid = pushUid();
+      let saved = false;
+      if (token && uid) { const d = await db.collection("fcmTokens").doc(uid).collection("tokens").doc(await sha256Hex(token)).get(); saved = d.exists; }
+      parts.push("Este teléfono guardado: " + (saved ? "sí" : "no"));
+    }
+  } catch (e) { parts.push("Registro en segundo plano: error al revisar"); }
+  try { const last = localStorage.getItem("gecatech-push-test-last"); if (last) parts.push("Último aviso de prueba: " + last); } catch (e) {}
+  try { if (navigator.getBattery) { const b = await navigator.getBattery(); if (!b.charging && b.level <= 0.15) parts.push("Batería baja (" + Math.round(b.level * 100) + "%): el ahorro de batería puede retener los avisos; cárgalo o deja Chrome sin restricción."); } } catch (e) {}
+  el.textContent = parts.join(" · ");
+}
 async function refreshPushSection() {
   const statusEl = $("push-status");
   const btnOn = $("push-enable");
@@ -557,6 +580,7 @@ async function refreshPushSection() {
   const btnTest = $("push-test");
   if (btnTest) btnTest.style.display = st === "on" ? "" : "none";
   refreshInstallButton();
+  refreshPushDiag();
   if (btnOn) btnOn.disabled = (st === "unconfigured" || st === "unsupported" || st === "denied");
 }
 // v42.67: si el permiso ya está concedido, al entrar se refresca y se
@@ -578,8 +602,20 @@ async function refreshPushToken() {
     if (!pushForegroundBound) {
       pushForegroundBound = true;
       messaging.onMessage((payload) => {
-        const n = (payload && payload.notification) || (payload && payload.data) || {};
-        if (typeof showNotifToast === "function") showNotifToast(n.title || "Portal Gecatech", n.body || "");
+        const n = (payload && payload.data) || (payload && payload.notification) || {};
+        const title = n.title || "Portal Gecatech";
+        if (typeof showNotifToast === "function") showNotifToast(title, n.body || "");
+        // v42.68: con el portal abierto FCM no crea notificación del
+        // sistema (solo llegaba onMessage y la ventanita interna; por
+        // eso el aviso de prueba no salía en la cortina de Android).
+        // Se muestra también como notificación del sistema vía el SW.
+        if (Notification.permission === "granted") {
+          navigator.serviceWorker.ready.then((r) => r.showNotification(title, {
+            body: n.body || "", icon: "/icons/icon-192.png", badge: "/icons/icon-192.png",
+            tag: n.tag || ("gecatech-" + Date.now()), renotify: true, vibrate: [200, 100, 200],
+            data: { url: n.url || location.pathname },
+          })).catch(() => {});
+        }
       });
     }
   } catch (e) { /* silencioso: Mi cuenta muestra el estado real */ }
@@ -649,6 +685,8 @@ async function sendTestPush() {
     const d = (res && res.data) || {};
     if (d.sent > 0) {
       if ($("push-err")) $("push-err").textContent = ""; // v42.55
+      try { localStorage.setItem("gecatech-push-test-last", new Date().toLocaleString("es-MX") + " · enviado a " + d.sent + " teléfono(s)"); } catch (e) {}
+      refreshPushDiag();
       if (msg) msg.textContent = "Aviso de prueba enviado a " + d.sent + " teléfono(s). Debe llegarte en unos segundos.";
     } else if (err) {
       err.textContent = "No se pudo entregar el aviso de prueba" + (d.failed ? " (" + d.failed + " fallido(s))" : "") + ". Revisa que los avisos estén activados en este teléfono.";
@@ -1994,7 +2032,8 @@ const PORTAL_NEWS = [
   { id: "documentos-sincronizados", date: "2026-12-18", audience: "ambos", title: "Tus documentos se comparten entre tus cursos", text: "Si un alumno está en más de un curso, el documento que suba en uno de ellos aparece solo en sus demás cursos, sin subirlo otra vez: también si lo sube su maestro en una ficha. Cada maestro lo ve en su ficha como documento nuevo por revisar y se respalda en su Drive como una subida normal. Si ya estaba el mismo documento en el otro curso, no se duplica. Eliminar un documento lo quita solo de ese curso; en los demás se queda." },
   { id: "alta-otro-curso-aprueba-alumno", date: "2026-12-18", audience: "ambos", title: "Alta en otro curso: solicita la maestra nueva, aprueba el alumno", text: "Si un alumno ya está en Gecatech con otra maestra y quiere entrar a tu curso, en Mis alumnos, en «¿Ya es alumno de otro curso?», escribe su ID: verás solo datos mínimos (nombre parcial y curso actual, sin teléfono, correo ni documentos), elige tu clase, fecha de ingreso y semana de entrada y pulsa «Enviar solicitud al alumno». Cada maestra solicita solo para su propio curso. El alumno ve el aviso en Inicio de su portal, con tu curso y horario, y aprueba o rechaza: solo al aprobar nace su ficha en tu curso, con código GEC nuevo, el mismo correo y contraseña, sus documentos copiados y la invitación a tu Classroom. Si rechaza o no responde en 7 días, no se crea nada. Si aún no tiene cuenta de acceso, su maestra actual debe crearla primero en su ficha. Si el alumno ya es tuyo en otro curso, el alta sigue siendo directa como antes. Abajo del buscador ves tus solicitudes enviadas y su estado." },
   { id: "mejoras-alumnos-v4266", date: "2026-12-18", audience: "alumnos", title: "Tu portal de alumno, más claro: Mis pendientes y tu próxima clase en tu hora", text: "En Inicio ahora ves tu próxima clase con fecha y hora en tu zona y el botón para entrar por Meet, y la lista «Mis pendientes» junta en un solo lugar tus tareas sin entregar (con aviso de cuándo vencen), documentos faltantes y pagos por subir, además de recordarte tu clase de hoy o mañana; cada botón te lleva exactamente a esa tarea, documento, pago o clase y lo resalta. En Mis pagos cada comprobante dice su estado claro: en revisión, aceptado o no coincide con el motivo. En Mi clase y Material ves en qué semana vas y tu materia en curso, sin mostrar el total del curso. Y en Inicio tienes el botón de WhatsApp con tu maestra para pedir ayuda." },
-  { id: "plantilla-y-avisos-v4267", date: "2026-12-18", audience: "ambos", title: "La tarea ya no sale dos veces y los avisos llegan sin entrar al portal", text: "En Publicación automática tu plantilla de tarea ahora queda guardada y escondida: arriba solo ves «Plantilla guardada» con el botón «Editar plantilla» para desplegarla, y abajo la tarea aparece una sola vez como «Tarea de esta clase», con el aviso de que viene de tu plantilla y puedes cambiarla solo para esa clase sin tocar la plantilla. Además reforzamos los avisos push para que lleguen aunque el portal esté cerrado: se envían con urgencia alta, el teléfono refresca su registro al entrar si ya diste permiso y los registros vencidos se limpian solos. Si aun así no te llegan, revisa en Mi cuenta que estén activados, que el navegador tenga permiso de notificaciones y que el ahorro de batería no esté frenando Chrome; en iPhone solo funcionan con el portal instalado en la pantalla de inicio (iOS 16.4 o más). Ningún aviso por internet se puede garantizar al instante: sin conexión o con el teléfono apagado llega al volver la señal, dentro de un día." }
+  { id: "plantilla-y-avisos-v4267", date: "2026-12-18", audience: "ambos", title: "La tarea ya no sale dos veces y los avisos llegan sin entrar al portal", text: "En Publicación automática tu plantilla de tarea ahora queda guardada y escondida: arriba solo ves «Plantilla guardada» con el botón «Editar plantilla» para desplegarla, y abajo la tarea aparece una sola vez como «Tarea de esta clase», con el aviso de que viene de tu plantilla y puedes cambiarla solo para esa clase sin tocar la plantilla. Además reforzamos los avisos push para que lleguen aunque el portal esté cerrado: se envían con urgencia alta, el teléfono refresca su registro al entrar si ya diste permiso y los registros vencidos se limpian solos. Si aun así no te llegan, revisa en Mi cuenta que estén activados, que el navegador tenga permiso de notificaciones y que el ahorro de batería no esté frenando Chrome; en iPhone solo funcionan con el portal instalado en la pantalla de inicio (iOS 16.4 o más). Ningún aviso por internet se puede garantizar al instante: sin conexión o con el teléfono apagado llega al volver la señal, dentro de un día." },
+  { id: "avisos-cortina-v4268", date: "2026-12-18", audience: "ambos", title: "El aviso de prueba ya sale en la cortina del teléfono", text: "Antes, si el portal estaba abierto, el aviso solo salía como ventanita dentro del portal y no aparecía en la cortina de notificaciones de Android. Ahora también se muestra como notificación del teléfono, y en Mi cuenta → Notificaciones ves el diagnóstico: permiso, registro en segundo plano, si este teléfono está guardado y tu último aviso de prueba. Con batería muy baja el ahorro de energía puede retener los avisos." }
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -8183,7 +8222,7 @@ async function renderAccount() {
       <button id="push-test" class="ghost" type="button" style="display:none">Enviar aviso de prueba</button>
       <button id="pwa-install" class="ghost" type="button" style="display:none">Instalar el portal como app</button>
       <p class="hint" id="pwa-install-hint" style="display:none">También puedes instalarlo desde el menú del navegador: «Agregar a pantalla de inicio».</p>
-      <div id="push-msg" class="okmsg"></div><div id="push-err" class="err"></div>
+      <p class="hint" id="push-diag" style="margin:6px 0"></p><div id="push-msg" class="okmsg"></div><div id="push-err" class="err"></div>
     </div>
   </div>
   <div class="card"><h2>Mi foto</h2>

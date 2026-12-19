@@ -35,8 +35,9 @@ messaging.onBackgroundMessage((payload) => {
   const title = n.title || data.title || "Portal Gecatech";
   const options = {
     body: n.body || data.body || "",
-    tag: "gecatech-" + (data.url || "/maestros/"),
+    tag: data.tag || ("gecatech-" + Date.now()),
     renotify: true,
+    vibrate: [200, 100, 200],
     icon: "/icons/icon-192.png",
     badge: "/icons/icon-192.png",
     data: { url: data.url || "/maestros/" },
@@ -64,7 +65,7 @@ self.addEventListener("notificationclick", (event) => {
 // demás pasa a la red sin tocarse. Estrategia network-first con
 // respaldo de caché: si hay internet, siempre se sirve lo nuevo; sin
 // internet, se abre lo último que se visitó.
-const PWA_CACHE = "gecatech-portal-v2"; // v42.67: refresca el shell
+const PWA_CACHE = "gecatech-portal-v3"; // v42.68: refresca el shell
 const PWA_SHELL = [
   "/maestros/",
   "/alumnos/",
