@@ -47,7 +47,7 @@
 <main>
   <div class="wrap">
     <div class="card">
-      <p class="fecha">Última actualización: 8 de diciembre de 2026</p>
+      <p class="fecha">Última actualización: 19 de diciembre de 2026</p>
 
       <h2>1. Quiénes somos</h2>
       <p>Gecatech es una escuela privada de capacitación para el trabajo en el estado de Chihuahua. Este aviso explica qué datos usa su Portal de Maestros y Alumnos (en <strong>gecatechmx.com/maestros</strong> y <strong>gecatechmx.com/alumnos</strong>) y para qué. El portal lo opera el Profe Anghelo Carrillo. Contacto: <a href="mailto:anghelo.carrillo@gecatechmx.com">anghelo.carrillo@gecatechmx.com</a>.</p>
@@ -78,8 +78,8 @@
       <h2>5. Dónde se guardan y cuánto tiempo</h2>
       <p>Los datos del portal se guardan en Firebase (Google Cloud) y en el Drive de cada maestra solo lo que ella respalda. Los permisos de Google se guardan como credenciales cifradas en el servidor y se borran cuando la maestra desconecta su cuenta en el portal. Los documentos de inscripción y los comprobantes se conservan mientras el alumno esté inscrito y después se eliminan a petición del interesado o cuando la escuela ya no los necesite.</p>
 
-      <h2>6. Seguridad</h2>
-      <p>El acceso al portal es con correo y contraseña. Cada maestra solo ve a sus alumnos y cada alumno solo ve sus propios cursos, pagos y materiales. El administrador crea todas las cuentas; no existe registro público. Si una maestra desconecta su cuenta de Google en el portal, el portal deja de tener acceso de inmediato.</p>
+      <h2>6. Mecanismos de protección de datos sensibles</h2>
+      <p>Todo el tráfico del portal viaja cifrado por HTTPS/TLS. Las contraseñas nunca se guardan en texto plano: las gestiona Firebase Authentication con hash seguro. Los datos y archivos viven en Firebase (Firestore y Cloud Storage, Google Cloud), cifrados en reposo por la plataforma, y protegidos por reglas de seguridad del servidor que verifican el rol de cada cuenta en cada lectura y escritura: cada maestra solo puede acceder a sus propios alumnos, cada alumno solo a sus propios datos, y solo el administrador crea cuentas (no hay registro público). Los documentos de inscripción y comprobantes de pago solo son visibles para la maestra del curso, la gestora y el administrador, y nunca se publican en la página pública. Los tokens de Google (Classroom, Drive, Calendar) se guardan cifrados en el servidor, se usan solo con los permisos mínimos que la maestra aceptó al conectar su cuenta, y se eliminan de inmediato cuando desconecta su cuenta en el portal. El portal no vende ni comparte datos personales y no los usa para publicidad.</p>
 
       <h2>7. Tus derechos</h2>
       <p>Cualquier maestra o alumno puede pedir ver, corregir o eliminar sus datos, o desconectar su cuenta de Google del portal en cualquier momento (en el portal: Mis clases → Classroom → Desconectar; y para Drive, Mis alumnos → Respaldo en Drive → Desconectar). Para ejercer estos derechos, escribe a <a href="mailto:anghelo.carrillo@gecatechmx.com">anghelo.carrillo@gecatechmx.com</a> y se atiende la solicitud.</p>
