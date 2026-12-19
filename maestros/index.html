@@ -497,7 +497,7 @@ const PUSH_SW_URL = "/firebase-messaging-sw.js";
 // él no hay app instalable ni push. Silencioso: si falla, el portal
 // sigue igual y Mi cuenta lo dice.
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register(PUSH_SW_URL).then(reg => { if (reg && reg.update) reg.update().catch(() => {}); }).catch(() => {});
+  navigator.serviceWorker.register(PUSH_SW_URL).then(reg => { if (reg && reg.update) reg.update().catch((e) => recordPushError("SW update", e)); }).catch((e) => recordPushError("SW register", e));
 }
 function loadMessagingScript() {
   return new Promise((resolve, reject) => {
@@ -521,6 +521,50 @@ function pushUid() {
 function pushSupported() {
   return ("serviceWorker" in navigator) && ("PushManager" in window) && ("Notification" in window) && !!window.crypto && !!crypto.subtle;
 }
+// v42.69: auditoría push. Los errores de registro/token/notificación
+// ya no se tragan en silencio: quedan en el diagnóstico de Mi cuenta
+// (últimos 5, en este teléfono) para saber dónde se corta la cadena.
+function recordPushError(where, e) {
+  try {
+    const msg = (e && (e.code || e.message)) || String(e || "error");
+    const key = "gecatech-push-diag-errors";
+    const arr = JSON.parse(localStorage.getItem(key) || "[]");
+    arr.push(new Date().toLocaleString("es-MX") + " · " + where + ": " + msg);
+    localStorage.setItem(key, JSON.stringify(arr.slice(-5)));
+  } catch (err) {}
+  if (typeof refreshPushDiag === "function") refreshPushDiag();
+}
+function pushDiagErrors() {
+  try { return JSON.parse(localStorage.getItem("gecatech-push-diag-errors") || "[]"); } catch (e) { return []; }
+}
+// v42.69: onMessage se enlaza UNA vez al cargar la página, sin esperar
+// sesión (antes solo tras restaurar sesión/activar: si entrabas con el
+// botón, el aviso con el portal abierto no tenía quién lo mostrara).
+let pushForegroundBound = false;
+async function bindPushForeground() {
+  if (pushForegroundBound) return;
+  if (!FCM_VAPID_KEY || !pushSupported() || Notification.permission !== "granted") return;
+  pushForegroundBound = true;
+  try {
+    await loadMessagingScript();
+    firebase.messaging().onMessage((payload) => {
+      const n = (payload && payload.data) || (payload && payload.notification) || {};
+      const title = n.title || "Portal Gecatech";
+      if (typeof showNotifToast === "function") showNotifToast(title, n.body || "");
+      // v42.68: con el portal abierto FCM no crea notificación del
+      // sistema; se muestra vía el SW para que salga en la cortina.
+      if (Notification.permission === "granted") {
+        navigator.serviceWorker.ready.then((r) => r.showNotification(title, {
+          body: n.body || "", icon: "/icons/icon-192.png", badge: "/icons/icon-192.png",
+          tag: n.tag || ("gecatech-" + Date.now()), renotify: true, vibrate: [200, 100, 200],
+          data: { url: n.url || location.pathname },
+        })).catch((e) => recordPushError("showNotification", e));
+      }
+    });
+  } catch (e) { pushForegroundBound = false; recordPushError("onMessage", e); }
+}
+bindPushForeground();
+
 // Estado de los avisos en este teléfono: "on" | "off" | "denied" |
 // "unsupported" | "unconfigured" (sin llave VAPID). "on" solo si el
 // token de este teléfono está guardado en fcmTokens (no basta con el
@@ -551,19 +595,31 @@ async function refreshPushDiag() {
   const el = $("push-diag"); if (!el) return;
   const parts = [];
   parts.push("Permiso: " + (("Notification" in window) ? Notification.permission : "no admite"));
+  parts.push("App instalada: " + (((window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true) ? "sí" : "no (navegador)"));
   try {
     const reg = await navigator.serviceWorker.getRegistration("/");
-    parts.push("Registro en segundo plano: " + (reg ? ("activo (" + reg.scope + ")") : "no registrado"));
+    if (reg) {
+      const swState = reg.active ? "activo" : (reg.waiting ? "esperando" : (reg.installing ? "instalando" : "registrado"));
+      parts.push("Registro en segundo plano: " + swState + " (" + reg.scope + ")");
+      parts.push("Controla esta página: " + (navigator.serviceWorker.controller ? "sí" : "no"));
+    } else parts.push("Registro en segundo plano: no registrado");
     if (reg && Notification.permission === "granted") {
       await loadMessagingScript();
       const token = await firebase.messaging().getToken({ vapidKey: FCM_VAPID_KEY, serviceWorkerRegistration: reg });
-      const uid = pushUid();
-      let saved = false;
-      if (token && uid) { const d = await db.collection("fcmTokens").doc(uid).collection("tokens").doc(await sha256Hex(token)).get(); saved = d.exists; }
-      parts.push("Este teléfono guardado: " + (saved ? "sí" : "no"));
+      if (!token) parts.push("Este teléfono guardado: no (sin token)");
+      else {
+        const hash = await sha256Hex(token);
+        const uid = pushUid();
+        let saved = false;
+        if (uid) { const d = await db.collection("fcmTokens").doc(uid).collection("tokens").doc(hash).get(); saved = d.exists; }
+        parts.push("Este teléfono guardado: " + (saved ? "sí" : "no") + " (código " + hash.slice(0, 8) + ")");
+      }
     }
-  } catch (e) { parts.push("Registro en segundo plano: error al revisar"); }
+  } catch (e) { parts.push("Registro en segundo plano: error al revisar (" + ((e && (e.code || e.message)) || e) + ")"); recordPushError("diagnóstico", e); }
   try { const last = localStorage.getItem("gecatech-push-test-last"); if (last) parts.push("Último aviso de prueba: " + last); } catch (e) {}
+  try { const loc = localStorage.getItem("gecatech-push-local-last"); if (loc) parts.push("Última notificación local: " + loc); } catch (e) {}
+  const errs = pushDiagErrors();
+  if (errs.length) parts.push("Errores recientes: " + errs.join(" | "));
   try { if (navigator.getBattery) { const b = await navigator.getBattery(); if (!b.charging && b.level <= 0.15) parts.push("Batería baja (" + Math.round(b.level * 100) + "%): el ahorro de batería puede retener los avisos; cárgalo o deja Chrome sin restricción."); } } catch (e) {}
   el.textContent = parts.join(" · ");
 }
@@ -579,6 +635,8 @@ async function refreshPushSection() {
   if (btnOff) btnOff.style.display = st === "on" ? "" : "none";
   const btnTest = $("push-test");
   if (btnTest) btnTest.style.display = st === "on" ? "" : "none";
+  const btnLocal = $("push-local-test");
+  if (btnLocal) btnLocal.style.display = (st === "on" || (("Notification" in window) && Notification.permission === "granted")) ? "" : "none";
   refreshInstallButton();
   refreshPushDiag();
   if (btnOn) btnOn.disabled = (st === "unconfigured" || st === "unsupported" || st === "denied");
@@ -588,7 +646,6 @@ async function refreshPushSection() {
 // pudo borrarse; sin esto el aviso no llegaba hasta reactivar a mano) y
 // se enlaza onMessage para el aviso con el portal abierto. Nunca pide
 // permiso: eso sigue siendo solo con el toque en Mi cuenta.
-let pushForegroundBound = false;
 async function refreshPushToken() {
   try {
     if (!FCM_VAPID_KEY || !pushSupported() || Notification.permission !== "granted") return;
@@ -597,28 +654,10 @@ async function refreshPushToken() {
     const reg = await navigator.serviceWorker.ready;
     const messaging = firebase.messaging();
     const token = await messaging.getToken({ vapidKey: FCM_VAPID_KEY, serviceWorkerRegistration: reg });
-    if (!token) return;
-    await db.collection("fcmTokens").doc(uid).collection("tokens").doc(await sha256Hex(token)).set({ token, platform: "web", updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
-    if (!pushForegroundBound) {
-      pushForegroundBound = true;
-      messaging.onMessage((payload) => {
-        const n = (payload && payload.data) || (payload && payload.notification) || {};
-        const title = n.title || "Portal Gecatech";
-        if (typeof showNotifToast === "function") showNotifToast(title, n.body || "");
-        // v42.68: con el portal abierto FCM no crea notificación del
-        // sistema (solo llegaba onMessage y la ventanita interna; por
-        // eso el aviso de prueba no salía en la cortina de Android).
-        // Se muestra también como notificación del sistema vía el SW.
-        if (Notification.permission === "granted") {
-          navigator.serviceWorker.ready.then((r) => r.showNotification(title, {
-            body: n.body || "", icon: "/icons/icon-192.png", badge: "/icons/icon-192.png",
-            tag: n.tag || ("gecatech-" + Date.now()), renotify: true, vibrate: [200, 100, 200],
-            data: { url: n.url || location.pathname },
-          })).catch(() => {});
-        }
-      });
-    }
-  } catch (e) { /* silencioso: Mi cuenta muestra el estado real */ }
+    if (!token) { recordPushError("getToken", new Error("sin token")); return; }
+    await db.collection("fcmTokens").doc(uid).collection("tokens").doc(await sha256Hex(token)).set({ token, platform: "web", userAgent: navigator.userAgent, portal: location.pathname, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+    bindPushForeground();
+  } catch (e) { recordPushError("refreshPushToken", e); }
 }
 async function enablePush() {
   const msg = $("push-msg"), err = $("push-err");
@@ -635,7 +674,7 @@ async function enablePush() {
     if (!token) throw new Error("No se pudo registrar este teléfono. Inténtalo de nuevo.");
     const uid = pushUid();
     if (!uid) throw new Error("No se pudo identificar tu sesión. Vuelve a entrar.");
-    await db.collection("fcmTokens").doc(uid).collection("tokens").doc(await sha256Hex(token)).set({ token, platform: "web", createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+    await db.collection("fcmTokens").doc(uid).collection("tokens").doc(await sha256Hex(token)).set({ token, platform: "web", userAgent: navigator.userAgent, portal: location.pathname, createdAt: firebase.firestore.FieldValue.serverTimestamp(), updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
     await refreshPushToken(); // enlaza el aviso con el portal abierto
     if ($("push-err")) $("push-err").textContent = ""; // v42.55: éxito limpia el error viejo
     if (msg) msg.textContent = "Avisos activados en este teléfono.";
@@ -671,6 +710,32 @@ function bindPushSection() {
   if (btnOff) btnOff.addEventListener("click", disablePush);
   refreshPushSection();
 }
+
+// v42.69: prueba local sin servidor: si esta sale en la cortina, el
+// teléfono puede mostrar notificaciones y el corte está en la entrega
+// (token/FCM/red); si no sale, es permiso/SW del propio teléfono.
+async function testLocalNotification() {
+  const msg = $("push-msg"), err = $("push-err");
+  if (msg) msg.textContent = "";
+  if (err) err.textContent = "";
+  try {
+    if (!("Notification" in window) || Notification.permission !== "granted") throw new Error("El permiso de avisos no está concedido en este teléfono.");
+    const reg = await navigator.serviceWorker.ready;
+    await reg.showNotification("Notificación local de Gecatech", {
+      body: "Si ves esto en la cortina, este teléfono sí puede mostrar avisos.",
+      icon: "/icons/icon-192.png", badge: "/icons/icon-192.png",
+      tag: "gecatech-local-" + Date.now(), renotify: true, vibrate: [200, 100, 200],
+      data: { url: location.pathname },
+    });
+    try { localStorage.setItem("gecatech-push-local-last", new Date().toLocaleString("es-MX") + " · mostrada"); } catch (e) {}
+    if (msg) msg.textContent = "Notificación local mostrada: revisa tu cortina.";
+  } catch (e) {
+    recordPushError("notificación local", e);
+    try { localStorage.setItem("gecatech-push-local-last", new Date().toLocaleString("es-MX") + " · error: " + ((e && (e.code || e.message)) || e)); } catch (err2) {}
+    if (err) err.textContent = "No se pudo mostrar la notificación local: " + ((e && e.message) || e);
+  }
+  refreshPushDiag();
+}
 // Aviso de prueba (v42.54): el servidor manda push solo a uno mismo
 // (callable sendTestPush, con límite de 1 por minuto y 10 al día) y
 // devuelve cuántos teléfonos recibieron, para comprobar la entrega.
@@ -685,9 +750,10 @@ async function sendTestPush() {
     const d = (res && res.data) || {};
     if (d.sent > 0) {
       if ($("push-err")) $("push-err").textContent = ""; // v42.55
-      try { localStorage.setItem("gecatech-push-test-last", new Date().toLocaleString("es-MX") + " · enviado a " + d.sent + " teléfono(s)"); } catch (e) {}
+      const detail = Array.isArray(d.detail) ? d.detail.map((x) => (x.hash || "?") + (x.ok ? " ok" : " error " + (x.error || ""))).join(", ") : "";
+      try { localStorage.setItem("gecatech-push-test-last", new Date().toLocaleString("es-MX") + " · enviado a " + d.sent + " teléfono(s)" + (detail ? " · " + detail : "")); } catch (e) {}
       refreshPushDiag();
-      if (msg) msg.textContent = "Aviso de prueba enviado a " + d.sent + " teléfono(s). Debe llegarte en unos segundos.";
+      if (msg) msg.textContent = "Aviso de prueba enviado a " + d.sent + " teléfono(s). Debe llegarte en unos segundos." + (detail ? " Detalle: " + detail + "." : "");
     } else if (err) {
       err.textContent = "No se pudo entregar el aviso de prueba" + (d.failed ? " (" + d.failed + " fallido(s))" : "") + ". Revisa que los avisos estén activados en este teléfono.";
     }
@@ -723,6 +789,8 @@ async function installPortalApp() {
 function bindPushExtras() {
   const btnTest = $("push-test");
   if (btnTest) btnTest.addEventListener("click", sendTestPush);
+  const btnLocal = $("push-local-test");
+  if (btnLocal) btnLocal.addEventListener("click", testLocalNotification);
   const btnInstall = $("pwa-install");
   if (btnInstall) btnInstall.addEventListener("click", installPortalApp);
   refreshInstallButton();
@@ -1121,6 +1189,7 @@ function checkIdleOnReturn() {
   resetIdleTimer();
 }
 document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) refreshPushToken(); // v42.69: al volver a la pestaña
   if (document.hidden) {
     idleHiddenAt = Date.now();
     hideIdleWarning();
@@ -1449,6 +1518,7 @@ async function startLiveListenersMaestros() {
 // ---------- Fin de notificaciones en vivo ----------
 
 function enterApp() {
+  refreshPushToken(); // v42.69: tras todo login, no solo sesión restaurada
   idleArmed = true;
   resetIdleTimer();
   startIdleRefresh();
@@ -2033,7 +2103,8 @@ const PORTAL_NEWS = [
   { id: "alta-otro-curso-aprueba-alumno", date: "2026-12-18", audience: "ambos", title: "Alta en otro curso: solicita la maestra nueva, aprueba el alumno", text: "Si un alumno ya está en Gecatech con otra maestra y quiere entrar a tu curso, en Mis alumnos, en «¿Ya es alumno de otro curso?», escribe su ID: verás solo datos mínimos (nombre parcial y curso actual, sin teléfono, correo ni documentos), elige tu clase, fecha de ingreso y semana de entrada y pulsa «Enviar solicitud al alumno». Cada maestra solicita solo para su propio curso. El alumno ve el aviso en Inicio de su portal, con tu curso y horario, y aprueba o rechaza: solo al aprobar nace su ficha en tu curso, con código GEC nuevo, el mismo correo y contraseña, sus documentos copiados y la invitación a tu Classroom. Si rechaza o no responde en 7 días, no se crea nada. Si aún no tiene cuenta de acceso, su maestra actual debe crearla primero en su ficha. Si el alumno ya es tuyo en otro curso, el alta sigue siendo directa como antes. Abajo del buscador ves tus solicitudes enviadas y su estado." },
   { id: "mejoras-alumnos-v4266", date: "2026-12-18", audience: "alumnos", title: "Tu portal de alumno, más claro: Mis pendientes y tu próxima clase en tu hora", text: "En Inicio ahora ves tu próxima clase con fecha y hora en tu zona y el botón para entrar por Meet, y la lista «Mis pendientes» junta en un solo lugar tus tareas sin entregar (con aviso de cuándo vencen), documentos faltantes y pagos por subir, además de recordarte tu clase de hoy o mañana; cada botón te lleva exactamente a esa tarea, documento, pago o clase y lo resalta. En Mis pagos cada comprobante dice su estado claro: en revisión, aceptado o no coincide con el motivo. En Mi clase y Material ves en qué semana vas y tu materia en curso, sin mostrar el total del curso. Y en Inicio tienes el botón de WhatsApp con tu maestra para pedir ayuda." },
   { id: "plantilla-y-avisos-v4267", date: "2026-12-18", audience: "ambos", title: "La tarea ya no sale dos veces y los avisos llegan sin entrar al portal", text: "En Publicación automática tu plantilla de tarea ahora queda guardada y escondida: arriba solo ves «Plantilla guardada» con el botón «Editar plantilla» para desplegarla, y abajo la tarea aparece una sola vez como «Tarea de esta clase», con el aviso de que viene de tu plantilla y puedes cambiarla solo para esa clase sin tocar la plantilla. Además reforzamos los avisos push para que lleguen aunque el portal esté cerrado: se envían con urgencia alta, el teléfono refresca su registro al entrar si ya diste permiso y los registros vencidos se limpian solos. Si aun así no te llegan, revisa en Mi cuenta que estén activados, que el navegador tenga permiso de notificaciones y que el ahorro de batería no esté frenando Chrome; en iPhone solo funcionan con el portal instalado en la pantalla de inicio (iOS 16.4 o más). Ningún aviso por internet se puede garantizar al instante: sin conexión o con el teléfono apagado llega al volver la señal, dentro de un día." },
-  { id: "avisos-cortina-v4268", date: "2026-12-18", audience: "ambos", title: "El aviso de prueba ya sale en la cortina del teléfono", text: "Antes, si el portal estaba abierto, el aviso solo salía como ventanita dentro del portal y no aparecía en la cortina de notificaciones de Android. Ahora también se muestra como notificación del teléfono, y en Mi cuenta → Notificaciones ves el diagnóstico: permiso, registro en segundo plano, si este teléfono está guardado y tu último aviso de prueba. Con batería muy baja el ahorro de energía puede retener los avisos." }
+  { id: "avisos-cortina-v4268", date: "2026-12-18", audience: "ambos", title: "El aviso de prueba ya sale en la cortina del teléfono", text: "Antes, si el portal estaba abierto, el aviso solo salía como ventanita dentro del portal y no aparecía en la cortina de notificaciones de Android. Ahora también se muestra como notificación del teléfono, y en Mi cuenta → Notificaciones ves el diagnóstico: permiso, registro en segundo plano, si este teléfono está guardado y tu último aviso de prueba. Con batería muy baja el ahorro de energía puede retener los avisos." },
+  { id: "auditoria-avisos-v4269", date: "2026-12-19", audience: "ambos", title: "Diagnóstico completo de avisos y prueba local", text: "En Mi cuenta → Notificaciones ahora ves el diagnóstico completo de este teléfono (permiso, registro en segundo plano, código corto de tu registro, errores recientes y detalle del último aviso de prueba por teléfono). Con «Probar notificación local» compruebas si este teléfono puede mostrar una notificación sin pasar por internet; si esa sale y la de prueba no, el problema está en la entrega. El registro de avisos también se refresca cada vez que entras y al volver a la pestaña." },
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -8220,6 +8291,7 @@ async function renderAccount() {
       <button id="push-enable" class="gold" type="button">Activar avisos en este teléfono</button>
       <button id="push-disable" class="ghost" type="button" style="display:none">Desactivar avisos en este teléfono</button>
       <button id="push-test" class="ghost" type="button" style="display:none">Enviar aviso de prueba</button>
+      <button id="push-local-test" class="ghost" type="button" style="display:none">Probar notificación local</button>
       <button id="pwa-install" class="ghost" type="button" style="display:none">Instalar el portal como app</button>
       <p class="hint" id="pwa-install-hint" style="display:none">También puedes instalarlo desde el menú del navegador: «Agregar a pantalla de inicio».</p>
       <p class="hint" id="push-diag" style="margin:6px 0"></p><div id="push-msg" class="okmsg"></div><div id="push-err" class="err"></div>
