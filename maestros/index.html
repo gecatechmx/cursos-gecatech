@@ -2189,6 +2189,8 @@ const PORTAL_NEWS = [
   { id: "cobros-por-maestra-v4275", date: "2026-12-21", audience: "maestros", title: "Cobros por maestra: esperado, confirmado y pendiente por grupo y semana", text: "En la nueva sección Cobros ves, por grupo y por semana ya vencida, cuánto se esperaba, cuánto ya está confirmado, cuánto falta (pendiente) y cuántos comprobantes están por revisar, con su monto. Cada maestra ve solo sus grupos; el administrador y la gestora ven todas las maestras, separadas por grupo. Nada se confirma solo: la confirmación sigue manual, con tu estado de cuenta, en Mis alumnos. Puedes descargar el resumen en CSV; el archivo no lleva datos bancarios (sin banco, titular, tarjeta ni CLABE)." },
   { id: "automatizacion-maestras-v4276", date: "2026-12-21", audience: "maestros", title: "Publicación automática: preparación maestra por maestra, con checklist y pausa", text: "La publicación automática se prepara una maestra a la vez: el administrador revisa su checklist (Google conectado, clase activa elegida, plantilla de tarea guardada, Classroom/grupo enlazado y semana actual del grupo), guarda su preparación sin habilitarla y ve la vista previa del destino (curso, grupo, horario, semana, Classroom y hora de publicación) antes de habilitar. Habilitar a una maestra nueva queda bloqueado hasta que el piloto se pruebe en una clase real publicada. Solo el administrador habilita, pausa o desactiva; en pausa no se publica nada, ni lo programado ni con «Publicar ahora». Y un candado anti-duplicado evita que la misma clase se publique dos veces aunque coincidan la hora programada y «Publicar ahora»: si ya existe el tema, el material o la tarea con ese título, se reusa." },
   { id: "vio-clase-en-vivo-v4277", date: "2026-12-21", audience: "ambos", title: "Ya se ve quién tomó la clase en vivo, quién vio la grabación y quién no se ha conectado", text: "En la página de tu clase (botón dorado 'Ver material y Classroom') está la nueva tarjeta «¿Quién tomó la clase y quién ya la vio?»: eliges la clase o la sesión en vivo y ves a cada alumno de tu grupo con tres datos juntos: si entró en vivo desde el portal (con fecha y hora), si ya abrió la presentación, el material o la grabación de esa clase (con fecha), y su última conexión al portal de alumnos; quien nunca se ha conectado sale marcado así. Al alumno se le marca solo: si entra a su clase en vivo con el botón «Entrar a mi clase» del portal, dentro del horario de su clase, queda registrado que tomó la clase en vivo; y si abre la presentación o la grabación en Material y tareas, queda registrado que ya la vio. Ojo con el límite honesto: el portal registra el clic de entrada a Meet y la apertura del material, pero Meet no le confirma al portal si el alumno se quedó toda la clase, y si entra a Meet por fuera del portal (con el enlace guardado, por ejemplo) no se marca. Cada maestra ve solo a su grupo; la gestora y el administrador ven todos los grupos. El registro empieza con esta versión: lo de antes no aparece." },
+  { id: "resumen-semanal-grupo-v4278", date: "2026-12-21", audience: "maestros", title: "Resumen semanal de tu grupo y avisos listos para quien no vio la clase", text: "En Inicio, la tarjeta «Resumen semanal de mi grupo» junta de un vistazo tu próxima clase, tus alumnos, las entregas por calificar, los comprobantes y documentos por revisar, las preguntas sin responder y cuántos alumnos están en riesgo, con botones directos a cada lista. En la página de tu clase, cada alumno que no consta que haya tomado o visto la clase trae «Avisar por WhatsApp» con el mensaje ya escrito para que lo revises y lo envíes tú: nada se manda solo, y si su ficha no tiene teléfono, lo dice. Y en «Pendientes por revisar», pestaña Tareas, calificar es un solo paso: escribes la nota y pulsas «Guardar nota y devolver»; arriba ves cuántas entregas quedan por calificar. Ojo: Classroom no permite escribir el comentario privado desde el portal, así que el comentario sigue haciéndose en Classroom con «Abrir»." },
+  { id: "mi-semana-alumno-v4278", date: "2026-12-21", audience: "alumnos", title: "Tu semana de un vistazo: clase en vivo, tarea que te falta, kárdex y cuánto debes", text: "El botón de tu próxima clase ahora dice «Entrar a mi clase en vivo» y te recuerda que al entrar desde el portal, dentro del horario de tu clase, tu asistencia se marca sola. En Inicio, cada tarea sin entregar trae el botón «Entregar tarea» directo, y hay un acceso rápido nuevo «Mi kárdex» que te lleva a tu kárdex (también desde tu última calificación). En Pagos, arriba de Mis pagos, ves cuánto debes en total por las semanas ya vencidas sin pagar, hasta qué semana vas pagado y qué semanas están en revisión, sin mostrar el costo total del curso. Y en Material y tareas, cada clase dice de un vistazo si trae presentación, grabación y tarea, todo junto." },
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -2574,7 +2576,8 @@ const GUIDE_STEPS_MAESTROS = [
   { title: "Crea tareas estilo Classroom", text: "En la página de tu clase pulsa 'Crear en Classroom': elige tarea, cuestionario, pregunta, material, reutilizar o tema; escribe título e instrucciones, puntos (o sin calificar), tema y para quién va. En Adjuntar puedes subir un archivo desde tu teléfono o computadora (se guarda en tu Drive: conecta tu Drive en Mi cuenta con la misma cuenta de tu Classroom; máximo 5 MB), pegar un enlace, un video de YouTube o un archivo de Drive. Por cada archivo de Drive elige cómo lo recibe el alumno: solo lo ve, todos editan el mismo o cada alumno recibe su copia. La fecha de entrega es opcional y trae atajos: mañana, en una semana o antes de la próxima clase. Con 'Vista previa' ves la tarea como la verá el alumno y luego pulsas 'Asignar tarea' (o Programar / Guardar borrador). La tarea nace desde el portal, así se entrega, califica y devuelve aquí mismo.", goto: "clases" },
   { title: "Publicación automática de tu clase (si te habilitan)", text: "Solo la ve la maestra que el administrador habilite, una por una y después de probar el piloto en una clase real: antes revisa tu checklist (Google conectado, clase activa, plantilla, Classroom/grupo y semana de tu grupo) y la vista previa del destino. En Publicación automática activas tu clase una vez, dejas el título, la presentación y la tarea tras la clase, agregas la grabación al día siguiente en la mañana y el portal publica solo tema, material y tarea en tu Classroom esa mañana; sin grabación no se publica incompleto. Puedes pausarla con la casilla 'Publicación automática activa' (en pausa no se publica nada) y un candado evita que tu clase se publique dos veces.", goto: "automatica" },
   { title: "Revisa las novedades del portal", text: "En Avisos, abajo, están las Novedades del portal: lo nuevo de cada versión, como el material por semana, Mis pagos y las tareas.", goto: "avisos", scroll: "news-block" },
-  { title: "Cambia entre tu vista de maestro y de alumna", text: "Si además de maestro/a también eres alumno/a del portal (con la misma cuenta), arriba a la derecha sale el botón 'Ver como alumna': te lleva a tu portal de alumnos sin volver a entrar, y ahí sale 'Ver como maestra' para volver. Cada vista muestra solo lo suyo: como alumna ves solo tus cursos, tus pagos y tus tareas; como maestra, solo tus alumnos." }
+  { title: "Cambia entre tu vista de maestro y de alumna", text: "Si además de maestro/a también eres alumno/a del portal (con la misma cuenta), arriba a la derecha sale el botón 'Ver como alumna': te lleva a tu portal de alumnos sin volver a entrar, y ahí sale 'Ver como maestra' para volver. Cada vista muestra solo lo suyo: como alumna ves solo tus cursos, tus pagos y tus tareas; como maestra, solo tus alumnos." },
+  { title: "Tu resumen semanal y calificar en un paso", text: "En Inicio, «Resumen semanal de mi grupo» junta tu próxima clase, alumnos, entregas por calificar, comprobantes y documentos por revisar, preguntas sin responder y alumnos en riesgo, cada renglón con su botón directo. En la página de tu clase, quien no consta que haya tomado o visto la clase trae «Avisar por WhatsApp» con el mensaje listo: lo revisas y lo envías tú, nada se manda solo. En «Pendientes por revisar», pestaña Tareas, escribe la nota y pulsa «Guardar nota y devolver»: guarda la nota en Classroom y devuelve la entrega en el mismo paso, y arriba ves cuántas quedan. El comentario privado no se puede escribir desde el portal (Classroom no lo permite): se hace en Classroom con «Abrir».", goto: "inicio" }
 ];
 function guideGotoLabel(tab) {
   return { cuenta: "Mi cuenta", clases: "Mis clases", alumnos: "Mis alumnos", cobros: "Cobros", automatica: "Publicación automática", avisos: "Avisos", inicio: "Inicio", guia: "Guía", sugerencias: "Sugerencias" }[tab] || "la sección";
@@ -2699,7 +2702,7 @@ function closeGuideOverlay() {
 // material de Classroom duplicado (prendido por defecto).
 function tourStepsFor(role) {
   const steps = [
-    { id: "inicio", tab: "inicio", title: "Inicio", text: "Aquí ves de un vistazo lo que necesita atención: preguntas y comprobantes pendientes, y el resumen de cobros. Los botones 'Revisar documentos' y 'Revisar tareas' abren la lista «Pendientes por revisar» con lo que te falta, directo, sin buscar alumno por alumno: cada renglón dice quién y qué es, y «Abrir» te lleva al documento o a la tarea exacta. En tareas puedes guardar la nota ahí mismo. Si la tarjeta Classroom no logra contarlas, lo dice y trae botón 'Reintentar'. La tarjeta «Alumnos en riesgo» marca con semáforo amarillo y rojo a quienes deben semanas, tienen tareas vencidas sin entregar o su último comprobante fue rechazado (en revisión nunca es rojo), con el motivo, botón de WhatsApp y «Ver ficha»; nada se marca como baja solo." },
+    { id: "inicio", tab: "inicio", title: "Inicio", text: "Aquí ves de un vistazo lo que necesita atención: preguntas y comprobantes pendientes, y el resumen de cobros. Los botones 'Revisar documentos' y 'Revisar tareas' abren la lista «Pendientes por revisar» con lo que te falta, directo, sin buscar alumno por alumno: cada renglón dice quién y qué es, y «Abrir» te lleva al documento o a la tarea exacta. En tareas puedes guardar la nota ahí mismo. Si la tarjeta Classroom no logra contarlas, lo dice y trae botón 'Reintentar'. La tarjeta «Alumnos en riesgo» marca con semáforo amarillo y rojo a quienes deben semanas, tienen tareas vencidas sin entregar o su último comprobante fue rechazado (en revisión nunca es rojo), con el motivo, botón de WhatsApp y «Ver ficha»; nada se marca como baja solo. La tarjeta «Resumen semanal de mi grupo» junta todo eso de un vistazo con botones directos, y en «Pendientes por revisar» calificas y devuelves en un solo paso." },
     { id: "buscador", tab: "inicio", target: "btn-global-search", title: "Buscador global", text: "La lupa de arriba busca en todo tu portal: escribe un nombre, el ID GEC, un teléfono, un curso o un grupo y los resultados salen agrupados en Alumno, Grupo, Pago y Documento. Tocar uno abre la ficha en la pestaña que toca. Solo ves a tus alumnos; la gestora y el administrador ven a todos." },
     { id: "alumnos", tab: "alumnos", title: "Mis alumnos", text: "Tus alumnos por curso y clase, y el botón 'Dar de alta' para registrar uno nuevo. Si ya es alumno de otro curso, arriba del alta está «¿Ya es alumno de otro curso?»: con su ID, si ya es tuyo se jalan sus datos y documentos y entra directo con el mismo correo y contraseña; si es de otra maestra, le envías la solicitud para tu curso y él la aprueba en su portal. La ficha de cada alumno tiene pestañas: Datos, Documentos, Pagos, Preguntas y Classroom. Si un alumno pregunta sobre una tarea desde su Material y tareas, su pregunta llega ligada a esa tarea («Sobre la tarea: …») y pueden seguir la conversación ahí mismo. La pestaña Classroom de la ficha consulta el aula real: dice si el alumno está inscrito, invitado o ya no está, y si lo sacaste de Classroom vuelve a salir «Agregar a Classroom» para invitarlo otra vez. La gestión de tus clases ya no está aquí: está en Mis clases. En Documentos, cada documento dice si ya se copió a tu Drive; si alguno no se copió, ahí mismo sale el botón 'Reintentar respaldo'. Si el alumno está en más de un curso, el documento que suba en uno (o que subas tú aquí) aparece solo en sus demás cursos; eliminar uno lo quita solo de este curso." },
     { id: "cobros", tab: "cobros", title: "Cobros por grupo y semana", text: "Aquí ves cuánto se esperaba, cuánto ya está confirmado, cuánto falta y cuántos comprobantes están por revisar, por grupo y por semana ya vencida. Cada maestra ve solo lo suyo; el administrador y la gestora ven todas las maestras separadas por grupo. Nada se confirma solo: la confirmación sigue manual en Mis alumnos, con tu estado de cuenta. El CSV que descargas no lleva datos bancarios." },
@@ -2707,7 +2710,7 @@ function tourStepsFor(role) {
     { id: "crear-tarea", tab: "clases", title: "Crear tareas estilo Classroom", text: "En la página de tu clase, «Crear en Classroom» ahora es estilo Classroom: sube un archivo desde tu teléfono o computadora (se guarda en tu Drive, conecta tu Drive en Mi cuenta con la misma cuenta de tu Classroom), elige cómo recibe el alumno cada archivo (solo lo ve, todos editan el mismo o cada alumno recibe su copia), usa los atajos de fecha (mañana, en una semana, antes de la próxima clase), mira la «Vista previa» y pulsa «Asignar tarea». La tarea nace desde el portal, así se entrega, califica y devuelve aquí mismo." },
     { id: "semana-grupo", tab: "clases", title: "Semana de tu grupo", text: "Cada grupo lleva su propia semana, aunque haya varios grupos del mismo curso. En la tarjeta de tu grupo, en 'Semana actual de esta clase', elige la semana que estás dando: avanza sola cada semana y solo vuelves a elegir si tu grupo se recorre. Hazlo antes de tu próxima clase." },
     { id: "calificacion", tab: "clases", title: "Calificación de la materia", text: "En la página de tu clase (botón dorado 'Ver material y Classroom') calificas cada materia de 0 a 10: el portal sugiere el promedio de tareas de cada alumno y tú aceptas o escribes la calificación. Nada se ve hasta que pulses 'Publicar calificaciones'; después puedes corregir u ocultar. Solo aparecen los alumnos que sí cursaron la materia. Si alguien sale «no vinculado con Classroom», vincúlalo a mano con «Vincular con Classroom» en su fila. Con las calificaciones publicadas se arma solo el kárdex del alumno en el formato de la plantilla: él lo ve y lo descarga en su portal con su barra de avance, y tú lo descargas desde su ficha, en Datos, con «Descargar kárdex (PDF)» (sin barra en el PDF)." },
-    { id: "vio-clase", tab: "clases", title: "Quién tomó la clase y quién ya la vio", text: "En la página de tu clase, la tarjeta «¿Quién tomó la clase y quién ya la vio?» te dice por clase o por sesión en vivo quién entró en vivo desde el portal, quién ya abrió la presentación o la grabación, quién no consta y quién nunca se ha conectado (sin registro), con la última conexión de cada alumno. Se marca solo cuando el alumno entra con «Entrar a mi clase» o abre el material; Meet no confirma si se quedó toda la clase." },
+    { id: "vio-clase", tab: "clases", title: "Quién tomó la clase y quién ya la vio", text: "En la página de tu clase, la tarjeta «¿Quién tomó la clase y quién ya la vio?» te dice por clase o por sesión en vivo quién entró en vivo desde el portal, quién ya abrió la presentación o la grabación, quién no consta y quién nunca se ha conectado (sin registro), con la última conexión de cada alumno. Se marca solo cuando el alumno entra con «Entrar a mi clase» o abre el material; Meet no confirma si se quedó toda la clase. Quien no consta trae «Avisar por WhatsApp» con el mensaje ya escrito: lo envías tú, nada se manda solo." },
     { id: "conexiones", tab: "cuenta", target: "account-connections-card", title: "Conexiones de Google", text: "Classroom, Drive y tu calendario de Google están juntos aquí, en Mi cuenta. Si el portal te pide el permiso nuevo, desconecta y vuelve a conectar Classroom una sola vez: así tus alumnas quedan inscritas en Classroom al darlas de alta. La tarjeta muestra con qué correo está conectado cada uno y si Classroom tiene el permiso para calificar. Ojo: las tareas creadas fuera del portal (directo en Classroom) no se pueden calificar aquí, Google no lo permite; el portal te lo dirá y esa tarea se califica directo en Classroom. Las tareas de las clases nocturnas de Anghelo ya nacen desde el portal, así que esas sí se entregan, califican y devuelven aquí; para eso su Classroom debe seguir conectado. Y si tienes la Publicación automática habilitada, tu Classroom conectado es lo que permite que tu clase se publique sola la mañana siguiente, ya con la grabación." },
     { id: "avisos", tab: "avisos", title: "Avisos", text: "Publica un aviso en uno o en varios cursos a la vez. Los recordatorios al alumno (clase, tarea, pago pendiente y calificación publicada) son automáticos con textos fijos y cada alumno los ajusta o silencia en su Mi cuenta: no hay push libre masivo. Abajo están las Novedades del portal: lo nuevo de cada versión." },
     { id: "sugerencias", tab: "sugerencias", title: "Sugerencias", text: role === "admin" ? "Aquí ves todas las sugerencias de maestras, gestora y alumnos, y marcas su estado: nueva, revisada o hecha. También puedes dejar la tuya." : "Deja una sugerencia para mejorar el Portal de maestros o el de alumnos. El administrador las revisa y marca su estado." },
@@ -3158,12 +3161,14 @@ function pendientesDocRowHtml(r) {
 // guarda en el mismo renglón reusando el guardado de la clase
 // (classroomWrite PATCH assignedGrade).
 function pendientesTaskRowHtml(r) {
-  const badge = r.pending
+  const badge = r.returnPending
+    ? `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#f3e8e8;color:#7a1f1f">Nota guardada, falta devolver</span>`
+    : r.pending
     ? `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#c9a227;color:#fff">Sin calificar</span>`
     : `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#dcebf7;color:#0b2a4a">✓ Calificada: ${r.assignedGrade}/${r.maxPoints}</span>`;
   const meta = [r.crCourseName, r.fechaMs ? "Entregada " + fmtAvDate(r.fechaMs) : "", r.late ? "tarde" : "", r.pending && r.draftGrade != null ? "borrador " + r.draftGrade : ""].filter(Boolean).join(" · ");
   const grade = r.pending
-    ? `<span><input type="number" min="0" max="${r.maxPoints}" value="${r.draftGrade != null ? r.draftGrade : ""}" id="pend-grade-${esc(r.workId)}-${esc(r.subId)}" style="width:64px" aria-label="Nota"> / ${r.maxPoints} <button class="small gold" type="button" data-pend-grade-save="${esc(r.crCourseId)}|${esc(r.workId)}|${esc(r.subId)}">Guardar nota</button> <span class="okmsg" id="pend-grade-msg-${esc(r.workId)}-${esc(r.subId)}"></span></span>`
+    ? `<span><input type="number" min="0" max="${r.maxPoints}" value="${r.draftGrade != null ? r.draftGrade : ""}" id="pend-grade-${esc(r.workId)}-${esc(r.subId)}" style="width:64px" aria-label="Nota"> / ${r.maxPoints} <button class="small gold" type="button" data-pend-grade-save="${esc(r.crCourseId)}|${esc(r.workId)}|${esc(r.subId)}">Guardar nota y devolver</button> <span class="okmsg" id="pend-grade-msg-${esc(r.workId)}-${esc(r.subId)}"></span></span>`
     : "";
   return `<div class="docline" style="align-items:flex-start;flex-wrap:wrap${r.pending ? ";background:#fff6dd;border:1.5px solid #f0bd2e;border-radius:12px;padding:10px 12px" : ""}"><span style="flex:1;min-width:180px"><strong>${esc(r.studentName || "Alumno/a de Classroom")}</strong> ${badge}<br>${esc(r.workTitle)}<br><span class="muted">${esc(meta)}</span></span><span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="small" type="button" data-pend-open-task="${esc(r.crCourseId)}|${esc(r.workId)}">Abrir</button>${grade}</span></div>`;
 }
@@ -3198,7 +3203,7 @@ async function renderPendientes() {
   const esDocs = pendientesVista !== "tareas";
   s.innerHTML = `<div class="card"><p><button type="button" class="ghost small" data-pend-back>← Inicio</button></p>
     <h2>Pendientes por revisar</h2>
-    <p class="hint">Lo que te falta, directo, sin buscar alumno por alumno.</p>
+    <p class="hint">Lo que te falta, directo, sin buscar alumno por alumno.${!esDocs && pendingTasksDetail ? " <strong>Quedan por calificar: " + pendingTasksDetail.filter(r => r.pending).length + " entrega" + (pendingTasksDetail.filter(r => r.pending).length === 1 ? "" : "s") + ".</strong> Escribe la nota y pulsa «Guardar nota y devolver»: se guarda en Classroom y la entrega se devuelve en el mismo paso. El comentario privado se escribe en Classroom (botón «Abrir»): Classroom no permite hacerlo desde el portal." : ""}</p>
     <div class="row" style="flex-wrap:wrap;gap:8px">
       <button type="button" class="${esDocs ? "gold" : "ghost"} small" data-pend-tab="documentos">Documentos${pendingDocsDetail ? " (" + pendingDocsDetail.filter(r => r.pending).length + ")" : ""}</button>
       <button type="button" class="${esDocs ? "ghost" : "gold"} small" data-pend-tab="tareas">Tareas${pendingTasksDetail ? " (" + pendingTasksDetail.filter(r => r.pending).length + ")" : ""}</button>
@@ -3291,10 +3296,23 @@ function bindPendientesRows(list) {
     }
     b.disabled = true;
     try {
-      // Mismo guardado que en la página de la clase (crRenderTaskSubs).
+      // v42.78 calificar rápido: mismo guardado que en la página de la
+      // clase (crRenderTaskSubs) + devolver (:return, el mismo endpoint
+      // del botón «Devolver» de la clase) en un solo paso. Si la nota se
+      // guarda pero la devolución falla, el renglón se queda marcado
+      // «Nota guardada, falta devolver» y se puede reintentar: nunca se
+      // dice que se devolvió si Classroom no lo confirmó.
       await classroomWrite("/courses/" + encodeURIComponent(crCourseId) + "/courseWork/" + encodeURIComponent(workId) + "/studentSubmissions/" + encodeURIComponent(subId) + "?updateMask=assignedGrade", "PATCH", { assignedGrade: n });
-      if (row) { row.assignedGrade = n; row.pending = false; }
-      if (msgEl) { msgEl.className = "okmsg"; msgEl.textContent = "Nota guardada."; }
+      if (row) { row.assignedGrade = n; }
+      try {
+        await classroomWrite("/courses/" + encodeURIComponent(crCourseId) + "/courseWork/" + encodeURIComponent(workId) + "/studentSubmissions/" + encodeURIComponent(subId) + ":return", "POST", {});
+      } catch (e2) {
+        if (row) { row.pending = true; row.returnPending = true; }
+        if (msgEl) { msgEl.className = "err"; msgEl.textContent = "Nota guardada, pero no se pudo devolver: " + (e2.message || e2) + " Pulsa otra vez para reintentar la devolución."; }
+        return;
+      }
+      if (row) { row.pending = false; row.returnPending = false; }
+      if (msgEl) { msgEl.className = "okmsg"; msgEl.textContent = "Nota guardada y entrega devuelta."; }
       setTimeout(() => { if (currentTab === "pendientes") renderPendientes(); }, 900);
     } catch (e) {
       if (msgEl) { msgEl.className = "err"; msgEl.textContent = "No se pudo guardar: " + (e.message || e); }
@@ -3575,11 +3593,58 @@ async function refreshRiesgoCard() {
   try {
     const data = await withTimeout(fetchAlumnosEnRiesgo(), 30000, "alumnos en riesgo");
     setHomeCard("home-riesgo", riesgoCardHtml(data, false));
+    const res78 = riesgoResumen(riesgoOrdenar(data.rows || []));
+    pintarResumenSemanal({ riesgoTotal: res78.total, riesgoRojos: res78.rojos }); // v42.78
   } catch (e) {
     setHomeCard("home-riesgo", riesgoCardHtml(null, false));
+    pintarResumenSemanal({ riesgoTotal: null, riesgoRojos: null }); // v42.78: sin dato, no cero
   }
 }
 // ---------- Fin alumnos en riesgo v42.73 ----------
+// ---------- Resumen semanal del grupo (v42.78) ----------
+// Maqueta aprobada 21 dic 2026: «Mi grupo de un vistazo». NO pide datos
+// nuevos: reutiliza los conteos que Inicio ya calcula (próxima clase,
+// alumnos, Classroom por calificar, comprobantes, documentos, preguntas
+// y alumnos en riesgo). Lo que aún no llegó o no se pudo contar sale
+// como «…» o «—», nunca como cero inventado. Cada renglón lleva a la
+// lista que ya existe.
+let resumenSemanalData = {};
+function resumenSemanalModel(d) {
+  const x = d || {};
+  const num = (v) => (typeof v === "number" && isFinite(v)) ? v : null;
+  return {
+    nextLine: x.next && !x.next.error ? (x.next.line || "") : "",
+    nextError: !!(x.next && x.next.error),
+    alumnos: num(x.studentCount),
+    porCalificar: num(x.pendingTasks),
+    comprobantes: num(x.pendingPayments),
+    documentos: num(x.pendingDocs),
+    preguntas: num(x.pendingQuestions),
+    enRiesgo: num(x.riesgoTotal),
+    riesgoRojos: num(x.riesgoRojos),
+    deben: x.cobros && Array.isArray(x.cobros.deben) ? x.cobros.deben.length : null,
+  };
+}
+function resumenSemanalHtml(d, loading) {
+  const m = resumenSemanalModel(d);
+  const val = (v) => loading && v === null ? "…" : v === null ? "—" : String(v);
+  const fila = (label, v, btn) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)"><span>${label}</span><span style="display:flex;align-items:center;gap:8px"><strong>${val(v)}</strong>${btn || ""}</span></div>`;
+  return `<span class="home-kicker">Resumen semanal de mi grupo</span>
+  <strong class="home-num">${m.nextLine ? esc(m.nextLine) : loading ? "Cargando…" : m.nextError ? "Próxima clase no cargada" : "Sin próxima clase registrada"}</strong>
+  <span class="home-txt">Lo importante de tu semana de un vistazo, con los mismos conteos de las tarjetas de Inicio. «—» = ese dato no se pudo contar en este momento.</span>
+  ${fila("Alumnos", m.alumnos, `<button class="small" type="button" data-goto="alumnos">Ver</button>`)}
+  ${fila("Entregas por calificar", m.porCalificar, `<button class="small gold" type="button" data-goto-grading>Calificar rápido</button>`)}
+  ${fila("Comprobantes por revisar", m.comprobantes, `<button class="small" type="button" data-goto="alumnos">Revisar</button>`)}
+  ${fila("Documentos por revisar", m.documentos, `<button class="small" type="button" data-goto-docs>Revisar</button>`)}
+  ${fila("Preguntas sin responder", m.preguntas, `<button class="small" type="button" data-goto="alumnos">Ver</button>`)}
+  ${fila("Alumnos en riesgo" + (m.riesgoRojos ? " (" + m.riesgoRojos + " en rojo)" : ""), m.enRiesgo, `<button class="small" type="button" data-goto="inicio" data-scroll="home-riesgo">Ver detalle</button>`)}
+  ${m.deben !== null ? fila("Deben este mes", m.deben, `<button class="small" type="button" data-goto="cobros">Cobros</button>`) : ""}`;
+}
+function pintarResumenSemanal(patch) {
+  resumenSemanalData = Object.assign({}, resumenSemanalData, patch || {});
+  setHomeCard("home-resumen", resumenSemanalHtml(resumenSemanalData, false));
+}
+
 function inicioHtml(who, d) {
   const loading = !!d.loading;
   const newsLatest = newsForAudience(PORTAL_NEWS, "maestros").slice(0, 3);
@@ -3594,6 +3659,7 @@ function inicioHtml(who, d) {
     <article class="home-card" id="home-payments">${paymentsCardHtml(d.pendingPayments !== undefined ? d.pendingPayments : null, loading)}</article>
     <article class="home-card" id="home-docs">${docsCardHtml(d.pendingDocs !== undefined ? d.pendingDocs : null, loading)}</article>
     <article class="home-card" id="home-cobros">${cobrosCardHtml(d.cobros !== undefined ? d.cobros : null, loading)}</article>
+    <article class="home-card" id="home-resumen" style="grid-column:1/-1">${resumenSemanalHtml(Object.assign({}, d, resumenSemanalData), loading)}</article>
     <article class="home-card" id="home-riesgo" style="grid-column:1/-1">${riesgoCardHtml(d.riesgo !== undefined ? d.riesgo : null, true)}</article>
     <article class="home-card" id="home-avisos">${avisosCardHtml(d.avTotal !== undefined ? d.avTotal : 0, d.latestAv || null, loading)}</article>
     <article class="home-card" id="home-questions">${questionsCardHtml(d.pendingQuestions !== undefined ? d.pendingQuestions : null, loading)}</article>
@@ -3616,6 +3682,7 @@ async function renderInicio() {
   if (cachedGrading !== null && cachedGrading !== undefined) {
     data.pendingTasks = typeof cachedGrading === "number" ? cachedGrading : cachedGrading.total;
   }
+  resumenSemanalData = Object.assign({}, data); // v42.78: resumen con lo guardado, se refresca abajo
   s.innerHTML = inicioHtml(who, data);
   bindHomeGoto(s);
   // La burbuja del asistente ya no se liga aquí: es estática (fuera de
@@ -3925,6 +3992,7 @@ async function refreshInicio(myCourseIds) {
     setHomeCard("home-docs", docsCardHtml(null, false));
   }
   cacheSet("inicio", Object.assign({}, prev, fresh));
+  pintarResumenSemanal(fresh); // v42.78
   // Classroom es lo más lento (muchas llamadas a Google): se refresca
   // aparte, en segundo plano, y se guarda para la próxima visita.
   refreshGradingCard();
@@ -3964,6 +4032,7 @@ async function refreshGradingCard() {
       // a Mis clases como antes.
       pendingGradingByClass = await mapGradingByClass(byCrCourse);
       setHomeCard("home-grading", gradingCardHtml(total, false));
+      pintarResumenSemanal({ pendingTasks: total }); // v42.78
     }
   } catch (e) {
     // v42.56: timeout o error del conteo. Con caché válida se queda el
@@ -4517,6 +4586,24 @@ function activityRowsModel(students, activityByStudent, option) {
 // solo lectura en cualquier grupo y el administrador en todos.
 // Fila por alumno: en vivo desde el portal, vio presentación/material/
 // grabación, última conexión o «nunca se ha conectado (sin registro)».
+// v42.78: aviso listo para quien no consta que haya tomado o visto la
+// clase (maqueta aprobada). Mismo criterio que riesgoWhatsAppUrl: el
+// portal prepara el texto y la maestra lo revisa y lo envía; nada se
+// manda solo. Sin teléfono válido en la ficha devuelve "" y la fila lo
+// dice. option: la clase/sesión elegida (para nombrar la clase si se
+// sabe; si no, texto general sin inventar tema ni fecha).
+function actividadWhatsAppUrl(phone, name, option) {
+  let d = String(phone || "").replace(/\D/g, "");
+  if (d.length === 10) d = "52" + d;
+  if (d.length < 12) return "";
+  const primer = String(name || "").trim().split(/\s+/)[0] || "";
+  const clase = option && option.kind === "clase"
+    ? "la clase " + option.classKey + (option.title ? " (" + option.title + ")" : "")
+    : "la clase de esta semana";
+  const texto = "Hola" + (primer ? " " + primer : "") + ", te escribo de Gecatech. En el portal no consta que hayas tomado o visto " + clase + ": la grabación y la presentación ya están en Material y tareas de tu portal de alumnos. Si necesitas ayuda para entrar, dime y te apoyo. Gracias.";
+  return "https://wa.me/" + d + "?text=" + encodeURIComponent(texto);
+}
+
 function activityRowHtml(r, option) {
   const chips = [];
   if (option && option.kind === "sesion") {
@@ -4532,7 +4619,17 @@ function activityRowHtml(r, option) {
   const conn = r.lastSeenAt
     ? `<span class="muted">Última conexión al portal: ${esc(activityFmtWhen(r.lastSeenAt))}</span>`
     : `<span style="color:#7a1f1f;font-weight:700">Nunca se ha conectado al portal (sin registro desde v42.77)</span>`;
-  return `<div style="border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px"><strong>${esc(r.name)}</strong><br>${chips.join(" ")}${chips.length ? "<br>" : ""}${conn}</div>`;
+  // v42.78: avisar pendientes, solo a quien no consta (sin ver o nunca
+  // conectado) y con clase/sesión elegida. El mensaje va listo en
+  // WhatsApp; lo envía la maestra.
+  let aviso = "";
+  if (option && (r.status === "sin-ver" || r.status === "nunca")) {
+    const wa = actividadWhatsAppUrl(r.phone, r.name, option);
+    aviso = wa
+      ? `<br><a class="btn small gold" style="margin-top:6px" href="${esc(wa)}" target="_blank" rel="noopener">Avisar por WhatsApp</a>`
+      : `<br><span class="muted">Sin teléfono en ficha: no se puede avisar por WhatsApp.</span>`;
+  }
+  return `<div style="border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px"><strong>${esc(r.name)}</strong><br>${chips.join(" ")}${chips.length ? "<br>" : ""}${conn}${aviso}</div>`;
 }
 function activityCardHtml(state) {
   const { options, option, filter, model } = state;
@@ -4546,7 +4643,7 @@ function activityCardHtml(state) {
     : filter === "vio" ? !!r.viewedAt
     : r.status === filter);
   return `<h3>¿Quién tomó la clase y quién ya la vio?</h3>
-  <p class="muted">Elige la clase o la sesión en vivo. «En vivo» = entró con el botón «Entrar a mi clase» del portal dentro del horario de su clase; «Ya la vio» = abrió la presentación, el material o la grabación en Material y tareas. Meet no confirma al portal si se quedó toda la clase, y entrar a Meet por fuera del portal no se marca. El registro empieza en v42.77: «sin registro» no prueba que nunca haya entrado antes.</p>
+  <p class="muted">Elige la clase o la sesión en vivo. «En vivo» = entró con el botón «Entrar a mi clase» del portal dentro del horario de su clase; «Ya la vio» = abrió la presentación, el material o la grabación en Material y tareas. Meet no confirma al portal si se quedó toda la clase, y entrar a Meet por fuera del portal no se marca. El registro empieza en v42.77: «sin registro» no prueba que nunca haya entrado antes. Quien no consta trae «Avisar por WhatsApp» con el mensaje ya escrito: lo revisas y lo envías tú, nada se manda solo.</p>
   ${options.length ? `<label>Clase o sesión <select data-act-option>${options.map(o => `<option value="${esc(o.value)}"${option && o.value === option.value ? " selected" : ""}>${esc(optLabel(o))}</option>`).join("")}</select></label>`
     : `<p class="muted">Aún no hay clases con grabación registrada ni aperturas o entradas en vivo registradas en este grupo: por ahora solo ves la última conexión de cada alumno. En cuanto registres la grabación de una clase o un alumno la abra o entre en vivo desde el portal, aquí podrás elegirla.</p>`}
   <p><strong>${c.total}</strong> alumnos · 🟢 en vivo: <strong>${c.enVivo}</strong> · 👁 ya la vio: <strong>${c.vio}</strong> · sin ver: <strong>${c.sinVer}</strong> · nunca conectados (sin registro): <strong>${c.nunca}</strong></p>
@@ -4573,8 +4670,10 @@ async function setupClassActivityCard(cls, students) {
   const course = courses[cls.courseId] || {};
   const options = activityOptionsFrom(course.recordings, activityByStudent);
   const state = { options, option: options[0] || null, filter: "todos", model: null };
+  const phoneById = {}; groupStudents.forEach(st => { phoneById[st.id] = st.phone || ""; }); // v42.78: solo en maestros
   const draw = () => {
     state.model = activityRowsModel(groupStudents, activityByStudent, state.option);
+    state.model.rows.forEach(r => { r.phone = phoneById[r.studentId] || ""; });
     box.innerHTML = activityCardHtml(state);
     const sel = box.querySelector("[data-act-option]");
     if (sel) sel.addEventListener("change", () => {

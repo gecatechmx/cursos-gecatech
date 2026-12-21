@@ -898,6 +898,8 @@ const PORTAL_NEWS = [
   { id: "recordatorios-alumno-v4274", date: "2026-12-21", audience: "ambos", title: "Recordatorios para el alumno: clase, tarea, pago y calificación", text: "Con los avisos activados en Mi cuenta, el alumno recibe recordatorios en su teléfono: su próxima clase el día anterior a las 6:00 p. m. y 1 hora antes (puede cambiarlo a solo uno de los dos o a 30 minutos antes), tarea nueva o por entregar en menos de un día, pago pendiente amable (máximo uno cada 3 días por curso, sin monto en la notificación) y calificación publicada con su kárdex actualizado (sin la nota en la cortina). En Mi cuenta, en Notificaciones, cada alumno silencia los tipos que no quiera y pone su horario silencioso de noche (22:00 a 07:00 por defecto). Máximo 3 recordatorios al día: si caen varios juntos llegan agrupados en uno solo, y al tocarlo se abre la sección exacta del portal. En Inicio, Mis pendientes sigue mostrando todo aunque silencie la push. No hay envío push libre masivo: los recordatorios son automáticos con textos fijos del sistema; los avisos de curso de la maestra siguen como siempre. Silenciar el pago pendiente no apaga el aviso de pago confirmado o rechazado ni la respuesta del maestro." },
   { id: "cobros-por-maestra-v4275", date: "2026-12-21", audience: "maestros", title: "Cobros por maestra: esperado, confirmado y pendiente por grupo y semana", text: "En la nueva sección Cobros ves, por grupo y por semana ya vencida, cuánto se esperaba, cuánto ya está confirmado, cuánto falta (pendiente) y cuántos comprobantes están por revisar, con su monto. Cada maestra ve solo sus grupos; el administrador y la gestora ven todas las maestras, separadas por grupo. Nada se confirma solo: la confirmación sigue manual, con tu estado de cuenta, en Mis alumnos. Puedes descargar el resumen en CSV; el archivo no lleva datos bancarios (sin banco, titular, tarjeta ni CLABE)." },
   { id: "vio-clase-en-vivo-v4277", date: "2026-12-21", audience: "ambos", title: "Ya se ve quién tomó la clase en vivo, quién vio la grabación y quién no se ha conectado", text: "En la página de tu clase (botón dorado 'Ver material y Classroom') está la nueva tarjeta «¿Quién tomó la clase y quién ya la vio?»: eliges la clase o la sesión en vivo y ves a cada alumno de tu grupo con tres datos juntos: si entró en vivo desde el portal (con fecha y hora), si ya abrió la presentación, el material o la grabación de esa clase (con fecha), y su última conexión al portal de alumnos; quien nunca se ha conectado sale marcado así. Al alumno se le marca solo: si entra a su clase en vivo con el botón «Entrar a mi clase» del portal, dentro del horario de su clase, queda registrado que tomó la clase en vivo; y si abre la presentación o la grabación en Material y tareas, queda registrado que ya la vio. Ojo con el límite honesto: el portal registra el clic de entrada a Meet y la apertura del material, pero Meet no le confirma al portal si el alumno se quedó toda la clase, y si entra a Meet por fuera del portal (con el enlace guardado, por ejemplo) no se marca. Cada maestra ve solo a su grupo; la gestora y el administrador ven todos los grupos. El registro empieza con esta versión: lo de antes no aparece." },
+  { id: "resumen-semanal-grupo-v4278", date: "2026-12-21", audience: "maestros", title: "Resumen semanal de tu grupo y avisos listos para quien no vio la clase", text: "En Inicio, la tarjeta «Resumen semanal de mi grupo» junta de un vistazo tu próxima clase, tus alumnos, las entregas por calificar, los comprobantes y documentos por revisar, las preguntas sin responder y cuántos alumnos están en riesgo, con botones directos a cada lista. En la página de tu clase, cada alumno que no consta que haya tomado o visto la clase trae «Avisar por WhatsApp» con el mensaje ya escrito para que lo revises y lo envíes tú: nada se manda solo, y si su ficha no tiene teléfono, lo dice. Y en «Pendientes por revisar», pestaña Tareas, calificar es un solo paso: escribes la nota y pulsas «Guardar nota y devolver»; arriba ves cuántas entregas quedan por calificar. Ojo: Classroom no permite escribir el comentario privado desde el portal, así que el comentario sigue haciéndose en Classroom con «Abrir»." },
+  { id: "mi-semana-alumno-v4278", date: "2026-12-21", audience: "alumnos", title: "Tu semana de un vistazo: clase en vivo, tarea que te falta, kárdex y cuánto debes", text: "El botón de tu próxima clase ahora dice «Entrar a mi clase en vivo» y te recuerda que al entrar desde el portal, dentro del horario de tu clase, tu asistencia se marca sola. En Inicio, cada tarea sin entregar trae el botón «Entregar tarea» directo, y hay un acceso rápido nuevo «Mi kárdex» que te lleva a tu kárdex (también desde tu última calificación). En Pagos, arriba de Mis pagos, ves cuánto debes en total por las semanas ya vencidas sin pagar, hasta qué semana vas pagado y qué semanas están en revisión, sin mostrar el costo total del curso. Y en Material y tareas, cada clase dice de un vistazo si trae presentación, grabación y tarea, todo junto." },
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -942,7 +944,8 @@ const GUIDE_STEPS_ALUMNOS = [
   { title: "Deja una sugerencia", text: "En el menú entra a Sugerencias y escribe cómo mejorar el portal: tu maestro y el administrador la ven y marcan si ya está hecha.", section: "sugerencias", goLabel: "Ir a Sugerencias" },
   { title: "Elige tus recordatorios", text: "En Mi cuenta, en Notificaciones, activa los avisos en tu teléfono y elige tus recordatorios: tu próxima clase el día anterior a las 6:00 p. m. y 1 hora antes (o solo uno, o 30 minutos antes), tarea nueva o por entregar, pago pendiente y calificación publicada con tu kárdex actualizado. Apaga los tipos que no quieras y pon tu horario silencioso de noche (22:00 a 07:00 por defecto). Máximo 3 al día, agrupados si caen juntos, y al tocar el aviso se abre la sección exacta. En Inicio, Mis pendientes sigue mostrándote todo aunque silencies la push.", section: "cuenta", goLabel: "Ir a Mi cuenta" },
   { title: "Cambia tu contraseña", text: "En el menú entra a Mi cuenta: ahí cambias tu contraseña cuando quieras, conectas tu Google para entregar tareas, activas los avisos en tu teléfono, te envías un aviso de prueba e instalas el portal como app.", section: "cuenta", goLabel: "Ir a Mi cuenta" },
-  { title: "Cambia entre tu vista de alumna y de maestra", text: "Si además de alumno/a también eres maestro/a del portal (con la misma cuenta), arriba a la derecha sale el botón 'Ver como maestra': te lleva a tu portal de maestros sin volver a entrar, y ahí sale 'Ver como alumna' para volver. Cada vista muestra solo lo suyo: como maestra ves solo tus alumnos; como alumna, solo tus cursos, tus pagos y tus tareas." }
+  { title: "Cambia entre tu vista de alumna y de maestra", text: "Si además de alumno/a también eres maestro/a del portal (con la misma cuenta), arriba a la derecha sale el botón 'Ver como maestra': te lleva a tu portal de maestros sin volver a entrar, y ahí sale 'Ver como alumna' para volver. Cada vista muestra solo lo suyo: como maestra ves solo tus alumnos; como alumna, solo tus cursos, tus pagos y tus tareas." },
+  { title: "Tu semana de un vistazo", text: "En Inicio, el botón «Entrar a mi clase en vivo» marca tu asistencia solo si entras desde el portal dentro del horario de tu clase; cada tarea sin entregar trae «Entregar tarea» directo; y el acceso rápido «Mi kárdex» te lleva a tu kárdex. En Pagos ves cuánto debes por las semanas vencidas sin pagar, hasta qué semana vas pagado y qué está en revisión, sin el costo total del curso. En Material y tareas cada clase dice si trae presentación, grabación y tarea, todo junto.", section: "inicio", goLabel: "Ir a Inicio" }
 ];
 function guideStepsHtmlAlumnos() {
   // v42.38: enlace a la guía escrita en PDF (guia-alumnos.pdf en la
@@ -1067,7 +1070,7 @@ function tourStepsAlumnos() {
   // paso enseña el menú (en el teléfono, el cajón ☰).
   const steps = [
     { id: "menu", target: "tabs", openMenu: true, title: "El menú", text: "El portal ahora se ordena por secciones, como el de maestros: Inicio, Mi clase, Material y tareas, Pagos y más. En el teléfono el menú se abre con el botón ☰ de arriba a la izquierda." },
-    { id: "material", section: "material", scroll: "Material y tareas", title: "Material y tareas", text: "En Material y tareas está todo junto por clase: la presentación, la grabación y la tarea de cada clase, desde la materia en la que entraste. Ya no hay botón intermedio: el material sale directo. En Mi clase ves en qué semana va tu grupo." },
+    { id: "material", section: "material", scroll: "Material y tareas", title: "Material y tareas", text: "En Material y tareas está todo junto por clase: la presentación, la grabación y la tarea de cada clase, desde la materia en la que entraste. Ya no hay botón intermedio: el material sale directo. En Mi clase ves en qué semana va tu grupo. Cada clase dice de un vistazo si trae presentación, grabación y tarea." },
     { id: "entregar", section: "material", scroll: "Material y tareas", title: "Entregar tu tarea", text: "En cada tarea pulsa Entregar: sube el archivo desde tu teléfono o pega el enlace de Drive. Primero conecta tu Google en Mi cuenta, con la misma cuenta con la que estás inscrito en Classroom. Cuando ya entregaste, pulsa «Ver mi entrega» en esa tarea para ver y abrir el archivo que entregaste. Y si tienes una duda de esa tarea, pulsa «Preguntar sobre esta tarea»: tu maestro la recibe ligada a la tarea y te responde en Preguntar a mi maestro." },
     { id: "calificaciones", section: "material", scroll: "Mis calificaciones", title: "Mis calificaciones", text: "En Material y tareas ves la calificación de la materia que publicó tu maestro (de 0 a 10) y la tarjeta 'Mis calificaciones' con las materias que ya terminaste y la que vas cursando." },
     { id: "kardex", section: "material", scroll: "Mi kárdex", title: "Mi kárdex", text: "Debajo de Mis calificaciones está tu kárdex con el formato de la escuela: solo las materias que cursaste desde que entraste y ya están calificadas y publicadas, por trimestre, en escala de 0 a 100 y con letra. Ves tu barra de avance y con 'Descargar kárdex (PDF)' lo bajas en el formato de la plantilla, sin la barra. Cada materia nueva se agrega sola cuando tu maestro publica su calificación." },
@@ -1459,7 +1462,7 @@ function renderNextClassHero() {
       <div><strong id="cd-m">–</strong><span>min</span></div>
       <div><strong id="cd-s">–</strong><span>seg</span></div>
     </div>
-    ${meetUrl ? `<a class="btn gold big" target="_blank" rel="noopener" data-en-vivo="${esc(info.st.id)}" href="${esc(meetUrl)}">Entrar a mi clase</a>` : `<p class="hero-note">El enlace de Meet de esta clase aún no está disponible.</p>`}
+    ${meetUrl ? `<a class="btn gold big" target="_blank" rel="noopener" data-en-vivo="${esc(info.st.id)}" href="${esc(meetUrl)}">Entrar a mi clase en vivo</a><p class="hero-note">Al entrar desde el portal, dentro del horario de tu clase, tu asistencia se marca sola. Si entras a Meet por fuera del portal, no se marca.</p>` : `<p class="hero-note">El enlace de Meet de esta clase aún no está disponible.</p>`}
   </section>`;
 }
 function teacherPhotoHtml(url, name) {
@@ -1953,6 +1956,7 @@ function applyPendingTargetAlumno() {
   const q = sel => document.querySelector(sel);
   let el = null;
   if (t.kind === "clase") el = document.getElementById("next-class");
+  if (t.kind === "kardex") el = document.getElementById("mi-kardex"); // v42.78
   if (t.kind === "tarea" && t.value) {
     el = [...document.querySelectorAll("[data-pending-task]")].find(x => x.getAttribute("data-pending-task") === t.value);
     if (el) {
@@ -2232,7 +2236,7 @@ async function loadHomePendientesAlumnos() {
     try {
       const workData = cacheGet("work-" + st.id, 30 * 60 * 1000) || await fetchWork(st);
       pendingTasksListAlumnos(workData).forEach(task => {
-        items.push({ text: `Tarea sin entregar en ${courseName}: ${task.title} (${task.reminder}${task.dueText ? ", entrega: " + task.dueText : ""}).${task.courseWorkId ? "" : " No se pudo enlazar esta tarea exacta porque Classroom no entregó su identificador; el botón abre Material y tareas."}`, section: "material", enrollmentId: st.id, label: task.courseWorkId ? "Ir a esta tarea" : "Ir a Material y tareas", kind: task.courseWorkId ? "tarea" : "", value: task.courseWorkId || "" });
+        items.push({ text: `Tarea sin entregar en ${courseName}: ${task.title} (${task.reminder}${task.dueText ? ", entrega: " + task.dueText : ""}).${task.courseWorkId ? "" : " No se pudo enlazar esta tarea exacta porque Classroom no entregó su identificador; el botón abre Material y tareas."}`, section: "material", enrollmentId: st.id, label: task.courseWorkId ? "Entregar tarea" : "Ir a Material y tareas", kind: task.courseWorkId ? "tarea" : "", value: task.courseWorkId || "" });
       });
     } catch (e) {}
   }));
@@ -2240,7 +2244,7 @@ async function loadHomePendientesAlumnos() {
   const gel = $("home-calificacion");
   if (gel) {
     gel.innerHTML = gradeCards.map(g =>
-      `<div class="card"><h2>Tu última calificación</h2><div style="display:flex;align-items:center;gap:14px"><div style="font-size:34px;font-weight:900;color:#1d7a1d">${esc(formatSubjectGradeAlumno(g.grade))}</div><div><strong>${esc(g.subjectName)}</strong><br><span class="muted">${esc(g.courseName)} · de 0 a 10</span></div></div><p><button class="small gold" type="button" data-go-section="material" data-go-enrollment="${esc(g.enrollmentId)}">Ver Mis calificaciones</button></p></div>`).join("");
+      `<div class="card"><h2>Tu última calificación</h2><div style="display:flex;align-items:center;gap:14px"><div style="font-size:34px;font-weight:900;color:#1d7a1d">${esc(formatSubjectGradeAlumno(g.grade))}</div><div><strong>${esc(g.subjectName)}</strong><br><span class="muted">${esc(g.courseName)} · de 0 a 10</span></div></div><p><button class="small gold" type="button" data-go-section="material" data-go-enrollment="${esc(g.enrollmentId)}">Ver Mis calificaciones</button> <button class="small" type="button" data-go-section="material" data-go-enrollment="${esc(g.enrollmentId)}" data-pending-kind="kardex">Ver mi kárdex</button></p></div>`).join("");
     wireGoSectionButtonsAlumnos(gel);
   }
   const el = $("home-pendientes");
@@ -2329,6 +2333,7 @@ function renderInicioAlumnos() {
     ${(() => { const st0 = list[0]; const ctx0 = st0 ? courseContextAlumnos(st0) : null; const wa0 = ctx0 && ctx0.wa; const label0 = ctx0 && ctx0.contact ? ctx0.contact.label : "informes generales"; return wa0 ? `<div class="card"><h2>¿Necesitas ayuda?</h2><p><a class="btn gold" target="_blank" rel="noopener" href="https://wa.me/${wa0.wa}?text=${encodeURIComponent("Hola, soy alumno/a de Gecatech y necesito ayuda con mi curso.")}">WhatsApp con ${esc(label0)}</a></p><p class="muted">${ctx0 && ctx0.contact ? "Es el WhatsApp de tu maestra de este curso." : "Informes generales de Gecatech."}</p></div>` : ""; })()}
     <div class="quick-grid">
       <button type="button" class="quick-card" data-go-section="material"><span class="quick-ic">📚</span>Material y tareas<small>Presentación, grabación y tarea de cada clase</small></button>
+      <button type="button" class="quick-card" data-go-section="material" data-pending-kind="kardex"><span class="quick-ic">📋</span>Mi kárdex<small>Tus materias calificadas, tu avance y el PDF</small></button>
       <button type="button" class="quick-card" data-go-section="pagos"><span class="quick-ic">💳</span>Pagos<small>Datos para pagar y subir tu comprobante</small></button>
       <button type="button" class="quick-card" data-go-section="preguntar"><span class="quick-ic">❓</span>Preguntar a mi maestro<small>Escribe tu duda y ve su respuesta</small></button>
       <button type="button" class="quick-card" data-go-section="documentos"><span class="quick-ic">🗂️</span>Mis documentos<small>INE, CURP, acta y comprobantes</small></button>
@@ -2367,7 +2372,7 @@ function renderMiClaseAlumnos() {
     ${wa ? `<p><a class="btn gold" target="_blank" rel="noopener" href="https://wa.me/${wa.wa}?text=${encodeURIComponent(waText)}">WhatsApp con ${esc(contact ? contact.label : "informes generales")}</a> <span class="muted">${esc(wa.phone || "")}</span></p>` : ""}
     ${ctx.classroomUrl ? `<p><a class="btn" target="_blank" rel="noopener" href="${esc(ctx.classroomUrl)}">Entrar a mi Classroom</a></p>` : ""}
     ${ctx.inv ? `<div style="margin-top:10px;background:#fdeecb;border:1px solid #c9a227;border-radius:8px;padding:10px 12px"><strong>Invitación pendiente a Classroom:</strong> ${esc(ctx.invWho)} te invitó a su aula de Google Classroom de ${esc(ctx.inv.courseName || course.name || "este curso")}. Acepta la invitación para entrar a tu clase.${ctx.invUrl ? `<br><a class="btn gold" target="_blank" rel="noopener" href="${esc(ctx.invUrl)}" style="margin-top:8px">Ir a Classroom</a>` : ""}</div>` : ""}
-    ${meetUrl ? `<p><a class="btn gold" target="_blank" rel="noopener" data-en-vivo="${esc(st.id)}" href="${esc(meetUrl)}">Entrar a mi clase</a></p>` : ""}
+    ${meetUrl ? `<p><a class="btn gold" target="_blank" rel="noopener" data-en-vivo="${esc(st.id)}" href="${esc(meetUrl)}">Entrar a mi clase en vivo</a> <span class="muted">Al entrar desde el portal, dentro del horario de tu clase, tu asistencia se marca sola.</span></p>` : ""}
     <div style="margin-top:10px" id="av-list-${st.id}"><h3>Avisos del maestro</h3>${announcementsHtmlForCourse(avs)}</div>
     ${dipHtml}
     <p><strong>Fecha de inicio:</strong> ${esc(st.startDate || "—")} &nbsp; <strong>Generación:</strong> ${st.generation ? esc(st.generation) : "—"}</p>
@@ -3039,6 +3044,7 @@ async function setupSubjectGradesAlumno(st) {
     box2.innerHTML = subjectGradesHtml(subjectGradesViewModel(grades, current)) + kardexCardHtmlAlumnos(kardex);
     const btn = box2.querySelector("[data-kardex-download]");
     if (btn) btn.addEventListener("click", () => kardexDownload(kardex));
+    setTimeout(applyPendingTargetAlumno, 60); // v42.78: acceso directo a Mi kárdex
   }
 }
 function renderMaterialAlumnos() {
@@ -3851,9 +3857,16 @@ function renderGroupedCourseMaterialHtml(grouped, st) {
     const preguntarHtml = `<div style="margin-top:8px" data-preguntar-wrap><button class="small" type="button" data-preguntar-open>Preguntar sobre esta tarea</button><div class="hidden" data-preguntar-form data-student-id="${esc((st && st.id) || "")}" data-class-id="${esc((st && st.classId) || "")}" data-coursework-id="${esc(cwId)}" data-task-title="${esc(w.title || it.title || "Tarea")}"><label style="margin-top:8px">Tu pregunta sobre esta tarea</label><textarea rows="3" maxlength="1000" placeholder="Escribe tu duda sobre esta tarea…" data-preguntar-text></textarea><p style="margin-top:8px"><button class="small gold" type="button" data-preguntar-submit>Enviar pregunta</button></p><div class="okmsg" data-preguntar-msg></div><div class="err" data-preguntar-err></div></div></div>`;
     return `<div class="cmat-item cmat-item-tarea" data-pending-task="${esc(cwId)}"><span class="cmat-tag cmat-tag-tarea">Tarea</span><div class="cmat-info"><div class="cmat-name">${esc(it.title || "Tarea")} <span class="cmat-chip" style="background:${chip.bg};color:${chip.fg}">${esc(chip.label)}</span></div><div class="cmat-meta">Fecha de entrega: ${due ? esc(due) : "Sin fecha de entrega"}</div>${descHtml(w.description)}${grade}${gradeCommentHtml}${myFiles}${verEntregaHtml}${w.alternateLink ? `<br><a target="_blank" rel="noopener" href="${esc(w.alternateLink)}">Abrir en Classroom</a>` : ""}${entregarHtml}${preguntarHtml}</div></div>`;
   };
-  const blockHtml = (b, headTitle) => `<div class="cmat-clase"><div class="cmat-head"><span class="cmat-week">${esc(b.key)}</span><span class="cmat-title">${esc(headTitle)}</span>${b.date ? `<span class="cmat-date">${esc(fmtRecDate(b.date))}</span>` : ""}</div>${b.items.map(it => itemHtml(it, b.key)).join("")}</div>`;
+  // v42.78: de un vistazo qué trae cada clase (presentación, grabación
+  // y tarea juntas), sin inventar lo que no está publicado.
+  const traeHtml = (items) => {
+    const kinds = new Set((items || []).map(it => it.kind));
+    const chip = (on, label) => `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:${on ? "#d9f2e2" : "#eef2f7"};color:${on ? "#14532d" : "#64748b"}">${label}${on ? " ✓" : ": aún no"}</span>`;
+    return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px">${chip(kinds.has("presentacion"), "Presentación")}${chip(kinds.has("grabacion"), "Grabación")}${chip(kinds.has("tarea"), "Tarea")}</div>`;
+  };
+  const blockHtml = (b, headTitle) => `<div class="cmat-clase"><div class="cmat-head"><span class="cmat-week">${esc(b.key)}</span><span class="cmat-title">${esc(headTitle)}</span>${b.date ? `<span class="cmat-date">${esc(fmtRecDate(b.date))}</span>` : ""}</div>${traeHtml(b.items)}${b.items.map(it => itemHtml(it, b.key)).join("")}</div>`;
   let html = blocks.map(b => blockHtml(b, b.title || ("Clase " + b.key))).join("");
-  if (un.length) html += `<div class="cmat-clase"><div class="cmat-head"><span class="cmat-title">Material sin número de clase</span></div>${un.map(it => itemHtml(it, "")).join("")}</div>`;
+  if (un.length) html += `<div class="cmat-clase"><div class="cmat-head"><span class="cmat-title">Material sin número de clase</span></div>${traeHtml(un)}${un.map(it => itemHtml(it, "")).join("")}</div>`;
   return html;
 }
 // Mensaje de error del material según el código del servidor (igual
@@ -5131,6 +5144,59 @@ function paymentStatusLine(o) {
 // Resumen de pagos: línea de estado, semanas pagadas, en revisión y
 // rechazadas con motivo. o (opcional): {courseStart, studentStart,
 // today} para la línea de estado; sin o no se muestra la línea.
+// ---------- Cuánto debo y hasta dónde voy pagado (v42.78) ----------
+// Maqueta aprobada 21 dic 2026. Reutiliza los pagos ya cargados y las
+// mismas fechas/precios por semana de Pagos (weekDate/priceForWeekDate:
+// $90 en 2026, $100 desde ene 2027 según la fecha de cada clase). Solo
+// semanas YA vencidas (fecha <= hoy) cuentan como deuda; las futuras
+// pagadas salen como adelantado. Nunca muestra el total del curso ni
+// el total de semanas. Una semana con comprobante en revisión no es
+// deuda (se lista aparte). Pura: se prueba en Node.
+function saldoAlumnoModel(o) {
+  const x = o || {};
+  const courseStart = String(x.courseStart || "").slice(0, 10);
+  const studentStart = String(x.studentStart || "").slice(0, 10);
+  const today = x.today || "";
+  const confirmed = new Set(), pending = new Set();
+  (Array.isArray(x.payments) ? x.payments : []).forEach(p => {
+    const set = p && p.status === "confirmado" ? confirmed : p && p.status === "pendiente" ? pending : null;
+    if (set) (p.weeks || []).forEach(w => { if (Number.isInteger(w) && w > 0) set.add(w); });
+  });
+  const out = { ok: false, dueWeeks: [], dueTotal: 0, pendingWeeks: [...pending].sort((a, b) => a - b),
+    confirmedWeeks: [...confirmed].sort((a, b) => a - b), paidUntil: null, lastConfirmed: null, futurePaid: [] };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(courseStart) || !today) return out;
+  out.ok = true;
+  let first = 1;
+  if (studentStart && studentStart > courseStart) {
+    first = 1 + Math.ceil((parseYMD(studentStart) - parseYMD(courseStart)) / (7 * 24 * 60 * 60 * 1000));
+  }
+  for (let n = first; ; n++) {
+    const d = weekDate(courseStart, n);
+    if (!d || d > today) break;
+    if (!confirmed.has(n) && !pending.has(n)) { out.dueWeeks.push(n); out.dueTotal += priceForWeekDate(d); }
+  }
+  // Pagado hasta: última semana seguida confirmada desde la primera
+  // pagable (si hay hueco, no se afirma de más).
+  let until = null;
+  for (let n = first; confirmed.has(n); n++) until = n;
+  out.paidUntil = until;
+  out.lastConfirmed = out.confirmedWeeks.length ? out.confirmedWeeks[out.confirmedWeeks.length - 1] : null;
+  out.futurePaid = out.confirmedWeeks.filter(w => { const d = weekDate(courseStart, w); return d && d > today; });
+  return out;
+}
+function saldoAlumnoHtml(o) {
+  const m = saldoAlumnoModel(o);
+  if (!m.ok) return "";
+  const row = (label, value) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)"><span>${label}</span><strong>${value}</strong></div>`;
+  let html = `<div style="border:1.5px solid #f0bd2e;background:#fffaf0;border-radius:12px;padding:10px 12px;margin-bottom:12px"><strong>Cuánto debo y hasta dónde voy</strong>`;
+  html += row("Vas pagado hasta", m.paidUntil ? "Semana " + m.paidUntil : m.lastConfirmed ? "Semana " + m.lastConfirmed + " (con semanas anteriores sin pagar)" : "Todavía ninguna semana confirmada");
+  html += row("Saldo pendiente (semanas vencidas)", m.dueWeeks.length ? "$" + m.dueTotal + " · semana" + (m.dueWeeks.length === 1 ? " " : "s ") + m.dueWeeks.join(", ") : "$0 · vas al corriente");
+  if (m.pendingWeeks.length) html += row("En revisión", "Semana" + (m.pendingWeeks.length === 1 ? " " : "s ") + m.pendingWeeks.join(", ") + " (esperando confirmación de tu maestro)");
+  if (m.futurePaid.length) html += row("Pagado por adelantado", "Hasta la semana " + m.futurePaid[m.futurePaid.length - 1]);
+  html += `<p class="muted" style="margin:8px 0 0">Solo cuentan las semanas ya vencidas. Elige abajo las semanas que pagas y sube tu comprobante; tu maestro lo confirma con su estado de cuenta.</p></div>`;
+  return html;
+}
+
 function renderPaymentsHtml(list, o) {
   const paid = [], pending = [], rejected = [];
   list.forEach(p => { (p.status === "confirmado" ? paid : p.status === "rechazado" ? rejected : pending).push(p); });
@@ -5138,8 +5204,11 @@ function renderPaymentsHtml(list, o) {
   const paidWeeks = weeksOf(paid);
   const pendingWeeks = weeksOf(pending);
   const line = paymentStatusLine({ paidWeeks, pendingWeeks, courseStart: o && o.courseStart, studentStart: o && o.studentStart, today: o && o.today });
-  if (!list.length) return line + `<p class="muted">Aún no has enviado comprobantes en este curso.</p>`;
-  let html = line + `<p><strong>Semanas pagadas:</strong> ${paidWeeks.length ? esc(paidWeeks.join(", ")) : "ninguna todavía"}</p>`;
+  // v42.78: tarjeta de saldo arriba (sustituye la línea suelta; la
+  // función paymentStatusLine queda para compatibilidad).
+  const saldo = saldoAlumnoHtml({ payments: list, courseStart: o && o.courseStart, studentStart: o && o.studentStart, today: o && o.today });
+  if (!list.length) return (saldo || line) + `<p class="muted">Aún no has enviado comprobantes en este curso.</p>`;
+  let html = (saldo || line) + `<p><strong>Semanas pagadas:</strong> ${paidWeeks.length ? esc(paidWeeks.join(", ")) : "ninguna todavía"}</p>`;
   if (pendingWeeks.length) html += `<p><strong>En revisión:</strong> semanas ${esc(pendingWeeks.join(", "))} — tu maestro está revisando tu comprobante.</p>`;
   html += list.map(p => {
     const weeks = (p.weeks || []).slice().sort((a, b) => a - b);
