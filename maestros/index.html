@@ -2105,6 +2105,7 @@ const PORTAL_NEWS = [
   { id: "plantilla-y-avisos-v4267", date: "2026-12-18", audience: "ambos", title: "La tarea ya no sale dos veces y los avisos llegan sin entrar al portal", text: "En Publicación automática tu plantilla de tarea ahora queda guardada y escondida: arriba solo ves «Plantilla guardada» con el botón «Editar plantilla» para desplegarla, y abajo la tarea aparece una sola vez como «Tarea de esta clase», con el aviso de que viene de tu plantilla y puedes cambiarla solo para esa clase sin tocar la plantilla. Además reforzamos los avisos push para que lleguen aunque el portal esté cerrado: se envían con urgencia alta, el teléfono refresca su registro al entrar si ya diste permiso y los registros vencidos se limpian solos. Si aun así no te llegan, revisa en Mi cuenta que estén activados, que el navegador tenga permiso de notificaciones y que el ahorro de batería no esté frenando Chrome; en iPhone solo funcionan con el portal instalado en la pantalla de inicio (iOS 16.4 o más). Ningún aviso por internet se puede garantizar al instante: sin conexión o con el teléfono apagado llega al volver la señal, dentro de un día." },
   { id: "avisos-cortina-v4268", date: "2026-12-18", audience: "ambos", title: "El aviso de prueba ya sale en la cortina del teléfono", text: "Antes, si el portal estaba abierto, el aviso solo salía como ventanita dentro del portal y no aparecía en la cortina de notificaciones de Android. Ahora también se muestra como notificación del teléfono, y en Mi cuenta → Notificaciones ves el diagnóstico: permiso, registro en segundo plano, si este teléfono está guardado y tu último aviso de prueba. Con batería muy baja el ahorro de energía puede retener los avisos." },
   { id: "auditoria-avisos-v4269", date: "2026-12-19", audience: "ambos", title: "Diagnóstico completo de avisos y prueba local", text: "En Mi cuenta → Notificaciones ahora ves el diagnóstico completo de este teléfono (permiso, registro en segundo plano, código corto de tu registro, errores recientes y detalle del último aviso de prueba por teléfono). Con «Probar notificación local» compruebas si este teléfono puede mostrar una notificación sin pasar por internet; si esa sale y la de prueba no, el problema está en la entrega. El registro de avisos también se refresca cada vez que entras y al volver a la pestaña." },
+  { id: "crear-tarea-classroom-v4270", date: "2026-12-21", audience: "maestros", title: "Crea tareas estilo Classroom: sube archivos, copia para cada alumno y vista previa", text: "En «Crear en Classroom» ahora puedes subir un archivo desde tu teléfono o computadora sin pegar enlaces: se guarda en tu Drive (conecta tu Drive en Mi cuenta, con la misma cuenta de tu Classroom) y se adjunta a la tarea. Por cada archivo de Drive eliges cómo lo recibe el alumno: solo lo ve, todos editan el mismo o cada alumno recibe su copia (ideal para formatos de entrega). La fecha de entrega trae atajos: mañana, en una semana o antes de la próxima clase. Y con «Vista previa» ves la tarea como la verá el alumno antes de pulsar «Asignar tarea». La tarea nace desde el portal, así se entrega, califica y devuelve aquí mismo. En material, los archivos van solo para ver, como en Classroom." },
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -2147,6 +2148,7 @@ const GUIDE_STEPS_MAESTROS = [
   { title: "Califica la materia de 0 a 10", text: "En Mis clases pulsa el botón dorado 'Ver material y Classroom' de tu grupo: abajo está 'Calificación de la materia'. Elige la materia (sale la que va tu grupo) y el portal sugiere el promedio de las calificaciones reales de Classroom de cada alumno, incluidas las que aún no devuelves (la fila dice de cuántas tareas sale, o el motivo si no hay promedio); acepta la sugerencia, escribe la calificación a mano o modifícala (0 a 10, un decimal). 'Guardar borrador' lo deja solo para ti: los alumnos no ven nada hasta que pulses 'Publicar calificaciones'. Después puedes corregir cualquier calificación y el alumno verá la nueva, u ocultarlas con 'Ocultar calificaciones'. En la lista solo aparecen los alumnos que sí cursaron esa materia: quien entró al grupo cuando la materia ya había pasado no aparece, porque la tomará al final del curso. Si alguien sale «no vinculado con Classroom» porque su nombre en Classroom es otro, pulsa «Vincular con Classroom» en su fila, elige su nombre de la lista y guarda; el vínculo se usa primero para el promedio y puedes desvincularlo.", goto: "clases" },
   { title: "Publica avisos", text: "En Avisos escribe un aviso y publícalo en uno o en varios cursos a la vez (o en todos): los alumnos de cada curso lo ven en su portal.", goto: "avisos" },
   { title: "Deja una sugerencia", text: "En Sugerencias escribe cómo mejorar el Portal de maestros o el Portal de alumnos: el administrador las revisa y marca si ya están hechas. Ahí ves también el estado de las que enviaste.", goto: "sugerencias" },
+  { title: "Crea tareas estilo Classroom", text: "En la página de tu clase pulsa 'Crear en Classroom': elige tarea, cuestionario, pregunta, material, reutilizar o tema; escribe título e instrucciones, puntos (o sin calificar), tema y para quién va. En Adjuntar puedes subir un archivo desde tu teléfono o computadora (se guarda en tu Drive: conecta tu Drive en Mi cuenta con la misma cuenta de tu Classroom; máximo 5 MB), pegar un enlace, un video de YouTube o un archivo de Drive. Por cada archivo de Drive elige cómo lo recibe el alumno: solo lo ve, todos editan el mismo o cada alumno recibe su copia. La fecha de entrega es opcional y trae atajos: mañana, en una semana o antes de la próxima clase. Con 'Vista previa' ves la tarea como la verá el alumno y luego pulsas 'Asignar tarea' (o Programar / Guardar borrador). La tarea nace desde el portal, así se entrega, califica y devuelve aquí mismo.", goto: "clases" },
   { title: "Revisa las novedades del portal", text: "En Avisos, abajo, están las Novedades del portal: lo nuevo de cada versión, como el material por semana, Mis pagos y las tareas.", goto: "avisos", scroll: "news-block" },
   { title: "Cambia entre tu vista de maestro y de alumna", text: "Si además de maestro/a también eres alumno/a del portal (con la misma cuenta), arriba a la derecha sale el botón 'Ver como alumna': te lleva a tu portal de alumnos sin volver a entrar, y ahí sale 'Ver como maestra' para volver. Cada vista muestra solo lo suyo: como alumna ves solo tus cursos, tus pagos y tus tareas; como maestra, solo tus alumnos." }
 ];
@@ -2276,6 +2278,7 @@ function tourStepsFor(role) {
     { id: "inicio", tab: "inicio", title: "Inicio", text: "Aquí ves de un vistazo lo que necesita atención: preguntas y comprobantes pendientes, y el resumen de cobros. Los botones 'Revisar documentos' y 'Revisar tareas' abren la lista «Pendientes por revisar» con lo que te falta, directo, sin buscar alumno por alumno: cada renglón dice quién y qué es, y «Abrir» te lleva al documento o a la tarea exacta. En tareas puedes guardar la nota ahí mismo. Si la tarjeta Classroom no logra contarlas, lo dice y trae botón 'Reintentar'." },
     { id: "alumnos", tab: "alumnos", title: "Mis alumnos", text: "Tus alumnos por curso y clase, y el botón 'Dar de alta' para registrar uno nuevo. Si ya es alumno de otro curso, arriba del alta está «¿Ya es alumno de otro curso?»: con su ID, si ya es tuyo se jalan sus datos y documentos y entra directo con el mismo correo y contraseña; si es de otra maestra, le envías la solicitud para tu curso y él la aprueba en su portal. La ficha de cada alumno tiene pestañas: Datos, Documentos, Pagos, Preguntas y Classroom. Si un alumno pregunta sobre una tarea desde su Material y tareas, su pregunta llega ligada a esa tarea («Sobre la tarea: …») y pueden seguir la conversación ahí mismo. La pestaña Classroom de la ficha consulta el aula real: dice si el alumno está inscrito, invitado o ya no está, y si lo sacaste de Classroom vuelve a salir «Agregar a Classroom» para invitarlo otra vez. La gestión de tus clases ya no está aquí: está en Mis clases. En Documentos, cada documento dice si ya se copió a tu Drive; si alguno no se copió, ahí mismo sale el botón 'Reintentar respaldo'. Si el alumno está en más de un curso, el documento que suba en uno (o que subas tú aquí) aparece solo en sus demás cursos; eliminar uno lo quita solo de este curso." },
     { id: "clases", tab: "clases", title: "Mis clases", text: "Tus clases: el calendario y el registro de clases. Al inicio de la tarjeta de cada clase está el botón dorado 'Ver material y Classroom': ahí están su aula, el material y tareas, las entregas por revisar y las grabaciones. En Material y tareas hay un interruptor 'Ocultar material de Classroom duplicado' (prendido por defecto): esconde solo el vídeo de Classroom que ya está registrado como Grabación, para que no se vea dos veces; lo demás del material (p. ej. el resumen) se sigue viendo, las Grabaciones siempre se ven y tus alumnos lo ven igual." },
+    { id: "crear-tarea", tab: "clases", title: "Crear tareas estilo Classroom", text: "En la página de tu clase, «Crear en Classroom» ahora es estilo Classroom: sube un archivo desde tu teléfono o computadora (se guarda en tu Drive, conecta tu Drive en Mi cuenta con la misma cuenta de tu Classroom), elige cómo recibe el alumno cada archivo (solo lo ve, todos editan el mismo o cada alumno recibe su copia), usa los atajos de fecha (mañana, en una semana, antes de la próxima clase), mira la «Vista previa» y pulsa «Asignar tarea». La tarea nace desde el portal, así se entrega, califica y devuelve aquí mismo." },
     { id: "semana-grupo", tab: "clases", title: "Semana de tu grupo", text: "Cada grupo lleva su propia semana, aunque haya varios grupos del mismo curso. En la tarjeta de tu grupo, en 'Semana actual de esta clase', elige la semana que estás dando: avanza sola cada semana y solo vuelves a elegir si tu grupo se recorre. Hazlo antes de tu próxima clase." },
     { id: "calificacion", tab: "clases", title: "Calificación de la materia", text: "En la página de tu clase (botón dorado 'Ver material y Classroom') calificas cada materia de 0 a 10: el portal sugiere el promedio de tareas de cada alumno y tú aceptas o escribes la calificación. Nada se ve hasta que pulses 'Publicar calificaciones'; después puedes corregir u ocultar. Solo aparecen los alumnos que sí cursaron la materia. Si alguien sale «no vinculado con Classroom», vincúlalo a mano con «Vincular con Classroom» en su fila." },
     { id: "conexiones", tab: "cuenta", target: "account-connections-card", title: "Conexiones de Google", text: "Classroom, Drive y tu calendario de Google están juntos aquí, en Mi cuenta. Si el portal te pide el permiso nuevo, desconecta y vuelve a conectar Classroom una sola vez: así tus alumnas quedan inscritas en Classroom al darlas de alta. La tarjeta muestra con qué correo está conectado cada uno y si Classroom tiene el permiso para calificar. Ojo: las tareas creadas fuera del portal (directo en Classroom) no se pueden calificar aquí, Google no lo permite; el portal te lo dirá y esa tarea se califica directo en Classroom. Las tareas de las clases nocturnas de Anghelo ya nacen desde el portal, así que esas sí se entregan, califican y devuelven aquí; para eso su Classroom debe seguir conectado. Y si tienes la Publicación automática habilitada, tu Classroom conectado es lo que permite que tu clase se publique sola la mañana siguiente, ya con la grabación." },
@@ -2283,8 +2286,8 @@ function tourStepsFor(role) {
     { id: "sugerencias", tab: "sugerencias", title: "Sugerencias", text: role === "admin" ? "Aquí ves todas las sugerencias de maestras, gestora y alumnos, y marcas su estado: nueva, revisada o hecha. También puedes dejar la tuya." : "Deja una sugerencia para mejorar el Portal de maestros o el de alumnos. El administrador las revisa y marca su estado." },
     { id: "cuenta", tab: "cuenta", title: "Mi cuenta", text: "Tu perfil, tus datos para recibir pagos y tus conexiones con Google. Aquí también cambias tu contraseña." },
   ];
-  if (role === "admin" || (typeof me !== "undefined" && me && me.autoPublishEnabled === true)) steps.splice(4, 0, { id: "automatica", tab: "automatica", target: "auto-pub-card", title: "Publicación automática", text: "Piloto: activa tu clase una vez (tu plantilla de tarea queda guardada y escondida tras «Editar plantilla»; la tarea de cada clase sale una sola vez y puedes cambiarla solo para esa clase); después de cada clase deja el título, la presentación y la tarea, y al día siguiente en la mañana agrega el enlace de la grabación (Meet la lanza por la madrugada) y marca listo: el portal publica solo el tema, el material y la tarea en tu Classroom esa mañana, ya con grabación. Sin grabación queda «Esperando grabación» y no se publica incompleto. Si no dejas material no se publica nada y te avisa; si tu Classroom se desconecta, reconecta en Mi cuenta y pulsa «Publicar ahora»." });
-  if (role === "admin") steps.splice(9, 0, { id: "admin", tab: "adminview", title: "Vista administrador", text: "Solo para el administrador: todo lo de la escuela en un solo lugar (alumnos, pagos y calendario de todas las maestras). En Maestros se gestionan las maestras y sus clases." });
+  if (role === "admin" || (typeof me !== "undefined" && me && me.autoPublishEnabled === true)) steps.splice(5, 0, { id: "automatica", tab: "automatica", target: "auto-pub-card", title: "Publicación automática", text: "Piloto: activa tu clase una vez (tu plantilla de tarea queda guardada y escondida tras «Editar plantilla»; la tarea de cada clase sale una sola vez y puedes cambiarla solo para esa clase); después de cada clase deja el título, la presentación y la tarea, y al día siguiente en la mañana agrega el enlace de la grabación (Meet la lanza por la madrugada) y marca listo: el portal publica solo el tema, el material y la tarea en tu Classroom esa mañana, ya con grabación. Sin grabación queda «Esperando grabación» y no se publica incompleto. Si no dejas material no se publica nada y te avisa; si tu Classroom se desconecta, reconecta en Mi cuenta y pulsa «Publicar ahora»." });
+  if (role === "admin") steps.splice(10, 0, { id: "admin", tab: "adminview", title: "Vista administrador", text: "Solo para el administrador: todo lo de la escuela en un solo lugar (alumnos, pagos y calendario de todas las maestras). En Maestros se gestionan las maestras y sus clases." });
   // v42.48: solo con doble rol, un paso extra al final. El typeof evita
   // romper las pruebas viejas que extraen esta función sin prelude.
   if (typeof isDualRole !== "undefined" && isDualRole) steps.push({ id: "roleswitch", tab: "inicio", target: "btn-role-switch", title: "Cambia de vista", text: "Como también eres alumno/a, arriba a la derecha está el botón 'Ver como alumna': te lleva a tu portal de alumnos sin volver a entrar, y ahí puedes volver con 'Ver como maestra'." });
@@ -5797,6 +5800,61 @@ function crLocalToIso(v) {
   if (isNaN(d)) return "";
   return d.toISOString();
 }
+// ---------- Crear tarea estilo Classroom (v42.70) ----------
+// Cómo recibe el alumno cada archivo de Drive adjunto (shareMode de
+// la API de Classroom): VIEW solo lo ve, EDIT todos editan el mismo
+// archivo, STUDENT_COPY cada alumno recibe su copia. En material
+// Classroom solo admite VIEW, así que ahí se fuerza. Función pura.
+function crNormalizeShareMode(mode, kind) {
+  if (kind === "material") return "VIEW";
+  return (mode === "EDIT" || mode === "STUDENT_COPY") ? mode : "VIEW";
+}
+function crShareModeLabel(mode) {
+  if (mode === "EDIT") return "los alumnos pueden editar el mismo archivo";
+  if (mode === "STUDENT_COPY") return "cada alumno recibe su copia";
+  return "los alumnos solo lo ven";
+}
+// Fecha "YYYY-MM-DD" local dentro de N días desde nowMs (atajos de
+// entrega: mañana = 1, en una semana = 7). Función pura.
+function crDueDatePlusDays(nowMs, days) {
+  const d = new Date(nowMs);
+  d.setDate(d.getDate() + days);
+  const pad = (n) => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+// Valida en el navegador el archivo que la maestra va a subir para
+// adjuntar (el servidor valida igual en uploadTaskAttachment):
+// máximo 5 MB. Devuelve "" si está bien o el mensaje si no.
+function crValidateTaskFile(file) {
+  if (!file) return "Elige un archivo para adjuntar.";
+  if (!file.name) return "El archivo no tiene nombre. Elige otro archivo.";
+  if (file.size > 5 * 1024 * 1024) return "El archivo es demasiado grande (máximo 5 MB). Súbelo a tu Drive y pega el enlace, o elige un archivo más ligero.";
+  if (file.size <= 0) return "El archivo está vacío. Elige otro archivo.";
+  return "";
+}
+// Modelo de la vista previa: cómo verá el alumno la publicación
+// antes de asignarla. Recibe lo que trae el formulario y devuelve
+// textos listos para pintar (sin HTML). Función pura.
+function crTaskPreviewModel(o) {
+  const kindName = { task: "Tarea", quiz: "Tarea con cuestionario", question: "Pregunta", material: "Material", reuse: "Copia de publicación" }[o.kind] || "Publicación";
+  const atts = (o.materials || []).map(it => {
+    const m = it.material || {};
+    let extra = "";
+    if (m.driveFile) extra = " · " + crShareModeLabel(crNormalizeShareMode(m.driveFile.shareMode, o.kind));
+    return (it.label || "Adjunto") + extra;
+  });
+  if (o.formUrl) atts.push("Cuestionario de Google Forms");
+  return {
+    kindName,
+    title: (o.title || "").trim() || "(sin título todavía)",
+    description: (o.description || "").trim(),
+    pointsLabel: o.kind === "material" ? "Sin calificación (es material)" : (o.nograde ? "Sin calificar" : (o.points + " puntos")),
+    dueLabel: o.kind === "material" ? "Sin fecha de entrega (es material)" : (o.dueDate ? ("Entrega: " + o.dueDate + " a las " + (o.dueTime || "23:59")) : "Sin fecha de entrega"),
+    topicLabel: o.topicName ? ("Tema: " + o.topicName) : "Sin tema",
+    whoLabel: o.kind === "material" ? "Para todo el grupo (es material)" : (o.whoCount ? ("Solo para " + o.whoCount + (o.whoCount === 1 ? " alumno" : " alumnos")) : "Para todos los alumnos"),
+    attachments: atts
+  };
+}
 // Construye el cuerpo POST a /courseWork. mode: "publish" | "schedule" | "draft".
 // assignee: {mode:"ALL_STUDENTS"} o {mode:"INDIVIDUAL_STUDENTS", studentIds:[...]}.
 // dueDate "YYYY-MM-DD" (fecha local, como ya se hacía) y dueTime "HH:MM".
@@ -6016,14 +6074,24 @@ async function showCourseWork(courseId, clsArg) {
           <div id="cr-nw-sec-att-${esc(courseId)}"><label>Adjuntar material (opcional, máximo 20)</label>
             <div class="row">
               <select id="cr-nw-att-type-${esc(courseId)}" style="max-width:170px">
+                <option value="upload">Subir archivo</option>
                 <option value="link">Enlace</option>
                 <option value="youtube">Video de YouTube</option>
                 <option value="drive">Archivo de Drive</option>
               </select>
-              <input id="cr-nw-att-url-${esc(courseId)}" type="text" placeholder="Pega el enlace…">
+              <input id="cr-nw-att-url-${esc(courseId)}" type="text" placeholder="Pega el enlace…" class="hidden">
+              <input id="cr-nw-att-file-${esc(courseId)}" type="file">
               <button class="small" id="cr-nw-att-add-${esc(courseId)}" type="button" style="flex:0 0 auto;min-width:0">Añadir</button>
             </div>
-            <p class="muted">Enlace: cualquier página. YouTube: pega el enlace del video. Drive: pega el enlace del archivo o su ID; el archivo debe estar compartido con los alumnos en Drive.</p>
+            <div id="cr-nw-att-share-row-${esc(courseId)}" style="margin-top:8px"><label>Cómo recibe el alumno este archivo</label>
+              <select id="cr-nw-att-share-${esc(courseId)}">
+                <option value="VIEW">Solo lo ve</option>
+                <option value="EDIT">Todos editan el mismo archivo</option>
+                <option value="STUDENT_COPY">Cada alumno recibe su copia</option>
+              </select>
+              <p class="muted" id="cr-nw-att-share-hint-${esc(courseId)}">«Cada alumno recibe su copia» es para formatos de entrega: cada quien trabaja en su propio archivo. En material los archivos van solo para ver.</p>
+            </div>
+            <p class="muted">Subir archivo: desde tu teléfono o computadora (máximo 5 MB); se guarda en tu Drive, en «Gecatech – Material de tareas» — conecta tu Drive en Mi cuenta con la misma cuenta de tu Classroom. Enlace: cualquier página. YouTube: pega el enlace del video. Drive: pega el enlace del archivo o su ID.</p>
             <div id="cr-nw-att-list-${esc(courseId)}"></div>
             <div id="cr-nw-att-err-${esc(courseId)}" class="err"></div>
           </div>
@@ -6039,6 +6107,12 @@ async function showCourseWork(courseId, clsArg) {
           </div>
           <div id="cr-nw-sec-due-${esc(courseId)}"><label>Fecha de entrega (opcional)</label>
             <div class="row"><input id="cr-nw-due-${esc(courseId)}" type="date"><input id="cr-nw-due-time-${esc(courseId)}" type="time" value="23:59"></div>
+            <div class="row" style="margin-top:6px;flex-wrap:wrap">
+              <button class="small ghost" type="button" data-nw-due-shortcut="tomorrow">Mañana</button>
+              <button class="small ghost" type="button" data-nw-due-shortcut="week">En una semana</button>
+              ${cls && (cls.days || []).length ? `<button class="small ghost" type="button" data-nw-due-shortcut="nextclass">Antes de la próxima clase</button>` : ""}
+              <button class="small ghost" type="button" data-nw-due-shortcut="none">Sin fecha</button>
+            </div>
           </div>
           <div id="cr-nw-sec-topic-${esc(courseId)}"><label>Tema (opcional)</label><select id="cr-nw-topic-${esc(courseId)}"><option value="">Sin tema</option>${topicOptions}</select>
             <p class="muted">Si solo aparece "Sin tema", desconecta y vuelve a conectar Classroom para que el portal vea los temas.</p></div>
@@ -6048,11 +6122,13 @@ async function showCourseWork(courseId, clsArg) {
         </div>
       </div>
       <p class="err hidden" id="cr-nw-scope-${esc(courseId)}">Para crear este tipo hay que ampliar los permisos de Classroom: desconecta y vuelve a conectar Classroom y acepta los permisos nuevos. Si no, al guardar dará error.</p>
-      <div class="row" style="margin-top:14px" id="cr-nw-sec-buttons-${esc(courseId)}">
+      <div class="row" style="margin-top:14px;flex-wrap:wrap" id="cr-nw-sec-buttons-${esc(courseId)}">
         <button class="small gold" id="cr-nw-save-${esc(courseId)}">Publicar tarea</button>
+        <button class="small" id="cr-nw-preview-btn-${esc(courseId)}" type="button">Vista previa</button>
         <button class="small" id="cr-nw-sched-btn-${esc(courseId)}">Programar</button>
         <button class="small ghost" id="cr-nw-draft-${esc(courseId)}">Guardar borrador</button>
       </div>
+      <div id="cr-nw-preview-${esc(courseId)}" class="hidden card" style="margin-top:10px"></div>
       <div class="row hidden" style="margin-top:14px" id="cr-nw-sec-topicbtn-${esc(courseId)}">
         <button class="small gold" id="cr-nw-topic-save-${esc(courseId)}">Crear tema</button>
       </div>
@@ -6109,21 +6185,83 @@ async function showCourseWork(courseId, clsArg) {
     function renderNwAttList() {
       const items = (crCache[courseId] && crCache[courseId].nwMaterials) || [];
       if (!nwAttList) return;
-      nwAttList.innerHTML = items.length ? items.map((it, i) => `<div class="nw-att-item"><span>${esc(it.label)}</span><button class="small ghost" data-nw-att-del="${i}" type="button">Quitar</button></div>`).join("") : `<p class="muted">Sin material adjunto.</p>`;
+      // v42.70: cada archivo de Drive trae su selector de cómo lo
+      // recibe el alumno (solo ver / editar / copia por alumno).
+      nwAttList.innerHTML = items.length ? items.map((it, i) => {
+        const isDrive = !!(it.material && it.material.driveFile);
+        const mode = isDrive ? crNormalizeShareMode(it.material.driveFile.shareMode, ($("cr-nw-kind-" + courseId) || {}).value) : "";
+        const sel = isDrive ? `<select data-nw-att-share="${i}" style="max-width:230px">
+            <option value="VIEW"${mode === "VIEW" ? " selected" : ""}>Solo lo ve</option>
+            <option value="EDIT"${mode === "EDIT" ? " selected" : ""}>Todos editan el mismo</option>
+            <option value="STUDENT_COPY"${mode === "STUDENT_COPY" ? " selected" : ""}>Cada alumno su copia</option>
+          </select>` : "";
+        return `<div class="nw-att-item"><span>${esc(it.label)}${isDrive ? `<br><small class="muted">${esc(crShareModeLabel(mode))}</small>` : ""}</span>${sel}<button class="small ghost" data-nw-att-del="${i}" type="button">Quitar</button></div>`;
+      }).join("") : `<p class="muted">Sin material adjunto.</p>`;
       nwAttList.querySelectorAll("[data-nw-att-del]").forEach(b => b.addEventListener("click", () => {
         const items2 = (crCache[courseId] && crCache[courseId].nwMaterials) || [];
         items2.splice(parseInt(b.getAttribute("data-nw-att-del"), 10), 1);
         renderNwAttList();
       }));
+      nwAttList.querySelectorAll("[data-nw-att-share]").forEach(sel => sel.addEventListener("change", () => {
+        const items2 = (crCache[courseId] && crCache[courseId].nwMaterials) || [];
+        const it = items2[parseInt(sel.getAttribute("data-nw-att-share"), 10)];
+        if (it && it.material && it.material.driveFile) {
+          it.material.driveFile.shareMode = crNormalizeShareMode(sel.value, ($("cr-nw-kind-" + courseId) || {}).value);
+        }
+        renderNwAttList();
+      }));
     }
-    if (nwAttAdd) nwAttAdd.addEventListener("click", () => {
+    // v42.70: según el tipo de adjunto se muestra el archivo, el
+    // enlace y/o el selector de cómo lo recibe el alumno.
+    function crNwAttTypeToggle() {
+      const type = ($("cr-nw-att-type-" + courseId) || {}).value || "upload";
+      const urlIn = $("cr-nw-att-url-" + courseId), fileIn = $("cr-nw-att-file-" + courseId), shareRow = $("cr-nw-att-share-row-" + courseId);
+      if (urlIn) urlIn.classList.toggle("hidden", type === "upload");
+      if (fileIn) fileIn.classList.toggle("hidden", type !== "upload");
+      if (shareRow) shareRow.classList.toggle("hidden", type !== "upload" && type !== "drive");
+    }
+    const nwAttType = $("cr-nw-att-type-" + courseId);
+    if (nwAttType) nwAttType.addEventListener("change", crNwAttTypeToggle);
+    crNwAttTypeToggle();
+    if (nwAttAdd) nwAttAdd.addEventListener("click", async () => {
       const type = $("cr-nw-att-type-" + courseId).value;
       const url = $("cr-nw-att-url-" + courseId).value.trim();
+      const shareMode = crNormalizeShareMode(($("cr-nw-att-share-" + courseId) || {}).value, ($("cr-nw-kind-" + courseId) || {}).value);
       showErr(nwAttErr, "");
       const items = (crCache[courseId] && crCache[courseId].nwMaterials) || [];
       if (items.length >= 20) { showErr(nwAttErr, "Classroom admite como máximo 20 archivos adjuntos por tarea."); return; }
       let material = null, label = "";
-      if (type === "link") {
+      if (type === "upload") {
+        // v42.70: subir desde el dispositivo; el servidor lo guarda
+        // en el Drive de la maestra (uploadTaskAttachment, drive.file
+        // ya concedido) y devuelve el id para adjuntarlo.
+        const fileIn = $("cr-nw-att-file-" + courseId);
+        const file = fileIn && fileIn.files && fileIn.files[0];
+        const fileErr = crValidateTaskFile(file);
+        if (fileErr) { showErr(nwAttErr, fileErr); return; }
+        nwAttAdd.disabled = true;
+        const prevLabel = nwAttAdd.textContent;
+        nwAttAdd.textContent = "Subiendo…";
+        try {
+          const buf = await file.arrayBuffer();
+          let bin = "";
+          const bytes = new Uint8Array(buf);
+          for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
+          const fn = firebase.functions().httpsCallable("uploadTaskAttachment");
+          const res = await fn({ fileName: file.name, mimeType: file.type || "application/octet-stream", fileBase64: btoa(bin) });
+          const out = (res && res.data) || {};
+          if (!out.driveFileId) throw new Error("El servidor no devolvió el archivo subido.");
+          material = { driveFile: { driveFile: { id: out.driveFileId }, shareMode } };
+          label = out.name || file.name;
+          if (fileIn) fileIn.value = "";
+        } catch (e) {
+          showErr(nwAttErr, (e && e.message) || "No se pudo subir el archivo. Inténtalo de nuevo.");
+          return;
+        } finally {
+          nwAttAdd.disabled = false;
+          nwAttAdd.textContent = prevLabel;
+        }
+      } else if (type === "link") {
         if (!/^https?:\/\//i.test(url)) { showErr(nwAttErr, "Pega un enlace válido que empiece por https://"); return; }
         material = { link: { url } }; label = url;
       } else if (type === "youtube") {
@@ -6133,13 +6271,66 @@ async function showCourseWork(courseId, clsArg) {
       } else {
         const fid = crParseDriveFileId(url);
         if (!fid) { showErr(nwAttErr, "No se reconoció el archivo de Drive. Pega el enlace del archivo o su ID."); return; }
-        material = { driveFile: { driveFile: { id: fid }, shareMode: "VIEW" } }; label = "Archivo de Drive";
+        material = { driveFile: { driveFile: { id: fid }, shareMode } }; label = "Archivo de Drive";
       }
       items.push({ label, material });
       $("cr-nw-att-url-" + courseId).value = "";
       renderNwAttList();
     });
     renderNwAttList();
+    // v42.70: atajos de fecha de entrega (mañana, una semana, antes
+    // de la próxima clase de ESTE grupo, sin fecha).
+    document.querySelectorAll(`#cr-newwork-${courseId} [data-nw-due-shortcut]`).forEach(b => b.addEventListener("click", () => {
+      const dueIn = $("cr-nw-due-" + courseId), dueTimeIn = $("cr-nw-due-time-" + courseId);
+      const which = b.getAttribute("data-nw-due-shortcut");
+      if (which === "none") { if (dueIn) dueIn.value = ""; return; }
+      if (which === "tomorrow" || which === "week") {
+        if (dueIn) dueIn.value = crDueDatePlusDays(Date.now(), which === "tomorrow" ? 1 : 7);
+        if (dueTimeIn) dueTimeIn.value = "23:59";
+        return;
+      }
+      if (which === "nextclass" && cls) {
+        const ms = nextClassOccurrenceMs(cls, Date.now());
+        if (ms) {
+          const ymd = ymdInZone(ms, classTimezoneOf(cls));
+          const pad = (n) => String(n).padStart(2, "0");
+          if (dueIn) dueIn.value = ymd.y + "-" + pad(ymd.mo) + "-" + pad(ymd.d);
+          if (dueTimeIn && cls.startTime) dueTimeIn.value = cls.startTime;
+        }
+      }
+    }));
+    // v42.70: vista previa de cómo verá el alumno la publicación,
+    // antes de asignar (no publica nada).
+    const nwPreviewBtn = $("cr-nw-preview-btn-" + courseId);
+    if (nwPreviewBtn) nwPreviewBtn.addEventListener("click", () => {
+      const box = $("cr-nw-preview-" + courseId);
+      if (!box) return;
+      const kind = ($("cr-nw-kind-" + courseId) || {}).value || "task";
+      const topicSel = $("cr-nw-topic-" + courseId);
+      const who = document.querySelector(`input[name="cr-nw-who-${courseId}"]:checked`);
+      const whoCount = (who && who.value === "some")
+        ? document.querySelectorAll(`#cr-nw-who-list-${courseId} input[type="checkbox"]:checked`).length : 0;
+      const model = crTaskPreviewModel({
+        kind,
+        title: ($("cr-nw-title-" + courseId) || {}).value || "",
+        description: ($("cr-nw-desc-" + courseId) || {}).value || "",
+        nograde: !!($("cr-nw-nograde-" + courseId) && $("cr-nw-nograde-" + courseId).checked),
+        points: parseInt(($("cr-nw-points-" + courseId) || {}).value, 10) || 0,
+        dueDate: ($("cr-nw-due-" + courseId) || {}).value || "",
+        dueTime: ($("cr-nw-due-time-" + courseId) || {}).value || "23:59",
+        topicName: topicSel && topicSel.value ? topicSel.options[topicSel.selectedIndex].textContent : "",
+        whoCount,
+        formUrl: kind === "quiz" ? (($("cr-nw-form-url-" + courseId) || {}).value || "").trim() : "",
+        materials: (crCache[courseId] && crCache[courseId].nwMaterials) || []
+      });
+      box.innerHTML = `<p class="muted" style="margin:0 0 6px">Vista previa — así la verá el alumno (${esc(model.kindName)})</p>
+        <h3 style="font-size:16px;margin:0 0 6px">${esc(model.title)}</h3>
+        ${model.description ? `<p style="white-space:pre-wrap">${esc(model.description)}</p>` : ""}
+        <p class="muted">${esc(model.pointsLabel)} · ${esc(model.dueLabel)} · ${esc(model.topicLabel)} · ${esc(model.whoLabel)}</p>
+        ${model.attachments.length ? `<ul>${model.attachments.map(a => `<li>${esc(a)}</li>`).join("")}</ul>` : `<p class="muted">Sin material adjunto.</p>`}
+        <p class="muted">Esto es solo una vista previa: todavía no se publica nada.</p>`;
+      box.classList.remove("hidden");
+    });
     // Tipo de publicación: muestra solo los campos de ese tipo.
     const nwKind = $("cr-nw-kind-" + courseId);
     const nwKindHint = $("cr-nw-kind-hint-" + courseId);
@@ -6152,7 +6343,7 @@ async function showCourseWork(courseId, clsArg) {
       reuse: "Elige una publicación ya hecha en este curso y se copia como nueva, con su título, instrucciones y archivos.",
       topic: "Un tema nuevo para agrupar las tareas de este curso en Classroom."
     };
-    const nwKindLabels = { task: "Publicar tarea", quiz: "Publicar tarea", question: "Publicar pregunta", material: "Publicar material", reuse: "Publicar copia" };
+    const nwKindLabels = { task: "Asignar tarea", quiz: "Asignar tarea", question: "Asignar pregunta", material: "Publicar material", reuse: "Asignar copia" };
     function crNwToggle(id, on) { const el = $(id); if (el) el.classList.toggle("hidden", !on); }
     // Publicación elegida para reutilizar (null si no hay o no se eligió).
     function crNwReuseSource() {
@@ -6315,7 +6506,14 @@ async function showCourseWork(courseId, clsArg) {
         const ids = [...document.querySelectorAll(`#cr-nw-who-list-${courseId} input[type="checkbox"]:checked`)].map(c => c.value);
         if (ids.length) assignee = { mode: "INDIVIDUAL_STUDENTS", studentIds: ids };
       }
-      const manualMaterials = ((crCache[courseId] && crCache[courseId].nwMaterials) || []).map(it => it.material);
+      // v42.70: el shareMode se normaliza al guardar según el tipo
+      // (en material Classroom solo admite VIEW, aunque el archivo
+      // se haya adjuntado pensando en una tarea).
+      const manualMaterials = ((crCache[courseId] && crCache[courseId].nwMaterials) || []).map(it => {
+        const m = it.material;
+        if (m && m.driveFile) return { driveFile: { driveFile: { id: m.driveFile.driveFile.id }, shareMode: crNormalizeShareMode(m.driveFile.shareMode, kind) } };
+        return m;
+      });
       let endpoint = "/courseWork", body = null, okMsg = "";
       if (kind === "material") {
         // Material: sin puntos, fecha ni alumnos; otro endpoint de Classroom.
