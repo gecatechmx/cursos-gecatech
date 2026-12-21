@@ -892,6 +892,7 @@ const PORTAL_NEWS = [
   { id: "avisos-cortina-v4268", date: "2026-12-18", audience: "ambos", title: "El aviso de prueba ya sale en la cortina del teléfono", text: "Antes, si el portal estaba abierto, el aviso solo salía como ventanita dentro del portal y no aparecía en la cortina de notificaciones de Android. Ahora también se muestra como notificación del teléfono, y en Mi cuenta → Notificaciones ves el diagnóstico: permiso, registro en segundo plano, si este teléfono está guardado y tu último aviso de prueba. Con batería muy baja el ahorro de energía puede retener los avisos." },
   { id: "auditoria-avisos-v4269", date: "2026-12-19", audience: "ambos", title: "Diagnóstico completo de avisos y prueba local", text: "En Mi cuenta → Notificaciones ahora ves el diagnóstico completo de este teléfono (permiso, registro en segundo plano, código corto de tu registro, errores recientes y detalle del último aviso de prueba por teléfono). Con «Probar notificación local» compruebas si este teléfono puede mostrar una notificación sin pasar por internet; si esa sale y la de prueba no, el problema está en la entrega. El registro de avisos también se refresca cada vez que entras y al volver a la pestaña." },
   { id: "crear-tarea-classroom-v4270", date: "2026-12-21", audience: "maestros", title: "Crea tareas estilo Classroom: sube archivos, copia para cada alumno y vista previa", text: "En «Crear en Classroom» ahora puedes subir un archivo desde tu teléfono o computadora sin pegar enlaces: se guarda en tu Drive (conecta tu Drive en Mi cuenta, con la misma cuenta de tu Classroom) y se adjunta a la tarea. Por cada archivo de Drive eliges cómo lo recibe el alumno: solo lo ve, todos editan el mismo o cada alumno recibe su copia (ideal para formatos de entrega). La fecha de entrega trae atajos: mañana, en una semana o antes de la próxima clase. Y con «Vista previa» ves la tarea como la verá el alumno antes de pulsar «Asignar tarea». La tarea nace desde el portal, así se entrega, califica y devuelve aquí mismo. En material, los archivos van solo para ver, como en Classroom." },
+  { id: "kardex-v4271", date: "2026-12-21", audience: "ambos", title: "Tu kárdex en el portal, con barra de avance y descarga en PDF", text: "En Material y tareas, debajo de Mis calificaciones, está tu kárdex con el formato de la escuela: solo aparecen las materias que cursaste desde que entraste y que tu maestro ya calificó y publicó, agrupadas por trimestre, con la calificación en escala de 0 a 100 (tu 9.5 se ve como 95) y con letra. Conforme avances, cada materia nueva se agrega sola. Ahí mismo ves tu barra de avance y el botón «Descargar kárdex (PDF)»: el PDF sale en el formato de la plantilla, sin la barra y sin leyenda. Tu maestro también puede descargar tu kárdex desde tu ficha, en Datos. Si tu CURP no está en tu ficha, en el kárdex esa línea sale en blanco: pídele a tu maestro que la capture." },
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -929,6 +930,7 @@ const GUIDE_STEPS_ALUMNOS = [
   { title: "Ve el material de tu curso", text: "En el menú entra a Material y tareas: ahí está todo junto por clase — la presentación, la grabación y la tarea de cada clase — desde la materia en la que entraste al curso, hacia adelante, hasta la semana actual de tu grupo. En la presentación pulsa «Ver presentación» para verla diapositiva por diapositiva sin salir del portal, sin PowerPoint. En Mi clase ves en qué semana vas.", section: "material", goLabel: "Ir a Material y tareas" },
   { title: "Ve tus tareas y calificaciones", text: "En Material y tareas busca la tarea de tu clase: ves si ya la entregaste y tu calificación. Si tu nombre en Classroom es distinto, se vinculan por tu correo. Con el botón «Ver mi entrega» de cada tarea entregada ves y abres los archivos que entregaste. Para entregar desde el portal, primero conecta tu Google en Mi cuenta y luego pulsa Entregar en la tarea: sube el archivo desde tu teléfono o pega el enlace de Drive.", section: "material", goLabel: "Ir a Material y tareas" },
   { title: "Ve la calificación de tu materia", text: "En Material y tareas, arriba, ves la calificación de la materia más reciente que publicó tu maestro (de 0 a 10), y en la tarjeta 'Mis calificaciones' están las materias que ya terminaste con su calificación y la que vas cursando marcada 'En curso'. Si todavía no hay calificaciones publicadas, ahí mismo te lo dice.", section: "material", goLabel: "Ir a Material y tareas" },
+  { title: "Descarga tu kárdex", text: "En Material y tareas, debajo de Mis calificaciones, está tu kárdex con el formato de la escuela: solo las materias que cursaste desde que entraste y que tu maestro ya calificó y publicó, por trimestre, con la calificación en escala de 0 a 100 (tu 9.5 se ve como 95) y con letra, y tu promedio. Ahí ves tu barra de avance y el botón 'Descargar kárdex (PDF)': el PDF sale sin la barra y sin leyenda al final. Conforme avances, cada materia nueva se agrega sola al publicarse su calificación. Si tu CURP no está en tu ficha, esa línea sale en blanco: pídele a tu maestro que la capture.", section: "material", goLabel: "Ir a Material y tareas" },
   { title: "Sube tu comprobante de pago", text: "En el menú entra a Pagos: ahí copias los datos de tu maestro en Datos para pagar y, en Mis pagos, eliges las semanas que pagas, escribes el monto y la fecha de la transferencia, y subes la foto de tu comprobante. Si te lo rechazan, puedes volver a enviarlo; si lo envías 3 veces en el mismo día, espera al día siguiente.", section: "pagos", goLabel: "Ir a Pagos" },
   { title: "Pregunta a tu maestro", text: "En el menú entra a Preguntar a mi maestro y escribe tu duda: tu maestro te responde ahí mismo. Si tu duda es de una tarea, en Material y tareas pulsa «Preguntar sobre esta tarea» en esa tarea: tu maestro la recibe ligada a la tarea y la respuesta llega en Preguntar a mi maestro, donde pueden seguir la conversación.", section: "preguntar", goLabel: "Ir a Preguntar a mi maestro" },
   { title: "Deja una sugerencia", text: "En el menú entra a Sugerencias y escribe cómo mejorar el portal: tu maestro y el administrador la ven y marcan si ya está hecha.", section: "sugerencias", goLabel: "Ir a Sugerencias" },
@@ -1061,6 +1063,7 @@ function tourStepsAlumnos() {
     { id: "material", section: "material", scroll: "Material y tareas", title: "Material y tareas", text: "En Material y tareas está todo junto por clase: la presentación, la grabación y la tarea de cada clase, desde la materia en la que entraste. Ya no hay botón intermedio: el material sale directo. En Mi clase ves en qué semana va tu grupo." },
     { id: "entregar", section: "material", scroll: "Material y tareas", title: "Entregar tu tarea", text: "En cada tarea pulsa Entregar: sube el archivo desde tu teléfono o pega el enlace de Drive. Primero conecta tu Google en Mi cuenta, con la misma cuenta con la que estás inscrito en Classroom. Cuando ya entregaste, pulsa «Ver mi entrega» en esa tarea para ver y abrir el archivo que entregaste. Y si tienes una duda de esa tarea, pulsa «Preguntar sobre esta tarea»: tu maestro la recibe ligada a la tarea y te responde en Preguntar a mi maestro." },
     { id: "calificaciones", section: "material", scroll: "Mis calificaciones", title: "Mis calificaciones", text: "En Material y tareas ves la calificación de la materia que publicó tu maestro (de 0 a 10) y la tarjeta 'Mis calificaciones' con las materias que ya terminaste y la que vas cursando." },
+    { id: "kardex", section: "material", scroll: "Mi kárdex", title: "Mi kárdex", text: "Debajo de Mis calificaciones está tu kárdex con el formato de la escuela: solo las materias que cursaste desde que entraste y ya están calificadas y publicadas, por trimestre, en escala de 0 a 100 y con letra. Ves tu barra de avance y con 'Descargar kárdex (PDF)' lo bajas en el formato de la plantilla, sin la barra. Cada materia nueva se agrega sola cuando tu maestro publica su calificación." },
     { id: "pagos", section: "pagos", scroll: "Mis pagos", title: "Pagos", text: "En Pagos copias los datos de tu maestro y subes tu comprobante: elige las clases que vas a pagar, escribe el monto y la fecha de la transferencia. Tu maestro lo confirma con su estado de cuenta. En Mis documentos subes tu papelería (INE, CURP, acta y comprobantes): si estás en más de un curso, el documento que subas en uno aparece solo en los demás, sin subirlo otra vez." },
     { id: "sugerencias", section: "sugerencias", scroll: "Sugerencias", title: "Sugerencias", text: "En Sugerencias escribes cómo mejorar el portal de alumnos o el de maestros, y ves las que enviaste y su estado." },
     { id: "cuenta", section: "cuenta", scroll: "Mi cuenta", title: "Mi cuenta", text: "Tu contraseña, tus avisos en este teléfono y tu conexión con Google para entregar tareas desde el portal." },
@@ -2447,6 +2450,287 @@ function subjectGradesHtml(model) {
     ${rowsHtml}
   </div>`;
 }
+// ---------- Kárdex (v42.71) ----------
+// Formato exacto de la plantilla que entregó la escuela (21 dic 2026):
+// encabezado «KARDEX + curso», ALUMNO, CURP y tabla BLOQUES / CALIF. /
+// CALIF. C/ LETRA, con los trimestres en gris y PROMEDIOS en negro.
+// SIN columna de horas y SIN prácticas profesionales. Solo entran las
+// materias con calificación PUBLICADA (subjectGrades published == true):
+// son las que el alumno cursó desde que entró (la lista de calificar
+// ya excluye a quien entró cuando la materia había pasado, hasta que
+// la retoma al final) y cada materia nueva se agrega sola al
+// publicarse. El portal guarda 0 a 10; el kárdex convierte a la escala
+// de la plantilla multiplicando por 10 (9.5 -> 95, 9 -> 90). La barra
+// de avance vive SOLO en el portal de alumnos: el PDF descargado no
+// lleva barra ni leyenda inferior. La CURP sale del campo curp de la
+// ficha; si está vacío, la línea queda en blanco (nunca se inventa).
+// Funciones puras (se prueban en Node); idénticas en ambos portales.
+function kardexGrade100(grade10) {
+  if (typeof grade10 !== "number" || isNaN(grade10)) return null;
+  return Math.max(0, Math.min(100, Math.round(grade10 * 10)));
+}
+// Número entero 0-100 con letra, en español y mayúsculas (95 ->
+// «NOVENTA Y CINCO», 100 -> «CIEN»). Fuera de rango: "".
+function kardexNumeroLetra(n) {
+  if (!Number.isInteger(n) || n < 0 || n > 100) return "";
+  const u = ["CERO", "UNO", "DOS", "TRES", "CUATRO", "CINCO", "SEIS", "SIETE", "OCHO", "NUEVE",
+    "DIEZ", "ONCE", "DOCE", "TRECE", "CATORCE", "QUINCE", "DIECISÉIS", "DIECISIETE", "DIECIOCHO", "DIECINUEVE",
+    "VEINTE", "VEINTIUNO", "VEINTIDÓS", "VEINTITRÉS", "VEINTICUATRO", "VEINTICINCO", "VEINTISÉIS", "VEINTISIETE", "VEINTIOCHO", "VEINTINUEVE"];
+  if (n < 30) return u[n];
+  if (n === 100) return "CIEN";
+  const d = ["", "", "", "TREINTA", "CUARENTA", "CINCUENTA", "SESENTA", "SETENTA", "OCHENTA", "NOVENTA"];
+  const dec = Math.floor(n / 10), uni = n % 10;
+  return uni === 0 ? d[dec] : d[dec] + " Y " + u[uni];
+}
+// Promedio con letra: 94.3 -> «NOVENTA Y CUATRO PUNTO TRES». Pura.
+function kardexPromedioLetra(p) {
+  if (typeof p !== "number" || isNaN(p)) return "";
+  const v = Math.round(p * 10) / 10;
+  const ent = Math.floor(v), dec = Math.round((v - ent) * 10);
+  return dec === 0 ? kardexNumeroLetra(ent) : kardexNumeroLetra(ent) + " PUNTO " + kardexNumeroLetra(dec);
+}
+function kardexTrimesterLabel(subjectIndex) {
+  const t = Math.floor(subjectIndex / 3) + 1;
+  return ["", "PRIMER TRIMESTRE", "SEGUNDO TRIMESTRE", "TERCER TRIMESTRE", "CUARTO TRIMESTRE"][t] || ("TRIMESTRE " + t);
+}
+// «Auxiliar en Ingeniería Industrial» -> «KARDEX INGENIERÍA INDUSTRIAL»
+// (como la plantilla); sin curso: «KARDEX». Pura.
+function kardexTitle(courseName) {
+  const c = String(courseName || "").trim().toUpperCase().replace(/^AUXILIAR\s+(EN\s+)?/, "");
+  return c ? "KARDEX " + c : "KARDEX";
+}
+function kardexEsPracticas(name) {
+  const n = String(name || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
+  return /PRACTICAS\s+PROFESIONALES/.test(n);
+}
+// Modelo del kárdex. `grades` = documentos de subjectGrades; solo
+// cuentan los publicados con calificación. Devuelve {title, studentName,
+// curp, groups: [{label, rows: [{index, name, grade100, letra}]}],
+// count, promedio (1 decimal o null), promedioLetra, avancePct}.
+// avancePct: materias calificadas de las 12 del curso (4 trimestres de
+// 3, como la plantilla), solo para la barra del portal de alumnos.
+function kardexModel(input) {
+  const inp = input || {};
+  const byIndex = {};
+  (inp.grades || []).forEach(g => {
+    if (!g || g.published !== true) return;
+    if (typeof g.grade !== "number" || isNaN(g.grade)) return;
+    if (!Number.isInteger(g.subjectIndex) || g.subjectIndex < 0) return;
+    if (kardexEsPracticas(g.subjectName)) return;
+    const prev = byIndex[g.subjectIndex];
+    const ga = typeof g.publishedAt === "number" ? g.publishedAt : 0;
+    const pa = prev && typeof prev.publishedAt === "number" ? prev.publishedAt : 0;
+    if (!prev || ga >= pa) byIndex[g.subjectIndex] = g;
+  });
+  const list = Object.keys(byIndex).map(k => byIndex[k]).sort((a, b) => a.subjectIndex - b.subjectIndex);
+  const groups = [];
+  let sum = 0;
+  list.forEach(g => {
+    const grade100 = kardexGrade100(g.grade);
+    sum += grade100;
+    const label = kardexTrimesterLabel(g.subjectIndex);
+    let grp = groups[groups.length - 1];
+    if (!grp || grp.label !== label) { grp = { label, rows: [] }; groups.push(grp); }
+    grp.rows.push({
+      index: g.subjectIndex,
+      name: String(g.subjectName || ("Materia " + (g.subjectIndex + 1))).trim().toUpperCase(),
+      grade100,
+      letra: kardexNumeroLetra(grade100),
+    });
+  });
+  const promedio = list.length ? Math.round((sum / list.length) * 10) / 10 : null;
+  return {
+    title: kardexTitle(inp.courseName),
+    studentName: String(inp.studentName || "").trim(),
+    curp: String(inp.curp || "").trim().toUpperCase(),
+    groups,
+    count: list.length,
+    promedio,
+    promedioLetra: promedio == null ? "" : kardexPromedioLetra(promedio),
+    avancePct: Math.min(100, Math.round((list.length / 12) * 100)),
+  };
+}
+function kardexPromedioText(model) {
+  if (!model || model.promedio == null) return "";
+  return Number.isInteger(model.promedio) ? String(model.promedio) : model.promedio.toFixed(1);
+}
+// Texto seguro para el PDF (WinAnsi): acentos y ñ sí; lo demás se
+// normaliza (guiones largos, comillas tipográficas) o se quita.
+function kardexPdfText(s) {
+  return String(s == null ? "" : s)
+    .replace(/[–—]/g, "-").replace(/[“”]/g, '"').replace(/[‘’]/g, "'")
+    .replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)")
+    .split("").map(ch => (ch.charCodeAt(0) <= 255 ? ch : "?")).join("");
+}
+// Ancho aproximado en puntos de un texto Helvetica (para centrar y
+// partir renglones sin librería). Pura.
+function kardexTextWidth(s, size, bold) {
+  const narrow = "iljtfI.,:;|' ";
+  const wide = "MWÁÉÍÓÚÑ";
+  let w = 0;
+  String(s || "").split("").forEach(ch => {
+    if (narrow.includes(ch)) w += 0.30;
+    else if (wide.includes(ch)) w += 0.90;
+    else if (ch >= "A" && ch <= "Z") w += 0.72;
+    else if (ch >= "0" && ch <= "9") w += 0.556;
+    else w += 0.52;
+  });
+  return w * size * (bold ? 1.03 : 1);
+}
+function kardexWrapText(s, maxWidth, size, bold) {
+  const words = String(s || "").split(/\s+/).filter(Boolean);
+  const lines = [];
+  let cur = "";
+  words.forEach(w => {
+    const next = cur ? cur + " " + w : w;
+    if (cur && kardexTextWidth(next, size, bold) > maxWidth) { lines.push(cur); cur = w; }
+    else cur = next;
+  });
+  if (cur) lines.push(cur);
+  return lines.length ? lines : [""];
+}
+// PDF del kárdex en el formato de la plantilla (A4, como el archivo
+// original): encabezado, ALUMNO, CURP y la tabla con trimestres en
+// gris y PROMEDIOS en negro. Sin horas, sin prácticas, sin barra de
+// avance y sin leyenda inferior. Devuelve Uint8Array. Pura.
+function kardexPdfBytes(model) {
+  const m = model || kardexModel({});
+  const PW = 595.28, PH = 841.89, X = 64, TW = 467; // tabla 64..531
+  const C1 = 285, C2 = 75, C3 = TW - C1 - C2; // BLOQUES | CALIF. | LETRA
+  const pages = [];
+  let ops = [];
+  const text = (x, y, s, size, bold, white) => {
+    ops.push("BT /" + (bold ? "F2" : "F1") + " " + size + " Tf " + (white ? "1 1 1" : "0 0 0") + " rg " +
+      x.toFixed(1) + " " + y.toFixed(1) + " Td (" + kardexPdfText(s) + ") Tj ET");
+  };
+  const rect = (x, yTop, w, h, fill) => {
+    if (fill) ops.push(fill + " rg " + x.toFixed(1) + " " + (yTop - h).toFixed(1) + " " + w.toFixed(1) + " " + h.toFixed(1) + " re f");
+    ops.push("0 0 0 RG 0.75 w " + x.toFixed(1) + " " + (yTop - h).toFixed(1) + " " + w.toFixed(1) + " " + h.toFixed(1) + " re S");
+  };
+  const centered = (cx, y, s, size, bold, white, maxW) => {
+    let sz = size;
+    while (sz > 7.5 && kardexTextWidth(s, sz, bold) > maxW) sz -= 0.5;
+    text(cx - kardexTextWidth(s, sz, bold) / 2, y, s, sz, bold, white);
+  };
+  // Encabezado como la plantilla (mismo aire arriba de la tabla).
+  text(X, PH - 110, m.title, 12, false, false);
+  text(X, PH - 136, "ALUMNO:" + (m.studentName ? "  " + m.studentName : ""), 12, false, false);
+  text(X, PH - 162, "CURP:" + (m.curp ? "  " + m.curp : ""), 12, false, false);
+  let y = PH - 297; // borde superior de la tabla
+  const headerRow = () => {
+    rect(X, y, TW, 22, "0 0 0");
+    text(X + 5, y - 15, "BLOQUES", 10.5, true, true);
+    centered(X + C1 + C2 / 2, y - 15, "CALIF.", 10.5, true, true, C2 - 6);
+    centered(X + C1 + C2 + C3 / 2, y - 15, "CALIF. C/ LETRA", 10.5, true, true, C3 - 6);
+    // Separadores verticales del encabezado.
+    ops.push("0 0 0 RG 0.75 w " + (X + C1) + " " + y + " m " + (X + C1) + " " + (y - 22) + " l S " +
+      (X + C1 + C2) + " " + y + " m " + (X + C1 + C2) + " " + (y - 22) + " l S");
+    y -= 22;
+  };
+  const ensure = h => {
+    if (y - h < 56) { pages.push(ops.join("\n")); ops = []; y = PH - 64; headerRow(); }
+  };
+  headerRow();
+  m.groups.forEach(grp => {
+    ensure(20);
+    rect(X, y, TW, 20, "0.75 0.75 0.75");
+    text(X + 5, y - 14, grp.label, 10.5, true, false);
+    ops.push("0 0 0 RG 0.75 w " + (X + C1) + " " + y + " m " + (X + C1) + " " + (y - 20) + " l S " +
+      (X + C1 + C2) + " " + y + " m " + (X + C1 + C2) + " " + (y - 20) + " l S");
+    y -= 20;
+    grp.rows.forEach(r => {
+      const lines = kardexWrapText(r.name, C1 - 12, 10.5, false);
+      const h = Math.max(20, lines.length * 13 + 7);
+      ensure(h);
+      rect(X, y, C1, h, null); rect(X + C1, y, C2, h, null); rect(X + C1 + C2, y, C3, h, null);
+      lines.forEach((ln, i) => text(X + 5, y - 14 - i * 13, ln, 10.5, false, false));
+      centered(X + C1 + C2 / 2, y - h / 2 - 3.5, String(r.grade100), 10.5, false, false, C2 - 6);
+      centered(X + C1 + C2 + C3 / 2, y - h / 2 - 3.5, r.letra, 9.5, false, false, C3 - 6);
+      y -= h;
+    });
+  });
+  ensure(20);
+  rect(X, y, TW, 20, "0 0 0");
+  text(X + 5, y - 14, "PROMEDIOS", 10.5, true, true);
+  if (m.promedio != null) centered(X + C1 + C2 / 2, y - 14, kardexPromedioText(m), 10.5, true, true, C2 - 6);
+  ops.push("0 0 0 RG 0.75 w " + (X + C1) + " " + y + " m " + (X + C1) + " " + (y - 20) + " l S " +
+    (X + C1 + C2) + " " + y + " m " + (X + C1 + C2) + " " + (y - 20) + " l S");
+  pages.push(ops.join("\n"));
+  // Armado del PDF (objetos y xref con offsets en bytes latin-1).
+  const objs = [];
+  const pageIds = pages.map((_, i) => 5 + i * 2);
+  objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+  objs[2] = "<< /Type /Pages /Kids [" + pageIds.map(id => id + " 0 R").join(" ") + "] /Count " + pages.length + " >>";
+  objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+  objs[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+  pages.forEach((content, i) => {
+    const pid = pageIds[i], cid = pid + 1;
+    objs[pid] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + PW + " " + PH + "] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents " + cid + " 0 R >>";
+    objs[cid] = "<< /Length " + content.length + " >>\nstream\n" + content + "\nendstream";
+  });
+  let pdf = "%PDF-1.4\n";
+  const offsets = [0];
+  for (let i = 1; i < objs.length; i++) {
+    offsets[i] = pdf.length;
+    pdf += i + " 0 obj\n" + objs[i] + "\nendobj\n";
+  }
+  const xrefAt = pdf.length;
+  pdf += "xref\n0 " + objs.length + "\n0000000000 65535 f \n";
+  for (let i = 1; i < objs.length; i++) pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+  pdf += "trailer\n<< /Size " + objs.length + " /Root 1 0 R >>\nstartxref\n" + xrefAt + "\n%%EOF";
+  const bytes = new Uint8Array(pdf.length);
+  for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xff;
+  return bytes;
+}
+function kardexFileName(model) {
+  const slug = String((model && model.studentName) || "alumno").normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "alumno";
+  return "Kardex-" + slug + ".pdf";
+}
+// Descarga el PDF en el navegador (sin servidor ni librerías).
+function kardexDownload(model) {
+  const blob = new Blob([kardexPdfBytes(model)], { type: "application/pdf" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = kardexFileName(model);
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+// Tarjeta «Mi kárdex» del portal de alumnos (v42.71): la barra de
+// avance vive SOLO aquí; el PDF descargado no la lleva. La tabla
+// imita la plantilla (encabezado y PROMEDIOS en negro, trimestres en
+// gris) y se desplaza de lado en pantallas chicas. Función pura.
+function kardexCardHtmlAlumnos(model) {
+  const m = model || kardexModel({});
+  const th = 'style="background:#000;color:#fff;text-align:left;padding:8px;border:1px solid #000"';
+  const thc = 'style="background:#000;color:#fff;text-align:center;padding:8px;border:1px solid #000"';
+  const td = 'style="padding:8px;border:1px solid #333"';
+  const tdc = 'style="padding:8px;border:1px solid #333;text-align:center"';
+  const rows = m.groups.map(grp =>
+    `<tr><td colspan="3" style="background:#bfbfbf;font-weight:700;padding:8px;border:1px solid #333">${esc(grp.label)}</td></tr>` +
+    grp.rows.map(r => `<tr><td ${td}>${esc(r.name)}</td><td ${tdc}>${r.grade100}</td><td ${tdc}>${esc(r.letra)}</td></tr>`).join("")
+  ).join("");
+  return `<div class="card" id="mi-kardex"><h2>Mi kárdex</h2>
+    <p class="muted">Solo aparecen las materias que cursaste desde que entraste y que tu maestro ya calificó y publicó, por trimestre. Conforme avances, cada materia nueva se agrega aquí sola. La calificación va en escala de 0 a 100 (tu 9.5 se ve como 95), con letra.</p>
+    <p style="margin-bottom:4px"><strong>Tu avance</strong> <span class="muted">— ${m.count} ${m.count === 1 ? "materia completada y calificada" : "materias completadas y calificadas"} desde que entraste</span></p>
+    <div role="progressbar" aria-valuenow="${m.avancePct}" aria-valuemin="0" aria-valuemax="100" aria-label="Tu avance" style="height:12px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin-bottom:14px"><div style="height:100%;width:${m.avancePct}%;background:#22c55e"></div></div>
+    <p style="margin:0 0 4px"><strong>${esc(m.title)}</strong></p>
+    <p style="margin:0 0 2px">ALUMNO:${m.studentName ? "  " + esc(m.studentName) : ""}</p>
+    <p style="margin:0 0 12px">CURP:${m.curp ? "  " + esc(m.curp) : ""}</p>
+    ${m.count ? `<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;min-width:520px">
+      <tr><th ${th}>BLOQUES</th><th ${thc}>CALIF.</th><th ${thc}>CALIF. C/ LETRA</th></tr>
+      ${rows}
+      <tr><td style="background:#000;color:#fff;font-weight:700;padding:8px;border:1px solid #000">PROMEDIOS</td><td style="background:#000;color:#fff;font-weight:700;text-align:center;padding:8px;border:1px solid #000">${esc(kardexPromedioText(m))}</td><td style="background:#000;border:1px solid #000"></td></tr>
+    </table></div>
+    <p style="margin-top:14px"><button type="button" class="btn gold" data-kardex-download>Descargar kárdex (PDF)</button></p>
+    <p class="muted">El PDF sale en el formato de la plantilla de la escuela, sin la barra de avance y sin leyenda al final.</p>`
+    : `<p class="muted">Todavía no tienes materias calificadas y publicadas. Cuando tu maestro publique la primera, tu kárdex aparecerá aquí y podrás descargarlo en PDF.</p>`}
+  </div>`;
+}
 // Carga las calificaciones publicadas de la ficha y pinta la franja
 // y la tarjeta dentro de Material y tareas. La materia en curso
 // sale de la respuesta del material (currentModuleIdx/Name); si aún
@@ -2469,7 +2753,20 @@ async function setupSubjectGradesAlumno(st) {
     }
   } catch (e) { /* sin materia en curso: solo las calificadas */ }
   const box2 = $("sg-alumno-box-" + st.id);
-  if (box2) box2.innerHTML = subjectGradesHtml(subjectGradesViewModel(grades, current));
+  if (box2) {
+    // v42.71: debajo de Mis calificaciones va Mi kárdex (barra de
+    // avance solo en este portal; el PDF no la lleva). La CURP sale
+    // de la ficha (st.curp); si no está, la línea queda en blanco.
+    const kardex = kardexModel({
+      courseName: (coursesById[st.courseId] || {}).name || "",
+      studentName: st.name || "",
+      curp: st.curp || "",
+      grades,
+    });
+    box2.innerHTML = subjectGradesHtml(subjectGradesViewModel(grades, current)) + kardexCardHtmlAlumnos(kardex);
+    const btn = box2.querySelector("[data-kardex-download]");
+    if (btn) btn.addEventListener("click", () => kardexDownload(kardex));
+  }
 }
 function renderMaterialAlumnos() {
   const s = $("section");
