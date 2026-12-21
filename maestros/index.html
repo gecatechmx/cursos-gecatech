@@ -74,6 +74,26 @@
   .home-num { font-size:19px; font-weight:900; color:var(--navy); font-family:"Nunito","Segoe UI",system-ui,sans-serif; }
   .home-txt { color:var(--muted); font-size:14px; }
   .home-actions { margin-top:auto; }
+  /* ---------- Buscador global (v42.72) ---------- */
+  #btn-global-search { display:inline-flex; align-items:center; gap:7px; background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.45); box-shadow:none; }
+  #btn-global-search:hover { background:rgba(255,255,255,.26); }
+  #btn-global-search svg { width:18px; height:18px; flex:none; }
+  .gs-overlay { z-index:2650; }
+  .gs-overlay .gs-card { max-width:720px; }
+  .gs-head { display:flex; align-items:flex-start; gap:10px; }
+  .gs-head h2 { flex:1; margin:0; }
+  .gs-scope { margin:6px 0 10px; }
+  #gs-input { font-size:17px; padding:13px 14px; }
+  .gs-bar { display:flex; align-items:center; gap:10px; margin:8px 0 2px; }
+  .gs-bar .muted { flex:1; font-size:13px; }
+  .gs-group { margin-top:16px; }
+  .gs-group h3 { margin:0 0 8px; font-size:13px; letter-spacing:.8px; text-transform:uppercase; color:var(--muted); }
+  .gs-result { display:block; width:100%; text-align:left; background:#fff; color:var(--text); border:1px solid var(--line); border-radius:12px; padding:11px 13px; margin:0 0 8px; box-shadow:none; font-weight:400; }
+  .gs-result:hover, .gs-result:focus-visible { background:#eaf2f9; border-color:var(--blue); outline:none; }
+  .gs-result strong { color:var(--navy); font-size:15px; }
+  .gs-meta { display:block; color:var(--muted); font-size:13px; margin-top:2px; overflow-wrap:anywhere; }
+  .gs-badge { display:inline-block; padding:1px 8px; border-radius:999px; font-size:11px; font-weight:800; background:var(--warn-bg); color:var(--warn-tx); margin-left:6px; vertical-align:middle; }
+  .gs-empty { color:var(--muted); margin:18px 0 6px; }
   /* ---------- Guía "Primeros pasos" y novedades ---------- */
   .guide-steps { margin:10px 0 0; padding-left:22px; display:flex; flex-direction:column; gap:12px; }
   .guide-steps li::marker { font-weight:800; color:var(--navy); }
@@ -358,6 +378,7 @@
     <img id="app-logo" alt="Gecatech" onerror="this.style.display='none'">
     <div><h1>Portal Maestros</h1><small>Gecatech · Capacitación laboral</small></div>
     <div class="spacer"></div>
+    <button class="ghost small" id="btn-global-search" type="button" aria-label="Abrir el buscador global" title="Buscador global: alumnos, grupos, pagos y documentos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Buscar</span></button>
     <div class="user" id="user-chip"></div>
     <button class="ghost small hidden" id="btn-role-switch">Ver como alumna</button>
     <button class="ghost small" id="btn-logout">Salir</button>
@@ -1529,6 +1550,7 @@ function enterApp() {
   $("view-app").classList.remove("hidden");
   $("user-chip").innerHTML = esc(me.name) + "<br>" + (isAdmin ? "Administrador" : isManager ? "Gestora" : "Maestro/a");
   updateRoleSwitchButton(); // v42.48
+  wireGlobalSearchButton(); // v42.72
   const tabs = $("tabs");
   tabs.innerHTML = "";
   // Iconos SVG del menú lateral (los de la vista previa aprobada).
@@ -1544,6 +1566,7 @@ function enterApp() {
     cuenta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h3M11 16h9"/><circle cx="16" cy="8" r="2.2"/><circle cx="9" cy="16" r="2.2"/></svg>',
     guia: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 0 1 4.9.8c0 1.6-2.5 2-2.5 3.4"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>',
     automatica: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg>',
+    cobros: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/></svg>',
     sugerencias: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg>'
   };
   // Un maestro solo de diplomados (sin cursos) no ve "Mis alumnos": ve
@@ -1554,10 +1577,10 @@ function enterApp() {
   // ve Maestros pero no Cursos y Diplomados; un maestro normal no ve
   // ninguna de las dos.
   const defs = isAdmin
-    ? [["inicio", "Inicio", ""], ["alumnos", "Alumnos", ""], ["clases", "Mis clases", ""], ["automatica", "Publicación automática", "ADMIN"], ["avisos", "Avisos", ""], ["sugerencias", "Sugerencias", ""], ["adminview", "Vista administrador", "ADMIN"], ["maestros", "Maestros", "ADMIN"], ["cursos", "Cursos y Diplomados", "ADMIN"], ["diplomados", "Diplomados", ""], ["guia", "Guía", ""], ["cuenta", "Mi cuenta", ""]]
+    ? [["inicio", "Inicio", ""], ["alumnos", "Alumnos", ""], ["cobros", "Cobros", ""], ["clases", "Mis clases", ""], ["automatica", "Publicación automática", "ADMIN"], ["avisos", "Avisos", ""], ["sugerencias", "Sugerencias", ""], ["adminview", "Vista administrador", "ADMIN"], ["maestros", "Maestros", "ADMIN"], ["cursos", "Cursos y Diplomados", "ADMIN"], ["diplomados", "Diplomados", ""], ["guia", "Guía", ""], ["cuenta", "Mi cuenta", ""]]
     : isManager
-    ? [["inicio", "Inicio", ""], ["alumnos", "Alumnos", ""], ["clases", "Mis clases", ""], ["avisos", "Avisos", ""], ["sugerencias", "Sugerencias", ""], ["maestros", "Maestros", "ADMIN"], ["diplomados", "Diplomados", ""], ["guia", "Guía", ""], ["cuenta", "Mi cuenta", ""]]
-    : [["inicio", "Inicio", ""], ["alumnos", "Mis alumnos", ""], ["clases", "Mis clases", ""], ...(me.autoPublishEnabled === true ? [["automatica", "Publicación automática", ""]] : []), ["avisos", "Avisos", ""], ["sugerencias", "Sugerencias", ""], ...(isDiplomaTeacher ? [["diplomados", "Diplomados", ""]] : []), ["guia", "Guía", ""], ["cuenta", "Mi cuenta", ""]];
+    ? [["inicio", "Inicio", ""], ["alumnos", "Alumnos", ""], ["cobros", "Cobros", ""], ["clases", "Mis clases", ""], ["avisos", "Avisos", ""], ["sugerencias", "Sugerencias", ""], ["maestros", "Maestros", "ADMIN"], ["diplomados", "Diplomados", ""], ["guia", "Guía", ""], ["cuenta", "Mi cuenta", ""]]
+    : [["inicio", "Inicio", ""], ["alumnos", "Mis alumnos", ""], ["cobros", "Cobros", ""], ["clases", "Mis clases", ""], ...(me.autoPublishEnabled === true ? [["automatica", "Publicación automática", ""]] : []), ["avisos", "Avisos", ""], ["sugerencias", "Sugerencias", ""], ...(isDiplomaTeacher ? [["diplomados", "Diplomados", ""]] : []), ["guia", "Guía", ""], ["cuenta", "Mi cuenta", ""]];
   // Si la pestaña actual no existe para este usuario (por ejemplo, un
   // maestro solo de diplomados que arrancaba en "alumnos"), caer a su
   // primera pestaña. "clase" (página por clase, v42.33) no está en el
@@ -1639,6 +1662,7 @@ async function renderSection() {
   try {
     if (currentTab === "inicio") await renderInicio();
     else if (currentTab === "adminview") await renderAdminView();
+    else if (currentTab === "cobros") await renderCobros();
     else if (currentTab === "clases") await renderClasses();
     else if (currentTab === "automatica") await renderAutomatica();
     else if (currentTab === "clase") await renderClassPage();
@@ -1697,14 +1721,17 @@ async function renderAutomatica() {
   const publishTime = cfg.publishTime || (claseSel ? claseSel.publishTimeDefault : "08:00");
   const classDate = claseSel ? claseSel.lastClassDate : "";
   const adminPanel = isAdmin ? `
-    <div class="card" id="auto-pub-admin"><h3>Habilitar maestras (solo administrador)</h3>
-    <p class="hint">Piloto: habilita solo a la maestra que va a probar. Al desactivar se cancelan sus publicaciones pendientes.</p>
+    <div class="card" id="auto-pub-admin"><h3>Preparación demás maestras (solo administrador)</h3>
+    <p class="hint">Una por una: revisa su checklist (Google conectado, clase activa, plantilla, Classroom/grupo y semana), guarda su preparación y mira la vista previa del destino. <strong>Habilitar a una maestra nueva está bloqueado hasta que el piloto se pruebe en una clase real</strong> (publicación «Publicado» y botón «Marcar piloto probado»). Preparar no habilita ni publica nada. Al desactivar se cancelan sus publicaciones pendientes; en pausa no se publica nada.</p>
+    <div id="auto-pub-pilot"></div>
     <div id="auto-pub-teachers">Cargando maestras…</div><p class="err" id="auto-pub-admin-err"></p></div>` : "";
   s.innerHTML = `
   <div class="card" id="auto-pub-card">
     <h2>Publicación automática</h2>
     <p class="hint">Deja el material de tu clase, agrega la grabación al día siguiente en la mañana (Meet la lanza por la madrugada) y el portal lo publica solo en tu Classroom esa mañana, ya con grabación: tema, material y tarea. Sin grabación no se publica incompleto. La tarea nace desde el portal, así se entrega, califica y devuelve aquí mismo.</p>
     ${state.classroomConnected ? `<p class="ok">Tu Classroom está conectado ✓</p>` : `<p class="err">Tu Classroom no está conectado. Conéctalo primero en Mi cuenta → Conexiones de Google; sin conexión no se puede activar.</p>`}
+    ${state.paused ? `<p class="err">Tu publicación automática está en pausa: no se publica nada hasta reanudarla (casilla «Publicación automática activa» aquí abajo).</p>` : ""}
+    ${state.destino ? `<p class="hint" id="auto-pub-destino"><strong>Vista previa del destino:</strong> ${esc(state.destino.courseName)}${state.destino.label ? " · " + esc(state.destino.label) : ""} · ${esc(classScheduleText(state.destino.days, state.destino.startTime, state.destino.endTime))}${state.destino.semana != null ? " · Semana " + esc(state.destino.semana) + " de tu grupo" : " · semana sin elegir"} → Classroom ${esc(state.destino.classroomCourseId || "(sin enlazar)")}, mañana siguiente ${esc(state.destino.publishTime || "08:00")} (hora de tu clase)${state.destino.templateTitle ? " · Tarea: " + esc(state.destino.templateTitle) : ""}. Revisa que sea tu grupo antes de dejar material.</p>` : ""}
     <h3>1. Activa tu clase</h3>
     <label>Tu clase
       <select id="auto-pub-class">
@@ -1830,32 +1857,81 @@ async function renderAutomatica() {
     } catch (e) { showErr($("auto-pub-now-err"), e.message || e); b.disabled = false; }
   }));
   if (isAdmin) {
-    try {
-      const snap = await db.collection("teachers").get();
-      const rows = [];
-      snap.forEach(d => {
-        const t = d.data() || {};
-        if (t.role === "admin" || t.role === "manager") return;
-        rows.push({ uid: d.id, name: t.name || t.email || d.id, enabled: t.autoPublishEnabled === true });
+    const box = $("auto-pub-teachers");
+    const pilotBox = $("auto-pub-pilot");
+    const renderReadiness = async () => {
+      let data;
+      try { data = await call("getAutoPublishReadiness", {}); }
+      catch (e) { box.innerHTML = `<p class="err">No se pudo cargar la preparación: ${esc(e.message || e)}</p>`; return; }
+      const pilot = data.pilot || {};
+      const pilotTeacher = (data.teachers || []).find(t => t.enabled && t.publishedCount > 0);
+      pilotBox.innerHTML = pilot.proven
+        ? `<p class="ok">Piloto probado ✓ Ya puedes habilitar maestras con su checklist completo, una por una. <button class="small ghost" type="button" id="auto-pub-pilot-lock">Volver a bloquear</button></p>`
+        : `<p class="err">Piloto aún no probado en clase real: habilitar maestras nuevas está bloqueado. ${pilot.publishedCount ? "Ya hay " + pilot.publishedCount + " publicación(es) real(es) del piloto." : "Todavía no hay ninguna clase del piloto publicada de verdad."}</p>
+           <p><button class="small gold" type="button" id="auto-pub-pilot-proven" ${pilotTeacher ? "" : "disabled"}>Marcar piloto probado</button></p>`;
+      const provenBtn = $("auto-pub-pilot-proven");
+      if (provenBtn) provenBtn.addEventListener("click", async () => {
+        provenBtn.disabled = true;
+        try { await call("setAutoPublishPilotProven", { uid: pilotTeacher.uid, proven: true }); renderReadiness(); }
+        catch (e) { showErr($("auto-pub-admin-err"), e.message || e); provenBtn.disabled = false; }
       });
-      rows.sort((a, b) => a.name.localeCompare(b.name));
-      $("auto-pub-teachers").innerHTML = rows.map(t => `
-        <div style="display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px">
-          <span>${esc(t.name)} ${t.enabled ? "✓ habilitada" : ""}</span>
-          <button class="small ${t.enabled ? "ghost" : "gold"}" type="button" data-auto-pub-toggle="${esc(t.uid)}" data-enabled="${t.enabled ? "1" : ""}">${t.enabled ? "Desactivar" : "Habilitar"}</button>
-        </div>`).join("") || `<p class="muted">No hay maestras registradas.</p>`;
-      s.querySelectorAll("[data-auto-pub-toggle]").forEach(b => b.addEventListener("click", async () => {
-        showErr($("auto-pub-admin-err"), "");
-        b.disabled = true;
-        try {
-          await call("setAutoPublishEnabled", { uid: b.getAttribute("data-auto-pub-toggle"), enabled: !b.getAttribute("data-enabled") });
-          renderAutomatica();
-        } catch (e) { showErr($("auto-pub-admin-err"), e.message || e); b.disabled = false; }
-      }));
-    } catch (e) {
-      const el = $("auto-pub-teachers");
-      if (el) el.innerHTML = `<p class="err">No se pudieron cargar las maestras.</p>`;
-    }
+      const lockBtn = $("auto-pub-pilot-lock");
+      if (lockBtn) lockBtn.addEventListener("click", async () => {
+        lockBtn.disabled = true;
+        try { await call("setAutoPublishPilotProven", { proven: false }); renderReadiness(); }
+        catch (e) { showErr($("auto-pub-admin-err"), e.message || e); lockBtn.disabled = false; }
+      });
+      box.innerHTML = (data.teachers || []).map(t => {
+        const canEnable = pilot.proven && t.ready;
+        const destino = t.destino ? `${esc(t.destino.courseName)}${t.destino.label ? " · " + esc(t.destino.label) : ""} · ${esc(classScheduleText(t.destino.days, t.destino.startTime, t.destino.endTime))}${t.destino.semana != null ? " · Semana " + esc(t.destino.semana) : " · semana sin elegir"} → Classroom ${esc(t.destino.classroomCourseId || "(sin enlazar)")}, mañana siguiente ${esc(t.destino.publishTime || "08:00")}` : "Sin clase elegida todavía";
+        return `
+        <div style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px" data-auto-pub-teacher="${esc(t.uid)}">
+          <strong>${esc(t.name)}</strong> ${t.enabled ? (t.paused ? `<span class="badge off">Habilitada · en pausa</span>` : `<span class="badge">Habilitada</span>`) : `<span class="badge off">Sin habilitar</span>`}
+          ${t.publishedCount ? ` · ${t.publishedCount} publicación(es) real(es)` : ""}
+          <ul style="margin:8px 0;padding-left:18px">
+            ${t.checklist.items.map(i => `<li>${i.ok ? "✓" : "✗"} <strong>${esc(i.label)}:</strong> ${esc(i.detail)}</li>`).join("")}
+          </ul>
+          <p class="hint"><strong>Vista previa del destino:</strong> ${destino}</p>
+          <label>Su clase
+            <select data-prep-class>${(t.clases || []).map(c => `<option value="${esc(c.classId)}" ${t.config.classId === c.classId ? "selected" : ""}>${esc(c.courseName)}${c.label ? " · " + esc(c.label) : ""} · ${esc(classScheduleText(c.days, c.startTime, c.endTime))}${c.active ? "" : " (inactiva)"}${c.classroomCourseId ? "" : " (sin Classroom enlazado)"}</option>`).join("")}</select>
+          </label>
+          <label>Hora de publicación (mañana siguiente)
+            <input type="time" data-prep-time value="${esc(t.config.publishTime || "08:00")}">
+          </label>
+          <label>Plantilla de tarea: título
+            <input type="text" data-prep-template-title value="${esc(t.config.templateTitle || "")}" placeholder="Ej. Resumen de la clase de hoy">
+          </label>
+          <label>Plantilla de tarea: descripción
+            <textarea data-prep-template-desc rows="2">${esc(t.config.templateDescription || "")}</textarea>
+          </label>
+          <p>
+            <button class="small gold" type="button" data-prep-save>Guardar preparación</button>
+            ${t.enabled
+              ? `<button class="small ${t.paused ? "gold" : "ghost"}" type="button" data-auto-pub-pause="${t.paused ? "0" : "1"}">${t.paused ? "Reanudar" : "Pausar"}</button>
+                 <button class="small ghost" type="button" data-auto-pub-toggle data-enabled="1">Desactivar</button>`
+              : `<button class="small gold" type="button" data-auto-pub-toggle data-enabled="" ${canEnable ? "" : "disabled"} title="${pilot.proven ? (t.ready ? "" : "Falta: " + esc(t.checklist.missing.join(", "))) : "Bloqueado hasta probar el piloto"}">Habilitar</button>
+                 ${canEnable ? "" : `<span class="hint">${pilot.proven ? "Falta: " + esc(t.checklist.missing.join(", ")) : "Bloqueado hasta probar el piloto"}</span>`}`}
+          </p>
+        </div>`;
+      }).join("") || `<p class="muted">No hay maestras registradas.</p>`;
+      box.querySelectorAll("[data-auto-pub-teacher]").forEach(card => {
+        const uid = card.getAttribute("data-auto-pub-teacher");
+        const wire = (sel, fn) => { const b = card.querySelector(sel); if (b) b.addEventListener("click", async () => {
+          showErr($("auto-pub-admin-err"), ""); b.disabled = true;
+          try { await fn(b); renderReadiness(); }
+          catch (e) { showErr($("auto-pub-admin-err"), e.message || e); b.disabled = false; }
+        }); };
+        wire("[data-prep-save]", () => call("saveAutoPublishPrep", {
+          uid, classId: card.querySelector("[data-prep-class]").value,
+          publishTime: card.querySelector("[data-prep-time]").value,
+          templateTitle: card.querySelector("[data-prep-template-title]").value,
+          templateDescription: card.querySelector("[data-prep-template-desc]").value,
+        }));
+        wire("[data-auto-pub-toggle]", (b) => call("setAutoPublishEnabled", { uid, enabled: !b.getAttribute("data-enabled") }));
+        wire("[data-auto-pub-pause]", (b) => call("setAutoPublishPaused", { uid, paused: b.getAttribute("data-auto-pub-pause") === "1" }));
+      });
+    };
+    renderReadiness();
   }
 }
 
@@ -2107,6 +2183,12 @@ const PORTAL_NEWS = [
   { id: "auditoria-avisos-v4269", date: "2026-12-19", audience: "ambos", title: "Diagnóstico completo de avisos y prueba local", text: "En Mi cuenta → Notificaciones ahora ves el diagnóstico completo de este teléfono (permiso, registro en segundo plano, código corto de tu registro, errores recientes y detalle del último aviso de prueba por teléfono). Con «Probar notificación local» compruebas si este teléfono puede mostrar una notificación sin pasar por internet; si esa sale y la de prueba no, el problema está en la entrega. El registro de avisos también se refresca cada vez que entras y al volver a la pestaña." },
   { id: "crear-tarea-classroom-v4270", date: "2026-12-21", audience: "maestros", title: "Crea tareas estilo Classroom: sube archivos, copia para cada alumno y vista previa", text: "En «Crear en Classroom» ahora puedes subir un archivo desde tu teléfono o computadora sin pegar enlaces: se guarda en tu Drive (conecta tu Drive en Mi cuenta, con la misma cuenta de tu Classroom) y se adjunta a la tarea. Por cada archivo de Drive eliges cómo lo recibe el alumno: solo lo ve, todos editan el mismo o cada alumno recibe su copia (ideal para formatos de entrega). La fecha de entrega trae atajos: mañana, en una semana o antes de la próxima clase. Y con «Vista previa» ves la tarea como la verá el alumno antes de pulsar «Asignar tarea». La tarea nace desde el portal, así se entrega, califica y devuelve aquí mismo. En material, los archivos van solo para ver, como en Classroom." },
   { id: "kardex-v4271", date: "2026-12-21", audience: "ambos", title: "Tu kárdex en el portal, con barra de avance y descarga en PDF", text: "En Material y tareas, debajo de Mis calificaciones, está tu kárdex con el formato de la escuela: solo aparecen las materias que cursaste desde que entraste y que tu maestro ya calificó y publicó, agrupadas por trimestre, con la calificación en escala de 0 a 100 (tu 9.5 se ve como 95) y con letra. Conforme avances, cada materia nueva se agrega sola. Ahí mismo ves tu barra de avance y el botón «Descargar kárdex (PDF)»: el PDF sale en el formato de la plantilla, sin la barra y sin leyenda. Tu maestro también puede descargar tu kárdex desde tu ficha, en Datos. Si tu CURP no está en tu ficha, en el kárdex esa línea sale en blanco: pídele a tu maestro que la capture." },
+  { id: "buscador-global-v4272", date: "2026-12-21", audience: "maestros", title: "Buscador global: encuentra alumnos, grupos, pagos y documentos con la lupa", text: "Arriba, junto a tu nombre, está la lupa del buscador global: escribe un nombre, el ID GEC, un teléfono, un curso o un grupo y los resultados salen agrupados en Alumno, Grupo, Pago y Documento. Tocar un resultado abre la ficha en la pestaña que toca (Datos, Pagos o Documentos) o la lista del grupo. Cada maestra solo ve a sus alumnos: los de otras maestras nunca aparecen en su buscador. La gestora y el administrador sí ven a todos. En el resultado del alumno ves su curso, su grupo, la semana de su grupo, sus comprobantes por revisar y si le faltan documentos." },
+  { id: "alumnos-en-riesgo-v4273", date: "2026-12-21", audience: "maestros", title: "Alumnos en riesgo en Inicio: semáforo por pago, tareas y comprobante", text: "En Inicio está la tarjeta «Alumnos en riesgo» con semáforo amarillo y rojo y el motivo claro de cada alumno: pago (amarillo con 1 semana sin pago, rojo con 2 o más), tareas vencidas sin entregar en Classroom (amarillo con 1, rojo con 2 o más) y comprobante (rojo si el último fue rechazado; si está en revisión y Vision marcó «no coincide» sale amarillo, nunca rojo mientras sigue en revisión). Cada renglón trae botón de WhatsApp con un mensaje ya escrito para que lo revises antes de enviar, y «Ver ficha» para abrir su ficha. Solo ves a tus alumnos; la gestora y el administrador en vista de toda la escuela ven a todos. Nada se marca como baja solo: archivar sigue siendo manual, en la ficha." },
+  { id: "recordatorios-alumno-v4274", date: "2026-12-21", audience: "ambos", title: "Recordatorios para el alumno: clase, tarea, pago y calificación", text: "Con los avisos activados en Mi cuenta, el alumno recibe recordatorios en su teléfono: su próxima clase el día anterior a las 6:00 p. m. y 1 hora antes (puede cambiarlo a solo uno de los dos o a 30 minutos antes), tarea nueva o por entregar en menos de un día, pago pendiente amable (máximo uno cada 3 días por curso, sin monto en la notificación) y calificación publicada con su kárdex actualizado (sin la nota en la cortina). En Mi cuenta, en Notificaciones, cada alumno silencia los tipos que no quiera y pone su horario silencioso de noche (22:00 a 07:00 por defecto). Máximo 3 recordatorios al día: si caen varios juntos llegan agrupados en uno solo, y al tocarlo se abre la sección exacta del portal. En Inicio, Mis pendientes sigue mostrando todo aunque silencie la push. No hay envío push libre masivo: los recordatorios son automáticos con textos fijos del sistema; los avisos de curso de la maestra siguen como siempre. Silenciar el pago pendiente no apaga el aviso de pago confirmado o rechazado ni la respuesta del maestro." },
+  { id: "cobros-por-maestra-v4275", date: "2026-12-21", audience: "maestros", title: "Cobros por maestra: esperado, confirmado y pendiente por grupo y semana", text: "En la nueva sección Cobros ves, por grupo y por semana ya vencida, cuánto se esperaba, cuánto ya está confirmado, cuánto falta (pendiente) y cuántos comprobantes están por revisar, con su monto. Cada maestra ve solo sus grupos; el administrador y la gestora ven todas las maestras, separadas por grupo. Nada se confirma solo: la confirmación sigue manual, con tu estado de cuenta, en Mis alumnos. Puedes descargar el resumen en CSV; el archivo no lleva datos bancarios (sin banco, titular, tarjeta ni CLABE)." },
+  { id: "automatizacion-maestras-v4276", date: "2026-12-21", audience: "maestros", title: "Publicación automática: preparación maestra por maestra, con checklist y pausa", text: "La publicación automática se prepara una maestra a la vez: el administrador revisa su checklist (Google conectado, clase activa elegida, plantilla de tarea guardada, Classroom/grupo enlazado y semana actual del grupo), guarda su preparación sin habilitarla y ve la vista previa del destino (curso, grupo, horario, semana, Classroom y hora de publicación) antes de habilitar. Habilitar a una maestra nueva queda bloqueado hasta que el piloto se pruebe en una clase real publicada. Solo el administrador habilita, pausa o desactiva; en pausa no se publica nada, ni lo programado ni con «Publicar ahora». Y un candado anti-duplicado evita que la misma clase se publique dos veces aunque coincidan la hora programada y «Publicar ahora»: si ya existe el tema, el material o la tarea con ese título, se reusa." },
+  { id: "vio-clase-en-vivo-v4277", date: "2026-12-21", audience: "ambos", title: "Ya se ve quién tomó la clase en vivo, quién vio la grabación y quién no se ha conectado", text: "En la página de tu clase (botón dorado 'Ver material y Classroom') está la nueva tarjeta «¿Quién tomó la clase y quién ya la vio?»: eliges la clase o la sesión en vivo y ves a cada alumno de tu grupo con tres datos juntos: si entró en vivo desde el portal (con fecha y hora), si ya abrió la presentación, el material o la grabación de esa clase (con fecha), y su última conexión al portal de alumnos; quien nunca se ha conectado sale marcado así. Al alumno se le marca solo: si entra a su clase en vivo con el botón «Entrar a mi clase» del portal, dentro del horario de su clase, queda registrado que tomó la clase en vivo; y si abre la presentación o la grabación en Material y tareas, queda registrado que ya la vio. Ojo con el límite honesto: el portal registra el clic de entrada a Meet y la apertura del material, pero Meet no le confirma al portal si el alumno se quedó toda la clase, y si entra a Meet por fuera del portal (con el enlace guardado, por ejemplo) no se marca. Cada maestra ve solo a su grupo; la gestora y el administrador ven todos los grupos. El registro empieza con esta versión: lo de antes no aparece." },
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -2132,6 +2214,340 @@ function newsForAudience(list, audience) {
 function newsItemHtml(n, nowMs) {
   return `<p><strong>${esc(n.title || "Novedad")}</strong>${isNewsNew(n.date, nowMs) ? ` <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#c9a227;color:#fff">Nuevo</span>` : ""} <span class="muted">${fmtAvDate(newsDateMs(n.date))}</span><br>${esc(n.text || "")}</p>`;
 }
+// ---------- Buscador global (v42.72) ----------
+// Lupa en el encabezado: busca por nombre, ID GEC, teléfono, curso y
+// grupo; resultados agrupados Alumno / Grupo / Pago / Documento y al
+// tocar se abre la ficha en la pestaña que toca. PERMISOS (la regla
+// dura): una maestra solo ve a SUS alumnos; la gestora y el
+// administrador ven a todos. El filtro se aplica ANTES de buscar y de
+// contar: la consulta de una maestra ya va acotada por teacherId en
+// Firestore, y encima gsVisible() vuelve a filtrar en el cliente
+// antes de cualquier coincidencia, conteo o lectura de pagos/docs
+// (que solo se leen de alumnos ya visibles). Las reglas de Firestore
+// son la barrera real; esto es la segunda capa, no la única.
+// BEGIN-GLOBAL-SEARCH
+function gsNorm(s) {
+  return String(s == null ? "" : s).toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
+}
+function gsDigits(s) { return String(s == null ? "" : s).replace(/\D/g, ""); }
+function gsCompact(s) { return gsNorm(s).replace(/ /g, ""); }
+function gsCtxFrom(uid, isAdminFlag, isManagerFlag) {
+  return { uid: uid || "", isAdmin: isAdminFlag === true, isManager: isManagerFlag === true };
+}
+function gsCanSee(ownerTeacherId, ctx) {
+  if (!ctx) return false;
+  if (ctx.isAdmin || ctx.isManager) return true;
+  return !!ctx.uid && ownerTeacherId === ctx.uid;
+}
+// Filtra por permisos ANTES de buscar/contar/mostrar. Todo lo que
+// entra al buscador pasa por aquí (alumnos y grupos).
+function gsVisible(list, ctx) {
+  return (list || []).filter(x => x && gsCanSee(x.teacherId, ctx));
+}
+function gsTokens(query) { return gsNorm(query).split(" ").filter(Boolean); }
+// ¿La consulta coincide con el texto? Todos los términos deben estar
+// (sin acentos ni mayúsculas); un término de 4+ dígitos también vale
+// contra el teléfono, y "gec0010"/"0010" contra el ID compacto.
+function gsMatches(haystack, phone, query) {
+  const tokens = gsTokens(query);
+  if (!tokens.length) return false;
+  const hay = gsNorm(haystack), compact = gsCompact(haystack), digits = gsDigits(phone);
+  return tokens.every(tok => {
+    if (hay.includes(tok)) return true;
+    if (compact.includes(tok)) return true;
+    const d = gsDigits(tok);
+    if (d.length >= 4 && digits && digits.includes(d)) return true;
+    return false;
+  });
+}
+function gsStudentHay(st) {
+  return [st.name, st.studentId, st.email, st._courseName, st._teacherName,
+    st._groupLabel, st.generation, st.archived === true ? "archivado" : ""].join(" ");
+}
+function gsStudentScore(st, query) {
+  const q = gsNorm(query), name = gsNorm(st.name);
+  let score = 0;
+  if (gsCompact(st.studentId) && gsCompact(st.studentId) === gsCompact(query)) score += 100;
+  if (name.startsWith(q)) score += 50; else if (name.includes(q)) score += 30;
+  const d = gsDigits(query);
+  if (d.length >= 4 && gsDigits(st.phone).includes(d)) score += 20;
+  if (st.archived === true) score -= 5;
+  return score;
+}
+function gsGroupHay(cl) {
+  return [cl._courseName, cl._teacherName, cl._groupLabel, cl.classCode, cl.courseId].join(" ");
+}
+function gsPaymentSpecificHay(p) {
+  return ["pago comprobante", p.status, (p.weeks || []).map(w => "semana " + w).join(" "),
+    p.amount, p.receiptDate, p.method, p.manual ? "manual" : ""].join(" ");
+}
+function gsDocSpecificHay(d) { return ["documento", d.type, d.name].join(" "); }
+// Busca sobre datos ya cargados. Aunque `data` trajera alumnos ajenos
+// (no debe: la consulta ya va acotada), aquí se filtran por permisos
+// ANTES de emparejar, contar o devolver nada. Pagos y documentos solo
+// existen si su alumno es visible (la ficha manda, no el campo
+// teacherId suelto del pago).
+function gsSearch(data, ctx, query) {
+  const q = String(query || "").trim();
+  const empty = { alumnos: { total: 0, items: [] }, grupos: { total: 0, items: [] },
+    pagos: { total: 0, items: [] }, documentos: { total: 0, items: [] } };
+  if (gsNorm(q).length < 2) return empty;
+  const students = gsVisible(data && data.students, ctx);
+  const classes = gsVisible(data && data.classes, ctx);
+  const byId = {};
+  students.forEach(st => { byId[st.id] = st; });
+  const matched = students.filter(st => gsMatches(gsStudentHay(st), st.phone, q))
+    .sort((a, b) => gsStudentScore(b, q) - gsStudentScore(a, q) ||
+      String(a.name || "").localeCompare(String(b.name || ""), "es"));
+  const matchedIds = new Set(matched.map(st => st.id));
+  const grupos = classes.filter(cl => gsMatches(gsGroupHay(cl), "", q))
+    .sort((a, b) => String(a._courseName || "").localeCompare(String(b._courseName || ""), "es"));
+  const multi = gsTokens(q).length > 1;
+  const pagos = ((data && data.payments) || []).filter(p => {
+    const st = p && byId[p.studentId];
+    if (!st) return false; // pago de alumno no visible: nunca sale
+    if (matchedIds.has(st.id) && p.status === "pendiente") return true;
+    if (gsMatches(gsPaymentSpecificHay(p), "", q)) return true;
+    return multi && gsMatches(gsPaymentSpecificHay(p) + " " + st.name + " " + (st._courseName || ""), "", q);
+  }).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  const documentos = ((data && data.docs) || []).filter(d => {
+    const st = d && byId[d.studentId];
+    if (!st) return false; // documento de alumno no visible: nunca sale
+    if (gsMatches(gsDocSpecificHay(d), "", q)) return true;
+    return multi && gsMatches(gsDocSpecificHay(d) + " " + st.name + " " + (st._courseName || ""), "", q);
+  });
+  const cap = arr => arr.slice(0, 20);
+  return {
+    alumnos: { total: matched.length, items: cap(matched) },
+    grupos: { total: grupos.length, items: cap(grupos) },
+    pagos: { total: pagos.length, items: cap(pagos) },
+    documentos: { total: documentos.length, items: cap(documentos) },
+  };
+}
+// END-GLOBAL-SEARCH
+let gsCache = null;      // datos del buscador ya cargados (por sesión)
+let gsCacheUid = "";     // dueño de la caché: si cambia la cuenta, se recarga
+let gsLoading = null;
+let gsLastFlat = [];     // resultados en pantalla, para el clic
+function gsCtx() { return gsCtxFrom(me && me.uid, isAdmin, isManager); }
+function gsScopeText() {
+  return (isAdmin || isManager)
+    ? "Ves a todos los alumnos de la escuela. Escribe un nombre, el ID GEC, un teléfono, un curso o un grupo."
+    : "Solo ves a tus alumnos: los de otras maestras no aparecen. Escribe un nombre, el ID GEC, un teléfono, un curso o un grupo.";
+}
+// Carga acotada por permisos: la maestra consulta SOLO sus alumnos y
+// sus clases (teacherId == su uid, como exigen las reglas); gestora y
+// admin consultan todo. Pagos y documentos se leen únicamente de los
+// alumnos ya visibles tras el filtro. Se cachea por sesión; el botón
+// «Actualizar datos» fuerza la recarga.
+async function gsLoadData(force) {
+  if (!force && gsCache && gsCacheUid === (me && me.uid)) return gsCache;
+  if (gsLoading) return gsLoading;
+  gsLoading = (async () => {
+    const ctx = gsCtx();
+    const all = ctx.isAdmin || ctx.isManager;
+    const stuSnap = all
+      ? await db.collection("students").get()
+      : await db.collection("students").where("teacherId", "==", me.uid).get();
+    let students = []; stuSnap.forEach(d => students.push({ id: d.id, ...d.data() }));
+    students = gsVisible(students, ctx); // filtrar antes de todo lo demás
+    const clsSnap = all
+      ? await db.collection("classes").get()
+      : await db.collection("classes").where("teacherId", "==", me.uid).get();
+    let classes = []; clsSnap.forEach(d => classes.push({ id: d.id, ...d.data() }));
+    classes = gsVisible(classes.filter(c => c.active !== false), ctx);
+    const teachersById = {};
+    if (all) {
+      try { (await listTeachers()).forEach(t => { teachersById[t.uid] = t.name || ""; }); } catch (e) {}
+    } else if (me) teachersById[me.uid] = me.name || "";
+    const classesByTeacher = {};
+    classes.forEach(c => { (classesByTeacher[c.teacherId] = classesByTeacher[c.teacherId] || []).push(c); });
+    classes.forEach(c => {
+      c._courseName = (courses[c.courseId] && courses[c.courseId].name) || c.courseId || "";
+      c._teacherName = teachersById[c.teacherId] || "";
+      c._groupLabel = classScheduleText(c.days, c.startTime, c.endTime);
+      const wk = classEffectiveWeekIdx(c, classesByTeacher[c.teacherId] || [c], courses[c.courseId] || {});
+      c._weekLabel = wk == null ? "" : "Semana " + (wk + 1) + " de su grupo";
+      c._studentCount = 0;
+    });
+    students.forEach(st => {
+      st._courseName = (courses[st.courseId] && courses[st.courseId].name) || st.courseId || "";
+      st._teacherName = teachersById[st.teacherId] || st.teacherName || "";
+      const own = classesByTeacher[st.teacherId] || [];
+      const cls = resolveStudentClass(st, own);
+      st._classId = cls ? cls.id : "";
+      st._groupLabel = cls ? cls._groupLabel : "";
+      st._weekLabel = cls ? cls._weekLabel : "";
+      if (cls && st.archived !== true) cls._studentCount++;
+      st._pendingPayments = 0; st._pendingAmount = 0; st._missingDocs = null;
+    });
+    // Pagos y documentos SOLO de alumnos visibles, en tandas.
+    const payments = [], docs = [];
+    for (let i = 0; i < students.length; i += 20) {
+      await Promise.all(students.slice(i, i + 20).map(async st => {
+        try {
+          const snap = await db.collection("students").doc(st.id).collection("payments").get();
+          snap.forEach(d => {
+            const p = { id: d.id, studentId: st.id, ...d.data() };
+            payments.push(p);
+            if (p.status === "pendiente") { st._pendingPayments++; st._pendingAmount += Number(p.amount) || 0; }
+          });
+        } catch (e) { /* sin permiso o sin red: ese alumno sale sin pagos */ }
+        try {
+          const snap = await db.collection("students").doc(st.id).collection("docs").get();
+          const mine = [];
+          snap.forEach(d => { const doc = { id: d.id, studentId: st.id, ...d.data() }; docs.push(doc); mine.push(doc); });
+          st._missingDocs = docChecklist(mine).items.filter(x => !x.count).length;
+        } catch (e) { /* idem: sin documentos en el resultado */ }
+      }));
+    }
+    gsCache = { students, classes, payments, docs };
+    gsCacheUid = me && me.uid;
+    return gsCache;
+  })();
+  try { return await gsLoading; } finally { gsLoading = null; }
+}
+function gsStudentMeta(st) {
+  const parts = [st._courseName, st._groupLabel, st._weekLabel];
+  if ((isAdmin || isManager) && st.teacherId !== (me && me.uid) && st._teacherName) parts.push("con " + st._teacherName);
+  if (st.studentId) parts.push(st.studentId);
+  if (st.phone) parts.push(st.phone);
+  const pend = st._pendingPayments
+    ? st._pendingPayments + " comprobante" + (st._pendingPayments === 1 ? "" : "s") + " por revisar ($" + st._pendingAmount + ")"
+    : "Sin comprobantes por revisar";
+  const docsTxt = st._missingDocs == null ? "" :
+    st._missingDocs ? "Faltan " + st._missingDocs + " documento" + (st._missingDocs === 1 ? "" : "s") : "Documentos completos";
+  return parts.filter(Boolean).join(" · ") + " — " + pend + (docsTxt ? " · " + docsTxt : "");
+}
+function gsRenderResults(query) {
+  const box = $("gs-results"), status = $("gs-status");
+  if (!box) return;
+  const q = String(query || "").trim();
+  if (gsNorm(q).length < 2) {
+    gsLastFlat = [];
+    box.innerHTML = `<p class="gs-empty">Escribe al menos 2 letras. Ejemplos: un nombre, «GEC-0010», los últimos dígitos de un teléfono, «Industrial», «INE» o «pendiente».</p>`;
+    if (status) status.textContent = gsCache ? gsCache.students.length + " alumnos en tu buscador." : "";
+    return;
+  }
+  const r = gsSearch(gsCache, gsCtx(), q);
+  const byId = {}; (gsCache.students || []).forEach(st => { byId[st.id] = st; });
+  gsLastFlat = [];
+  const groupHtml = (title, total, items, render) => !total ? "" :
+    `<div class="gs-group"><h3>${title} (${total})</h3>${items.map(render).join("")}` +
+    (total > items.length ? `<p class="muted">Se muestran ${items.length} de ${total}: escribe algo más para acotar.</p>` : "") + `</div>`;
+  const btn = (kind, ref, tab, title, meta, badge) => {
+    const idx = gsLastFlat.push({ kind, ref, tab }) - 1;
+    return `<button type="button" class="gs-result" data-gs-idx="${idx}"><strong>${esc(title)}</strong>${badge ? `<span class="gs-badge">${esc(badge)}</span>` : ""}<span class="gs-meta">${esc(meta)}</span></button>`;
+  };
+  box.innerHTML =
+    groupHtml("Alumno", r.alumnos.total, r.alumnos.items, st =>
+      btn("alumno", st, "datos", st.name || "Alumno/a", gsStudentMeta(st), st.archived === true ? "Archivado" : "")) +
+    groupHtml("Grupo", r.grupos.total, r.grupos.items, cl =>
+      btn("grupo", cl, "", (cl._courseName || "Grupo") + (cl._groupLabel ? " — " + cl._groupLabel : ""),
+        [cl._teacherName ? "con " + cl._teacherName : "", cl._weekLabel,
+         cl._studentCount + " alumno" + (cl._studentCount === 1 ? "" : "s"),
+         cl.classCode ? "Código " + cl.classCode : ""].filter(Boolean).join(" · "), "")) +
+    groupHtml("Pago", r.pagos.total, r.pagos.items, p => {
+      const st = byId[p.studentId] || {};
+      const weeks = (p.weeks || []).slice().sort((a, b) => a - b);
+      return btn("pago", st, "pagos",
+        "Pago " + (p.status || "") + " · Semanas " + (weeks.length ? weeks.join(", ") : "—") + " · $" + (p.amount == null ? "—" : p.amount),
+        [(st.name || ""), st._courseName, p.receiptDate ? "Transferencia " + p.receiptDate : "", p.manual ? "Manual" : ""].filter(Boolean).join(" · "),
+        p.status === "pendiente" ? "Por revisar" : "");
+    }) +
+    groupHtml("Documento", r.documentos.total, r.documentos.items, d => {
+      const st = byId[d.studentId] || {};
+      return btn("documento", st, "documentos", d.type || d.name || "Documento",
+        [(st.name || ""), st._courseName].filter(Boolean).join(" · "), "");
+    }) ||
+    `<p class="gs-empty">Sin resultados para «${esc(q)}» en ${isAdmin || isManager ? "la escuela" : "tus alumnos"}. Revisa la escritura o prueba con el ID GEC o el teléfono.</p>`;
+  if (status) {
+    const total = r.alumnos.total + r.grupos.total + r.pagos.total + r.documentos.total;
+    status.textContent = total ? total + " resultado" + (total === 1 ? "" : "s") + ". Toca uno para abrirlo." : "";
+  }
+  box.querySelectorAll("[data-gs-idx]").forEach(b => b.addEventListener("click", () => {
+    const hit = gsLastFlat[Number(b.getAttribute("data-gs-idx"))];
+    if (hit) gsOpenHit(hit);
+  }));
+}
+// Abrir un resultado: ficha en su pestaña o lista del grupo. Como
+// admin, un alumno de otra maestra se abre en «Vista administrador»
+// (ahí seeAll() deja ver su ficha); en Mis alumnos el admin solo ve
+// lo suyo y la ficha ajena no existiría en pantalla.
+function gsOpenHit(hit) {
+  const ref = hit.ref || {};
+  if (hit.kind === "grupo") {
+    selCourse = ref.courseId || selCourse;
+    selTeacher = ref.teacherId || selTeacher;
+    selClass = ref.id || "";
+  } else {
+    if (!ref.id) return;
+    selCourse = ref.courseId || selCourse;
+    selTeacher = ref.teacherId || selTeacher;
+    selClass = "";
+    openFichaAfterNav = { studentId: ref.id, tab: hit.tab || "datos" };
+  }
+  studentSearch = "";
+  currentTab = (isAdmin && selTeacher && selTeacher !== me.uid) ? "adminview" : "alumnos";
+  closeGlobalSearch();
+  enterApp();
+}
+function closeGlobalSearch() {
+  const ov = $("gs-overlay");
+  if (ov) ov.remove();
+  document.removeEventListener("keydown", gsEscapeHandler);
+}
+function gsEscapeHandler(e) { if (e && e.key === "Escape") closeGlobalSearch(); }
+async function openGlobalSearch() {
+  if ($("gs-overlay")) return;
+  const ov = document.createElement("div");
+  ov.className = "guide-overlay gs-overlay";
+  ov.id = "gs-overlay";
+  ov.setAttribute("role", "dialog");
+  ov.setAttribute("aria-modal", "true");
+  ov.setAttribute("aria-label", "Buscador global");
+  ov.innerHTML = `<div class="card gs-card">
+    <div class="gs-head"><h2>Buscador global</h2><button class="ghost small" type="button" id="gs-close" aria-label="Cerrar el buscador">✕</button></div>
+    <p class="hint gs-scope">${esc(gsScopeText())}</p>
+    <input id="gs-input" type="search" placeholder="Nombre, GEC-…, teléfono, curso o grupo…" autocomplete="off" aria-label="Buscar alumnos, grupos, pagos y documentos">
+    <div class="gs-bar"><span class="muted" id="gs-status">Cargando tus alumnos…</span><button class="ghost small" type="button" id="gs-refresh">Actualizar datos</button></div>
+    <div id="gs-results"><p class="gs-empty">Cargando…</p></div>
+  </div>`;
+  document.body.appendChild(ov);
+  document.addEventListener("keydown", gsEscapeHandler);
+  ov.addEventListener("click", e => { if (e.target === ov) closeGlobalSearch(); });
+  $("gs-close").addEventListener("click", closeGlobalSearch);
+  const input = $("gs-input");
+  let timer = null;
+  input.addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { if (gsCache) gsRenderResults(input.value); }, 120);
+  });
+  input.addEventListener("keydown", e => {
+    if (e.key === "Enter" && gsLastFlat.length) { e.preventDefault(); gsOpenHit(gsLastFlat[0]); }
+  });
+  $("gs-refresh").addEventListener("click", async () => {
+    const status = $("gs-status");
+    if (status) status.textContent = "Actualizando…";
+    try { await gsLoadData(true); gsRenderResults(input.value); }
+    catch (e) { if (status) status.textContent = "No se pudo actualizar. Revisa tu conexión."; }
+  });
+  input.focus();
+  try {
+    await gsLoadData(false);
+    if ($("gs-overlay")) gsRenderResults(input.value);
+  } catch (e) {
+    const box = $("gs-results"), status = $("gs-status");
+    if (box) box.innerHTML = `<p class="err">No se pudieron cargar los datos del buscador. Revisa tu conexión y pulsa «Actualizar datos».</p>`;
+    if (status) status.textContent = "";
+  }
+}
+function wireGlobalSearchButton() {
+  const b = $("btn-global-search");
+  if (b) b.onclick = () => openGlobalSearch();
+}
+
 // ---------- Guía "Primeros pasos" ----------
 // Contenido en el código (no editable desde el portal): cada vez que se
 // agrega una función, se agrega su paso aquí. Se muestra sola solo
@@ -2146,16 +2562,22 @@ const GUIDE_STEPS_MAESTROS = [
   { title: "Da de alta a tus alumnos", text: "En Mis alumnos pulsa Dar de alta y escribe sus datos; el portal ya te pone el siguiente ID (GEC-…) en automático, solo confírmalo al guardar. El correo de Classroom sirve para vincular sus tareas aunque su nombre en Classroom sea distinto. Si el alumno ya es de otro curso, arriba del formulario está «¿Ya es alumno de otro curso?»: escribe su ID y pulsa Buscar. Si ya es alumno tuyo, se jalan sus datos y documentos y lo das de alta directo. Si es de otra maestra, verás solo datos mínimos y le envías una solicitud para tu propio curso: él la aprueba o rechaza en su portal y solo al aprobar entra con el mismo correo y contraseña, con sus documentos copiados y la invitación a tu Classroom. Sin respuesta en 7 días, la solicitud expira.", goto: "alumnos" },
   { title: "Vincula la cuenta de un alumno", text: "En la ficha del alumno pulsa Vincular cuenta existente y confirma el correo y el curso: así entra a su portal y ve todos sus cursos con un solo inicio de sesión. Si te equivocas, puedes desvincularla desde la misma ficha.", goto: "alumnos" },
   { title: "Revisa preguntas y comprobantes", text: "En Mis alumnos están las preguntas de tus alumnos (respóndelas ahí; si la duda es de una tarea, la pregunta dice «Sobre la tarea: …» y después pueden seguir la conversación con más comentarios en la misma pregunta) y los comprobantes por revisar: confirma cada pago con tu estado de cuenta. Activa «Solo dudosos» para ver solo los que Vision marcó no coincide o revisar a mano (o aún sin marca); los que Vision marcó «coincide» puedes confirmarlos en lote con confirmación en dos pasos, nunca se confirma nada solo. Vision también marca los comprobantes de diplomado. En Inicio ves cuántos hay pendientes, y los botones «Revisar documentos» y «Revisar tareas» abren la lista «Pendientes por revisar» con lo que te falta (pestañas Documentos y Tareas, filtro «Solo pendientes»): cada renglón dice el alumno, el curso y qué documento o tarea es; «Abrir» lleva al documento en la ficha o a la tarea en su clase, y en tareas puedes guardar la nota en el mismo renglón. Captura tus datos para recibir pagos en Mi cuenta (Mis datos para recibir pagos): banco, titular, número de tarjeta y CLABE; tus alumnos los copian desde su portal para pagarte. Si un alumno te pagó sin subir comprobante, regístralo tú desde su ficha, en Pagos.", goto: "alumnos" },
+  { title: "Revisa tus alumnos en riesgo", text: "En Inicio, la tarjeta «Alumnos en riesgo» junta con semáforo amarillo y rojo a quienes necesitan atención, con el motivo y la fecha: pago (amarillo con 1 semana sin pago, rojo con 2 o más; las semanas con comprobante en revisión no cuentan como deuda), tareas vencidas sin entregar en Classroom (amarillo con 1, rojo con 2 o más; solo tareas con fecha de entrega ya pasada) y comprobante (rojo si el último fue rechazado; en revisión con Vision «no coincide» sale amarillo, nunca rojo mientras sigue en revisión). Cada renglón trae «WhatsApp» con un mensaje ya escrito que revisas antes de enviar (si la ficha no tiene teléfono, lo dice) y «Ver ficha» para abrir su ficha. Solo ves a tus alumnos. Nada se marca como baja solo: si un alumno se da de baja, lo archivas tú a mano en su ficha. Si tu Classroom no está conectado, la tarjeta lo avisa y el semáforo usa solo pago y comprobante.", goto: "inicio" },
+  { title: "Revisa tus cobros por grupo y semana", text: "En Cobros ves, por grupo y por semana ya vencida, lo esperado, lo confirmado, lo pendiente (lo que falta sin comprobante en revisión) y los comprobantes por revisar con su monto. Cada maestra ve solo sus grupos; el administrador y la gestora ven todas las maestras, separadas por grupo, sin mezclar cobros. Elige ver la última semana vencida, una semana en concreto o todas. Los pagos adelantados de semanas que aún no vencen se muestran aparte y no cuentan como pendiente. Nada se confirma solo: para confirmar o rechazar un comprobante ve a Mis alumnos y confirma con tu estado de cuenta, como siempre. Con 'Descargar CSV (sin datos bancarios)' bajas el resumen; el archivo nunca lleva banco, titular, tarjeta ni CLABE.", goto: "cobros" },
   { title: "Califica la materia de 0 a 10", text: "En Mis clases pulsa el botón dorado 'Ver material y Classroom' de tu grupo: abajo está 'Calificación de la materia'. Elige la materia (sale la que va tu grupo) y el portal sugiere el promedio de las calificaciones reales de Classroom de cada alumno, incluidas las que aún no devuelves (la fila dice de cuántas tareas sale, o el motivo si no hay promedio); acepta la sugerencia, escribe la calificación a mano o modifícala (0 a 10, un decimal). 'Guardar borrador' lo deja solo para ti: los alumnos no ven nada hasta que pulses 'Publicar calificaciones'. Después puedes corregir cualquier calificación y el alumno verá la nueva, u ocultarlas con 'Ocultar calificaciones'. En la lista solo aparecen los alumnos que sí cursaron esa materia: quien entró al grupo cuando la materia ya había pasado no aparece, porque la tomará al final del curso. Si alguien sale «no vinculado con Classroom» porque su nombre en Classroom es otro, pulsa «Vincular con Classroom» en su fila, elige su nombre de la lista y guarda; el vínculo se usa primero para el promedio y puedes desvincularlo.", goto: "clases" },
   { title: "Descarga el kárdex de un alumno", text: "En la ficha del alumno, en la pestaña Datos, está la sección Kárdex: con 'Descargar kárdex (PDF)' bajas su kárdex en el formato de la plantilla de la escuela (encabezado KARDEX con el curso, alumno, CURP y la tabla por trimestres), solo con las materias que ya calificaste y publicaste, en escala de 0 a 100 (el 9.5 se ve como 95) y con letra, con su promedio. Sin horas y sin prácticas profesionales; los borradores nunca entran. El alumno lo ve en su portal en Material y tareas, debajo de Mis calificaciones, con su barra de avance, y también lo descarga; el PDF no lleva la barra ni leyenda al final. Si la CURP no está capturada en la ficha, esa línea sale en blanco: captúrala en Editar.", goto: "alumnos" },
+  { title: "Busca con la lupa (buscador global)", text: "Arriba, junto a tu nombre, está la lupa «Buscar»: escribe un nombre, el ID GEC, un teléfono, un curso o un grupo y los resultados salen agrupados en Alumno, Grupo, Pago y Documento. Tocar un resultado abre la ficha en la pestaña que toca (Datos, Pagos o Documentos) o la lista de alumnos del grupo. En el resultado del alumno ves su curso, su grupo, la semana de su grupo, cuántos comprobantes tiene por revisar y si le faltan documentos. Solo ves a tus alumnos: los de otras maestras nunca aparecen en tu buscador (la gestora y el administrador sí ven a todos). Si acabas de dar de alta a alguien y no sale, pulsa «Actualizar datos» dentro del buscador.", goto: "inicio" },
+  { title: "Ve quién tomó la clase y quién ya la vio", text: "En la página de tu clase (botón dorado 'Ver material y Classroom') está la tarjeta «¿Quién tomó la clase y quién ya la vio?»: elige la clase o la sesión en vivo y ves a cada alumno de tu grupo con si entró en vivo desde el portal (con fecha y hora), si ya abrió la presentación, el material o la grabación de esa clase, y su última conexión al portal; quien nunca se ha conectado sale marcado «sin registro». Filtra con Todos, En vivo, Ya la vio, Sin ver o Nunca conectados. Al alumno se le marca solo al entrar con «Entrar a mi clase» dentro del horario de su clase o al abrir el material: Meet no confirma si se quedó toda la clase y entrar a Meet por fuera del portal no se marca. El registro empieza en esta versión. Solo ves a tu grupo; la gestora y el administrador ven todos.", goto: "clases" },
   { title: "Publica avisos", text: "En Avisos escribe un aviso y publícalo en uno o en varios cursos a la vez (o en todos): los alumnos de cada curso lo ven en su portal.", goto: "avisos" },
+  { title: "Publica avisos", text: "En Avisos escribe un aviso y publícalo en uno o en varios cursos a la vez (o en todos): los alumnos de cada curso lo ven en su portal. Los recordatorios al teléfono del alumno (próxima clase el día anterior y 1 hora antes, tarea nueva o por entregar, pago pendiente y calificación publicada) son automáticos con textos fijos: cada alumno silencia los tipos que no quiera y pone su horario silencioso en su Mi cuenta, con máximo 3 al día. No hay envío push libre masivo: para un mensaje tuyo usa el aviso de curso, como siempre.", goto: "avisos" },
   { title: "Deja una sugerencia", text: "En Sugerencias escribe cómo mejorar el Portal de maestros o el Portal de alumnos: el administrador las revisa y marca si ya están hechas. Ahí ves también el estado de las que enviaste.", goto: "sugerencias" },
   { title: "Crea tareas estilo Classroom", text: "En la página de tu clase pulsa 'Crear en Classroom': elige tarea, cuestionario, pregunta, material, reutilizar o tema; escribe título e instrucciones, puntos (o sin calificar), tema y para quién va. En Adjuntar puedes subir un archivo desde tu teléfono o computadora (se guarda en tu Drive: conecta tu Drive en Mi cuenta con la misma cuenta de tu Classroom; máximo 5 MB), pegar un enlace, un video de YouTube o un archivo de Drive. Por cada archivo de Drive elige cómo lo recibe el alumno: solo lo ve, todos editan el mismo o cada alumno recibe su copia. La fecha de entrega es opcional y trae atajos: mañana, en una semana o antes de la próxima clase. Con 'Vista previa' ves la tarea como la verá el alumno y luego pulsas 'Asignar tarea' (o Programar / Guardar borrador). La tarea nace desde el portal, así se entrega, califica y devuelve aquí mismo.", goto: "clases" },
+  { title: "Publicación automática de tu clase (si te habilitan)", text: "Solo la ve la maestra que el administrador habilite, una por una y después de probar el piloto en una clase real: antes revisa tu checklist (Google conectado, clase activa, plantilla, Classroom/grupo y semana de tu grupo) y la vista previa del destino. En Publicación automática activas tu clase una vez, dejas el título, la presentación y la tarea tras la clase, agregas la grabación al día siguiente en la mañana y el portal publica solo tema, material y tarea en tu Classroom esa mañana; sin grabación no se publica incompleto. Puedes pausarla con la casilla 'Publicación automática activa' (en pausa no se publica nada) y un candado evita que tu clase se publique dos veces.", goto: "automatica" },
   { title: "Revisa las novedades del portal", text: "En Avisos, abajo, están las Novedades del portal: lo nuevo de cada versión, como el material por semana, Mis pagos y las tareas.", goto: "avisos", scroll: "news-block" },
   { title: "Cambia entre tu vista de maestro y de alumna", text: "Si además de maestro/a también eres alumno/a del portal (con la misma cuenta), arriba a la derecha sale el botón 'Ver como alumna': te lleva a tu portal de alumnos sin volver a entrar, y ahí sale 'Ver como maestra' para volver. Cada vista muestra solo lo suyo: como alumna ves solo tus cursos, tus pagos y tus tareas; como maestra, solo tus alumnos." }
 ];
 function guideGotoLabel(tab) {
-  return { cuenta: "Mi cuenta", clases: "Mis clases", alumnos: "Mis alumnos", avisos: "Avisos", inicio: "Inicio", guia: "Guía", sugerencias: "Sugerencias" }[tab] || "la sección";
+  return { cuenta: "Mi cuenta", clases: "Mis clases", alumnos: "Mis alumnos", cobros: "Cobros", automatica: "Publicación automática", avisos: "Avisos", inicio: "Inicio", guia: "Guía", sugerencias: "Sugerencias" }[tab] || "la sección";
 }
 function guideStepsHtml(steps, withButtons) {
   return `<ol class="guide-steps">` + steps.map(st => `<li><strong>${esc(st.title)}</strong><p>${esc(st.text)}</p>${withButtons && st.goto ? `<button class="small" type="button" data-guide-goto="${st.goto}"${st.scroll ? ` data-guide-scroll="${st.scroll}"` : ""}>Ir a ${esc(guideGotoLabel(st.goto))}</button>` : ""}</li>`).join("") + `</ol>`;
@@ -2277,19 +2699,22 @@ function closeGuideOverlay() {
 // material de Classroom duplicado (prendido por defecto).
 function tourStepsFor(role) {
   const steps = [
-    { id: "inicio", tab: "inicio", title: "Inicio", text: "Aquí ves de un vistazo lo que necesita atención: preguntas y comprobantes pendientes, y el resumen de cobros. Los botones 'Revisar documentos' y 'Revisar tareas' abren la lista «Pendientes por revisar» con lo que te falta, directo, sin buscar alumno por alumno: cada renglón dice quién y qué es, y «Abrir» te lleva al documento o a la tarea exacta. En tareas puedes guardar la nota ahí mismo. Si la tarjeta Classroom no logra contarlas, lo dice y trae botón 'Reintentar'." },
+    { id: "inicio", tab: "inicio", title: "Inicio", text: "Aquí ves de un vistazo lo que necesita atención: preguntas y comprobantes pendientes, y el resumen de cobros. Los botones 'Revisar documentos' y 'Revisar tareas' abren la lista «Pendientes por revisar» con lo que te falta, directo, sin buscar alumno por alumno: cada renglón dice quién y qué es, y «Abrir» te lleva al documento o a la tarea exacta. En tareas puedes guardar la nota ahí mismo. Si la tarjeta Classroom no logra contarlas, lo dice y trae botón 'Reintentar'. La tarjeta «Alumnos en riesgo» marca con semáforo amarillo y rojo a quienes deben semanas, tienen tareas vencidas sin entregar o su último comprobante fue rechazado (en revisión nunca es rojo), con el motivo, botón de WhatsApp y «Ver ficha»; nada se marca como baja solo." },
+    { id: "buscador", tab: "inicio", target: "btn-global-search", title: "Buscador global", text: "La lupa de arriba busca en todo tu portal: escribe un nombre, el ID GEC, un teléfono, un curso o un grupo y los resultados salen agrupados en Alumno, Grupo, Pago y Documento. Tocar uno abre la ficha en la pestaña que toca. Solo ves a tus alumnos; la gestora y el administrador ven a todos." },
     { id: "alumnos", tab: "alumnos", title: "Mis alumnos", text: "Tus alumnos por curso y clase, y el botón 'Dar de alta' para registrar uno nuevo. Si ya es alumno de otro curso, arriba del alta está «¿Ya es alumno de otro curso?»: con su ID, si ya es tuyo se jalan sus datos y documentos y entra directo con el mismo correo y contraseña; si es de otra maestra, le envías la solicitud para tu curso y él la aprueba en su portal. La ficha de cada alumno tiene pestañas: Datos, Documentos, Pagos, Preguntas y Classroom. Si un alumno pregunta sobre una tarea desde su Material y tareas, su pregunta llega ligada a esa tarea («Sobre la tarea: …») y pueden seguir la conversación ahí mismo. La pestaña Classroom de la ficha consulta el aula real: dice si el alumno está inscrito, invitado o ya no está, y si lo sacaste de Classroom vuelve a salir «Agregar a Classroom» para invitarlo otra vez. La gestión de tus clases ya no está aquí: está en Mis clases. En Documentos, cada documento dice si ya se copió a tu Drive; si alguno no se copió, ahí mismo sale el botón 'Reintentar respaldo'. Si el alumno está en más de un curso, el documento que suba en uno (o que subas tú aquí) aparece solo en sus demás cursos; eliminar uno lo quita solo de este curso." },
+    { id: "cobros", tab: "cobros", title: "Cobros por grupo y semana", text: "Aquí ves cuánto se esperaba, cuánto ya está confirmado, cuánto falta y cuántos comprobantes están por revisar, por grupo y por semana ya vencida. Cada maestra ve solo lo suyo; el administrador y la gestora ven todas las maestras separadas por grupo. Nada se confirma solo: la confirmación sigue manual en Mis alumnos, con tu estado de cuenta. El CSV que descargas no lleva datos bancarios." },
     { id: "clases", tab: "clases", title: "Mis clases", text: "Tus clases: el calendario y el registro de clases. Al inicio de la tarjeta de cada clase está el botón dorado 'Ver material y Classroom': ahí están su aula, el material y tareas, las entregas por revisar y las grabaciones. En Material y tareas hay un interruptor 'Ocultar material de Classroom duplicado' (prendido por defecto): esconde solo el vídeo de Classroom que ya está registrado como Grabación, para que no se vea dos veces; lo demás del material (p. ej. el resumen) se sigue viendo, las Grabaciones siempre se ven y tus alumnos lo ven igual." },
     { id: "crear-tarea", tab: "clases", title: "Crear tareas estilo Classroom", text: "En la página de tu clase, «Crear en Classroom» ahora es estilo Classroom: sube un archivo desde tu teléfono o computadora (se guarda en tu Drive, conecta tu Drive en Mi cuenta con la misma cuenta de tu Classroom), elige cómo recibe el alumno cada archivo (solo lo ve, todos editan el mismo o cada alumno recibe su copia), usa los atajos de fecha (mañana, en una semana, antes de la próxima clase), mira la «Vista previa» y pulsa «Asignar tarea». La tarea nace desde el portal, así se entrega, califica y devuelve aquí mismo." },
     { id: "semana-grupo", tab: "clases", title: "Semana de tu grupo", text: "Cada grupo lleva su propia semana, aunque haya varios grupos del mismo curso. En la tarjeta de tu grupo, en 'Semana actual de esta clase', elige la semana que estás dando: avanza sola cada semana y solo vuelves a elegir si tu grupo se recorre. Hazlo antes de tu próxima clase." },
     { id: "calificacion", tab: "clases", title: "Calificación de la materia", text: "En la página de tu clase (botón dorado 'Ver material y Classroom') calificas cada materia de 0 a 10: el portal sugiere el promedio de tareas de cada alumno y tú aceptas o escribes la calificación. Nada se ve hasta que pulses 'Publicar calificaciones'; después puedes corregir u ocultar. Solo aparecen los alumnos que sí cursaron la materia. Si alguien sale «no vinculado con Classroom», vincúlalo a mano con «Vincular con Classroom» en su fila. Con las calificaciones publicadas se arma solo el kárdex del alumno en el formato de la plantilla: él lo ve y lo descarga en su portal con su barra de avance, y tú lo descargas desde su ficha, en Datos, con «Descargar kárdex (PDF)» (sin barra en el PDF)." },
+    { id: "vio-clase", tab: "clases", title: "Quién tomó la clase y quién ya la vio", text: "En la página de tu clase, la tarjeta «¿Quién tomó la clase y quién ya la vio?» te dice por clase o por sesión en vivo quién entró en vivo desde el portal, quién ya abrió la presentación o la grabación, quién no consta y quién nunca se ha conectado (sin registro), con la última conexión de cada alumno. Se marca solo cuando el alumno entra con «Entrar a mi clase» o abre el material; Meet no confirma si se quedó toda la clase." },
     { id: "conexiones", tab: "cuenta", target: "account-connections-card", title: "Conexiones de Google", text: "Classroom, Drive y tu calendario de Google están juntos aquí, en Mi cuenta. Si el portal te pide el permiso nuevo, desconecta y vuelve a conectar Classroom una sola vez: así tus alumnas quedan inscritas en Classroom al darlas de alta. La tarjeta muestra con qué correo está conectado cada uno y si Classroom tiene el permiso para calificar. Ojo: las tareas creadas fuera del portal (directo en Classroom) no se pueden calificar aquí, Google no lo permite; el portal te lo dirá y esa tarea se califica directo en Classroom. Las tareas de las clases nocturnas de Anghelo ya nacen desde el portal, así que esas sí se entregan, califican y devuelven aquí; para eso su Classroom debe seguir conectado. Y si tienes la Publicación automática habilitada, tu Classroom conectado es lo que permite que tu clase se publique sola la mañana siguiente, ya con la grabación." },
-    { id: "avisos", tab: "avisos", title: "Avisos", text: "Publica un aviso en uno o en varios cursos a la vez. Abajo están las Novedades del portal: lo nuevo de cada versión." },
+    { id: "avisos", tab: "avisos", title: "Avisos", text: "Publica un aviso en uno o en varios cursos a la vez. Los recordatorios al alumno (clase, tarea, pago pendiente y calificación publicada) son automáticos con textos fijos y cada alumno los ajusta o silencia en su Mi cuenta: no hay push libre masivo. Abajo están las Novedades del portal: lo nuevo de cada versión." },
     { id: "sugerencias", tab: "sugerencias", title: "Sugerencias", text: role === "admin" ? "Aquí ves todas las sugerencias de maestras, gestora y alumnos, y marcas su estado: nueva, revisada o hecha. También puedes dejar la tuya." : "Deja una sugerencia para mejorar el Portal de maestros o el de alumnos. El administrador las revisa y marca su estado." },
     { id: "cuenta", tab: "cuenta", title: "Mi cuenta", text: "Tu perfil, tus datos para recibir pagos y tus conexiones con Google. Aquí también cambias tu contraseña." },
   ];
-  if (role === "admin" || (typeof me !== "undefined" && me && me.autoPublishEnabled === true)) steps.splice(5, 0, { id: "automatica", tab: "automatica", target: "auto-pub-card", title: "Publicación automática", text: "Piloto: activa tu clase una vez (tu plantilla de tarea queda guardada y escondida tras «Editar plantilla»; la tarea de cada clase sale una sola vez y puedes cambiarla solo para esa clase); después de cada clase deja el título, la presentación y la tarea, y al día siguiente en la mañana agrega el enlace de la grabación (Meet la lanza por la madrugada) y marca listo: el portal publica solo el tema, el material y la tarea en tu Classroom esa mañana, ya con grabación. Sin grabación queda «Esperando grabación» y no se publica incompleto. Si no dejas material no se publica nada y te avisa; si tu Classroom se desconecta, reconecta en Mi cuenta y pulsa «Publicar ahora»." });
-  if (role === "admin") steps.splice(10, 0, { id: "admin", tab: "adminview", title: "Vista administrador", text: "Solo para el administrador: todo lo de la escuela en un solo lugar (alumnos, pagos y calendario de todas las maestras). En Maestros se gestionan las maestras y sus clases." });
+  if (role === "admin" || (typeof me !== "undefined" && me && me.autoPublishEnabled === true)) steps.splice(6, 0, { id: "automatica", tab: "automatica", target: "auto-pub-card", title: "Publicación automática", text: "Piloto: activa tu clase una vez (tu plantilla de tarea queda guardada y escondida tras «Editar plantilla»; la tarea de cada clase sale una sola vez y puedes cambiarla solo para esa clase); después de cada clase deja el título, la presentación y la tarea, y al día siguiente en la mañana agrega el enlace de la grabación (Meet la lanza por la madrugada) y marca listo: el portal publica solo el tema, el material y la tarea en tu Classroom esa mañana, ya con grabación. Sin grabación queda «Esperando grabación» y no se publica incompleto. Si no dejas material no se publica nada y te avisa; si tu Classroom se desconecta, reconecta en Mi cuenta y pulsa «Publicar ahora». Antes de habilitarte, el administrador revisa tu checklist (Google, clase, plantilla, Classroom y semana) y la vista previa del destino; en pausa no se publica nada y un candado evita duplicados." });
+  if (role === "admin") steps.splice(11, 0, { id: "admin", tab: "adminview", title: "Vista administrador", text: "Solo para el administrador: todo lo de la escuela en un solo lugar (alumnos, pagos y calendario de todas las maestras). En Maestros se gestionan las maestras y sus clases." });
   // v42.48: solo con doble rol, un paso extra al final. El typeof evita
   // romper las pruebas viejas que extraen esta función sin prelude.
   if (typeof isDualRole !== "undefined" && isDualRole) steps.push({ id: "roleswitch", tab: "inicio", target: "btn-role-switch", title: "Cambia de vista", text: "Como también eres alumno/a, arriba a la derecha está el botón 'Ver como alumna': te lleva a tu portal de alumnos sin volver a entrar, y ahí puedes volver con 'Ver como maestra'." });
@@ -2933,7 +3358,7 @@ function docsCardHtml(pendingDocs, loading) {
 function cobrosCardHtml(d, loading) {
   if (loading || !d) return `<span class="home-kicker">Cobros de este mes</span><strong class="home-num">…</strong><span class="home-txt">${loading ? "Cargando…" : "No se pudo cargar el resumen de cobros en este momento."}</span>`;
   const names = d.deben.slice(0, 5).join(", ") + (d.deben.length > 5 ? " y " + (d.deben.length - 5) + " más" : "");
-  return `<span class="home-kicker">Cobros de este mes</span><strong class="home-num">$${d.total}</strong><span class="home-txt">Deben: ${d.deben.length} · Al corriente: ${d.corriente.length} · Adelantados: ${d.adelantados.length}${names ? `<br>Deben: ${esc(names)}` : ""}</span><div class="home-actions"><button class="small" type="button" data-goto="alumnos">Ver en Mis alumnos</button></div>`;
+  return `<span class="home-kicker">Cobros de este mes</span><strong class="home-num">$${d.total}</strong><span class="home-txt">Deben: ${d.deben.length} · Al corriente: ${d.corriente.length} · Adelantados: ${d.adelantados.length}${names ? `<br>Deben: ${esc(names)}` : ""}</span><div class="home-actions"><button class="small" type="button" data-goto="cobros">Ver cobros por grupo</button></div>`;
 }
 function avisosCardHtml(avTotal, latestAv, loading) {
   // latestAv: { title, date } con la fecha ya formateada (así sobrevive
@@ -2946,6 +3371,215 @@ function avisosCardHtml(avTotal, latestAv, loading) {
 function questionsCardHtml(pendingQuestions, loading) {
   return `<span class="home-kicker">Preguntas de alumnos</span><strong class="home-num">${loading ? "…" : pendingQuestions === null ? "—" : "Preguntas sin responder: " + pendingQuestions}</strong><span class="home-txt">${loading ? "Cargando…" : pendingQuestions === null ? "No se pudieron contar las preguntas en este momento." : pendingQuestions === 0 ? "No hay preguntas pendientes." : "Tus alumnos esperan tu respuesta."}</span><div class="home-actions"><button class="small" type="button" data-goto="alumnos">Ver preguntas</button></div>`;
 }
+// ---------- Alumnos en riesgo (v42.73) ----------
+// Tarjeta «Alumnos en riesgo» en Inicio: semáforo amarillo/rojo con
+// motivos claros de pago, tareas vencidas sin entregar y comprobante.
+// Reglas (plan 21 dic 2026, sección 2): amarillo = 1 semana sin pago
+// o 1 tarea vencida; rojo = 2+ semanas/tareas o comprobante
+// rechazado. Un comprobante EN REVISIÓN nunca es rojo: si Vision
+// marcó «no coincide» sale amarillo para revisarlo, y las semanas en
+// revisión no cuentan como deuda (missingPayWeeks ya las excluye).
+// Nada se marca como baja solo: archivar sigue manual en la ficha.
+// Alcance: la maestra solo ve a sus alumnos (consulta teacherId ==
+// mi uid + filtro riesgoAlcanceVisible de defensa); gestora y admin
+// en vista de toda la escuela ven a todos (seeAll). Sin dato de
+// «última entrada al portal» en las fichas, ese motivo no se inventa.
+function riesgoFechaMs(v) {
+  if (!v) return 0;
+  if (typeof v.toMillis === "function") return v.toMillis();
+  if (typeof v === "number") return v;
+  const d = new Date(v);
+  return isNaN(d) ? 0 : d.getTime();
+}
+function riesgoAlcanceVisible(students, meUid, verTodos) {
+  return (students || []).filter(st => st && st.archived !== true && (verTodos || st.teacherId === meUid));
+}
+// Evalúa un alumno. o: { missingWeeks:[n], missingTasks:[{title,
+// dueLabel}], payments:[{status, visionCheck, createdAt,
+// rejectReason}] }. Puro. Devuelve { nivel, motivos } con nivel
+// "rojo" | "amarillo" | null y motivos [{tipo, nivel, texto}].
+function riesgoEvaluarAlumno(o) {
+  const motivos = [];
+  const semanas = (o && o.missingWeeks) || [];
+  if (semanas.length === 1) motivos.push({ tipo: "pago", nivel: "amarillo", texto: "1 semana sin pago (semana " + semanas[0] + ")" });
+  else if (semanas.length >= 2) motivos.push({ tipo: "pago", nivel: "rojo", texto: semanas.length + " semanas sin pago (semanas " + semanas.join(", ") + ")" });
+  const tareas = (o && o.missingTasks) || [];
+  if (tareas.length === 1) motivos.push({ tipo: "tareas", nivel: "amarillo", texto: "1 tarea vencida sin entregar: " + (tareas[0].title || "Tarea") + (tareas[0].dueLabel ? " (venció " + tareas[0].dueLabel + ")" : "") });
+  else if (tareas.length >= 2) motivos.push({ tipo: "tareas", nivel: "rojo", texto: tareas.length + " tareas vencidas sin entregar: " + tareas.map(t => t.title || "Tarea").join("; ") });
+  const pagos = ((o && o.payments) || []).slice().sort((x, y) => riesgoFechaMs(y && y.createdAt) - riesgoFechaMs(x && x.createdAt));
+  const ultimo = pagos[0] || null;
+  if (ultimo && ultimo.status === "rechazado") {
+    motivos.push({ tipo: "comprobante", nivel: "rojo", texto: "Último comprobante rechazado" + (ultimo.rejectReason ? ": " + ultimo.rejectReason : "") });
+  } else if (ultimo && ultimo.status === "pendiente" && ultimo.visionCheck && ultimo.visionCheck.status === "no-coincide") {
+    // En revisión NO es rojo: amarillo para que la maestra lo revise.
+    motivos.push({ tipo: "comprobante", nivel: "amarillo", texto: "Comprobante en revisión: Vision no coincide, revisar antes de confirmar" });
+  }
+  const nivel = motivos.some(x => x.nivel === "rojo") ? "rojo" : (motivos.length ? "amarillo" : null);
+  return { nivel, motivos };
+}
+// ¿Tarea vencida y sin entregar? Solo con fecha de entrega ya pasada
+// y entrega existente no entregada/devuelta. Puro.
+function riesgoTareaVencida(work, sub, nowMs) {
+  if (!work || !sub || !work.dueDate) return false;
+  if (sub.state === "TURNED_IN" || sub.state === "RETURNED" || sub.state === "REJECTED") return false;
+  const h = work.dueTime && work.dueTime.hours != null ? work.dueTime.hours : 23;
+  const min = work.dueTime && work.dueTime.minutes != null ? work.dueTime.minutes : 59;
+  const due = new Date(work.dueDate.year, (work.dueDate.month || 1) - 1, work.dueDate.day, h, min).getTime();
+  return due < (typeof nowMs === "number" ? nowMs : Date.now());
+}
+function riesgoOrdenar(rows) {
+  return (rows || []).slice().sort((x, y) =>
+    ((y.nivel === "rojo" ? 1 : 0) - (x.nivel === "rojo" ? 1 : 0)) ||
+    ((y.motivos || []).length - (x.motivos || []).length) ||
+    String(x.name || "").localeCompare(String(y.name || ""), "es"));
+}
+function riesgoResumen(rows) {
+  const list = rows || [];
+  return { total: list.length, rojos: list.filter(r => r.nivel === "rojo").length, amarillos: list.filter(r => r.nivel === "amarillo").length };
+}
+// Enlace de WhatsApp al alumno con mensaje ya escrito (la maestra lo
+// revisa y lo envía; el portal no manda nada solo). "" sin teléfono
+// válido de 10 dígitos (o con clave de país).
+function riesgoWhatsAppUrl(phone, name, motivos) {
+  let d = String(phone || "").replace(/\D/g, "");
+  if (d.length === 10) d = "52" + d;
+  if (d.length < 12) return "";
+  const primer = String(name || "").trim().split(/\s+/)[0] || "";
+  const detalle = (motivos || []).map(x => x.texto).join("; ");
+  const texto = "Hola" + (primer ? " " + primer : "") + ", te escribo de Gecatech porque en el portal veo: " + detalle + ". ¿Me confirmas si ya lo resolviste o si necesitas ayuda? Gracias.";
+  return "https://wa.me/" + d + "?text=" + encodeURIComponent(texto);
+}
+function riesgoFilaHtml(r) {
+  const rojo = r.nivel === "rojo";
+  const dot = rojo ? "#d41c14" : "#c9a227";
+  const badge = rojo
+    ? `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#fbe3e1;color:#d41c14">Rojo</span>`
+    : `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#fdf6e0;color:#7a5c00">Amarillo</span>`;
+  const wa = riesgoWhatsAppUrl(r.phone, r.name, r.motivos);
+  return `<div class="docline" style="align-items:flex-start;flex-wrap:wrap;background:${rojo ? "#fff5f4" : "#fffaf0"};border:1.5px solid ${rojo ? "#f0b8b3" : "#f0bd2e"};border-radius:12px;padding:10px 12px;margin-top:8px"><span style="flex:1;min-width:200px"><span aria-hidden="true" style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${dot};vertical-align:middle"></span> <strong>${esc(r.name || "Alumno/a")}</strong> ${badge}<br><span class="muted">${esc(r.courseName || "")}${r.studentCode ? " · " + esc(r.studentCode) : ""}</span><br>${(r.motivos || []).map(x => esc(x.texto)).join("<br>")}</span><span style="display:flex;gap:8px;flex-wrap:wrap">${wa ? `<a class="btn small gold" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : `<span class="muted">Sin teléfono en ficha</span>`}<button class="small" type="button" data-riesgo-ficha="${esc(r.id)}|${esc(r.courseId || "")}|${esc(r.teacherId || "")}">Ver ficha</button></span></div>`;
+}
+// Tarjeta de Inicio. data: { rows, tareasEstado, alcance } o null.
+// tareasEstado: "ok" | "sin-conexion" | "error" | "parcial".
+function riesgoCardHtml(data, loading) {
+  if (loading || !data) return `<span class="home-kicker">Alumnos en riesgo</span><strong class="home-num">…</strong><span class="home-txt">${loading ? "Revisando pago, tareas y comprobantes…" : "No se pudo revisar en este momento."}</span>${!loading ? `<div class="home-actions"><button class="small gold" type="button" data-riesgo-retry>Reintentar</button></div>` : ""}`;
+  const rows = riesgoOrdenar(data.rows || []);
+  const res = riesgoResumen(rows);
+  const avisoTareas = data.tareasEstado === "ok" ? ""
+    : data.tareasEstado === "sin-conexion" ? `<span class="home-txt">Tareas no revisadas: conecta Classroom en Mi cuenta. El semáforo usa solo pago y comprobante.</span>`
+    : data.tareasEstado === "parcial" ? `<span class="home-txt">Algunas tareas de Classroom no se pudieron revisar; el resto del semáforo sí está completo.</span>`
+    : `<span class="home-txt">Tareas no revisadas: Classroom no respondió. El semáforo usa solo pago y comprobante.</span>`;
+  if (!rows.length) return `<span class="home-kicker">Alumnos en riesgo</span><strong class="home-num">Sin alumnos en riesgo</strong><span class="home-txt">Nadie debe semanas, tiene tareas vencidas sin entregar ni comprobante rechazado${data.alcance ? " " + esc(data.alcance) : ""}.</span>${avisoTareas}`;
+  return `<span class="home-kicker">Alumnos en riesgo</span><strong class="home-num">${res.total} en riesgo · ${res.rojos} rojo${res.rojos === 1 ? "" : "s"} · ${res.amarillos} amarillo${res.amarillos === 1 ? "" : "s"}</strong><span class="home-txt">Motivos de pago, tareas vencidas y comprobante${data.alcance ? " " + esc(data.alcance) : ""}. Nada se marca como baja solo: archivar sigue manual, en la ficha.</span>${avisoTareas}<div style="max-height:440px;overflow:auto">${rows.map(riesgoFilaHtml).join("")}</div>`;
+}
+// Tareas vencidas sin entregar por alumno, desde el Classroom de
+// quien entró (teacherId=me): para gestora/admin eso cubre solo sus
+// aulas; el pago y el comprobante sí cubren todo su alcance. Solo se
+// cuentan entregas existentes no entregadas de tareas publicadas con
+// fecha ya pasada, y no las que vencieron antes de que el alumno
+// entrara. Emparejamiento ficha<->Classroom con resolveClassroomUids
+// (ambiguo no se adivina). Devuelve { byStudent, estado }.
+async function fetchRiesgoTareas(students) {
+  const byStudent = {};
+  try {
+    if (!classroomConnected) { await refreshClassroomToken(); }
+    if (!classroomConnected) return { byStudent, estado: "sin-conexion" };
+    const data = await classroomFetch("/courses?teacherId=me&pageSize=50&courseStates=ACTIVE");
+    const crs = (data.courses || []).slice(0, 10);
+    let classList = [];
+    try {
+      if (seeAll()) { const snap = await db.collection("classes").get(); snap.forEach(d => classList.push({ id: d.id, ...d.data() })); }
+      else classList = await fetchClasses(me.uid);
+    } catch (e) { classList = []; }
+    let parcial = false;
+    const seenWork = {};
+    await Promise.allSettled(crs.map(async (cr) => {
+      const cls = portalClassForCrCourse(cr.id, classList);
+      if (!cls) return;
+      const classStudents = (students || []).filter(st => st.classId === cls.id || (!st.classId && st.courseId === cls.courseId && st.teacherId === cls.teacherId));
+      if (!classStudents.length) return;
+      const rosterList = await classroomFetchAllPages("/courses/" + encodeURIComponent(cr.id) + "/students?pageSize=100", "students");
+      if (!rosterList) { parcial = true; return; }
+      const roster = {};
+      rosterList.forEach(s2 => { const prof = s2.profile || {}; roster[s2.userId] = { name: (prof.name && prof.name.fullName) || "", email: prof.emailAddress || "" }; });
+      const uidByStudent = resolveClassroomUids(roster, classStudents);
+      const studentByUid = {};
+      Object.entries(uidByStudent).forEach(([sid, uid]) => { studentByUid[uid] = sid; });
+      const works = await classroomFetchAllPages("/courses/" + encodeURIComponent(cr.id) + "/courseWork?pageSize=50&courseWorkStates=PUBLISHED", "courseWork");
+      if (!works) { parcial = true; return; }
+      const nowMs = Date.now();
+      const vencidas = works.filter(w => w && w.dueDate && riesgoTareaVencida(w, { state: "NEW" }, nowMs));
+      await Promise.allSettled(vencidas.map(async (w) => {
+        const subs = await classroomFetchAllPages("/courses/" + encodeURIComponent(cr.id) + "/courseWork/" + encodeURIComponent(w.id) + "/studentSubmissions?pageSize=100", "studentSubmissions");
+        if (!subs) { parcial = true; return; }
+        subs.forEach(sub => {
+          if (!riesgoTareaVencida(w, sub, nowMs)) return;
+          const sid = studentByUid[sub.userId];
+          if (!sid) return;
+          const st = classStudents.find(x => x.id === sid);
+          const dueYmd = w.dueDate.year + "-" + String(w.dueDate.month || 1).padStart(2, "0") + "-" + String(w.dueDate.day || 1).padStart(2, "0");
+          if (st && st.startDate && String(st.startDate).slice(0, 10) > dueYmd) return;
+          seenWork[sid] = seenWork[sid] || new Set();
+          if (seenWork[sid].has(w.id)) return;
+          seenWork[sid].add(w.id);
+          (byStudent[sid] = byStudent[sid] || []).push({ title: w.title || "Tarea", dueLabel: fmtDueDateEs(w.dueDate, null) });
+        });
+      }));
+    }));
+    return { byStudent, estado: parcial ? "parcial" : "ok" };
+  } catch (e) { return { byStudent, estado: "error" }; }
+}
+// Carga completa de la tarjeta: fichas visibles (maestra solo las
+// suyas), sus pagos y sus tareas vencidas. Solo lectura: no escribe,
+// no archiva, no manda mensajes.
+async function fetchAlumnosEnRiesgo() {
+  let snap;
+  if (seeAll()) snap = await db.collection("students").get();
+  else snap = await db.collection("students").where("teacherId", "==", me.uid).get();
+  const all = []; snap.forEach(d => all.push({ id: d.id, ...d.data() }));
+  const students = riesgoAlcanceVisible(all, me.uid, seeAll());
+  const today = manualFmtYMD(new Date());
+  const tareasPromise = fetchRiesgoTareas(students).catch(() => ({ byStudent: {}, estado: "error" }));
+  const base = await Promise.all(students.map(async (st) => {
+    let payments = [];
+    try {
+      const paySnap = await db.collection("students").doc(st.id).collection("payments").get();
+      paySnap.forEach(d => payments.push({ id: d.id, ...d.data() }));
+    } catch (e) { payments = []; }
+    const paidWeeks = [], pendingWeeks = [];
+    payments.forEach(p => {
+      if (p.status === "confirmado") (p.weeks || []).forEach(w => paidWeeks.push(w));
+      else if (p.status === "pendiente") (p.weeks || []).forEach(w => pendingWeeks.push(w));
+    });
+    const missingWeeks = missingPayWeeks({
+      paidWeeks, pendingWeeks,
+      courseStart: st.classStartDate || (courses[st.courseId] && courses[st.courseId].startDate) || st.startDate || "",
+      studentStart: st.startDate || "", today,
+    });
+    return { st, payments, missingWeeks };
+  }));
+  const tareas = await tareasPromise;
+  const rows = [];
+  base.forEach(({ st, payments, missingWeeks }) => {
+    const ev = riesgoEvaluarAlumno({ missingWeeks, missingTasks: tareas.byStudent[st.id] || [], payments });
+    if (!ev.nivel) return;
+    rows.push({
+      id: st.id, name: st.name || "Alumno/a", phone: st.phone || "",
+      courseId: st.courseId || "", teacherId: st.teacherId || "",
+      courseName: (courses[st.courseId] && courses[st.courseId].name) || st.courseId || "",
+      studentCode: st.studentId || "", nivel: ev.nivel, motivos: ev.motivos,
+    });
+  });
+  return { rows: riesgoOrdenar(rows), tareasEstado: tareas.estado, alcance: seeAll() ? "en toda la escuela" : "en tus grupos" };
+}
+async function refreshRiesgoCard() {
+  try {
+    const data = await withTimeout(fetchAlumnosEnRiesgo(), 30000, "alumnos en riesgo");
+    setHomeCard("home-riesgo", riesgoCardHtml(data, false));
+  } catch (e) {
+    setHomeCard("home-riesgo", riesgoCardHtml(null, false));
+  }
+}
+// ---------- Fin alumnos en riesgo v42.73 ----------
 function inicioHtml(who, d) {
   const loading = !!d.loading;
   const newsLatest = newsForAudience(PORTAL_NEWS, "maestros").slice(0, 3);
@@ -2960,6 +3594,7 @@ function inicioHtml(who, d) {
     <article class="home-card" id="home-payments">${paymentsCardHtml(d.pendingPayments !== undefined ? d.pendingPayments : null, loading)}</article>
     <article class="home-card" id="home-docs">${docsCardHtml(d.pendingDocs !== undefined ? d.pendingDocs : null, loading)}</article>
     <article class="home-card" id="home-cobros">${cobrosCardHtml(d.cobros !== undefined ? d.cobros : null, loading)}</article>
+    <article class="home-card" id="home-riesgo" style="grid-column:1/-1">${riesgoCardHtml(d.riesgo !== undefined ? d.riesgo : null, true)}</article>
     <article class="home-card" id="home-avisos">${avisosCardHtml(d.avTotal !== undefined ? d.avTotal : 0, d.latestAv || null, loading)}</article>
     <article class="home-card" id="home-questions">${questionsCardHtml(d.pendingQuestions !== undefined ? d.pendingQuestions : null, loading)}</article>
     <article class="home-card"><span class="home-kicker">Novedades del portal</span><strong class="home-num">${newsLatest.length ? esc(newsLatest[0].title) : "Sin novedades"}</strong>${newsLatest.length && isNewsNew(newsLatest[0].date) ? ` <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#c9a227;color:#fff">Nuevo</span>` : ""}<span class="home-txt">${newsLatest.length > 1 ? esc(newsLatest.slice(1).map(n => n.title).join(" · ")) : (newsLatest.length ? "Solo hay una novedad por ahora." : "Aún no hay novedades publicadas.")}</span><div class="home-actions"><button class="small" type="button" data-goto="avisos" data-scroll="news-block">Ver todas las novedades</button></div></article>
@@ -2998,6 +3633,15 @@ function bindHomeGoto(scope) {
   // v42.65: "Revisar documentos" abre la lista de documentos pendientes.
   scope.querySelectorAll("[data-goto-docs]").forEach(b => b.addEventListener("click", () => goToPendingDocs()));
   // v42.56: "Reintentar" de la tarjeta Classroom vuelve a contar.
+  scope.querySelectorAll("[data-riesgo-ficha]").forEach(b => b.addEventListener("click", () => {
+    const [studentId, courseId, teacherId] = b.getAttribute("data-riesgo-ficha").split("|");
+    openFichaAfterNav = { studentId, tab: "datos" };
+    liveGoToMaestros({ tab: "alumnos", courseId, teacherId });
+  }));
+  scope.querySelectorAll("[data-riesgo-retry]").forEach(b => b.addEventListener("click", () => {
+    setHomeCard("home-riesgo", riesgoCardHtml(null, true));
+    refreshRiesgoCard();
+  }));
   scope.querySelectorAll("[data-retry-grading]").forEach(b => b.addEventListener("click", () => {
     setHomeCard("home-grading", gradingCardHtml(null, true));
     refreshGradingCard();
@@ -3284,6 +3928,7 @@ async function refreshInicio(myCourseIds) {
   // Classroom es lo más lento (muchas llamadas a Google): se refresca
   // aparte, en segundo plano, y se guarda para la próxima visita.
   refreshGradingCard();
+  refreshRiesgoCard();
 }
 // ¿Hay un conteo guardado que la tarjeta ya está mostrando? Con caché
 // válida, un fallo de refresco no la reemplaza por el error (v42.56).
@@ -3510,6 +4155,7 @@ async function renderClassPage() {
   </div>
   ${classPageReadOnly ? "" : aulaHtml}
   <div class="card" id="classpage-grades"><h3>Calificación de la materia</h3><p class="muted">Cargando…</p></div>
+  <div class="card" id="classpage-activity"><h3>¿Quién tomó la clase y quién ya la vio?</h3><p class="muted">Cargando…</p></div>
   ${classPageReadOnly ? "" : `<div class="card" id="classpage-material"><h3>Material y tareas</h3>
     ${crCourseId ? `<div id="cr-work-${esc(crCourseId)}"></div>` : `<p class="muted">Esta clase aún no tiene aula en Classroom: primero crea o vincula el aula.</p>`}
     <div style="margin-top:10px"><button class="small gold" type="button" data-class-material="${c.id}" data-course-id="${esc(c.courseId || "")}" data-teacher-id="${esc(c.teacherId || "")}">Ver material</button><div id="mat-box-${c.id}" style="margin-top:8px"></div></div>
@@ -3556,6 +4202,9 @@ async function renderClassPage() {
   // Calificación de la materia (v42.52): después de Classroom, para
   // que el promedio sugerido use las tareas ya cargadas.
   try { await setupSubjectGradesCard(c, crCourseId, pageStudents); } catch (e) { /* la tarjeta avisa sola */ }
+  // v42.77: en vivo / vio la clase / última conexión (también gestora
+  // en solo lectura; la maestra solo llega a su propia clase).
+  try { await setupClassActivityCard(c, pageStudents); } catch (e) { const b = $("classpage-activity"); if (b) b.innerHTML = `<h3>¿Quién tomó la clase y quién ya la vio?</h3><p class="err">No se pudo cargar la actividad: ${esc((e && e.message) || e)}</p>`; }
   // v42.65: «Abrir» desde la lista de pendientes despliega esa tarea
   // («Ver quiénes») y baja hasta ella, sin buscarla entre las demás.
   if (expandTaskAfterNav && expandTaskAfterNav.workId) {
@@ -3725,6 +4374,219 @@ function groupRawWeek1(groupStart, todayYMD) {
 // Id determinista del documento de calificación de una materia.
 function subjectGradeDocId(subjectIndex) {
   return "materia-" + (subjectIndex + 1);
+}
+
+// ---------- Actividad del alumno: en vivo, vio la clase y conexión (v42.77) ----------
+// Señal nueva, honesta y sin inventar: hoy el portal NO guardaba ni la
+// última conexión ni la apertura de material (solo existían marcas
+// parciales: el token de avisos si el alumno los activó y el fin del
+// tutorial). Desde v42.77 el portal de alumnos registra, en la
+// subcolección students/{ficha}/activity, tres cosas que sí puede ver:
+//   1. presence: entró al portal de alumnos (última conexión).
+//   2. clase-<N_M>: abrió la presentación, un material o la grabación
+//      de esa clase desde Material y tareas («ya la vio»).
+//   3. en-vivo-<fecha>: pulsó «Entrar a mi clase» (Meet) dentro de la
+//      ventana de su sesión programada («tomó la clase en vivo»).
+// Límites: es el clic de entrada y la apertura, NO una confirmación de
+// Meet de que se quedó toda la clase; entrar a Meet por fuera del
+// portal no se marca; y el registro empieza en v42.77 (antes no hay
+// datos, por eso «sin registro» no prueba que nunca haya entrado).
+// Alcance: las reglas leen la ficha padre, así que cada maestra solo
+// lee la actividad de SUS alumnos y la gestora/el admin la de todos;
+// solo el propio alumno escribe su actividad.
+function activityClassDocId(classKey) {
+  const k = String(classKey || "").trim();
+  if (/^\d+\.\d+$/.test(k)) return "clase-" + k.replace(".", "_");
+  return "clase-sin-numero";
+}
+function activityLiveDocId(sessionDate) {
+  return "en-vivo-" + String(sessionDate || "").trim();
+}
+function activityKindLabel(kind) {
+  return { grabacion: "grabación", presentacion: "presentación", material: "material" }[kind] || "material";
+}
+// Fecha y hora cortas en español para la actividad. "" si no hay dato.
+function activityFmtWhen(ms) {
+  const n = typeof ms === "number" ? ms : 0;
+  if (!n || !isFinite(n)) return "";
+  try {
+    return new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(n));
+  } catch (e) { return ""; }
+}
+function activityClassKeyCompare(a, b) {
+  const pa = String(a || "").split(".").map(Number), pb = String(b || "").split(".").map(Number);
+  if ((pa[0] || 0) !== (pb[0] || 0)) return (pa[0] || 0) - (pb[0] || 0);
+  return (pa[1] || 0) - (pb[1] || 0);
+}
+// Opciones del selector «¿Quién tomó la clase y quién ya la vio?»:
+// sesiones en vivo ya registradas (la más reciente primero) y clases
+// con grabación registrada en el curso o ya abiertas por algún alumno
+// (la más reciente primero). Una clase de la que nadie ha abierto nada
+// y sin grabación registrada no puede salir: el portal no tiene otra
+// lista confiable de clases ya dadas (el temario numera distinto según
+// el curso), y eso se dice en la tarjeta.
+//   recordings: courses/{id}.recordings [{title, url, date}]
+//   activityByStudent: { studentId: [docs de activity] }
+function activityOptionsFrom(recordings, activityByStudent) {
+  const clases = {};
+  (Array.isArray(recordings) ? recordings : []).forEach(r => {
+    const num = classNumberOf(r && r.title);
+    if (!num) return;
+    const prev = clases[num.key] || {};
+    clases[num.key] = {
+      value: "clase:" + num.key, kind: "clase", classKey: num.key,
+      title: prev.title || stripClassNumber(r.title) || ("Clase " + num.key),
+      date: prev.date || normDate(r && r.date) || "",
+    };
+  });
+  const sesiones = {};
+  Object.values(activityByStudent || {}).forEach(docs => {
+    (Array.isArray(docs) ? docs : []).forEach(d => {
+      if (!d) return;
+      if (d.type === "clase" && d.classKey && !clases[d.classKey]) {
+        clases[d.classKey] = {
+          value: "clase:" + d.classKey, kind: "clase", classKey: d.classKey,
+          title: d.title || (d.classKey === "sin-numero" ? "Material sin número de clase" : "Clase " + d.classKey),
+          date: "",
+        };
+      }
+      if (d.type === "en-vivo" && d.sessionDate && !sesiones[d.sessionDate]) {
+        sesiones[d.sessionDate] = {
+          value: "sesion:" + d.sessionDate, kind: "sesion",
+          sessionDate: d.sessionDate,
+          week: (typeof d.week === "number" && d.week > 0) ? d.week : null,
+          title: "En vivo · " + d.sessionDate,
+        };
+      } else if (d.type === "en-vivo" && d.sessionDate && sesiones[d.sessionDate].week == null && typeof d.week === "number" && d.week > 0) {
+        sesiones[d.sessionDate].week = d.week;
+      }
+    });
+  });
+  const ses = Object.values(sesiones).sort((a, b) => String(b.sessionDate).localeCompare(String(a.sessionDate)));
+  const cla = Object.values(clases).sort((a, b) => activityClassKeyCompare(b.classKey, a.classKey));
+  return ses.concat(cla);
+}
+// Modelo de filas para la opción elegida (o null: solo conexión).
+// La entrada en vivo se empareja con una clase por la fecha de su
+// grabación registrada (la noche de la clase); sin esa fecha no se
+// inventa el emparejado y la fila lo dice con liveUnknown.
+// status: "en-vivo" (entró desde el portal), "vio" (abrió material o
+// grabación), "sin-ver" (se ha conectado pero no consta) o "nunca"
+// (sin registro de conexión desde v42.77).
+function activityRowsModel(students, activityByStudent, option) {
+  const rows = (Array.isArray(students) ? students : []).map(st => {
+    const docs = (activityByStudent && activityByStudent[st.id]) || [];
+    const presence = docs.find(d => d && d.type === "presence") || null;
+    const lastSeenAt = presence && typeof presence.lastSeenAt === "number" ? presence.lastSeenAt : null;
+    let live = null, viewed = null, liveUnknown = false;
+    if (option && option.kind === "sesion") {
+      live = docs.find(d => d && d.type === "en-vivo" && d.sessionDate === option.sessionDate) || null;
+    } else if (option && option.kind === "clase") {
+      viewed = docs.find(d => d && d.type === "clase" && d.classKey === option.classKey) || null;
+      if (option.date) {
+        live = docs.find(d => d && d.type === "en-vivo" && d.sessionDate === option.date) || null;
+      } else {
+        liveUnknown = docs.some(d => d && d.type === "en-vivo");
+      }
+    }
+    const liveAt = live && typeof live.firstClickedAt === "number" ? live.firstClickedAt : null;
+    const viewedAt = viewed && typeof viewed.firstOpenedAt === "number" ? viewed.firstOpenedAt : null;
+    const viewedKinds = viewed && viewed.kinds && typeof viewed.kinds === "object"
+      ? Object.keys(viewed.kinds).filter(k => typeof viewed.kinds[k] === "number") : [];
+    const status = liveAt ? "en-vivo" : viewedAt ? "vio" : lastSeenAt ? "sin-ver" : "nunca";
+    return {
+      studentId: st.id, name: st.name || "Alumno/a",
+      liveAt, liveClicks: live && typeof live.clicks === "number" ? live.clicks : 0,
+      viewedAt, viewedKinds, opens: viewed && typeof viewed.opens === "number" ? viewed.opens : 0,
+      lastSeenAt, neverConnected: !lastSeenAt, liveUnknown, status,
+    };
+  });
+  const counts = {
+    total: rows.length,
+    enVivo: rows.filter(r => r.liveAt).length,
+    vio: rows.filter(r => r.viewedAt).length,
+    sinVer: rows.filter(r => r.status === "sin-ver").length,
+    nunca: rows.filter(r => r.status === "nunca").length,
+  };
+  return { rows, counts };
+}
+
+// Tarjeta «¿Quién tomó la clase y quién ya la vio?» (v42.77), en la
+// página de la clase. La maestra ve solo su grupo (la página ya la
+// limita a su clase y las reglas a sus fichas); la gestora la ve en
+// solo lectura en cualquier grupo y el administrador en todos.
+// Fila por alumno: en vivo desde el portal, vio presentación/material/
+// grabación, última conexión o «nunca se ha conectado (sin registro)».
+function activityRowHtml(r, option) {
+  const chips = [];
+  if (option && option.kind === "sesion") {
+    chips.push(r.liveAt
+      ? `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#d9f2e2;color:#14532d">🟢 Entró en vivo desde el portal · ${esc(activityFmtWhen(r.liveAt))}${r.liveClicks > 1 ? " (" + r.liveClicks + " entradas)" : ""}</span>`
+      : `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#f3e8e8;color:#7a1f1f">⚪ Sin entrada en vivo desde el portal</span>`);
+  } else if (option && option.kind === "clase") {
+    if (r.liveAt) chips.push(`<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#d9f2e2;color:#14532d">🟢 Tomó la clase en vivo (entró desde el portal) · ${esc(activityFmtWhen(r.liveAt))}</span>`);
+    if (r.viewedAt) chips.push(`<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#dcebf7;color:#0b2a4a">👁 Ya la vio: abrió ${esc(r.viewedKinds.map(activityKindLabel).join(", ") || "el material")} · ${esc(activityFmtWhen(r.viewedAt))}</span>`);
+    if (!r.liveAt && !r.viewedAt) chips.push(`<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#f3e8e8;color:#7a1f1f">⚪ No consta que la haya tomado ni visto</span>`);
+    if (!r.liveAt && r.liveUnknown && !option.date) chips.push(`<span class="muted" style="font-size:12px">Tiene entradas en vivo, pero esta clase no tiene fecha de grabación registrada para emparejarlas.</span>`);
+  }
+  const conn = r.lastSeenAt
+    ? `<span class="muted">Última conexión al portal: ${esc(activityFmtWhen(r.lastSeenAt))}</span>`
+    : `<span style="color:#7a1f1f;font-weight:700">Nunca se ha conectado al portal (sin registro desde v42.77)</span>`;
+  return `<div style="border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px"><strong>${esc(r.name)}</strong><br>${chips.join(" ")}${chips.length ? "<br>" : ""}${conn}</div>`;
+}
+function activityCardHtml(state) {
+  const { options, option, filter, model } = state;
+  const c = model.counts;
+  const optLabel = (o) => o.kind === "sesion"
+    ? "Sesión en vivo · " + o.sessionDate + (o.week ? " (semana " + o.week + ")" : "")
+    : "Clase " + o.classKey + (o.title ? " — " + o.title : "") + (o.date ? " · " + o.date : "");
+  const filters = [["todos", "Todos"], ["en-vivo", "En vivo"], ["vio", "Ya la vio"], ["sin-ver", "Sin ver"], ["nunca", "Nunca conectados"]];
+  const rows = model.rows.filter(r => filter === "todos" ? true
+    : filter === "en-vivo" ? !!r.liveAt
+    : filter === "vio" ? !!r.viewedAt
+    : r.status === filter);
+  return `<h3>¿Quién tomó la clase y quién ya la vio?</h3>
+  <p class="muted">Elige la clase o la sesión en vivo. «En vivo» = entró con el botón «Entrar a mi clase» del portal dentro del horario de su clase; «Ya la vio» = abrió la presentación, el material o la grabación en Material y tareas. Meet no confirma al portal si se quedó toda la clase, y entrar a Meet por fuera del portal no se marca. El registro empieza en v42.77: «sin registro» no prueba que nunca haya entrado antes.</p>
+  ${options.length ? `<label>Clase o sesión <select data-act-option>${options.map(o => `<option value="${esc(o.value)}"${option && o.value === option.value ? " selected" : ""}>${esc(optLabel(o))}</option>`).join("")}</select></label>`
+    : `<p class="muted">Aún no hay clases con grabación registrada ni aperturas o entradas en vivo registradas en este grupo: por ahora solo ves la última conexión de cada alumno. En cuanto registres la grabación de una clase o un alumno la abra o entre en vivo desde el portal, aquí podrás elegirla.</p>`}
+  <p><strong>${c.total}</strong> alumnos · 🟢 en vivo: <strong>${c.enVivo}</strong> · 👁 ya la vio: <strong>${c.vio}</strong> · sin ver: <strong>${c.sinVer}</strong> · nunca conectados (sin registro): <strong>${c.nunca}</strong></p>
+  <div class="row">${filters.map(([v, label]) => `<button class="small${filter === v ? " gold" : ""}" type="button" data-act-filter="${v}">${label}</button>`).join("")}</div>
+  ${rows.length ? rows.map(r => activityRowHtml(r, option)).join("") : `<p class="muted">Ningún alumno cae en este filtro para lo elegido.</p>`}`;
+}
+async function setupClassActivityCard(cls, students) {
+  const box = $("classpage-activity");
+  if (!box || !cls) return;
+  let classList = [cls];
+  try { classList = await fetchClasses(cls.teacherId); } catch (e) { /* con la clase basta */ }
+  const def = defaultClassFor(classList, cls.courseId);
+  const groupStudents = (students || [])
+    .filter(st => st && st.archived !== true && (st.classId === cls.id || (!st.classId && def && def.id === cls.id)))
+    .sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "es"));
+  const activityByStudent = {};
+  await Promise.all(groupStudents.map(async st => {
+    try {
+      const snap = await db.collection("students").doc(st.id).collection("activity").get();
+      const docs = []; snap.forEach(d => docs.push(d.data() || {}));
+      activityByStudent[st.id] = docs;
+    } catch (e) { activityByStudent[st.id] = []; }
+  }));
+  const course = courses[cls.courseId] || {};
+  const options = activityOptionsFrom(course.recordings, activityByStudent);
+  const state = { options, option: options[0] || null, filter: "todos", model: null };
+  const draw = () => {
+    state.model = activityRowsModel(groupStudents, activityByStudent, state.option);
+    box.innerHTML = activityCardHtml(state);
+    const sel = box.querySelector("[data-act-option]");
+    if (sel) sel.addEventListener("change", () => {
+      state.option = options.find(o => o.value === sel.value) || null;
+      draw();
+    });
+    box.querySelectorAll("[data-act-filter]").forEach(b => b.addEventListener("click", () => {
+      state.filter = b.getAttribute("data-act-filter") || "todos";
+      draw();
+    }));
+  };
+  draw();
 }
 
 // ---------- Kárdex (v42.71) ----------
@@ -4559,7 +5421,7 @@ async function renderAvisos() {
   const teacherOptions = seeAll() ? teachers.map(t => `<option value="${t.uid}"${t.uid === avTeacher ? " selected" : ""}>${esc(t.name)}</option>`).join("") : "";
   s.innerHTML = `
   <div class="card"><h2>Avisos</h2>
-    <p class="hint">Publica un aviso en uno o en varios cursos a la vez: los alumnos de cada curso lo ven en su portal. Abajo queda el historial por curso.</p>
+    <p class="hint">Publica un aviso en uno o en varios cursos a la vez: los alumnos de cada curso lo ven en su portal. Abajo queda el historial por curso. Los recordatorios al teléfono del alumno (clase, tarea, pago pendiente y calificación publicada) son automáticos con textos fijos y cada alumno los silencia en su Mi cuenta: no hay envío push libre masivo.</p>
     ${seeAll() ? `<div class="row"><div><label>Maestro/a</label><select id="av-teacher">${teacherOptions}</select></div></div>` : ""}
     <div style="margin-top:8px"><label>Cursos</label>
       <div><label style="font-weight:600"><input type="checkbox" id="av-all"> Todos los cursos</label></div>
@@ -11419,6 +12281,262 @@ async function renderPaymentsQueue() {
     if (document.body.contains(box)) box.innerHTML = `<p class="err">No se pudieron cargar los comprobantes. Inténtalo de nuevo.</p>`;
   }
 }
+// ---------- Cobros por maestra (v42.75) ----------
+// Resumen SOLO de lectura por maestra/grupo/semana ya vencida:
+// esperado, confirmado, pendiente y comprobantes por revisar.
+// No cambia nada de pagos: el alumno elige semanas, el portal calcula
+// y la maestra confirma MANUAL con su estado de cuenta en Mis alumnos
+// (aquí no hay botones de confirmar ni nada se autoconfirma).
+// Alcance: la maestra ve solo sus alumnos (teacherId == su uid); el
+// administrador ve todas las maestras y la gestora ve todo según su
+// permiso actual. El filtro por alcance se aplica ANTES de sumar.
+// Definiciones (por grupo y semana vencida, fecha de clase <= hoy):
+// - Esperado: precio de la semana ($90 en 2026, $100 desde 2027, el
+//   mismo criterio de manualPriceForWeekDate) por cada alumno activo
+//   que ya había entrado esa semana (desde su semana de ingreso).
+// - Confirmado / Por revisar ($): monto guardado del pago repartido
+//   entre las semanas que cubre (ej. $180 por 2 semanas = $90 en
+//   cada una), solo pagos "confirmado" / "pendiente". Los rechazados
+//   no cuentan: su semana vuelve a pendiente hasta que se reenvíe.
+// - Pendiente: esperado - confirmado - por revisar, nunca negativo
+//   (lo que falta sin comprobante en revisión).
+// - Comprobantes por revisar: conteo de pagos "pendiente" del grupo.
+// Los pagos de semanas futuras (adelantados) se muestran aparte y no
+// entran en esperado/pendiente hasta que esa semana venza. Alumnos
+// archivados no cuentan. Sin fecha de inicio del grupo no se inventa:
+// el grupo se lista con aviso y sin semanas. El CSV exportable lleva
+// SOLO columnas de resumen: nunca banco, titular, tarjeta ni CLABE.
+function cobrosParseYMD(ymd) {
+  const mm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || "").slice(0, 10));
+  if (!mm) return null;
+  return new Date(+mm[1], +mm[2] - 1, +mm[3]);
+}
+function cobrosFmtYMD(d) {
+  const p = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+function cobrosWeekDate(courseStart, n) {
+  const d = cobrosParseYMD(courseStart);
+  if (!d || !(n >= 1)) return "";
+  d.setDate(d.getDate() + (n - 1) * 7);
+  return cobrosFmtYMD(d);
+}
+function cobrosPriceForWeekDate(ymd) { return !ymd || ymd < "2027-01-01" ? 90 : 100; }
+function cobrosRound2(x) { return Math.round((Number(x) || 0) * 100) / 100; }
+// ¿Este visor ve a todas las maestras? Admin sí; gestora según su
+// permiso actual (ve todo); maestra normal solo lo suyo. Puro.
+function cobrosSeesAll(viewer) { return !!(viewer && (viewer.isAdmin || viewer.isManager)); }
+// Filtro de alcance ANTES de sumar: sin visor no se muestra nada.
+function cobrosVisibleStudents(students, viewer) {
+  const list = (students || []).filter(st => st && st.archived !== true);
+  if (!viewer || !viewer.uid) return [];
+  if (cobrosSeesAll(viewer)) return list;
+  return list.filter(st => st.teacherId === viewer.uid);
+}
+// Primera semana que le toca pagar a un alumno (misma cuenta que
+// missingPayWeeks): 1, o la de su ingreso si entró ya empezado.
+function cobrosFirstWeek(courseStart, studentStart) {
+  const cs = String(courseStart || "").slice(0, 10);
+  const ss = String(studentStart || "").slice(0, 10);
+  if (!cobrosParseYMD(cs)) return null;
+  if (ss && ss > cs && cobrosParseYMD(ss)) {
+    return 1 + Math.ceil((cobrosParseYMD(ss) - cobrosParseYMD(cs)) / (7 * 24 * 60 * 60 * 1000));
+  }
+  return 1;
+}
+// Modelo puro de cobros. o: {students:[{id,teacherId,courseId,classId,
+// classLabel,courseStart,studentStart,archived,payments:[{id,status,
+// amount,weeks}]}], teacherNames:{uid:nombre}, courseNames:{id:nombre},
+// viewer:{uid,isAdmin,isManager}, today:"YYYY-MM-DD"}.
+function cobrosModel(o) {
+  const today = String((o && o.today) || "").slice(0, 10);
+  const teacherNames = (o && o.teacherNames) || {};
+  const courseNames = (o && o.courseNames) || {};
+  const visible = cobrosVisibleStudents(o && o.students, o && o.viewer);
+  const groupsByKey = {};
+  visible.forEach(st => {
+    const classId = st.classId || "";
+    const key = [st.teacherId || "", st.courseId || "", classId].join("|");
+    if (!groupsByKey[key]) {
+      groupsByKey[key] = {
+        key, teacherId: st.teacherId || "", teacherName: teacherNames[st.teacherId] || "",
+        courseId: st.courseId || "", courseName: courseNames[st.courseId] || st.courseId || "",
+        classId, groupLabel: st.classLabel || "", students: 0, sinFecha: 0,
+        weeksByNum: {}, comprobantes: 0, adelantadoConfirmado: 0, adelantadoPorRevisar: 0,
+      };
+    }
+    const g = groupsByKey[key];
+    g.students++;
+    if (!g.groupLabel && st.classLabel) g.groupLabel = st.classLabel;
+    const courseStart = String(st.courseStart || "").slice(0, 10);
+    const firstWeek = cobrosFirstWeek(courseStart, st.studentStart);
+    const weekRow = (w) => {
+      if (!g.weeksByNum[w]) g.weeksByNum[w] = { week: w, date: cobrosWeekDate(courseStart, w), esperado: 0, confirmado: 0, porRevisar: 0, comprobantes: 0, alumnosEsperados: 0, alumnosConfirmados: 0 };
+      return g.weeksByNum[w];
+    };
+    if (firstWeek === null || !today) { g.sinFecha++; }
+    else {
+      for (let w = firstWeek; w <= 160; w++) {
+        const date = cobrosWeekDate(courseStart, w);
+        if (!date || date > today) break;
+        const row = weekRow(w);
+        row.esperado = cobrosRound2(row.esperado + cobrosPriceForWeekDate(date));
+        row.alumnosEsperados++;
+      }
+    }
+    (st.payments || []).forEach(p => {
+      if (!p || (p.status !== "confirmado" && p.status !== "pendiente")) return;
+      const weeks = [...new Set((p.weeks || []).map(Number).filter(w => Number.isInteger(w) && w >= 1))];
+      if (!weeks.length) return;
+      const share = (Number(p.amount) || 0) / weeks.length;
+      if (p.status === "pendiente") g.comprobantes++;
+      weeks.forEach(w => {
+        const date = cobrosWeekDate(courseStart, w);
+        const vencida = !!(date && today && date <= today);
+        if (!vencida) {
+          if (p.status === "confirmado") g.adelantadoConfirmado = cobrosRound2(g.adelantadoConfirmado + share);
+          else g.adelantadoPorRevisar = cobrosRound2(g.adelantadoPorRevisar + share);
+          return;
+        }
+        const row = weekRow(w);
+        if (p.status === "confirmado") { row.confirmado = cobrosRound2(row.confirmado + share); row.alumnosConfirmados++; }
+        else { row.porRevisar = cobrosRound2(row.porRevisar + share); row.comprobantes++; }
+      });
+    });
+  });
+  const groups = Object.values(groupsByKey).map(g => {
+    const weeks = Object.values(g.weeksByNum).sort((x, y) => x.week - y.week).map(r => ({
+      ...r, pendiente: cobrosRound2(Math.max(0, r.esperado - r.confirmado - r.porRevisar)),
+    }));
+    const totals = weeks.reduce((t, r) => ({
+      esperado: cobrosRound2(t.esperado + r.esperado), confirmado: cobrosRound2(t.confirmado + r.confirmado),
+      pendiente: cobrosRound2(t.pendiente + r.pendiente), porRevisar: cobrosRound2(t.porRevisar + r.porRevisar),
+    }), { esperado: 0, confirmado: 0, pendiente: 0, porRevisar: 0 });
+    const { weeksByNum, ...rest } = g;
+    return { ...rest, weeks, totals };
+  }).sort((x, y) => (x.teacherName || x.teacherId).localeCompare(y.teacherName || y.teacherId) || x.courseName.localeCompare(y.courseName) || x.groupLabel.localeCompare(y.groupLabel));
+  const totals = groups.reduce((t, g) => ({
+    esperado: cobrosRound2(t.esperado + g.totals.esperado), confirmado: cobrosRound2(t.confirmado + g.totals.confirmado),
+    pendiente: cobrosRound2(t.pendiente + g.totals.pendiente), porRevisar: cobrosRound2(t.porRevisar + g.totals.porRevisar),
+    comprobantes: t.comprobantes + g.comprobantes,
+  }), { esperado: 0, confirmado: 0, pendiente: 0, porRevisar: 0, comprobantes: 0 });
+  return { today, seesAll: cobrosSeesAll(o && o.viewer), groups, totals };
+}
+function cobrosMoney(x) {
+  const v = cobrosRound2(x);
+  return "$" + (Number.isInteger(v) ? String(v) : v.toFixed(2));
+}
+// CSV de resumen con lista blanca de columnas: jamás datos bancarios.
+function cobrosCsv(model) {
+  const cell = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+  const lines = [["Maestra", "Curso", "Grupo", "Semana", "Fecha de clase", "Esperado", "Confirmado", "Pendiente", "Por revisar ($)", "Comprobantes por revisar"].map(cell).join(",")];
+  ((model && model.groups) || []).forEach(g => {
+    (g.weeks || []).forEach(r => lines.push([g.teacherName || "", g.courseName || "", g.groupLabel || "", r.week, r.date, r.esperado, r.confirmado, r.pendiente, r.porRevisar, r.comprobantes].map(cell).join(",")));
+  });
+  return lines.join("\n") + "\n";
+}
+// HTML puro del resumen. filtro: "ultima" (última semana vencida de
+// cada grupo), "todas" o un número de semana.
+function cobrosHtml(model, filtro) {
+  const f = filtro == null ? "ultima" : String(filtro);
+  if (!model || !model.groups.length) return `<p class="muted">Todavía no hay alumnos activos para resumir cobros.</p>`;
+  const t = model.totals;
+  let html = `<p><strong>Esperado: ${cobrosMoney(t.esperado)}</strong> · Confirmado: ${cobrosMoney(t.confirmado)} · Pendiente: ${cobrosMoney(t.pendiente)} · Por revisar: ${cobrosMoney(t.porRevisar)} (${t.comprobantes} comprobante${t.comprobantes === 1 ? "" : "s"})</p>`;
+  html += model.groups.map(g => {
+    const titulo = [model.seesAll && g.teacherName ? g.teacherName : "", g.courseName, g.groupLabel].filter(Boolean).join(" · ");
+    let rows = g.weeks;
+    if (f === "ultima") rows = rows.length ? [rows[rows.length - 1]] : [];
+    else if (f !== "todas") rows = rows.filter(r => String(r.week) === f);
+    const body = rows.length ? `<div style="overflow-x:auto"><table><thead><tr><th>Semana</th><th>Fecha</th><th>Esperado</th><th>Confirmado</th><th>Pendiente</th><th>Por revisar</th></tr></thead><tbody>`
+      + rows.map(r => `<tr><td>Semana ${r.week}</td><td>${esc(r.date)}</td><td>${cobrosMoney(r.esperado)} <span class="muted">(${r.alumnosEsperados} alumno${r.alumnosEsperados === 1 ? "" : "s"})</span></td><td>${cobrosMoney(r.confirmado)}</td><td>${cobrosMoney(r.pendiente)}</td><td>${cobrosMoney(r.porRevisar)} <span class="muted">(${r.comprobantes} comprobante${r.comprobantes === 1 ? "" : "s"})</span></td></tr>`).join("")
+      + `</tbody></table></div>`
+      : `<p class="muted">${g.sinFecha ? "Este grupo no tiene fecha de inicio registrada: elige su semana actual en Mis clases para que sus cobros se puedan fechar." : "Sin semanas vencidas para este filtro."}</p>`;
+    const adelantado = (g.adelantadoConfirmado || g.adelantadoPorRevisar)
+      ? `<p class="muted">Adelantado (semanas que aún no vencen): confirmado ${cobrosMoney(g.adelantadoConfirmado)} · por revisar ${cobrosMoney(g.adelantadoPorRevisar)}. Entra al resumen cuando esa semana venza.</p>` : "";
+    return `<div class="card"><h3>${esc(titulo || "Grupo")}</h3><p class="muted">${g.students} alumno${g.students === 1 ? "" : "s"} activo${g.students === 1 ? "" : "s"} · Total vencido: esperado ${cobrosMoney(g.totals.esperado)} · confirmado ${cobrosMoney(g.totals.confirmado)} · pendiente ${cobrosMoney(g.totals.pendiente)} · por revisar ${cobrosMoney(g.totals.porRevisar)} (${g.comprobantes} comprobante${g.comprobantes === 1 ? "" : "s"})</p>${body}${adelantado}</div>`;
+  }).join("");
+  return html;
+}
+let cobrosLastModel = null;
+let cobrosFiltro = "ultima";
+async function renderCobros() {
+  const s = $("section");
+  const viewer = { uid: me && me.uid, isAdmin, isManager };
+  const seesAllCobros = cobrosSeesAll(viewer);
+  s.innerHTML = `<div class="card"><h2>Cobros${seesAllCobros ? " por maestra" : " de mis grupos"}</h2>
+    <p class="hint">Por grupo y semana ya vencida: esperado, confirmado, pendiente y comprobantes por revisar. ${seesAllCobros ? "Ves todas las maestras, separadas por grupo: sus cobros no se mezclan." : "Solo ves tus grupos."} Nada se confirma solo: confirma o rechaza cada comprobante en Mis alumnos, con tu estado de cuenta.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+      <label style="font-weight:600">Semana <select id="cobros-filtro" style="width:auto"><option value="ultima">Última vencida de cada grupo</option><option value="todas">Todas las vencidas</option></select></label>
+      <button type="button" class="small" id="cobros-csv">Descargar CSV (sin datos bancarios)</button>
+      <button type="button" class="small gold" id="cobros-revisar">Revisar comprobantes</button>
+    </div>
+    <div id="cobros-box"><p class="muted">Cargando cobros…</p></div>
+    <div id="cobros-err" class="err"></div></div>`;
+  const sel = $("cobros-filtro");
+  sel.value = cobrosFiltro;
+  sel.addEventListener("change", () => {
+    cobrosFiltro = sel.value;
+    const box = $("cobros-box");
+    if (box && cobrosLastModel) box.innerHTML = cobrosHtml(cobrosLastModel, cobrosFiltro);
+  });
+  $("cobros-revisar").addEventListener("click", () => { currentTab = "alumnos"; enterApp(); });
+  $("cobros-csv").addEventListener("click", () => {
+    if (!cobrosLastModel) return;
+    const blob = new Blob(["\ufeff" + cobrosCsv(cobrosLastModel)], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url; link.download = "cobros-por-grupo-semana.csv";
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  try {
+    // Alcance en la CONSULTA (no solo al pintar): maestra = teacherId
+    // propio; admin/gestora = todos. Sin collectionGroup, como siempre.
+    const snap = seesAllCobros
+      ? await db.collection("students").get()
+      : await db.collection("students").where("teacherId", "==", me.uid).get();
+    const students = [];
+    snap.forEach(d => students.push({ id: d.id, ...d.data() }));
+    const teacherIds = [...new Set(students.map(st => st.teacherId).filter(Boolean))];
+    const teacherNames = {};
+    if (seesAllCobros) {
+      try { (await listTeachers()).forEach(t => { if (t.uid) teacherNames[t.uid] = t.name || ""; }); } catch (e) {}
+    } else if (me) teacherNames[me.uid] = me.name || "";
+    const classesByTeacher = {};
+    await Promise.all(teacherIds.map(async (uid) => {
+      try { classesByTeacher[uid] = await fetchClasses(uid); } catch (e) { classesByTeacher[uid] = []; }
+    }));
+    const courseNames = {}, courseStarts = {};
+    Object.entries(courses || {}).forEach(([id, c]) => { courseNames[id] = (c && c.name) || id; courseStarts[id] = (c && c.startDate) || ""; });
+    const withPayments = await Promise.all(students.map(async (st) => {
+      const cls = resolveStudentClass(st, classesByTeacher[st.teacherId] || []);
+      let payments = [];
+      try {
+        const paySnap = await db.collection("students").doc(st.id).collection("payments").get();
+        paySnap.forEach(d => payments.push({ id: d.id, ...d.data() }));
+      } catch (e) {}
+      return {
+        id: st.id, teacherId: st.teacherId || "", courseId: st.courseId || "",
+        classId: cls ? cls.id : (st.classId || ""),
+        classLabel: cls ? classScheduleText(cls.days, cls.startTime, cls.endTime) : (st.classLabel || ""),
+        courseStart: st.classStartDate || (cls && cls.startDate) || courseStarts[st.courseId] || st.startDate || "",
+        studentStart: st.startDate || "", archived: st.archived === true, payments,
+      };
+    }));
+    if (!document.body.contains(s) || currentTab !== "cobros") return;
+    cobrosLastModel = cobrosModel({ students: withPayments, teacherNames, courseNames, viewer, today: manualFmtYMD(new Date()) });
+    // Opciones de semana concretas, según lo que haya vencido.
+    const weekNums = [...new Set(cobrosLastModel.groups.flatMap(g => g.weeks.map(r => r.week)))].sort((x, y) => x - y);
+    weekNums.forEach(w => { const op = document.createElement("option"); op.value = String(w); op.textContent = "Semana " + w; sel.appendChild(op); });
+    if (![...sel.options].some(op => op.value === cobrosFiltro)) cobrosFiltro = "ultima";
+    sel.value = cobrosFiltro;
+    $("cobros-box").innerHTML = cobrosHtml(cobrosLastModel, cobrosFiltro);
+  } catch (e) {
+    const box = $("cobros-box");
+    if (box) box.innerHTML = `<p class="err">No se pudieron cargar los cobros. Inténtalo de nuevo.</p>`;
+  }
+}
+// ---------- Fin cobros por maestra (v42.75) ----------
 // ---------- Pago manual (sin comprobante) ----------
 // Precio de una clase según SU fecha: $90 en 2026, $100 desde 2027-01-01.
 // Semanas pagables para un pago manual: desde la semana de ingreso del
@@ -11647,7 +12765,7 @@ async function renderStudents() {
   if (!selCourse || !myCourseIds.includes(selCourse)) selCourse = myCourseIds[0] || "";
   let teachers = [];
   if (seeAll()) {
-    teachers = (await listTeachers()).filter(t => (t.courses || []).includes(selCourse));
+    teachers = (await listTeachers()).filter(t => (t.courses || []).includes(selCourse) || t.uid === selTeacher);
     if (!selTeacher || !teachers.some(t => t.uid === selTeacher)) selTeacher = teachers[0] ? teachers[0].uid : "";
   } else {
     selTeacher = me.uid;

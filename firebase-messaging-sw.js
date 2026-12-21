@@ -1,4 +1,5 @@
-// Service worker del Portal Gecatech (v42.8, PWA + notificaciones push).
+// Service worker del Portal Gecatech (v42.8, PWA + notificaciones push;
+// v42.74: al tocar un recordatorio abre su sección exacta).
 // Vive en la RAÍZ del repo (gecatechmx.com/firebase-messaging-sw.js)
 // para que su alcance (scope "/") cubra ambos portales: /maestros/ y
 // /alumnos/. Hace dos cosas:
@@ -50,9 +51,21 @@ self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const url = (event.notification.data && event.notification.data.url) || "/maestros/";
   event.waitUntil(
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (list) => {
+      // v42.74: la url puede traer ?seccion=...&ficha=... (recordatorio
+      // a su sección exacta). Si ya hay una ventana de ese portal, se
+      // navega a la url completa y se enfoca, en vez de abrir otra.
+      let targetPath = url;
+      try { targetPath = new URL(url, self.location.origin).pathname; } catch (e) {}
       for (const client of list) {
-        if ("focus" in client && client.url.indexOf(url) !== -1) return client.focus();
+        let clientPath = "";
+        try { clientPath = new URL(client.url).pathname; } catch (e) {}
+        if (clientPath === targetPath && "focus" in client) {
+          if ("navigate" in client && client.url.indexOf(url) === -1) {
+            try { await client.navigate(url); } catch (e) { /* se enfoca igual */ }
+          }
+          return client.focus();
+        }
       }
       if (self.clients.openWindow) return self.clients.openWindow(url);
       return undefined;
@@ -65,7 +78,7 @@ self.addEventListener("notificationclick", (event) => {
 // demás pasa a la red sin tocarse. Estrategia network-first con
 // respaldo de caché: si hay internet, siempre se sirve lo nuevo; sin
 // internet, se abre lo último que se visitó.
-const PWA_CACHE = "gecatech-portal-v3"; // v42.68: refresca el shell
+const PWA_CACHE = "gecatech-portal-v4"; // v42.74: refresca el shell
 const PWA_SHELL = [
   "/maestros/",
   "/alumnos/",

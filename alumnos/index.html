@@ -351,7 +351,7 @@ async function bindPushForeground() {
     firebase.messaging().onMessage((payload) => {
       const n = (payload && payload.data) || (payload && payload.notification) || {};
       const title = n.title || "Portal Gecatech";
-      if (typeof showNotifToast === "function") showNotifToast(title, n.body || "");
+      if (typeof showNotifToast === "function") showNotifToast(title, n.body || "", () => { const d = reminderDeepLink((String(n.url || "").split("?")[1] || "")); if (d && typeof goSectionAlumnos === "function") goSectionAlumnos(d.section, d.ficha); });
       // v42.68: con el portal abierto FCM no crea notificación del
       // sistema; se muestra vía el SW para que salga en la cortina.
       if (Notification.permission === "granted") {
@@ -893,6 +893,11 @@ const PORTAL_NEWS = [
   { id: "auditoria-avisos-v4269", date: "2026-12-19", audience: "ambos", title: "Diagnóstico completo de avisos y prueba local", text: "En Mi cuenta → Notificaciones ahora ves el diagnóstico completo de este teléfono (permiso, registro en segundo plano, código corto de tu registro, errores recientes y detalle del último aviso de prueba por teléfono). Con «Probar notificación local» compruebas si este teléfono puede mostrar una notificación sin pasar por internet; si esa sale y la de prueba no, el problema está en la entrega. El registro de avisos también se refresca cada vez que entras y al volver a la pestaña." },
   { id: "crear-tarea-classroom-v4270", date: "2026-12-21", audience: "maestros", title: "Crea tareas estilo Classroom: sube archivos, copia para cada alumno y vista previa", text: "En «Crear en Classroom» ahora puedes subir un archivo desde tu teléfono o computadora sin pegar enlaces: se guarda en tu Drive (conecta tu Drive en Mi cuenta, con la misma cuenta de tu Classroom) y se adjunta a la tarea. Por cada archivo de Drive eliges cómo lo recibe el alumno: solo lo ve, todos editan el mismo o cada alumno recibe su copia (ideal para formatos de entrega). La fecha de entrega trae atajos: mañana, en una semana o antes de la próxima clase. Y con «Vista previa» ves la tarea como la verá el alumno antes de pulsar «Asignar tarea». La tarea nace desde el portal, así se entrega, califica y devuelve aquí mismo. En material, los archivos van solo para ver, como en Classroom." },
   { id: "kardex-v4271", date: "2026-12-21", audience: "ambos", title: "Tu kárdex en el portal, con barra de avance y descarga en PDF", text: "En Material y tareas, debajo de Mis calificaciones, está tu kárdex con el formato de la escuela: solo aparecen las materias que cursaste desde que entraste y que tu maestro ya calificó y publicó, agrupadas por trimestre, con la calificación en escala de 0 a 100 (tu 9.5 se ve como 95) y con letra. Conforme avances, cada materia nueva se agrega sola. Ahí mismo ves tu barra de avance y el botón «Descargar kárdex (PDF)»: el PDF sale en el formato de la plantilla, sin la barra y sin leyenda. Tu maestro también puede descargar tu kárdex desde tu ficha, en Datos. Si tu CURP no está en tu ficha, en el kárdex esa línea sale en blanco: pídele a tu maestro que la capture." },
+  { id: "buscador-global-v4272", date: "2026-12-21", audience: "maestros", title: "Buscador global: encuentra alumnos, grupos, pagos y documentos con la lupa", text: "Arriba, junto a tu nombre, está la lupa del buscador global: escribe un nombre, el ID GEC, un teléfono, un curso o un grupo y los resultados salen agrupados en Alumno, Grupo, Pago y Documento. Tocar un resultado abre la ficha en la pestaña que toca (Datos, Pagos o Documentos) o la lista del grupo. Cada maestra solo ve a sus alumnos: los de otras maestras nunca aparecen en su buscador. La gestora y el administrador sí ven a todos. En el resultado del alumno ves su curso, su grupo, la semana de su grupo, sus comprobantes por revisar y si le faltan documentos." },
+  { id: "alumnos-en-riesgo-v4273", date: "2026-12-21", audience: "maestros", title: "Alumnos en riesgo en Inicio: semáforo por pago, tareas y comprobante", text: "En Inicio está la tarjeta «Alumnos en riesgo» con semáforo amarillo y rojo y el motivo claro de cada alumno: pago (amarillo con 1 semana sin pago, rojo con 2 o más), tareas vencidas sin entregar en Classroom (amarillo con 1, rojo con 2 o más) y comprobante (rojo si el último fue rechazado; si está en revisión y Vision marcó «no coincide» sale amarillo, nunca rojo mientras sigue en revisión). Cada renglón trae botón de WhatsApp con un mensaje ya escrito para que lo revises antes de enviar, y «Ver ficha» para abrir su ficha. Solo ves a tus alumnos; la gestora y el administrador en vista de toda la escuela ven a todos. Nada se marca como baja solo: archivar sigue siendo manual, en la ficha." },
+  { id: "recordatorios-alumno-v4274", date: "2026-12-21", audience: "ambos", title: "Recordatorios para el alumno: clase, tarea, pago y calificación", text: "Con los avisos activados en Mi cuenta, el alumno recibe recordatorios en su teléfono: su próxima clase el día anterior a las 6:00 p. m. y 1 hora antes (puede cambiarlo a solo uno de los dos o a 30 minutos antes), tarea nueva o por entregar en menos de un día, pago pendiente amable (máximo uno cada 3 días por curso, sin monto en la notificación) y calificación publicada con su kárdex actualizado (sin la nota en la cortina). En Mi cuenta, en Notificaciones, cada alumno silencia los tipos que no quiera y pone su horario silencioso de noche (22:00 a 07:00 por defecto). Máximo 3 recordatorios al día: si caen varios juntos llegan agrupados en uno solo, y al tocarlo se abre la sección exacta del portal. En Inicio, Mis pendientes sigue mostrando todo aunque silencie la push. No hay envío push libre masivo: los recordatorios son automáticos con textos fijos del sistema; los avisos de curso de la maestra siguen como siempre. Silenciar el pago pendiente no apaga el aviso de pago confirmado o rechazado ni la respuesta del maestro." },
+  { id: "cobros-por-maestra-v4275", date: "2026-12-21", audience: "maestros", title: "Cobros por maestra: esperado, confirmado y pendiente por grupo y semana", text: "En la nueva sección Cobros ves, por grupo y por semana ya vencida, cuánto se esperaba, cuánto ya está confirmado, cuánto falta (pendiente) y cuántos comprobantes están por revisar, con su monto. Cada maestra ve solo sus grupos; el administrador y la gestora ven todas las maestras, separadas por grupo. Nada se confirma solo: la confirmación sigue manual, con tu estado de cuenta, en Mis alumnos. Puedes descargar el resumen en CSV; el archivo no lleva datos bancarios (sin banco, titular, tarjeta ni CLABE)." },
+  { id: "vio-clase-en-vivo-v4277", date: "2026-12-21", audience: "ambos", title: "Ya se ve quién tomó la clase en vivo, quién vio la grabación y quién no se ha conectado", text: "En la página de tu clase (botón dorado 'Ver material y Classroom') está la nueva tarjeta «¿Quién tomó la clase y quién ya la vio?»: eliges la clase o la sesión en vivo y ves a cada alumno de tu grupo con tres datos juntos: si entró en vivo desde el portal (con fecha y hora), si ya abrió la presentación, el material o la grabación de esa clase (con fecha), y su última conexión al portal de alumnos; quien nunca se ha conectado sale marcado así. Al alumno se le marca solo: si entra a su clase en vivo con el botón «Entrar a mi clase» del portal, dentro del horario de su clase, queda registrado que tomó la clase en vivo; y si abre la presentación o la grabación en Material y tareas, queda registrado que ya la vio. Ojo con el límite honesto: el portal registra el clic de entrada a Meet y la apertura del material, pero Meet no le confirma al portal si el alumno se quedó toda la clase, y si entra a Meet por fuera del portal (con el enlace guardado, por ejemplo) no se marca. Cada maestra ve solo a su grupo; la gestora y el administrador ven todos los grupos. El registro empieza con esta versión: lo de antes no aparece." },
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -931,10 +936,12 @@ const GUIDE_STEPS_ALUMNOS = [
   { title: "Ve tus tareas y calificaciones", text: "En Material y tareas busca la tarea de tu clase: ves si ya la entregaste y tu calificación. Si tu nombre en Classroom es distinto, se vinculan por tu correo. Con el botón «Ver mi entrega» de cada tarea entregada ves y abres los archivos que entregaste. Para entregar desde el portal, primero conecta tu Google en Mi cuenta y luego pulsa Entregar en la tarea: sube el archivo desde tu teléfono o pega el enlace de Drive.", section: "material", goLabel: "Ir a Material y tareas" },
   { title: "Ve la calificación de tu materia", text: "En Material y tareas, arriba, ves la calificación de la materia más reciente que publicó tu maestro (de 0 a 10), y en la tarjeta 'Mis calificaciones' están las materias que ya terminaste con su calificación y la que vas cursando marcada 'En curso'. Si todavía no hay calificaciones publicadas, ahí mismo te lo dice.", section: "material", goLabel: "Ir a Material y tareas" },
   { title: "Descarga tu kárdex", text: "En Material y tareas, debajo de Mis calificaciones, está tu kárdex con el formato de la escuela: solo las materias que cursaste desde que entraste y que tu maestro ya calificó y publicó, por trimestre, con la calificación en escala de 0 a 100 (tu 9.5 se ve como 95) y con letra, y tu promedio. Ahí ves tu barra de avance y el botón 'Descargar kárdex (PDF)': el PDF sale sin la barra y sin leyenda al final. Conforme avances, cada materia nueva se agrega sola al publicarse su calificación. Si tu CURP no está en tu ficha, esa línea sale en blanco: pídele a tu maestro que la capture.", section: "material", goLabel: "Ir a Material y tareas" },
+  { title: "Entra a tu clase en vivo desde el portal", text: "Para que tu maestro sepa que tomaste tu clase, entra siempre con el botón «Entrar a mi clase» de Inicio o de Mi clase, dentro del horario de tu clase: se marca solo que tomaste la clase en vivo, con fecha y hora. Si entras a Meet con un enlace guardado por fuera del portal, no se marca. Y cuando abras la presentación o la grabación en Material y tareas, también queda registrado que ya viste esa clase. Tu maestro además ve tu última conexión al portal.", section: "inicio", goLabel: "Ir a Inicio" },
   { title: "Sube tu comprobante de pago", text: "En el menú entra a Pagos: ahí copias los datos de tu maestro en Datos para pagar y, en Mis pagos, eliges las semanas que pagas, escribes el monto y la fecha de la transferencia, y subes la foto de tu comprobante. Si te lo rechazan, puedes volver a enviarlo; si lo envías 3 veces en el mismo día, espera al día siguiente.", section: "pagos", goLabel: "Ir a Pagos" },
   { title: "Pregunta a tu maestro", text: "En el menú entra a Preguntar a mi maestro y escribe tu duda: tu maestro te responde ahí mismo. Si tu duda es de una tarea, en Material y tareas pulsa «Preguntar sobre esta tarea» en esa tarea: tu maestro la recibe ligada a la tarea y la respuesta llega en Preguntar a mi maestro, donde pueden seguir la conversación.", section: "preguntar", goLabel: "Ir a Preguntar a mi maestro" },
   { title: "Deja una sugerencia", text: "En el menú entra a Sugerencias y escribe cómo mejorar el portal: tu maestro y el administrador la ven y marcan si ya está hecha.", section: "sugerencias", goLabel: "Ir a Sugerencias" },
-  { title: "Cambia tu contraseña", text: "En el menú entra a Mi cuenta: ahí cambias tu contraseña cuando quieras, conectas tu Google para entregar tareas, activas los avisos en tu teléfono (te recuerdan tu clase media hora antes y cuando tu maestro te responde), te envías un aviso de prueba e instalas el portal como app.", section: "cuenta", goLabel: "Ir a Mi cuenta" },
+  { title: "Elige tus recordatorios", text: "En Mi cuenta, en Notificaciones, activa los avisos en tu teléfono y elige tus recordatorios: tu próxima clase el día anterior a las 6:00 p. m. y 1 hora antes (o solo uno, o 30 minutos antes), tarea nueva o por entregar, pago pendiente y calificación publicada con tu kárdex actualizado. Apaga los tipos que no quieras y pon tu horario silencioso de noche (22:00 a 07:00 por defecto). Máximo 3 al día, agrupados si caen juntos, y al tocar el aviso se abre la sección exacta. En Inicio, Mis pendientes sigue mostrándote todo aunque silencies la push.", section: "cuenta", goLabel: "Ir a Mi cuenta" },
+  { title: "Cambia tu contraseña", text: "En el menú entra a Mi cuenta: ahí cambias tu contraseña cuando quieras, conectas tu Google para entregar tareas, activas los avisos en tu teléfono, te envías un aviso de prueba e instalas el portal como app.", section: "cuenta", goLabel: "Ir a Mi cuenta" },
   { title: "Cambia entre tu vista de alumna y de maestra", text: "Si además de alumno/a también eres maestro/a del portal (con la misma cuenta), arriba a la derecha sale el botón 'Ver como maestra': te lleva a tu portal de maestros sin volver a entrar, y ahí sale 'Ver como alumna' para volver. Cada vista muestra solo lo suyo: como maestra ves solo tus alumnos; como alumna, solo tus cursos, tus pagos y tus tareas." }
 ];
 function guideStepsHtmlAlumnos() {
@@ -1064,9 +1071,11 @@ function tourStepsAlumnos() {
     { id: "entregar", section: "material", scroll: "Material y tareas", title: "Entregar tu tarea", text: "En cada tarea pulsa Entregar: sube el archivo desde tu teléfono o pega el enlace de Drive. Primero conecta tu Google en Mi cuenta, con la misma cuenta con la que estás inscrito en Classroom. Cuando ya entregaste, pulsa «Ver mi entrega» en esa tarea para ver y abrir el archivo que entregaste. Y si tienes una duda de esa tarea, pulsa «Preguntar sobre esta tarea»: tu maestro la recibe ligada a la tarea y te responde en Preguntar a mi maestro." },
     { id: "calificaciones", section: "material", scroll: "Mis calificaciones", title: "Mis calificaciones", text: "En Material y tareas ves la calificación de la materia que publicó tu maestro (de 0 a 10) y la tarjeta 'Mis calificaciones' con las materias que ya terminaste y la que vas cursando." },
     { id: "kardex", section: "material", scroll: "Mi kárdex", title: "Mi kárdex", text: "Debajo de Mis calificaciones está tu kárdex con el formato de la escuela: solo las materias que cursaste desde que entraste y ya están calificadas y publicadas, por trimestre, en escala de 0 a 100 y con letra. Ves tu barra de avance y con 'Descargar kárdex (PDF)' lo bajas en el formato de la plantilla, sin la barra. Cada materia nueva se agrega sola cuando tu maestro publica su calificación." },
+    { id: "en-vivo", section: "inicio", scroll: "Mi próxima clase", title: "Entra en vivo desde el portal", text: "Entra a tu clase en vivo con el botón «Entrar a mi clase» de Inicio o de Mi clase, dentro del horario de tu clase: se marca solo que la tomaste en vivo. Si entras a Meet por fuera del portal no se marca. Al abrir la presentación o la grabación en Material y tareas también queda registrado que ya viste esa clase." },
     { id: "pagos", section: "pagos", scroll: "Mis pagos", title: "Pagos", text: "En Pagos copias los datos de tu maestro y subes tu comprobante: elige las clases que vas a pagar, escribe el monto y la fecha de la transferencia. Tu maestro lo confirma con su estado de cuenta. En Mis documentos subes tu papelería (INE, CURP, acta y comprobantes): si estás en más de un curso, el documento que subas en uno aparece solo en los demás, sin subirlo otra vez." },
     { id: "sugerencias", section: "sugerencias", scroll: "Sugerencias", title: "Sugerencias", text: "En Sugerencias escribes cómo mejorar el portal de alumnos o el de maestros, y ves las que enviaste y su estado." },
     { id: "cuenta", section: "cuenta", scroll: "Mi cuenta", title: "Mi cuenta", text: "Tu contraseña, tus avisos en este teléfono y tu conexión con Google para entregar tareas desde el portal." },
+    { id: "recordatorios", section: "cuenta", scroll: "Recordatorios en tu teléfono", title: "Tus recordatorios", text: "En Notificaciones eliges qué recordatorios te llegan al teléfono: tu próxima clase (día anterior y 1 hora antes, ajustable), tarea nueva o por entregar, pago pendiente y calificación publicada. Puedes silenciar cada tipo y poner tu horario silencioso de noche. Máximo 3 al día y al tocar el aviso se abre la sección exacta." },
   ];
   // v42.48: solo con doble rol, un paso extra al final. El typeof evita
   // romper las pruebas viejas que extraen esta función sin prelude.
@@ -1450,7 +1459,7 @@ function renderNextClassHero() {
       <div><strong id="cd-m">–</strong><span>min</span></div>
       <div><strong id="cd-s">–</strong><span>seg</span></div>
     </div>
-    ${meetUrl ? `<a class="btn gold big" target="_blank" rel="noopener" href="${esc(meetUrl)}">Entrar a mi clase</a>` : `<p class="hero-note">El enlace de Meet de esta clase aún no está disponible.</p>`}
+    ${meetUrl ? `<a class="btn gold big" target="_blank" rel="noopener" data-en-vivo="${esc(info.st.id)}" href="${esc(meetUrl)}">Entrar a mi clase</a>` : `<p class="hero-note">El enlace de Meet de esta clase aún no está disponible.</p>`}
   </section>`;
 }
 function teacherPhotoHtml(url, name) {
@@ -2358,7 +2367,7 @@ function renderMiClaseAlumnos() {
     ${wa ? `<p><a class="btn gold" target="_blank" rel="noopener" href="https://wa.me/${wa.wa}?text=${encodeURIComponent(waText)}">WhatsApp con ${esc(contact ? contact.label : "informes generales")}</a> <span class="muted">${esc(wa.phone || "")}</span></p>` : ""}
     ${ctx.classroomUrl ? `<p><a class="btn" target="_blank" rel="noopener" href="${esc(ctx.classroomUrl)}">Entrar a mi Classroom</a></p>` : ""}
     ${ctx.inv ? `<div style="margin-top:10px;background:#fdeecb;border:1px solid #c9a227;border-radius:8px;padding:10px 12px"><strong>Invitación pendiente a Classroom:</strong> ${esc(ctx.invWho)} te invitó a su aula de Google Classroom de ${esc(ctx.inv.courseName || course.name || "este curso")}. Acepta la invitación para entrar a tu clase.${ctx.invUrl ? `<br><a class="btn gold" target="_blank" rel="noopener" href="${esc(ctx.invUrl)}" style="margin-top:8px">Ir a Classroom</a>` : ""}</div>` : ""}
-    ${meetUrl ? `<p><a class="btn gold" target="_blank" rel="noopener" href="${esc(meetUrl)}">Entrar a mi clase</a></p>` : ""}
+    ${meetUrl ? `<p><a class="btn gold" target="_blank" rel="noopener" data-en-vivo="${esc(st.id)}" href="${esc(meetUrl)}">Entrar a mi clase</a></p>` : ""}
     <div style="margin-top:10px" id="av-list-${st.id}"><h3>Avisos del maestro</h3>${announcementsHtmlForCourse(avs)}</div>
     ${dipHtml}
     <p><strong>Fecha de inicio:</strong> ${esc(st.startDate || "—")} &nbsp; <strong>Generación:</strong> ${st.generation ? esc(st.generation) : "—"}</p>
@@ -2450,6 +2459,270 @@ function subjectGradesHtml(model) {
     ${rowsHtml}
   </div>`;
 }
+// ---------- Actividad del alumno: en vivo, vio la clase y conexión (v42.77) ----------
+// Señal nueva, honesta y sin inventar: hoy el portal NO guardaba ni la
+// última conexión ni la apertura de material (solo existían marcas
+// parciales: el token de avisos si el alumno los activó y el fin del
+// tutorial). Desde v42.77 el portal de alumnos registra, en la
+// subcolección students/{ficha}/activity, tres cosas que sí puede ver:
+//   1. presence: entró al portal de alumnos (última conexión).
+//   2. clase-<N_M>: abrió la presentación, un material o la grabación
+//      de esa clase desde Material y tareas («ya la vio»).
+//   3. en-vivo-<fecha>: pulsó «Entrar a mi clase» (Meet) dentro de la
+//      ventana de su sesión programada («tomó la clase en vivo»).
+// Límites: es el clic de entrada y la apertura, NO una confirmación de
+// Meet de que se quedó toda la clase; entrar a Meet por fuera del
+// portal no se marca; y el registro empieza en v42.77 (antes no hay
+// datos, por eso «sin registro» no prueba que nunca haya entrado).
+// Alcance: las reglas leen la ficha padre, así que cada maestra solo
+// lee la actividad de SUS alumnos y la gestora/el admin la de todos;
+// solo el propio alumno escribe su actividad.
+function activityClassDocId(classKey) {
+  const k = String(classKey || "").trim();
+  if (/^\d+\.\d+$/.test(k)) return "clase-" + k.replace(".", "_");
+  return "clase-sin-numero";
+}
+function activityLiveDocId(sessionDate) {
+  return "en-vivo-" + String(sessionDate || "").trim();
+}
+function activityKindLabel(kind) {
+  return { grabacion: "grabación", presentacion: "presentación", material: "material" }[kind] || "material";
+}
+// Fecha y hora cortas en español para la actividad. "" si no hay dato.
+function activityFmtWhen(ms) {
+  const n = typeof ms === "number" ? ms : 0;
+  if (!n || !isFinite(n)) return "";
+  try {
+    return new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(n));
+  } catch (e) { return ""; }
+}
+function activityClassKeyCompare(a, b) {
+  const pa = String(a || "").split(".").map(Number), pb = String(b || "").split(".").map(Number);
+  if ((pa[0] || 0) !== (pb[0] || 0)) return (pa[0] || 0) - (pb[0] || 0);
+  return (pa[1] || 0) - (pb[1] || 0);
+}
+// Opciones del selector «¿Quién tomó la clase y quién ya la vio?»:
+// sesiones en vivo ya registradas (la más reciente primero) y clases
+// con grabación registrada en el curso o ya abiertas por algún alumno
+// (la más reciente primero). Una clase de la que nadie ha abierto nada
+// y sin grabación registrada no puede salir: el portal no tiene otra
+// lista confiable de clases ya dadas (el temario numera distinto según
+// el curso), y eso se dice en la tarjeta.
+//   recordings: courses/{id}.recordings [{title, url, date}]
+//   activityByStudent: { studentId: [docs de activity] }
+function activityOptionsFrom(recordings, activityByStudent) {
+  const clases = {};
+  (Array.isArray(recordings) ? recordings : []).forEach(r => {
+    const num = classNumberOf(r && r.title);
+    if (!num) return;
+    const prev = clases[num.key] || {};
+    clases[num.key] = {
+      value: "clase:" + num.key, kind: "clase", classKey: num.key,
+      title: prev.title || stripClassNumber(r.title) || ("Clase " + num.key),
+      date: prev.date || normDate(r && r.date) || "",
+    };
+  });
+  const sesiones = {};
+  Object.values(activityByStudent || {}).forEach(docs => {
+    (Array.isArray(docs) ? docs : []).forEach(d => {
+      if (!d) return;
+      if (d.type === "clase" && d.classKey && !clases[d.classKey]) {
+        clases[d.classKey] = {
+          value: "clase:" + d.classKey, kind: "clase", classKey: d.classKey,
+          title: d.title || (d.classKey === "sin-numero" ? "Material sin número de clase" : "Clase " + d.classKey),
+          date: "",
+        };
+      }
+      if (d.type === "en-vivo" && d.sessionDate && !sesiones[d.sessionDate]) {
+        sesiones[d.sessionDate] = {
+          value: "sesion:" + d.sessionDate, kind: "sesion",
+          sessionDate: d.sessionDate,
+          week: (typeof d.week === "number" && d.week > 0) ? d.week : null,
+          title: "En vivo · " + d.sessionDate,
+        };
+      } else if (d.type === "en-vivo" && d.sessionDate && sesiones[d.sessionDate].week == null && typeof d.week === "number" && d.week > 0) {
+        sesiones[d.sessionDate].week = d.week;
+      }
+    });
+  });
+  const ses = Object.values(sesiones).sort((a, b) => String(b.sessionDate).localeCompare(String(a.sessionDate)));
+  const cla = Object.values(clases).sort((a, b) => activityClassKeyCompare(b.classKey, a.classKey));
+  return ses.concat(cla);
+}
+// Modelo de filas para la opción elegida (o null: solo conexión).
+// La entrada en vivo se empareja con una clase por la fecha de su
+// grabación registrada (la noche de la clase); sin esa fecha no se
+// inventa el emparejado y la fila lo dice con liveUnknown.
+// status: "en-vivo" (entró desde el portal), "vio" (abrió material o
+// grabación), "sin-ver" (se ha conectado pero no consta) o "nunca"
+// (sin registro de conexión desde v42.77).
+function activityRowsModel(students, activityByStudent, option) {
+  const rows = (Array.isArray(students) ? students : []).map(st => {
+    const docs = (activityByStudent && activityByStudent[st.id]) || [];
+    const presence = docs.find(d => d && d.type === "presence") || null;
+    const lastSeenAt = presence && typeof presence.lastSeenAt === "number" ? presence.lastSeenAt : null;
+    let live = null, viewed = null, liveUnknown = false;
+    if (option && option.kind === "sesion") {
+      live = docs.find(d => d && d.type === "en-vivo" && d.sessionDate === option.sessionDate) || null;
+    } else if (option && option.kind === "clase") {
+      viewed = docs.find(d => d && d.type === "clase" && d.classKey === option.classKey) || null;
+      if (option.date) {
+        live = docs.find(d => d && d.type === "en-vivo" && d.sessionDate === option.date) || null;
+      } else {
+        liveUnknown = docs.some(d => d && d.type === "en-vivo");
+      }
+    }
+    const liveAt = live && typeof live.firstClickedAt === "number" ? live.firstClickedAt : null;
+    const viewedAt = viewed && typeof viewed.firstOpenedAt === "number" ? viewed.firstOpenedAt : null;
+    const viewedKinds = viewed && viewed.kinds && typeof viewed.kinds === "object"
+      ? Object.keys(viewed.kinds).filter(k => typeof viewed.kinds[k] === "number") : [];
+    const status = liveAt ? "en-vivo" : viewedAt ? "vio" : lastSeenAt ? "sin-ver" : "nunca";
+    return {
+      studentId: st.id, name: st.name || "Alumno/a",
+      liveAt, liveClicks: live && typeof live.clicks === "number" ? live.clicks : 0,
+      viewedAt, viewedKinds, opens: viewed && typeof viewed.opens === "number" ? viewed.opens : 0,
+      lastSeenAt, neverConnected: !lastSeenAt, liveUnknown, status,
+    };
+  });
+  const counts = {
+    total: rows.length,
+    enVivo: rows.filter(r => r.liveAt).length,
+    vio: rows.filter(r => r.viewedAt).length,
+    sinVer: rows.filter(r => r.status === "sin-ver").length,
+    nunca: rows.filter(r => r.status === "nunca").length,
+  };
+  return { rows, counts };
+}
+
+// Registro de actividad desde el portal de alumnos (v42.77). Todo es
+// best-effort: si falla (sin red, reglas aún sin desplegar), el portal
+// se ve igual y nada se rompe; simplemente no queda marca esa vez.
+// Transacción por documento para conservar la primera vez y contar
+// aperturas sin pisarse entre dispositivos.
+async function activityWrite(studentId, docId, build) {
+  if (!studentId || !docId || typeof db === "undefined") return false;
+  try {
+    const ref = db.collection("students").doc(studentId).collection("activity").doc(docId);
+    await db.runTransaction(async tx => {
+      const snap = await tx.get(ref);
+      const prev = snap.exists ? (snap.data() || {}) : null;
+      tx.set(ref, build(prev));
+    });
+    return true;
+  } catch (e) { return false; }
+}
+// Última conexión: una vez por entrada al portal, con freno de 15 min
+// por navegador para no escribir en cada recarga. Se escribe en cada
+// ficha del alumno (cada maestra ve la conexión en su grupo).
+function recordPortalPresence(list) {
+  try {
+    const key = "gecatechPresenceAt-" + (typeof myUid !== "undefined" ? myUid : "");
+    const last = Number(localStorage.getItem(key) || 0);
+    if (last && Date.now() - last < 15 * 60 * 1000) return;
+    localStorage.setItem(key, String(Date.now()));
+  } catch (e) { /* sin localStorage: se escribe igual */ }
+  const now = Date.now();
+  (Array.isArray(list) ? list : []).forEach(st => {
+    if (!st || !st.id) return;
+    activityWrite(st.id, "presence", prev => ({
+      type: "presence",
+      firstSeenAt: prev && typeof prev.firstSeenAt === "number" ? prev.firstSeenAt : now,
+      lastSeenAt: now,
+      opens: (prev && typeof prev.opens === "number" ? prev.opens : 0) + 1,
+    }));
+  });
+}
+// Abrió la presentación, un material o la grabación de una clase.
+function recordClassOpened(studentId, classKey, title, kind) {
+  const key = /^\d+\.\d+$/.test(String(classKey || "")) ? String(classKey) : "sin-numero";
+  const k = ["grabacion", "presentacion", "material"].includes(kind) ? kind : "material";
+  const now = Date.now();
+  return activityWrite(studentId, activityClassDocId(key), prev => {
+    const kinds = Object.assign({}, prev && prev.kinds && typeof prev.kinds === "object" ? prev.kinds : {});
+    if (typeof kinds[k] !== "number") kinds[k] = now;
+    return {
+      type: "clase", classKey: key,
+      title: String(title || "").slice(0, 200),
+      kinds,
+      firstOpenedAt: prev && typeof prev.firstOpenedAt === "number" ? prev.firstOpenedAt : now,
+      lastOpenedAt: now,
+      opens: (prev && typeof prev.opens === "number" ? prev.opens : 0) + 1,
+    };
+  });
+}
+// ¿El clic cae dentro de la ventana de una sesión programada? Desde
+// 60 min antes del inicio hasta 4 h después (la clase dura 2 h: cubre
+// entrar temprano, tarde o volver a entrar si se cortó). Fuera de la
+// ventana NO se marca en vivo: pulsar el enlace otro día para probar
+// no cuenta como tomar la clase. Devuelve {sessionDate, startMs} o null.
+function liveSessionForClick(sched, zone, nowMs) {
+  if (!sched || !Array.isArray(sched.days) || !sched.days.length) return null;
+  const tz = isValidTimeZone(zone) ? zone.trim() : DEFAULT_CLASS_TIMEZONE;
+  const today = dayYMDInZone(nowMs, tz);
+  if (!today) return null;
+  const base = new Date(today + "T00:00:00Z");
+  for (let add = -1; add <= 1; add++) {
+    const dt = new Date(base.getTime() + add * 86400000);
+    if (!sched.days.includes(dt.getUTCDay())) continue;
+    const ymd = dt.toISOString().slice(0, 10);
+    const startMs = zoneWallToInstant(ymd, sched.hour, sched.minute, tz);
+    if (startMs == null) continue;
+    if (nowMs >= startMs - 60 * 60 * 1000 && nowMs <= startMs + 4 * 60 * 60 * 1000) {
+      return { sessionDate: ymd, startMs };
+    }
+  }
+  return null;
+}
+// Entró en vivo: pulsó «Entrar a mi clase» dentro de la ventana de su
+// sesión. La semana sale de la caché del material si ya está (la de
+// su grupo); si no, queda null y la sesión se identifica por fecha.
+function recordLiveEntry(st) {
+  if (!st || !st.id) return Promise.resolve(false);
+  const course = (typeof coursesById !== "undefined" && coursesById[st.courseId]) || {};
+  const sched = parseSchedule((st.classLabel || "").trim() || course.schedule);
+  const session = liveSessionForClick(sched, classTimezoneOf(st), Date.now());
+  if (!session) return Promise.resolve(false);
+  let week = null;
+  try {
+    const cached = (typeof cacheGet === "function") ? cacheGet("mat-" + st.id, 30 * 60 * 1000) : null;
+    if (cached && Number.isInteger(cached.currentWeek) && cached.currentWeek > 0) week = cached.currentWeek;
+  } catch (e) { /* sin caché: semana null */ }
+  const now = Date.now();
+  return activityWrite(st.id, activityLiveDocId(session.sessionDate), prev => ({
+    type: "en-vivo", sessionDate: session.sessionDate,
+    week: week != null ? week : (prev && typeof prev.week === "number" ? prev.week : null),
+    firstClickedAt: prev && typeof prev.firstClickedAt === "number" ? prev.firstClickedAt : now,
+    lastClickedAt: now,
+    clicks: (prev && typeof prev.clicks === "number" ? prev.clicks : 0) + 1,
+  }));
+}
+// Un solo oyente delegado para todo el portal: material/grabación
+// abiertos (data-visto-*) y entrada en vivo (data-en-vivo). No se
+// impide la navegación: el enlace abre igual y la marca viaja sola.
+let activityClicksWired = false;
+function wireActivityClicks() {
+  if (activityClicksWired || typeof document === "undefined") return;
+  activityClicksWired = true;
+  document.addEventListener("click", (e) => {
+    const t = e.target && e.target.closest ? e.target : null;
+    if (!t) return;
+    const visto = t.closest("[data-visto-student]");
+    if (visto) {
+      recordClassOpened(visto.getAttribute("data-visto-student"),
+        visto.getAttribute("data-visto-clase") || "",
+        visto.getAttribute("data-visto-title") || "",
+        visto.getAttribute("data-visto-kind") || "material");
+      return;
+    }
+    const vivo = t.closest("[data-en-vivo]");
+    if (vivo) {
+      const id = vivo.getAttribute("data-en-vivo");
+      const st = (typeof myEnrollments !== "undefined" ? myEnrollments : []).find(x => x && x.id === id);
+      if (st) recordLiveEntry(st);
+    }
+  }, true);
+}
+
 // ---------- Kárdex (v42.71) ----------
 // Formato exacto de la plantilla que entregó la escuela (21 dic 2026):
 // encabezado «KARDEX + curso», ALUMNO, CURP y tabla BLOQUES / CALIF. /
@@ -2896,6 +3169,8 @@ async function enterApp() {
   }
   const { list, courses } = data;
   myEnrollments = list;
+  recordPortalPresence(list); // v42.77: última conexión (best-effort)
+  wireActivityClicks(); // v42.77: en vivo + vio la clase
   coursesById = courses;
   if (list.length) myName = list[0].name || "";
   $("user-chip").innerHTML = esc(myName || myEmail) + "<br>Alumno/a";
@@ -2964,6 +3239,15 @@ async function enterApp() {
   currentSectionAlumnos = "inicio";
   renderAlumnoNav();
   renderInicioAlumnos();
+  // v42.74: si llegaste tocando un recordatorio (?seccion=&ficha=),
+  // se abre esa sección exacta con ese curso elegido y se limpia la
+  // dirección para que al recargar no te mueva otra vez.
+  const deep = reminderDeepLink(location.search);
+  if (deep && deep.section !== "inicio") {
+    const fichaOk = deep.ficha && list.some(e => e.id === deep.ficha) ? deep.ficha : "";
+    goSectionAlumnos(deep.section, fichaOk);
+    try { history.replaceState(null, "", location.pathname); } catch (e) {}
+  }
   checkPaidDiplomasAlumnos();
   list.forEach(st => { prefetchMaterials(st); prefetchWork(st); });
   // La guía se abre sola solo cuando hay novedades nuevas para este
@@ -3207,10 +3491,10 @@ function isViewableAttach(link) {
 }
 // Botones «Ver presentación» de un material (v42.60), uno por adjunto
 // visible en el visor.
-function presentationViewerButtonsHtml(links, title) {
+function presentationViewerButtonsHtml(links, title, vistoAttrs) {
   const viewable = (Array.isArray(links) ? links : []).filter(isViewableAttach);
   if (!viewable.length) return "";
-  return viewable.map(l => `<div style="margin-top:8px"><button class="small gold" type="button" data-pres-viewer-open data-drive-id="${esc(l.driveId)}" data-pres-title="${esc(title || l.label || "Presentación")}" data-pres-url="${esc(l.url || "")}">Ver presentación</button></div>`).join("");
+  return viewable.map(l => `<div style="margin-top:8px"><button class="small gold" type="button" data-pres-viewer-open data-drive-id="${esc(l.driveId)}" data-pres-title="${esc(title || l.label || "Presentación")}" data-pres-url="${esc(l.url || "")}"${vistoAttrs || ""}>Ver presentación</button></div>`).join("");
 }
 // Abre el visor modal con la presentación incrustada, pantalla
 // completa y descargar/abrir el original.
@@ -3266,13 +3550,13 @@ function shortAttachLabel(label, imageNo) {
 }
 // Enlaces de adjuntos, uno por línea, con etiqueta corta (v42.42).
 // links: [{url, label}] de materialLinksOf.
-function attachLinksHtml(links) {
+function attachLinksHtml(links, vistoAttrs) {
   if (!Array.isArray(links) || !links.length) return "";
   let imgNo = 0;
   const items = links.map(l => {
     const isImg = /\.(jpe?g|png|gif|webp|bmp|heic|avif)$/i.test(String(l.label || ""));
     if (isImg) imgNo++;
-    return `<a target="_blank" rel="noopener" href="${esc(l.url)}" title="${esc(String(l.label || ""))}">${esc(shortAttachLabel(l.label, imgNo))}</a>`;
+    return `<a target="_blank" rel="noopener" href="${esc(l.url)}"${vistoAttrs || ""} title="${esc(String(l.label || ""))}">${esc(shortAttachLabel(l.label, imgNo))}</a>`;
   }).join("");
   return `<div class="mat-links">${items}</div>`;
 }
@@ -3527,15 +3811,16 @@ function renderGroupedCourseMaterialHtml(grouped, st) {
   const blocks = Array.isArray(g.blocks) ? g.blocks : [];
   const un = g.unnumbered && Array.isArray(g.unnumbered.items) ? g.unnumbered.items : [];
   if (!blocks.length && !un.length) return "";
-  const itemHtml = (it) => {
+  const itemHtml = (it, blockKey) => {
+    const vistoAttrs = (kind) => (st && st.id) ? ` data-visto-student="${esc(st.id)}" data-visto-clase="${esc(blockKey || "")}" data-visto-kind="${kind}" data-visto-title="${esc(it.title || "")}"` : "";
     if (it.kind === "presentacion") {
       const m = it.mat || {};
       const links = materialLinksOf(m);
-      return `<div class="cmat-item cmat-item-pres"><span class="cmat-tag cmat-tag-pres">Presentación</span><div class="cmat-info"><div class="cmat-name">${esc(it.title || "Material")}</div>${m.updateTime ? `<div class="cmat-meta">${esc(fmtAvDate(m.updateTime))}</div>` : ""}${descHtml(m.description)}${attachLinksHtml(links)}${presentationViewerButtonsHtml(links, it.title)}</div></div>`;
+      return `<div class="cmat-item cmat-item-pres"><span class="cmat-tag cmat-tag-pres">Presentación</span><div class="cmat-info"><div class="cmat-name">${esc(it.title || "Material")}</div>${m.updateTime ? `<div class="cmat-meta">${esc(fmtAvDate(m.updateTime))}</div>` : ""}${descHtml(m.description)}${attachLinksHtml(links, vistoAttrs("material"))}${presentationViewerButtonsHtml(links, it.title, vistoAttrs("presentacion"))}</div></div>`;
     }
     if (it.kind === "grabacion") {
       const r = it.rec || {};
-      return `<div class="cmat-item cmat-item-grab"><span class="cmat-tag cmat-tag-grab">Grabación</span><div class="cmat-info"><div class="cmat-name">${esc(it.title || "Grabación")}</div>${r.date ? `<div class="cmat-meta">${esc(fmtRecDate(r.date))}</div>` : ""}</div>${it.url ? `<a class="btn small" target="_blank" rel="noopener" href="${esc(it.url)}">▶ Ver grabación</a>` : ""}</div>`;
+      return `<div class="cmat-item cmat-item-grab"><span class="cmat-tag cmat-tag-grab">Grabación</span><div class="cmat-info"><div class="cmat-name">${esc(it.title || "Grabación")}</div>${r.date ? `<div class="cmat-meta">${esc(fmtRecDate(r.date))}</div>` : ""}</div>${it.url ? `<a class="btn small" target="_blank" rel="noopener"${vistoAttrs("grabacion")} href="${esc(it.url)}">▶ Ver grabación</a>` : ""}</div>`;
     }
     const w = it.work || {};
     const chip = workStatusChip(w);
@@ -3566,9 +3851,9 @@ function renderGroupedCourseMaterialHtml(grouped, st) {
     const preguntarHtml = `<div style="margin-top:8px" data-preguntar-wrap><button class="small" type="button" data-preguntar-open>Preguntar sobre esta tarea</button><div class="hidden" data-preguntar-form data-student-id="${esc((st && st.id) || "")}" data-class-id="${esc((st && st.classId) || "")}" data-coursework-id="${esc(cwId)}" data-task-title="${esc(w.title || it.title || "Tarea")}"><label style="margin-top:8px">Tu pregunta sobre esta tarea</label><textarea rows="3" maxlength="1000" placeholder="Escribe tu duda sobre esta tarea…" data-preguntar-text></textarea><p style="margin-top:8px"><button class="small gold" type="button" data-preguntar-submit>Enviar pregunta</button></p><div class="okmsg" data-preguntar-msg></div><div class="err" data-preguntar-err></div></div></div>`;
     return `<div class="cmat-item cmat-item-tarea" data-pending-task="${esc(cwId)}"><span class="cmat-tag cmat-tag-tarea">Tarea</span><div class="cmat-info"><div class="cmat-name">${esc(it.title || "Tarea")} <span class="cmat-chip" style="background:${chip.bg};color:${chip.fg}">${esc(chip.label)}</span></div><div class="cmat-meta">Fecha de entrega: ${due ? esc(due) : "Sin fecha de entrega"}</div>${descHtml(w.description)}${grade}${gradeCommentHtml}${myFiles}${verEntregaHtml}${w.alternateLink ? `<br><a target="_blank" rel="noopener" href="${esc(w.alternateLink)}">Abrir en Classroom</a>` : ""}${entregarHtml}${preguntarHtml}</div></div>`;
   };
-  const blockHtml = (b, headTitle) => `<div class="cmat-clase"><div class="cmat-head"><span class="cmat-week">${esc(b.key)}</span><span class="cmat-title">${esc(headTitle)}</span>${b.date ? `<span class="cmat-date">${esc(fmtRecDate(b.date))}</span>` : ""}</div>${b.items.map(itemHtml).join("")}</div>`;
+  const blockHtml = (b, headTitle) => `<div class="cmat-clase"><div class="cmat-head"><span class="cmat-week">${esc(b.key)}</span><span class="cmat-title">${esc(headTitle)}</span>${b.date ? `<span class="cmat-date">${esc(fmtRecDate(b.date))}</span>` : ""}</div>${b.items.map(it => itemHtml(it, b.key)).join("")}</div>`;
   let html = blocks.map(b => blockHtml(b, b.title || ("Clase " + b.key))).join("");
-  if (un.length) html += `<div class="cmat-clase"><div class="cmat-head"><span class="cmat-title">Material sin número de clase</span></div>${un.map(itemHtml).join("")}</div>`;
+  if (un.length) html += `<div class="cmat-clase"><div class="cmat-head"><span class="cmat-title">Material sin número de clase</span></div>${un.map(it => itemHtml(it, "")).join("")}</div>`;
   return html;
 }
 // Mensaje de error del material según el código del servidor (igual
@@ -4284,6 +4569,106 @@ function setupQuestionsBlock(st) {
   loadStudentQuestions(st);
 }
 
+
+// ---------- Recordatorios al alumno (v42.74) ----------
+// Preferencias en Mi cuenta -> Notificaciones -> Recordatorios:
+// silenciar cada tipo, anticipación de la clase y horario
+// silencioso. Se guardan en pushPrefs/{uid} (solo el propio alumno;
+// el servidor las lee antes de cada recordatorio push). Máximo 3
+// recordatorios push al día y agrupados si caen juntos; en Inicio,
+// Mis pendientes sigue mostrando todo aunque silencies la push.
+// Silenciar "pago" apaga el recordatorio de pago pendiente, no la
+// confirmación de un pago que enviaste.
+// BEGIN-V4274-PREFS
+const REMINDER_PREF_TYPES = [["clase", "Mi próxima clase"], ["tarea", "Tareas nuevas o por entregar"], ["pago", "Pago pendiente"], ["calificacion", "Calificación publicada y kárdex"]];
+function reminderPrefsDefaults() {
+  return { clase: true, tarea: true, pago: true, calificacion: true, classLead: "ambos", quietEnabled: true, quietStart: "22:00", quietEnd: "07:00", timezone: "" };
+}
+function normalizeReminderPrefsClient(raw) {
+  const d = reminderPrefsDefaults();
+  const r = (raw && typeof raw === "object") ? raw : {};
+  ["clase", "tarea", "pago", "calificacion", "quietEnabled"].forEach(k => { if (typeof r[k] === "boolean") d[k] = r[k]; });
+  if (["ambos", "dia-antes", "1h", "30min"].includes(r.classLead)) d.classLead = r.classLead;
+  const hhmm = v => (typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v)) ? v : null;
+  if (hhmm(r.quietStart)) d.quietStart = r.quietStart;
+  if (hhmm(r.quietEnd)) d.quietEnd = r.quietEnd;
+  if (typeof r.timezone === "string") d.timezone = r.timezone.slice(0, 64);
+  return d;
+}
+// Enlace de un recordatorio: /alumnos/?seccion=material&ficha=<id>.
+// Solo secciones conocidas; la ficha se valida contra sus cursos al
+// abrir. Puro.
+function reminderDeepLink(search) {
+  try {
+    const q = new URLSearchParams(String(search || ""));
+    const seccion = q.get("seccion") || "";
+    if (!["inicio", "clase", "material", "pagos", "documentos", "preguntar", "cuenta"].includes(seccion)) return null;
+    return { section: seccion, ficha: (q.get("ficha") || "").slice(0, 128) };
+  } catch (e) { return null; }
+}
+// END-V4274-PREFS
+let reminderPrefsCache = null;
+async function loadReminderPrefsClient() {
+  try {
+    const snap = await db.collection("pushPrefs").doc(myUid).get();
+    reminderPrefsCache = normalizeReminderPrefsClient(snap.exists ? snap.data() : null);
+  } catch (e) { reminderPrefsCache = reminderPrefsDefaults(); }
+  return reminderPrefsCache;
+}
+function reminderPrefsHtml(prefs) {
+  const p = normalizeReminderPrefsClient(prefs);
+  const checks = REMINDER_PREF_TYPES.map(([k, label]) =>
+    `<label style="display:block;font-weight:600;margin:6px 0"><input type="checkbox" data-reminder-pref="${k}" style="width:auto"${p[k] ? " checked" : ""}> ${label}</label>`).join("");
+  const leadOpt = (v, label) => `<option value="${v}"${p.classLead === v ? " selected" : ""}>${label}</option>`;
+  return `<div id="reminder-prefs" style="margin-top:16px;border-top:1px solid #e3e3e3;padding-top:12px">
+    <h3 style="margin:0 0 6px">Recordatorios en tu teléfono</h3>
+    <p class="hint">Con los avisos activados te recordamos tu próxima clase, tus tareas nuevas o por entregar, tu pago pendiente y cuando se publica una calificación (tu kárdex se actualiza). Máximo 3 recordatorios al día; si caen varios juntos llegan en uno solo, y al tocarlo se abre la sección exacta. Apaga los que no quieras: en Inicio, «Mis pendientes» sigue mostrándote todo.</p>
+    ${checks}
+    <div style="margin-top:10px"><label>Recordatorio de clase</label>
+      <select id="reminder-class-lead">${leadOpt("ambos", "El día anterior (6:00 p. m.) y 1 hora antes")}${leadOpt("dia-antes", "Solo el día anterior (6:00 p. m.)")}${leadOpt("1h", "Solo 1 hora antes")}${leadOpt("30min", "Solo 30 minutos antes")}</select></div>
+    <label style="display:block;font-weight:600;margin:10px 0 6px"><input type="checkbox" id="reminder-quiet-on" style="width:auto"${p.quietEnabled ? " checked" : ""}> Horario silencioso (no recordatorios de noche)</label>
+    <div class="row">
+      <div><label>Desde</label><input id="reminder-quiet-start" type="time" value="${esc(p.quietStart)}"></div>
+      <div><label>Hasta</label><input id="reminder-quiet-end" type="time" value="${esc(p.quietEnd)}"></div>
+    </div>
+    <p class="hint">Tu zona horaria se guarda sola de este teléfono. Silenciar «Pago pendiente» no apaga el aviso de pago confirmado o rechazado, ni la respuesta de tu maestro.</p>
+    <div id="reminder-prefs-msg" class="okmsg"></div><div id="reminder-prefs-err" class="err"></div>
+  </div>`;
+}
+function bindReminderPrefs() {
+  const box = $("reminder-prefs");
+  if (!box) return;
+  const save = async () => {
+    const prefs = normalizeReminderPrefsClient(reminderPrefsCache);
+    box.querySelectorAll("[data-reminder-pref]").forEach(cb => { prefs[cb.getAttribute("data-reminder-pref")] = cb.checked; });
+    prefs.classLead = ($("reminder-class-lead") || {}).value || "ambos";
+    prefs.quietEnabled = !!($("reminder-quiet-on") || {}).checked;
+    prefs.quietStart = ($("reminder-quiet-start") || {}).value || "22:00";
+    prefs.quietEnd = ($("reminder-quiet-end") || {}).value || "07:00";
+    try { prefs.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+    reminderPrefsCache = normalizeReminderPrefsClient(prefs);
+    try {
+      await db.collection("pushPrefs").doc(myUid).set(
+        { ...reminderPrefsCache, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+      const msg = $("reminder-prefs-msg"); if (msg) msg.textContent = "Recordatorios guardados.";
+      const err = $("reminder-prefs-err"); if (err) err.textContent = "";
+    } catch (e) {
+      const err = $("reminder-prefs-err");
+      if (err) err.textContent = "No se pudieron guardar tus recordatorios. Inténtalo de nuevo.";
+    }
+  };
+  box.querySelectorAll("input, select").forEach(el => el.addEventListener("change", save));
+}
+async function renderReminderPrefs() {
+  const slot = $("reminder-prefs-slot");
+  if (!slot) return;
+  const prefs = await loadReminderPrefsClient();
+  const slot2 = $("reminder-prefs-slot");
+  if (!slot2) return;
+  slot2.innerHTML = reminderPrefsHtml(prefs);
+  bindReminderPrefs();
+}
+
 // ---------- Mi cuenta ----------
 // Cambio de contraseña propio: se re-autentica con la contraseña actual
 // y luego se actualiza. La contraseña NUNCA se guarda en Firestore:
@@ -4314,7 +4699,7 @@ function renderAccount() {
     <label style="font-weight:600"><input type="checkbox" id="notif-sound" style="width:auto"${notifSoundEnabled() ? " checked" : ""}> Sonido de notificación</label>
     <div id="push-box" style="margin-top:14px">
       <p class="hint" style="margin-bottom:6px"><strong>Avisos en este teléfono:</strong> <span id="push-status">Revisando…</span></p>
-      <p class="hint">Te avisan aunque el portal esté cerrado: Media hora antes de tu clase, cuando tu maestro te responde una pregunta, se publica un aviso en tu curso o se confirma o rechaza tu pago. Con «Enviar aviso de prueba» compruebas que llegan a tu teléfono. En iPhone hay que instalar el portal en inicio y tener iOS 16.4 o más.</p>
+      <p class="hint">Te avisan aunque el portal esté cerrado: recordatorios de tu próxima clase, tareas, pago pendiente y calificaciones publicadas (abajo eliges cuáles), y también cuando tu maestro te responde una pregunta, se publica un aviso en tu curso o se confirma o rechaza tu pago. Con «Enviar aviso de prueba» compruebas que llegan a tu teléfono. En iPhone hay que instalar el portal en inicio y tener iOS 16.4 o más.</p>
       <button id="push-enable" class="gold" type="button">Activar avisos en este teléfono</button>
       <button id="push-disable" class="ghost" type="button" style="display:none">Desactivar avisos en este teléfono</button>
       <button id="push-test" class="ghost" type="button" style="display:none">Enviar aviso de prueba</button>
@@ -4322,6 +4707,7 @@ function renderAccount() {
       <button id="pwa-install" class="ghost" type="button" style="display:none">Instalar el portal como app</button>
       <p class="hint" id="pwa-install-hint" style="display:none">También puedes instalarlo desde el menú del navegador: «Agregar a pantalla de inicio».</p>
       <p class="hint" id="push-diag" style="margin:6px 0"></p><div id="push-msg" class="okmsg"></div><div id="push-err" class="err"></div>
+      <div id="reminder-prefs-slot"><p class="muted">Cargando tus recordatorios…</p></div>
     </div>
   </div>
   <div class="card"><h2>Cambiar mi contraseña</h2>
@@ -4341,6 +4727,7 @@ function renderAccount() {
   if ($("push-err")) $("push-err").textContent = ""; // v42.55: sin errores viejos al re-renderizar Mi cuenta
   bindPushSection();
   bindPushExtras();
+  renderReminderPrefs(); // v42.74
   // Google Classroom (v42.37): estado de la conexión para entregar.
   fetchStudentClassroomConnection().then(() => renderStudentGoogleBox());
   $("btn-change-pass").addEventListener("click", async () => {
