@@ -779,6 +779,28 @@ function updateRoleSwitchButton() {
   if (!b) return;
   b.classList.toggle("hidden", !isDualRole);
 }
+
+// ---------- Alumno graduado (v42.79) ----------
+// status "graduado" (compatible con archived de siempre): terminó el
+// curso, sigue entrando a ver su kárdex final, pero ya no ve próxima
+// clase, pendientes ni pagos por subir de ese curso. Archivado sigue
+// sin aparecer. Funciones puras.
+function studentStatusOfAlumno(st) {
+  if (!st) return "activo";
+  if (st.archived === true && st.status !== "graduado") return "archivado";
+  if (st.status === "graduado" || st.status === "archivado" || st.status === "activo") {
+    return st.archived === true ? "archivado" : st.status;
+  }
+  return st.archived === true ? "archivado" : "activo";
+}
+function isGraduadoAlumno(st) { return studentStatusOfAlumno(st) === "graduado"; }
+function graduadoCardHtml(st, courseName) {
+  return `<div class="card" style="background:#e6f5ec;border:1px solid #137547"><h2>🎓 Felicidades, terminaste tu curso</h2>
+    <p>Terminaste <strong>${esc(courseName || "tu curso")}</strong>. Tu kárdex final ya está completo, con todas tus materias y tu promedio.</p>
+    <p><button type="button" class="btn gold" data-go-section="material" data-go-enrollment="${esc(st.id)}" data-pending-kind="kardex">Descargar mi kárdex final</button></p>
+    <p class="muted">Ya no tienes próxima clase, pendientes ni pagos por subir de este curso. Si debes alguna materia de recuperación, tu maestro te reactiva y sigues como alumno activo.</p></div>`;
+}
+
 // ---------- Mis cursos ----------
 async function loadEnrollments() {
   // Solo trae las fichas vinculadas a esta cuenta (authUid == mi uid).
@@ -786,7 +808,7 @@ async function loadEnrollments() {
   // cursos y el portal muestra "Sin cursos vinculados".
   const snap = await db.collection("students").where("authUid", "==", myUid).get();
   const list = [];
-  snap.forEach(d => { const data = d.data(); if (data.active !== false && data.archived !== true) list.push({ id: d.id, ...data }); });
+  snap.forEach(d => { const data = d.data(); if (data.active !== false && data.archived !== true && data.status !== "archivado") list.push({ id: d.id, ...data }); });
   list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
   // Los cursos son independientes: se leen en paralelo (antes, uno
   // tras otro en serie).
@@ -900,6 +922,9 @@ const PORTAL_NEWS = [
   { id: "vio-clase-en-vivo-v4277", date: "2026-12-21", audience: "ambos", title: "Ya se ve quién tomó la clase en vivo, quién vio la grabación y quién no se ha conectado", text: "En la página de tu clase (botón dorado 'Ver material y Classroom') está la nueva tarjeta «¿Quién tomó la clase y quién ya la vio?»: eliges la clase o la sesión en vivo y ves a cada alumno de tu grupo con tres datos juntos: si entró en vivo desde el portal (con fecha y hora), si ya abrió la presentación, el material o la grabación de esa clase (con fecha), y su última conexión al portal de alumnos; quien nunca se ha conectado sale marcado así. Al alumno se le marca solo: si entra a su clase en vivo con el botón «Entrar a mi clase» del portal, dentro del horario de su clase, queda registrado que tomó la clase en vivo; y si abre la presentación o la grabación en Material y tareas, queda registrado que ya la vio. Ojo con el límite honesto: el portal registra el clic de entrada a Meet y la apertura del material, pero Meet no le confirma al portal si el alumno se quedó toda la clase, y si entra a Meet por fuera del portal (con el enlace guardado, por ejemplo) no se marca. Cada maestra ve solo a su grupo; la gestora y el administrador ven todos los grupos. El registro empieza con esta versión: lo de antes no aparece." },
   { id: "resumen-semanal-grupo-v4278", date: "2026-12-21", audience: "maestros", title: "Resumen semanal de tu grupo y avisos listos para quien no vio la clase", text: "En Inicio, la tarjeta «Resumen semanal de mi grupo» junta de un vistazo tu próxima clase, tus alumnos, las entregas por calificar, los comprobantes y documentos por revisar, las preguntas sin responder y cuántos alumnos están en riesgo, con botones directos a cada lista. En la página de tu clase, cada alumno que no consta que haya tomado o visto la clase trae «Avisar por WhatsApp» con el mensaje ya escrito para que lo revises y lo envíes tú: nada se manda solo, y si su ficha no tiene teléfono, lo dice. Y en «Pendientes por revisar», pestaña Tareas, calificar es un solo paso: escribes la nota y pulsas «Guardar nota y devolver»; arriba ves cuántas entregas quedan por calificar. Ojo: Classroom no permite escribir el comentario privado desde el portal, así que el comentario sigue haciéndose en Classroom con «Abrir»." },
   { id: "mi-semana-alumno-v4278", date: "2026-12-21", audience: "alumnos", title: "Tu semana de un vistazo: clase en vivo, tarea que te falta, kárdex y cuánto debes", text: "El botón de tu próxima clase ahora dice «Entrar a mi clase en vivo» y te recuerda que al entrar desde el portal, dentro del horario de tu clase, tu asistencia se marca sola. En Inicio, cada tarea sin entregar trae el botón «Entregar tarea» directo, y hay un acceso rápido nuevo «Mi kárdex» que te lleva a tu kárdex (también desde tu última calificación). En Pagos, arriba de Mis pagos, ves cuánto debes en total por las semanas ya vencidas sin pagar, hasta qué semana vas pagado y qué semanas están en revisión, sin mostrar el costo total del curso. Y en Material y tareas, cada clase dice de un vistazo si trae presentación, grabación y tarea, todo junto." },
+  { id: "notas-privadas-graduado-v4279", date: "2026-12-21", audience: "maestros", title: "Notas privadas en la ficha, estado Graduado y avance por materias", text: "En la ficha de cada alumno hay una pestaña nueva «Notas privadas»: solo la ve el maestro (tú, la gestora y el administrador; cada maestra solo las de sus alumnos). El alumno nunca las ve: el servidor niega el acceso a su cuenta, no es solo esconder el botón. Puedes agregar notas, y editar o borrar las tuyas; cada nota guarda quién la escribió y cuándo, y no salen en PDF, kárdex ni avisos. En Datos, «Avance por materias» te dice cuántas materias ya vio o cursó, cuántas faltan por ver, la calificación de cada materia calificada y cuáles quedan pendientes o de recuperación (por ejemplo, quien entró a mitad de curso); eso solo lo ves tú, el alumno sigue sin ver el total ni las materias futuras. Y quien termina ya no se archiva: en «Estado del alumno», cuando todas las materias tienen calificación publicada, el portal avisa y con «Marcar graduado» (confirmación manual, nunca solo) pasa a Graduado: sale de Activos, aparece en Mis alumnos → filtro Graduados, deja de contar en pagos, cobros, alumnos en riesgo y recordatorios, y su kárdex final se descarga desde su ficha. Si aún debe materias, el botón sale deshabilitado y dice cuáles faltan. Archivar sigue siendo para bajas. Si un graduado debe materias de recuperación, «Reactivar alumno» lo regresa a Activo sin cobros retroactivos por el tiempo graduado." },
+  { id: "curso-terminado-kardex-final-v4279", date: "2026-12-21", audience: "alumnos", title: "Cuando termines tu curso: Felicidades y tu kárdex final", text: "Cuando tu maestro marque que terminaste todas tus materias, tu portal cambia: en Inicio verás «Felicidades, terminaste tu curso» con tu kárdex final completo para descargar en PDF, y ya no verás próxima clase ni pendientes ni pagos por subir de ese curso. Tu kárdex final trae todas tus materias con calificación en escala de 0 a 100 y con letra, con tu promedio, en el formato de la escuela y sin barra de avance en el PDF. Si debes alguna materia de recuperación, tu maestro te reactiva y sigues como alumno activo." },
+
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -945,7 +970,9 @@ const GUIDE_STEPS_ALUMNOS = [
   { title: "Elige tus recordatorios", text: "En Mi cuenta, en Notificaciones, activa los avisos en tu teléfono y elige tus recordatorios: tu próxima clase el día anterior a las 6:00 p. m. y 1 hora antes (o solo uno, o 30 minutos antes), tarea nueva o por entregar, pago pendiente y calificación publicada con tu kárdex actualizado. Apaga los tipos que no quieras y pon tu horario silencioso de noche (22:00 a 07:00 por defecto). Máximo 3 al día, agrupados si caen juntos, y al tocar el aviso se abre la sección exacta. En Inicio, Mis pendientes sigue mostrándote todo aunque silencies la push.", section: "cuenta", goLabel: "Ir a Mi cuenta" },
   { title: "Cambia tu contraseña", text: "En el menú entra a Mi cuenta: ahí cambias tu contraseña cuando quieras, conectas tu Google para entregar tareas, activas los avisos en tu teléfono, te envías un aviso de prueba e instalas el portal como app.", section: "cuenta", goLabel: "Ir a Mi cuenta" },
   { title: "Cambia entre tu vista de alumna y de maestra", text: "Si además de alumno/a también eres maestro/a del portal (con la misma cuenta), arriba a la derecha sale el botón 'Ver como maestra': te lleva a tu portal de maestros sin volver a entrar, y ahí sale 'Ver como alumna' para volver. Cada vista muestra solo lo suyo: como maestra ves solo tus alumnos; como alumna, solo tus cursos, tus pagos y tus tareas." },
-  { title: "Tu semana de un vistazo", text: "En Inicio, el botón «Entrar a mi clase en vivo» marca tu asistencia solo si entras desde el portal dentro del horario de tu clase; cada tarea sin entregar trae «Entregar tarea» directo; y el acceso rápido «Mi kárdex» te lleva a tu kárdex. En Pagos ves cuánto debes por las semanas vencidas sin pagar, hasta qué semana vas pagado y qué está en revisión, sin el costo total del curso. En Material y tareas cada clase dice si trae presentación, grabación y tarea, todo junto.", section: "inicio", goLabel: "Ir a Inicio" }
+  { title: "Tu semana de un vistazo", text: "En Inicio, el botón «Entrar a mi clase en vivo» marca tu asistencia solo si entras desde el portal dentro del horario de tu clase; cada tarea sin entregar trae «Entregar tarea» directo; y el acceso rápido «Mi kárdex» te lleva a tu kárdex. En Pagos ves cuánto debes por las semanas vencidas sin pagar, hasta qué semana vas pagado y qué está en revisión, sin el costo total del curso. En Material y tareas cada clase dice si trae presentación, grabación y tarea, todo junto.", section: "inicio", goLabel: "Ir a Inicio" },
+  { title: "Cuando termines tu curso", text: "Cuando tu maestro marque que terminaste todas tus materias, en Inicio verás «Felicidades, terminaste tu curso» y tu kárdex final completo para descargar en PDF. Ya no verás próxima clase, pendientes ni pagos por subir de ese curso. Si debes una materia de recuperación, tu maestro te reactiva y sigues como alumno activo.", section: "inicio", goLabel: "Ir a Inicio" }
+
 ];
 function guideStepsHtmlAlumnos() {
   // v42.38: enlace a la guía escrita en PDF (guia-alumnos.pdf en la
@@ -1073,7 +1100,7 @@ function tourStepsAlumnos() {
     { id: "material", section: "material", scroll: "Material y tareas", title: "Material y tareas", text: "En Material y tareas está todo junto por clase: la presentación, la grabación y la tarea de cada clase, desde la materia en la que entraste. Ya no hay botón intermedio: el material sale directo. En Mi clase ves en qué semana va tu grupo. Cada clase dice de un vistazo si trae presentación, grabación y tarea." },
     { id: "entregar", section: "material", scroll: "Material y tareas", title: "Entregar tu tarea", text: "En cada tarea pulsa Entregar: sube el archivo desde tu teléfono o pega el enlace de Drive. Primero conecta tu Google en Mi cuenta, con la misma cuenta con la que estás inscrito en Classroom. Cuando ya entregaste, pulsa «Ver mi entrega» en esa tarea para ver y abrir el archivo que entregaste. Y si tienes una duda de esa tarea, pulsa «Preguntar sobre esta tarea»: tu maestro la recibe ligada a la tarea y te responde en Preguntar a mi maestro." },
     { id: "calificaciones", section: "material", scroll: "Mis calificaciones", title: "Mis calificaciones", text: "En Material y tareas ves la calificación de la materia que publicó tu maestro (de 0 a 10) y la tarjeta 'Mis calificaciones' con las materias que ya terminaste y la que vas cursando." },
-    { id: "kardex", section: "material", scroll: "Mi kárdex", title: "Mi kárdex", text: "Debajo de Mis calificaciones está tu kárdex con el formato de la escuela: solo las materias que cursaste desde que entraste y ya están calificadas y publicadas, por trimestre, en escala de 0 a 100 y con letra. Ves tu barra de avance y con 'Descargar kárdex (PDF)' lo bajas en el formato de la plantilla, sin la barra. Cada materia nueva se agrega sola cuando tu maestro publica su calificación." },
+    { id: "kardex", section: "material", scroll: "Mi kárdex", title: "Mi kárdex", text: "Debajo de Mis calificaciones está tu kárdex con el formato de la escuela: solo las materias que cursaste desde que entraste y ya están calificadas y publicadas, por trimestre, en escala de 0 a 100 y con letra. Ves tu barra de avance y con 'Descargar kárdex (PDF)' lo bajas en el formato de la plantilla, sin la barra. Cada materia nueva se agrega sola cuando tu maestro publica su calificación. Cuando termines todas tus materias, tu maestro te marca graduado: en Inicio verás «Felicidades, terminaste tu curso» con tu kárdex final, sin próxima clase ni pendientes." },
     { id: "en-vivo", section: "inicio", scroll: "Mi próxima clase", title: "Entra en vivo desde el portal", text: "Entra a tu clase en vivo con el botón «Entrar a mi clase» de Inicio o de Mi clase, dentro del horario de tu clase: se marca solo que la tomaste en vivo. Si entras a Meet por fuera del portal no se marca. Al abrir la presentación o la grabación en Material y tareas también queda registrado que ya viste esa clase." },
     { id: "pagos", section: "pagos", scroll: "Mis pagos", title: "Pagos", text: "En Pagos copias los datos de tu maestro y subes tu comprobante: elige las clases que vas a pagar, escribe el monto y la fecha de la transferencia. Tu maestro lo confirma con su estado de cuenta. En Mis documentos subes tu papelería (INE, CURP, acta y comprobantes): si estás en más de un curso, el documento que subas en uno aparece solo en los demás, sin subirlo otra vez." },
     { id: "sugerencias", section: "sugerencias", scroll: "Sugerencias", title: "Sugerencias", text: "En Sugerencias escribes cómo mejorar el portal de alumnos o el de maestros, y ves las que enviaste y su estado." },
@@ -2197,7 +2224,7 @@ async function loadHomePendientesAlumnos() {
       items.push({ text: `Recordatorio: tu clase de ${(nextClassInfo.course && nextClassInfo.course.name) || "tu curso"} es ${nextClassLocalText(nextClassInfo.target, STUDENT_TZ)}.${meetMissing ? " El enlace de Meet de esta clase aún no está disponible." : ""}`, section: "inicio", enrollmentId: (nextClassInfo.st && nextClassInfo.st.id) || "", label: "Ir a mi próxima clase", kind: "clase", value: "next-class" });
     }
   }
-  await Promise.all((myEnrollments || []).map(async st => {
+  await Promise.all((myEnrollments || []).filter(st => !isGraduadoAlumno(st)).map(async st => { // v42.79: graduado sin pendientes
     const course = coursesById[st.courseId] || {};
     const courseName = course.name || "tu curso";
     try {
@@ -2327,7 +2354,10 @@ function renderInicioAlumnos() {
         return `<p><strong>${esc(inv.courseName || "Tu curso")}</strong> — ${esc((inv.teacherName || "").trim() || "Tu maestro/a")} te invitó a su aula de Google Classroom. Acepta la invitación para entrar a tu clase.${url ? `<br><a class="btn gold" target="_blank" rel="noopener" href="${esc(url)}" style="margin-top:8px">Ir a Classroom</a>` : ""}</p>`;
       }).join("")}</div>`
     : "";
-  s.innerHTML = `<div id="enrollment-requests"></div>` + heroSlot + inviteSlot +
+  const graduados = list.filter(st => isGraduadoAlumno(st));
+  const graduadoHtml = graduados.map(st => graduadoCardHtml(st, (coursesById[st.courseId] || {}).name || "tu curso")).join("");
+  const hayActivos = list.some(st => !isGraduadoAlumno(st));
+  s.innerHTML = `<div id="enrollment-requests"></div>` + graduadoHtml + (hayActivos ? heroSlot + inviteSlot +
     `<div id="home-pendientes"><p class="muted">Revisando tus pendientes…</p></div>
     <div id="home-calificacion"></div>
     ${(() => { const st0 = list[0]; const ctx0 = st0 ? courseContextAlumnos(st0) : null; const wa0 = ctx0 && ctx0.wa; const label0 = ctx0 && ctx0.contact ? ctx0.contact.label : "informes generales"; return wa0 ? `<div class="card"><h2>¿Necesitas ayuda?</h2><p><a class="btn gold" target="_blank" rel="noopener" href="https://wa.me/${wa0.wa}?text=${encodeURIComponent("Hola, soy alumno/a de Gecatech y necesito ayuda con mi curso.")}">WhatsApp con ${esc(label0)}</a></p><p class="muted">${ctx0 && ctx0.contact ? "Es el WhatsApp de tu maestra de este curso." : "Informes generales de Gecatech."}</p></div>` : ""; })()}
@@ -2339,11 +2369,15 @@ function renderInicioAlumnos() {
       <button type="button" class="quick-card" data-go-section="documentos"><span class="quick-ic">🗂️</span>Mis documentos<small>INE, CURP, acta y comprobantes</small></button>
       ${hasPaidDiplomasAlumnos ? `<button type="button" class="quick-card" data-go-section="diplomados"><span class="quick-ic">🎓</span>Mis diplomados<small>Tus clases y pagos del diplomado</small></button>` : ""}
     </div>
-    <div class="card"><h2>Avisos recientes</h2><div id="home-avisos">${homeAvisosHtmlAlumnos()}</div></div>`;
+    <div class="card"><h2>Avisos recientes</h2><div id="home-avisos">${homeAvisosHtmlAlumnos()}</div></div>` : `<div class="quick-grid">
+      <button type="button" class="quick-card" data-go-section="material" data-pending-kind="kardex"><span class="quick-ic">📋</span>Mi kárdex final<small>Todas tus materias, tu promedio y el PDF</small></button>
+      <button type="button" class="quick-card" data-go-section="documentos"><span class="quick-ic">🗂️</span>Mis documentos<small>INE, CURP, acta y comprobantes</small></button>
+      ${hasPaidDiplomasAlumnos ? `<button type="button" class="quick-card" data-go-section="diplomados"><span class="quick-ic">🎓</span>Mis diplomados<small>Tus clases y pagos del diplomado</small></button>` : ""}
+    </div>`);
   if (nextClassInfo) { renderNextClassHero(); tickCountdown(); stopCountdown(); cdTimer = setInterval(tickCountdown, 1000); }
   wireGoSectionButtonsAlumnos(s);
   loadEnrollmentRequestsAlumnos();
-  loadHomePendientesAlumnos();
+  if (hayActivos) loadHomePendientesAlumnos();
 }
 function renderMiClaseAlumnos() {
   const s = $("section");
@@ -2992,7 +3026,7 @@ function kardexCardHtmlAlumnos(model) {
     `<tr><td colspan="3" style="background:#bfbfbf;font-weight:700;padding:8px;border:1px solid #333">${esc(grp.label)}</td></tr>` +
     grp.rows.map(r => `<tr><td ${td}>${esc(r.name)}</td><td ${tdc}>${r.grade100}</td><td ${tdc}>${esc(r.letra)}</td></tr>`).join("")
   ).join("");
-  return `<div class="card" id="mi-kardex"><h2>Mi kárdex</h2>
+  return `<div class="card" id="mi-kardex"><h2>${(typeof selectedEnrollmentAlumnos === "function" && isGraduadoAlumno(selectedEnrollmentAlumnos())) ? "Mi kárdex final" : "Mi kárdex"}</h2>
     <p class="muted">Solo aparecen las materias que cursaste desde que entraste y que tu maestro ya calificó y publicó, por trimestre. Conforme avances, cada materia nueva se agrega aquí sola. La calificación va en escala de 0 a 100 (tu 9.5 se ve como 95), con letra.</p>
     <p style="margin-bottom:4px"><strong>Tu avance</strong> <span class="muted">— ${m.count} ${m.count === 1 ? "materia completada y calificada" : "materias completadas y calificadas"} desde que entraste</span></p>
     <div role="progressbar" aria-valuenow="${m.avancePct}" aria-valuemin="0" aria-valuemax="100" aria-label="Tu avance" style="height:12px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin-bottom:14px"><div style="height:100%;width:${m.avancePct}%;background:#22c55e"></div></div>
@@ -3004,7 +3038,7 @@ function kardexCardHtmlAlumnos(model) {
       ${rows}
       <tr><td style="background:#000;color:#fff;font-weight:700;padding:8px;border:1px solid #000">PROMEDIOS</td><td style="background:#000;color:#fff;font-weight:700;text-align:center;padding:8px;border:1px solid #000">${esc(kardexPromedioText(m))}</td><td style="background:#000;border:1px solid #000"></td></tr>
     </table></div>
-    <p style="margin-top:14px"><button type="button" class="btn gold" data-kardex-download>Descargar kárdex (PDF)</button></p>
+    <p style="margin-top:14px"><button type="button" class="btn gold" data-kardex-download>${(typeof selectedEnrollmentAlumnos === "function" && isGraduadoAlumno(selectedEnrollmentAlumnos())) ? "Descargar mi kárdex final (PDF)" : "Descargar kárdex (PDF)"}</button></p>
     <p class="muted">El PDF sale en el formato de la plantilla de la escuela, sin la barra de avance y sin leyenda al final.</p>`
     : `<p class="muted">Todavía no tienes materias calificadas y publicadas. Cuando tu maestro publique la primera, tu kárdex aparecerá aquí y podrás descargarlo en PDF.</p>`}
   </div>`;
@@ -3227,7 +3261,7 @@ async function enterApp() {
   } catch (e) { diplomasCatalogAlumnos = {}; }
   // Tarjeta destacada "Mi próxima clase": la siguiente clase de cualquiera
   // de sus cursos, con cuenta regresiva en vivo y su enlace de Meet.
-  nextClassInfo = buildNextClass(list, courses);
+  nextClassInfo = buildNextClass(list.filter(st => !isGraduadoAlumno(st)), courses); // v42.79: graduado sin próxima clase
   // Grabaciones filtradas por fecha de ingreso, para la vista agrupada
   // del material (v42.36): se guardan por ficha, como antes.
   list.forEach(st => {
