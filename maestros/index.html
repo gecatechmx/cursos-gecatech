@@ -859,7 +859,8 @@ let selTeacher = "";
 let editingStudentId = null;
 let suggestedStudentId = ""; // siguiente ID de alumno disponible (GEC-0001…), se calcula en renderStudents
 let selClass = "";        // filtro de clase en Alumnos ("" = todas las clases)
-let studentSearch = "";   // buscador en Mis alumnos ("" = sin filtrar; cambiar de curso o de maestro/a lo limpia, cambiar de clase no)
+let studentSearch = "";   // buscador en Mis alumnos
+let alumnosEstadoFiltro = "activos"; // v42.79: "activos" | "graduados" | "archivados" en Mis alumnos ("" = sin filtrar; cambiar de curso o de maestro/a lo limpia, cambiar de clase no)
 let myClasses = [];       // clases del maestro seleccionado (se cargan en renderStudents)
 let editingClassId = null; // clase en edición en el formulario de clases
 let classesBoxTeacher = ""; // maestro cuyo gestor de clases está abierto en la pestaña Maestros (admin)
@@ -1447,7 +1448,7 @@ async function liveLoadVisibleStudents() {
     let snap;
     if (seeAll()) snap = await db.collection("students").get();
     else snap = await db.collection("students").where("teacherId", "==", me.uid).get();
-    const out = []; snap.forEach(d => { const v = { id: d.id, ...d.data() }; if (v.archived !== true) out.push(v); });
+    const out = []; snap.forEach(d => { const v = { id: d.id, ...d.data() }; if (isStudentActivo(v)) out.push(v); });
     return out;
   } catch (e) { return []; }
 }
@@ -2191,6 +2192,9 @@ const PORTAL_NEWS = [
   { id: "vio-clase-en-vivo-v4277", date: "2026-12-21", audience: "ambos", title: "Ya se ve quién tomó la clase en vivo, quién vio la grabación y quién no se ha conectado", text: "En la página de tu clase (botón dorado 'Ver material y Classroom') está la nueva tarjeta «¿Quién tomó la clase y quién ya la vio?»: eliges la clase o la sesión en vivo y ves a cada alumno de tu grupo con tres datos juntos: si entró en vivo desde el portal (con fecha y hora), si ya abrió la presentación, el material o la grabación de esa clase (con fecha), y su última conexión al portal de alumnos; quien nunca se ha conectado sale marcado así. Al alumno se le marca solo: si entra a su clase en vivo con el botón «Entrar a mi clase» del portal, dentro del horario de su clase, queda registrado que tomó la clase en vivo; y si abre la presentación o la grabación en Material y tareas, queda registrado que ya la vio. Ojo con el límite honesto: el portal registra el clic de entrada a Meet y la apertura del material, pero Meet no le confirma al portal si el alumno se quedó toda la clase, y si entra a Meet por fuera del portal (con el enlace guardado, por ejemplo) no se marca. Cada maestra ve solo a su grupo; la gestora y el administrador ven todos los grupos. El registro empieza con esta versión: lo de antes no aparece." },
   { id: "resumen-semanal-grupo-v4278", date: "2026-12-21", audience: "maestros", title: "Resumen semanal de tu grupo y avisos listos para quien no vio la clase", text: "En Inicio, la tarjeta «Resumen semanal de mi grupo» junta de un vistazo tu próxima clase, tus alumnos, las entregas por calificar, los comprobantes y documentos por revisar, las preguntas sin responder y cuántos alumnos están en riesgo, con botones directos a cada lista. En la página de tu clase, cada alumno que no consta que haya tomado o visto la clase trae «Avisar por WhatsApp» con el mensaje ya escrito para que lo revises y lo envíes tú: nada se manda solo, y si su ficha no tiene teléfono, lo dice. Y en «Pendientes por revisar», pestaña Tareas, calificar es un solo paso: escribes la nota y pulsas «Guardar nota y devolver»; arriba ves cuántas entregas quedan por calificar. Ojo: Classroom no permite escribir el comentario privado desde el portal, así que el comentario sigue haciéndose en Classroom con «Abrir»." },
   { id: "mi-semana-alumno-v4278", date: "2026-12-21", audience: "alumnos", title: "Tu semana de un vistazo: clase en vivo, tarea que te falta, kárdex y cuánto debes", text: "El botón de tu próxima clase ahora dice «Entrar a mi clase en vivo» y te recuerda que al entrar desde el portal, dentro del horario de tu clase, tu asistencia se marca sola. En Inicio, cada tarea sin entregar trae el botón «Entregar tarea» directo, y hay un acceso rápido nuevo «Mi kárdex» que te lleva a tu kárdex (también desde tu última calificación). En Pagos, arriba de Mis pagos, ves cuánto debes en total por las semanas ya vencidas sin pagar, hasta qué semana vas pagado y qué semanas están en revisión, sin mostrar el costo total del curso. Y en Material y tareas, cada clase dice de un vistazo si trae presentación, grabación y tarea, todo junto." },
+  { id: "notas-privadas-graduado-v4279", date: "2026-12-21", audience: "maestros", title: "Notas privadas en la ficha, estado Graduado y avance por materias", text: "En la ficha de cada alumno hay una pestaña nueva «Notas privadas»: solo la ve el maestro (tú, la gestora y el administrador; cada maestra solo las de sus alumnos). El alumno nunca las ve: el servidor niega el acceso a su cuenta, no es solo esconder el botón. Puedes agregar notas, y editar o borrar las tuyas; cada nota guarda quién la escribió y cuándo, y no salen en PDF, kárdex ni avisos. En Datos, «Avance por materias» te dice cuántas materias ya vio o cursó, cuántas faltan por ver, la calificación de cada materia calificada y cuáles quedan pendientes o de recuperación (por ejemplo, quien entró a mitad de curso); eso solo lo ves tú, el alumno sigue sin ver el total ni las materias futuras. Y quien termina ya no se archiva: en «Estado del alumno», cuando todas las materias tienen calificación publicada, el portal avisa y con «Marcar graduado» (confirmación manual, nunca solo) pasa a Graduado: sale de Activos, aparece en Mis alumnos → filtro Graduados, deja de contar en pagos, cobros, alumnos en riesgo y recordatorios, y su kárdex final se descarga desde su ficha. Si aún debe materias, el botón sale deshabilitado y dice cuáles faltan. Archivar sigue siendo para bajas. Si un graduado debe materias de recuperación, «Reactivar alumno» lo regresa a Activo sin cobros retroactivos por el tiempo graduado." },
+  { id: "curso-terminado-kardex-final-v4279", date: "2026-12-21", audience: "alumnos", title: "Cuando termines tu curso: Felicidades y tu kárdex final", text: "Cuando tu maestro marque que terminaste todas tus materias, tu portal cambia: en Inicio verás «Felicidades, terminaste tu curso» con tu kárdex final completo para descargar en PDF, y ya no verás próxima clase ni pendientes ni pagos por subir de ese curso. Tu kárdex final trae todas tus materias con calificación en escala de 0 a 100 y con letra, con tu promedio, en el formato de la escuela y sin barra de avance en el PDF. Si debes alguna materia de recuperación, tu maestro te reactiva y sigues como alumno activo." },
+
 ];
 // Fecha "YYYY-MM-DD" a ms (inicio del día local). 0 si no se puede leer.
 function newsDateMs(dateStr) {
@@ -2381,7 +2385,7 @@ async function gsLoadData(force) {
       st._classId = cls ? cls.id : "";
       st._groupLabel = cls ? cls._groupLabel : "";
       st._weekLabel = cls ? cls._weekLabel : "";
-      if (cls && st.archived !== true) cls._studentCount++;
+      if (cls && isStudentActivo(st)) cls._studentCount++;
       st._pendingPayments = 0; st._pendingAmount = 0; st._missingDocs = null;
     });
     // Pagos y documentos SOLO de alumnos visibles, en tandas.
@@ -2577,7 +2581,9 @@ const GUIDE_STEPS_MAESTROS = [
   { title: "Publicación automática de tu clase (si te habilitan)", text: "Solo la ve la maestra que el administrador habilite, una por una y después de probar el piloto en una clase real: antes revisa tu checklist (Google conectado, clase activa, plantilla, Classroom/grupo y semana de tu grupo) y la vista previa del destino. En Publicación automática activas tu clase una vez, dejas el título, la presentación y la tarea tras la clase, agregas la grabación al día siguiente en la mañana y el portal publica solo tema, material y tarea en tu Classroom esa mañana; sin grabación no se publica incompleto. Puedes pausarla con la casilla 'Publicación automática activa' (en pausa no se publica nada) y un candado evita que tu clase se publique dos veces.", goto: "automatica" },
   { title: "Revisa las novedades del portal", text: "En Avisos, abajo, están las Novedades del portal: lo nuevo de cada versión, como el material por semana, Mis pagos y las tareas.", goto: "avisos", scroll: "news-block" },
   { title: "Cambia entre tu vista de maestro y de alumna", text: "Si además de maestro/a también eres alumno/a del portal (con la misma cuenta), arriba a la derecha sale el botón 'Ver como alumna': te lleva a tu portal de alumnos sin volver a entrar, y ahí sale 'Ver como maestra' para volver. Cada vista muestra solo lo suyo: como alumna ves solo tus cursos, tus pagos y tus tareas; como maestra, solo tus alumnos." },
-  { title: "Tu resumen semanal y calificar en un paso", text: "En Inicio, «Resumen semanal de mi grupo» junta tu próxima clase, alumnos, entregas por calificar, comprobantes y documentos por revisar, preguntas sin responder y alumnos en riesgo, cada renglón con su botón directo. En la página de tu clase, quien no consta que haya tomado o visto la clase trae «Avisar por WhatsApp» con el mensaje listo: lo revisas y lo envías tú, nada se manda solo. En «Pendientes por revisar», pestaña Tareas, escribe la nota y pulsa «Guardar nota y devolver»: guarda la nota en Classroom y devuelve la entrega en el mismo paso, y arriba ves cuántas quedan. El comentario privado no se puede escribir desde el portal (Classroom no lo permite): se hace en Classroom con «Abrir».", goto: "inicio" }
+  { title: "Tu resumen semanal y calificar en un paso", text: "En Inicio, «Resumen semanal de mi grupo» junta tu próxima clase, alumnos, entregas por calificar, comprobantes y documentos por revisar, preguntas sin responder y alumnos en riesgo, cada renglón con su botón directo. En la página de tu clase, quien no consta que haya tomado o visto la clase trae «Avisar por WhatsApp» con el mensaje listo: lo revisas y lo envías tú, nada se manda solo. En «Pendientes por revisar», pestaña Tareas, escribe la nota y pulsa «Guardar nota y devolver»: guarda la nota en Classroom y devuelve la entrega en el mismo paso, y arriba ves cuántas quedan. El comentario privado no se puede escribir desde el portal (Classroom no lo permite): se hace en Classroom con «Abrir».", goto: "inicio" },
+  { title: "Notas privadas, avance por materias y graduar a quien termina", text: "En la ficha del alumno, la pestaña «Notas privadas» es solo para ti: el alumno nunca la ve (el servidor niega el acceso a su cuenta) y cada maestra solo ve las de sus alumnos; la gestora y el administrador ven todas. Agrega notas y edita o borra las tuyas; no salen en PDF, kárdex ni avisos. En Datos, «Avance por materias» dice cuántas materias ya vio o cursó, cuántas faltan por ver, la calificación de cada materia calificada y las pendientes o de recuperación; solo lo ves tú. En «Estado del alumno», cuando todas las materias tienen calificación publicada, pulsa «Marcar graduado» y confirma: pasa al filtro Graduados de Mis alumnos, deja de contar en pagos, cobros, riesgo y recordatorios, y su kárdex final se descarga de su ficha. Si aún debe materias el botón sale deshabilitado y dice cuáles faltan. Archivar es para bajas; «Reactivar alumno» regresa a un graduado a Activo sin cobros retroactivos.", goto: "alumnos" }
+
 ];
 function guideGotoLabel(tab) {
   return { cuenta: "Mi cuenta", clases: "Mis clases", alumnos: "Mis alumnos", cobros: "Cobros", automatica: "Publicación automática", avisos: "Avisos", inicio: "Inicio", guia: "Guía", sugerencias: "Sugerencias" }[tab] || "la sección";
@@ -2704,7 +2710,7 @@ function tourStepsFor(role) {
   const steps = [
     { id: "inicio", tab: "inicio", title: "Inicio", text: "Aquí ves de un vistazo lo que necesita atención: preguntas y comprobantes pendientes, y el resumen de cobros. Los botones 'Revisar documentos' y 'Revisar tareas' abren la lista «Pendientes por revisar» con lo que te falta, directo, sin buscar alumno por alumno: cada renglón dice quién y qué es, y «Abrir» te lleva al documento o a la tarea exacta. En tareas puedes guardar la nota ahí mismo. Si la tarjeta Classroom no logra contarlas, lo dice y trae botón 'Reintentar'. La tarjeta «Alumnos en riesgo» marca con semáforo amarillo y rojo a quienes deben semanas, tienen tareas vencidas sin entregar o su último comprobante fue rechazado (en revisión nunca es rojo), con el motivo, botón de WhatsApp y «Ver ficha»; nada se marca como baja solo. La tarjeta «Resumen semanal de mi grupo» junta todo eso de un vistazo con botones directos, y en «Pendientes por revisar» calificas y devuelves en un solo paso." },
     { id: "buscador", tab: "inicio", target: "btn-global-search", title: "Buscador global", text: "La lupa de arriba busca en todo tu portal: escribe un nombre, el ID GEC, un teléfono, un curso o un grupo y los resultados salen agrupados en Alumno, Grupo, Pago y Documento. Tocar uno abre la ficha en la pestaña que toca. Solo ves a tus alumnos; la gestora y el administrador ven a todos." },
-    { id: "alumnos", tab: "alumnos", title: "Mis alumnos", text: "Tus alumnos por curso y clase, y el botón 'Dar de alta' para registrar uno nuevo. Si ya es alumno de otro curso, arriba del alta está «¿Ya es alumno de otro curso?»: con su ID, si ya es tuyo se jalan sus datos y documentos y entra directo con el mismo correo y contraseña; si es de otra maestra, le envías la solicitud para tu curso y él la aprueba en su portal. La ficha de cada alumno tiene pestañas: Datos, Documentos, Pagos, Preguntas y Classroom. Si un alumno pregunta sobre una tarea desde su Material y tareas, su pregunta llega ligada a esa tarea («Sobre la tarea: …») y pueden seguir la conversación ahí mismo. La pestaña Classroom de la ficha consulta el aula real: dice si el alumno está inscrito, invitado o ya no está, y si lo sacaste de Classroom vuelve a salir «Agregar a Classroom» para invitarlo otra vez. La gestión de tus clases ya no está aquí: está en Mis clases. En Documentos, cada documento dice si ya se copió a tu Drive; si alguno no se copió, ahí mismo sale el botón 'Reintentar respaldo'. Si el alumno está en más de un curso, el documento que suba en uno (o que subas tú aquí) aparece solo en sus demás cursos; eliminar uno lo quita solo de este curso." },
+    { id: "alumnos", tab: "alumnos", title: "Mis alumnos", text: "Tus alumnos por curso y clase, y el botón 'Dar de alta' para registrar uno nuevo. Si ya es alumno de otro curso, arriba del alta está «¿Ya es alumno de otro curso?»: con su ID, si ya es tuyo se jalan sus datos y documentos y entra directo con el mismo correo y contraseña; si es de otra maestra, le envías la solicitud para tu curso y él la aprueba en su portal. La ficha de cada alumno tiene pestañas: Datos, Documentos, Pagos, Preguntas, Classroom y Notas privadas (solo maestro: el alumno nunca las ve). En Datos ves su avance por materias y en Estado del alumno lo marcas Graduado cuando todas sus materias estén calificadas y publicadas; en Mis alumnos el filtro Graduados los junta y archivar sigue siendo para bajas. Si un alumno pregunta sobre una tarea desde su Material y tareas, su pregunta llega ligada a esa tarea («Sobre la tarea: …») y pueden seguir la conversación ahí mismo. La pestaña Classroom de la ficha consulta el aula real: dice si el alumno está inscrito, invitado o ya no está, y si lo sacaste de Classroom vuelve a salir «Agregar a Classroom» para invitarlo otra vez. La gestión de tus clases ya no está aquí: está en Mis clases. En Documentos, cada documento dice si ya se copió a tu Drive; si alguno no se copió, ahí mismo sale el botón 'Reintentar respaldo'. Si el alumno está en más de un curso, el documento que suba en uno (o que subas tú aquí) aparece solo en sus demás cursos; eliminar uno lo quita solo de este curso." },
     { id: "cobros", tab: "cobros", title: "Cobros por grupo y semana", text: "Aquí ves cuánto se esperaba, cuánto ya está confirmado, cuánto falta y cuántos comprobantes están por revisar, por grupo y por semana ya vencida. Cada maestra ve solo lo suyo; el administrador y la gestora ven todas las maestras separadas por grupo. Nada se confirma solo: la confirmación sigue manual en Mis alumnos, con tu estado de cuenta. El CSV que descargas no lleva datos bancarios." },
     { id: "clases", tab: "clases", title: "Mis clases", text: "Tus clases: el calendario y el registro de clases. Al inicio de la tarjeta de cada clase está el botón dorado 'Ver material y Classroom': ahí están su aula, el material y tareas, las entregas por revisar y las grabaciones. En Material y tareas hay un interruptor 'Ocultar material de Classroom duplicado' (prendido por defecto): esconde solo el vídeo de Classroom que ya está registrado como Grabación, para que no se vea dos veces; lo demás del material (p. ej. el resumen) se sigue viendo, las Grabaciones siempre se ven y tus alumnos lo ven igual." },
     { id: "crear-tarea", tab: "clases", title: "Crear tareas estilo Classroom", text: "En la página de tu clase, «Crear en Classroom» ahora es estilo Classroom: sube un archivo desde tu teléfono o computadora (se guarda en tu Drive, conecta tu Drive en Mi cuenta con la misma cuenta de tu Classroom), elige cómo recibe el alumno cada archivo (solo lo ve, todos editan el mismo o cada alumno recibe su copia), usa los atajos de fecha (mañana, en una semana, antes de la próxima clase), mira la «Vista previa» y pulsa «Asignar tarea». La tarea nace desde el portal, así se entrega, califica y devuelve aquí mismo." },
@@ -3410,7 +3416,7 @@ function riesgoFechaMs(v) {
   return isNaN(d) ? 0 : d.getTime();
 }
 function riesgoAlcanceVisible(students, meUid, verTodos) {
-  return (students || []).filter(st => st && st.archived !== true && (verTodos || st.teacherId === meUid));
+  return (students || []).filter(st => st && isStudentActivo(st) && (verTodos || st.teacherId === meUid));
 }
 // Evalúa un alumno. o: { missingWeeks:[n], missingTasks:[{title,
 // dueLabel}], payments:[{status, visionCheck, createdAt,
@@ -4091,7 +4097,7 @@ async function renderClasses() {
       allStudents = [];
       for (const cid of [...new Set(myList.map(c => c.courseId).filter(Boolean))]) {
         const sts = await fetchStudents(cid, me.uid);
-        sts.forEach(st => { if (st && st.archived !== true) allStudents.push(st); });
+        sts.forEach(st => { if (st && isStudentActivo(st)) allStudents.push(st); });
       }
     } catch (e) { allStudents = null; }
     const ctx = { scope: "clases", courseId: "", students: allStudents, enrollSummary: {}, pendingGrading: highlightGradingClasses, onChanged: async () => { renderClasses(); } };
@@ -4445,6 +4451,181 @@ function subjectGradeDocId(subjectIndex) {
   return "materia-" + (subjectIndex + 1);
 }
 
+// ---------- Notas privadas, estado Graduado y avance por materias (v42.79) ----------
+// Estado del alumno: campo status ("activo" | "graduado" | "archivado")
+// compatible con el archived booleano de siempre: los archivados viejos
+// (archived == true, sin status) siguen archivados y los activos sin
+// status siguen activos. Graduado NO es archivado: terminó el curso,
+// conserva su acceso para ver su kárdex final y deja de contar en
+// cobros, riesgo, resumen y recordatorios. Archivado es baja/abandono.
+// Funciones puras (se prueban en Node).
+function studentStatusOf(st) {
+  if (!st) return "activo";
+  if (st.archived === true && st.status !== "graduado") return "archivado";
+  if (st.status === "graduado" || st.status === "archivado" || st.status === "activo") {
+    return st.archived === true ? "archivado" : st.status;
+  }
+  return st.archived === true ? "archivado" : "activo";
+}
+function isStudentGraduado(st) { return studentStatusOf(st) === "graduado"; }
+function isStudentArchivado(st) { return studentStatusOf(st) === "archivado"; }
+function isStudentActivo(st) { return studentStatusOf(st) === "activo"; }
+function studentStatusLabel(st) {
+  return { activo: "Activo", graduado: "Graduado", archivado: "Archivado" }[studentStatusOf(st)] || "Activo";
+}
+// Nota privada: texto libre, obligatorio, máximo 4000 caracteres. Pura.
+function privateNoteValidate(raw) {
+  const text = String(raw == null ? "" : raw).trim();
+  if (!text) return { ok: false, text: "", error: "Escribe la nota antes de guardarla." };
+  if (text.length > 4000) return { ok: false, text: "", error: "La nota es muy larga (máximo 4000 caracteres)." };
+  return { ok: true, text, error: "" };
+}
+// Solo el autor edita o borra su nota (las reglas de Firestore lo
+// fuerzan igual); admin y gestora leen todas pero no editan ajenas. Pura.
+function privateNoteCanManage(note, uid) {
+  return !!(note && uid && note.authorUid === uid);
+}
+function privateNotesSortDesc(notes) {
+  return (Array.isArray(notes) ? notes.slice() : []).sort((a, b) =>
+    ((b && b.createdAt) || 0) - ((a && a.createdAt) || 0));
+}
+// Materias del curso para graduar/avance: las del temario en orden,
+// sin prácticas profesionales (igual que el kárdex). Pura.
+function graduationSubjectsOf(syllabus) {
+  return (Array.isArray(syllabus) ? syllabus : [])
+    .map((mod, i) => ({ index: i, title: (mod && mod.title) || ("Materia " + (i + 1)),
+      name: displayModuleName((mod && mod.title) || "") || ("Materia " + (i + 1)) }))
+    .filter(s => !kardexEsPracticas(s.title) && !kardexEsPracticas(s.name));
+}
+// ¿Ya puede graduarse? Solo si TODAS las materias del curso tienen
+// calificación PUBLICADA. Devuelve las que faltan por nombre. Pura.
+function graduationModel(subjects, grades) {
+  const published = {};
+  (grades || []).forEach(g => {
+    if (g && g.published === true && typeof g.grade === "number" && !isNaN(g.grade)
+        && Number.isInteger(g.subjectIndex)) published[g.subjectIndex] = g.grade;
+  });
+  const list = Array.isArray(subjects) ? subjects : [];
+  const missing = list.filter(s => !(s.index in published)).map(s => s.name);
+  return { total: list.length, gradedCount: list.length - missing.length,
+    missing, canGraduate: list.length > 0 && missing.length === 0 };
+}
+// Avance por materias SOLO para la ficha del maestro (el alumno nunca
+// ve el total ni las materias futuras). subjects: [{index,name,range}]
+// con range = {firstWeek,lastWeek} 1-based o null; grades =
+// subjectGrades (publicadas y borradores); entryWeek1 = semana de
+// ingreso del alumno; currentWeek1 = semana actual de su grupo.
+// Estados: "calificada" (publicada, con nota), "en-curso",
+// "parcial" (entró a mitad de la materia y ya pasó: faltan las clases
+// previas a su entrada, recuperación), "pendiente-recuperacion"
+// (entró cuando la materia ya había pasado), "sin-calificar" (la
+// cursó completa y falta publicar su calificación) y "por-ver".
+// Pura.
+function avanceMateriasModel(subjects, grades, entryWeek1, currentWeek1) {
+  const byIndex = {};
+  (grades || []).forEach(g => {
+    if (g && Number.isInteger(g.subjectIndex)) byIndex[g.subjectIndex] = g;
+  });
+  const rows = (Array.isArray(subjects) ? subjects : []).map(s => {
+    const g = byIndex[s.index] || null;
+    const range = s.range || null;
+    let estado, detalle = "";
+    if (g && g.published === true && typeof g.grade === "number" && !isNaN(g.grade)) {
+      estado = "calificada";
+    } else if (range && entryWeek1 != null && entryWeek1 > range.lastWeek) {
+      estado = "pendiente-recuperacion";
+      detalle = "Entró después de esta materia: la toma al final (recuperación).";
+    } else if (range && currentWeek1 != null && currentWeek1 < range.firstWeek) {
+      estado = "por-ver";
+    } else if (range && currentWeek1 != null && currentWeek1 <= range.lastWeek) {
+      estado = "en-curso";
+      if (entryWeek1 != null && entryWeek1 > range.firstWeek) {
+        detalle = "Entró a mitad de la materia (semana " + entryWeek1 + "): le faltan las clases previas a su entrada.";
+      }
+    } else if (range && entryWeek1 != null && entryWeek1 > range.firstWeek) {
+      estado = "parcial";
+      detalle = "Entró a mitad de la materia (semana " + entryWeek1 + "): le faltan las clases previas a su entrada (recuperación).";
+    } else {
+      estado = "sin-calificar";
+      detalle = g && typeof g.grade === "number"
+        ? "Calificación capturada en borrador, aún sin publicar."
+        : "Ya la cursó: falta publicar su calificación.";
+    }
+    return { index: s.index, name: s.name, estado, detalle,
+      grade: estado === "calificada" ? g.grade : null };
+  });
+  const count = e => rows.filter(r => r.estado === e).length;
+  const recuperacion = rows.filter(r => r.estado === "pendiente-recuperacion" || r.estado === "parcial");
+  return {
+    rows, total: rows.length,
+    calificadas: count("calificada"),
+    vistas: count("calificada") + count("en-curso") + count("parcial") + count("sin-calificar"),
+    faltanPorVer: count("por-ver") + count("pendiente-recuperacion"),
+    recuperacion: recuperacion.map(r => r.name),
+    sinCalificar: rows.filter(r => r.estado === "sin-calificar").map(r => r.name),
+  };
+}
+function avanceEstadoLabel(estado) {
+  return { "calificada": "Calificada", "en-curso": "En curso", "parcial": "Parcial · recuperación",
+    "pendiente-recuperacion": "Pendiente · recuperación", "sin-calificar": "Falta calificación",
+    "por-ver": "Por ver" }[estado] || estado;
+}
+// HTML puro del avance por materias (ficha, solo maestro).
+function avanceMateriasHtml(model) {
+  const mo = model || avanceMateriasModel([], [], null, null);
+  if (!mo.total) return `<p class="muted">Este curso aún no tiene temario cargado: el avance por materias aparecerá cuando el temario esté en Cursos.</p>`;
+  const head = `<p><strong>${mo.vistas} de ${mo.total} materias vistas o cursadas</strong> · ${mo.calificadas} calificada${mo.calificadas === 1 ? "" : "s"} · faltan por ver: ${mo.faltanPorVer}</p>`
+    + (mo.recuperacion.length ? `<p class="muted">Pendientes de recuperación: ${esc(mo.recuperacion.join(", "))}.</p>` : "")
+    + (mo.sinCalificar.length ? `<p class="muted">Cursadas sin calificación publicada: ${esc(mo.sinCalificar.join(", "))}.</p>` : "");
+  const rows = mo.rows.map(r => `<div class="docline" style="align-items:flex-start"><div style="flex:1"><strong>${esc(r.name)}</strong>${r.detalle ? `<br><span class="muted">${esc(r.detalle)}</span>` : ""}</div><span class="badge ${r.estado === "calificada" ? "teacher" : "off"}">${esc(avanceEstadoLabel(r.estado))}${r.grade != null ? " · " + esc(formatSubjectGrade(r.grade)) : ""}</span></div>`).join("");
+  return head + rows + `<p class="muted">Solo lo ves tú como maestro: el alumno no ve el total de materias ni las que faltan.</p>`;
+}
+// HTML puro de la sección Estado del alumno en su ficha. model =
+// graduationModel o null si aún carga / no se pudo leer. canManage =
+// maestra dueña, gestora o admin.
+function estadoAlumnoHtml(st, model, canManage) {
+  const status = studentStatusOf(st);
+  const badge = `<span class="badge ${status === "graduado" ? "teacher" : "off"}">${esc(studentStatusLabel(st))}</span>`;
+  if (status === "graduado") {
+    const when = st.graduatedAt ? fmtAvDate(st.graduatedAt) : "";
+    return `<p>Estado: ${badge}${when ? ` <span class="muted">desde el ${esc(when)}${st.graduatedByName ? " · marcado por " + esc(st.graduatedByName) : ""}</span>` : ""}</p>
+      <p class="muted">Terminó su curso: ya no cuenta en pagos, cobros, alumnos en riesgo ni recordatorios. Su ficha, documentos, pagos y kárdex final se conservan, y él puede entrar a ver su kárdex final.</p>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="small gold" type="button" data-kardex="${esc(st.id)}">Descargar kárdex final (PDF)</button>${canManage ? `<button class="small ghost" type="button" data-reactivate="${esc(st.id)}">Reactivar alumno</button>` : ""}</div>
+      <div id="estado-msg-${esc(st.id)}" class="okmsg"></div><div id="estado-err-${esc(st.id)}" class="err"></div>`;
+  }
+  if (status === "archivado") {
+    return `<p>Estado: ${badge}</p><p class="muted">Archivado es baja o abandono (no terminó). Para regresarlo usa «Restaurar alumno» abajo.</p>`;
+  }
+  if (!model) {
+    return `<p>Estado: ${badge}</p><p class="muted">Revisando materias calificadas…</p>`;
+  }
+  if (!model.total) {
+    return `<p>Estado: ${badge}</p><p class="muted">Este curso aún no tiene temario cargado: no se puede saber si ya terminó todas las materias.</p>`;
+  }
+  if (model.canGraduate) {
+    return `<p>Estado: ${badge}</p>
+      <p style="background:#e6f5ec;border:1px solid #137547;border-radius:8px;padding:10px 12px">Ya tiene <strong>todas las materias calificadas</strong> (${model.gradedCount} de ${model.total}). ¿Marcar como graduado?</p>
+      <p class="muted">Al graduar deja de contar en pagos, cobros, alumnos en riesgo y recordatorios; su kárdex final queda descargable y puedes reactivarlo si debe materias. Archivar sigue siendo para bajas.</p>
+      ${canManage ? `<div style="margin-top:10px"><button class="small gold" type="button" data-graduate="${esc(st.id)}">Marcar graduado</button></div>` : ""}
+      <div id="estado-msg-${esc(st.id)}" class="okmsg"></div><div id="estado-err-${esc(st.id)}" class="err"></div>`;
+  }
+  return `<p>Estado: ${badge}</p>
+    <p class="muted">Materias calificadas: ${model.gradedCount} de ${model.total}. Aún faltan: ${esc(model.missing.join(", "))}.</p>
+    <div style="margin-top:10px"><button class="small" type="button" disabled title="Aún debe materias">Marcar graduado (aún debe materias)</button></div>
+    <p class="muted">Cuando se publiquen todas sus calificaciones, el botón se activa solo. Archivar sigue siendo para bajas.</p>`;
+}
+// HTML puro de la lista de notas privadas (solo maestro).
+function privateNotesHtml(notes, meUid) {
+  const list = privateNotesSortDesc(notes);
+  if (!list.length) return `<p class="muted">Aún no hay notas privadas de este alumno.</p>`;
+  return list.map(n => {
+    const mine = privateNoteCanManage(n, meUid);
+    const when = n.createdAt ? fmtAvDate(n.createdAt) : "";
+    const edited = n.editedAt && n.editedAt !== n.createdAt ? " · editada el " + fmtAvDate(n.editedAt) : "";
+    return `<div class="docline" style="align-items:flex-start" data-note-row="${esc(n.id)}"><div style="flex:1"><p style="margin:0;white-space:pre-wrap">${esc(n.text || "")}</p><span class="muted">${esc(n.authorName || "Maestro/a")}${when ? " · " + esc(when) : ""}${esc(edited)}</span></div>${mine ? `<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="small ghost" type="button" data-note-edit="${esc(n.id)}">Editar</button><button class="small ghost" type="button" data-note-delete="${esc(n.id)}" style="color:var(--err)">Borrar</button></div>` : ""}</div>`;
+  }).join("");
+}
+
 // ---------- Actividad del alumno: en vivo, vio la clase y conexión (v42.77) ----------
 // Señal nueva, honesta y sin inventar: hoy el portal NO guardaba ni la
 // última conexión ni la apertura de material (solo existían marcas
@@ -4657,7 +4838,7 @@ async function setupClassActivityCard(cls, students) {
   try { classList = await fetchClasses(cls.teacherId); } catch (e) { /* con la clase basta */ }
   const def = defaultClassFor(classList, cls.courseId);
   const groupStudents = (students || [])
-    .filter(st => st && st.archived !== true && (st.classId === cls.id || (!st.classId && def && def.id === cls.id)))
+    .filter(st => st && isStudentActivo(st) && (st.classId === cls.id || (!st.classId && def && def.id === cls.id)))
     .sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "es"));
   const activityByStudent = {};
   await Promise.all(groupStudents.map(async st => {
@@ -4962,7 +5143,7 @@ async function setupSubjectGradesCard(cls, crCourseId, students) {
   try { classList = await fetchClasses(cls.teacherId); } catch (e) { /* con la clase basta */ }
   const def = defaultClassFor(classList, cls.courseId);
   const groupStudents = (students || [])
-    .filter(st => st && st.archived !== true && (st.classId === cls.id || (!st.classId && def && def.id === cls.id)))
+    .filter(st => st && isStudentActivo(st) && (st.classId === cls.id || (!st.classId && def && def.id === cls.id)))
     .sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "es"));
   const effWk = classEffectiveWeekIdx(cls, classList, course);
   const currentSubject = calendar.length ? moduleIndexOfWeek(calendar, effWk) : null;
@@ -6502,7 +6683,7 @@ function renderCrGrades(courseId) {
     // v42.51: el roster de Classroom puede traer archivados o sin
     // ficha (8 vs 7): se marcan, no se borra su historial.
     const status = rosterPortalStatus(c.portalByUid ? c.portalByUid[st.userId] : null);
-    const statusBadge = status === "archivado" ? ` <span class="badge off">Archivado en el portal</span>` : (status === "sin-ficha" ? ` <span class="badge off">Sin ficha en el portal</span>` : "");
+    const statusBadge = status === "graduado" ? ` <span class="badge teacher">Graduado</span>` : status === "archivado" ? ` <span class="badge off">Archivado en el portal</span>` : (status === "sin-ficha" ? ` <span class="badge off">Sin ficha en el portal</span>` : "");
     html += `<tr><td>${crPhotoHtml(st, st.name)} ${esc(crStudentLabel(c, st.userId))}${statusBadge}</td>` + works.map(w => {
       const s = subOf(st.userId, w.id);
       const g = s ? crGradeText(s, w.maxPoints || 100) : "";
@@ -8305,6 +8486,7 @@ function isDuplicateClass(cl, list) {
 // excluye; el historial en Classroom no se borra.
 function rosterPortalStatus(portal) {
   if (!portal) return "sin-ficha";
+  if (isStudentGraduado(portal)) return "graduado";
   if (portal.archived === true) return "archivado";
   return "activo";
 }
@@ -11865,7 +12047,7 @@ async function countPendingDocs() {
   try {
     const snap = await db.collection("students").where("teacherId", "==", me.uid).get();
     const students = [];
-    snap.forEach(d => { const v = { id: d.id, ...d.data() }; if (v.archived !== true) students.push(v); });
+    snap.forEach(d => { const v = { id: d.id, ...d.data() }; if (isStudentActivo(v)) students.push(v); });
     let n = 0;
     // v42.65: además del conteo se conserva el detalle de cada documento
     // (visto o no) con lo ya leído, para la lista «Documentos por
@@ -12427,7 +12609,7 @@ function cobrosRound2(x) { return Math.round((Number(x) || 0) * 100) / 100; }
 function cobrosSeesAll(viewer) { return !!(viewer && (viewer.isAdmin || viewer.isManager)); }
 // Filtro de alcance ANTES de sumar: sin visor no se muestra nada.
 function cobrosVisibleStudents(students, viewer) {
-  const list = (students || []).filter(st => st && st.archived !== true);
+  const list = (students || []).filter(st => st && isStudentActivo(st));
   if (!viewer || !viewer.uid) return [];
   if (cobrosSeesAll(viewer)) return list;
   return list.filter(st => st.teacherId === viewer.uid);
@@ -12468,7 +12650,8 @@ function cobrosModel(o) {
     g.students++;
     if (!g.groupLabel && st.classLabel) g.groupLabel = st.classLabel;
     const courseStart = String(st.courseStart || "").slice(0, 10);
-    const firstWeek = cobrosFirstWeek(courseStart, st.studentStart);
+    let firstWeek = cobrosFirstWeek(courseStart, st.studentStart);
+    if (firstWeek !== null && st.reactivatedAt) { const rw = cobrosFirstWeek(courseStart, cobrosFmtYMD(new Date(st.reactivatedAt))); if (rw !== null && rw > firstWeek) firstWeek = rw; }
     const weekRow = (w) => {
       if (!g.weeksByNum[w]) g.weeksByNum[w] = { week: w, date: cobrosWeekDate(courseStart, w), esperado: 0, confirmado: 0, porRevisar: 0, comprobantes: 0, alumnosEsperados: 0, alumnosConfirmados: 0 };
       return g.weeksByNum[w];
@@ -12619,7 +12802,7 @@ async function renderCobros() {
         classId: cls ? cls.id : (st.classId || ""),
         classLabel: cls ? classScheduleText(cls.days, cls.startTime, cls.endTime) : (st.classLabel || ""),
         courseStart: st.classStartDate || (cls && cls.startDate) || courseStarts[st.courseId] || st.startDate || "",
-        studentStart: st.startDate || "", archived: st.archived === true, payments,
+        studentStart: st.startDate || "", archived: st.archived === true, status: st.status || "", reactivatedAt: (st.reactivatedAt && typeof st.reactivatedAt.toMillis === "function") ? st.reactivatedAt.toMillis() : (typeof st.reactivatedAt === "number" ? st.reactivatedAt : null), payments,
       };
     }));
     if (!document.body.contains(s) || currentTab !== "cobros") return;
@@ -12804,6 +12987,7 @@ function setFichaTab(studentId, tab) {
   ficha.querySelectorAll("[data-ficha-panel]").forEach(p => p.classList.toggle("hidden", p.getAttribute("data-ficha-panel") !== tab));
   if (tab === "preguntas") loadFichaQuestions(studentId);
   if (tab === "classroom") refreshClassroomStatusUi(studentId, false);
+  if (tab === "notas" && typeof loadPrivateNotes === "function") loadPrivateNotes(studentId);
 }
 // Preguntas de un alumno en su ficha (v42.34): la lista con el estado
 // y la respuesta, y cada pendiente con su propia caja de respuesta
@@ -12850,6 +13034,149 @@ async function loadFichaQuestions(studentId) {
   } catch (e) {
     const box3 = $("ficha-questions-" + studentId);
     if (box3) { box3.innerHTML = `<p class="err">No se pudieron cargar las preguntas. Inténtalo de nuevo.</p>`; box3.dataset.loaded = ""; }
+  }
+}
+
+
+// ---------- Notas privadas y estado Graduado: carga y acciones (v42.79) ----------
+// Notas en students/{id}/privateNotes. Las reglas de Firestore solo
+// dejan leer/escribir a la maestra dueña, la gestora y el admin; el
+// alumno y las demás maestras quedan denegados en el servidor, no
+// solo escondidos en la pantalla. Editar/borrar: solo el autor.
+async function loadPrivateNotes(studentId) {
+  const box = $("private-notes-" + studentId);
+  if (!box) return;
+  try {
+    const snap = await db.collection("students").doc(studentId).collection("privateNotes").get();
+    const notes = []; snap.forEach(d => { const v = d.data() || {}; notes.push({ id: d.id, ...v,
+      createdAt: v.createdAt && typeof v.createdAt.toMillis === "function" ? v.createdAt.toMillis() : v.createdAt,
+      editedAt: v.editedAt && typeof v.editedAt.toMillis === "function" ? v.editedAt.toMillis() : v.editedAt }); });
+    const box2 = $("private-notes-" + studentId);
+    if (!box2) return;
+    box2.innerHTML = privateNotesHtml(notes, me && me.uid);
+    box2.querySelectorAll("[data-note-edit]").forEach(b => b.addEventListener("click", () => {
+      const note = notes.find(n => n.id === b.getAttribute("data-note-edit"));
+      const row = box2.querySelector(`[data-note-row="${b.getAttribute("data-note-edit")}"]`);
+      if (!note || !row) return;
+      row.innerHTML = `<div style="flex:1"><textarea id="private-note-edit-${studentId}" rows="3" maxlength="4000" style="width:100%">${esc(note.text || "")}</textarea>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="small gold" type="button" data-note-save-edit="${esc(note.id)}">Guardar cambios</button><button class="small ghost" type="button" data-note-cancel-edit>Cancelar</button></div></div>`;
+      const cancel = row.querySelector("[data-note-cancel-edit]");
+      if (cancel) cancel.addEventListener("click", () => loadPrivateNotes(studentId));
+      const saveBtn = row.querySelector("[data-note-save-edit]");
+      if (saveBtn) saveBtn.addEventListener("click", async () => {
+        const v = privateNoteValidate(($("private-note-edit-" + studentId) || {}).value);
+        if (!v.ok) { showErr($("private-note-err-" + studentId), v.error); return; }
+        saveBtn.disabled = true;
+        try {
+          await db.collection("students").doc(studentId).collection("privateNotes").doc(note.id)
+            .update({ text: v.text, editedAt: firebase.firestore.FieldValue.serverTimestamp() });
+          showOk($("private-note-msg-" + studentId), "Nota actualizada.");
+          await loadPrivateNotes(studentId);
+        } catch (e) { showErr($("private-note-err-" + studentId), "No se pudo guardar la nota: " + ((e && e.message) || e)); }
+        finally { saveBtn.disabled = false; }
+      });
+    }));
+    box2.querySelectorAll("[data-note-delete]").forEach(b => b.addEventListener("click", () => {
+      const noteId = b.getAttribute("data-note-delete");
+      showTwoStepConfirm($("private-note-msg-" + studentId), {
+        text: "¿Borrar esta nota privada? No se puede recuperar.",
+        yesLabel: "Sí, borrar",
+        onCancel: () => showOk($("private-note-msg-" + studentId), "Borrado cancelado: la nota sigue guardada."),
+        onConfirm: async () => {
+          try {
+            await db.collection("students").doc(studentId).collection("privateNotes").doc(noteId).delete();
+            showOk($("private-note-msg-" + studentId), "Nota borrada.");
+            await loadPrivateNotes(studentId);
+          } catch (e) { showErr($("private-note-err-" + studentId), "No se pudo borrar la nota: " + ((e && e.message) || e)); }
+        },
+      });
+    }));
+  } catch (e) {
+    const box3 = $("private-notes-" + studentId);
+    if (box3) box3.innerHTML = `<p class="err">No se pudieron cargar las notas privadas. Inténtalo de nuevo.</p>`;
+  }
+}
+// Estado + avance por materias de la ficha: lee subjectGrades (la
+// maestra ve también borradores; graduar exige PUBLICADAS) y pinta
+// avance en Datos y la sección Estado con Marcar graduado /
+// Reactivar, siempre con confirmación manual en la página.
+async function loadEstadoAvance(st) {
+  if (!st || !st.id) return;
+  const estadoBox = $("estado-box-" + st.id);
+  const avanceBox = $("avance-box-" + st.id);
+  if (!estadoBox && !avanceBox) return;
+  const ctx = st._avanceCtx || { syllabus: [], calendar: [], entryWeek1: null, currentWeek1: null };
+  const subjects = graduationSubjectsOf(ctx.syllabus).map(s => ({ ...s, range: subjectWeekRange(ctx.calendar, s.index) }));
+  try {
+    const snap = await db.collection("students").doc(st.id).collection("subjectGrades").get();
+    const grades = []; snap.forEach(d => grades.push(d.data() || {}));
+    const avBox2 = $("avance-box-" + st.id);
+    if (avBox2) avBox2.innerHTML = avanceMateriasHtml(avanceMateriasModel(subjects, grades, ctx.entryWeek1, ctx.currentWeek1));
+    const model = graduationModel(subjects, grades);
+    const box2 = $("estado-box-" + st.id);
+    if (!box2) return;
+    box2.innerHTML = estadoAlumnoHtml(st, model, true);
+    const gradBtn = box2.querySelector("[data-graduate]");
+    if (gradBtn) gradBtn.addEventListener("click", () => {
+      showTwoStepConfirm($("estado-msg-" + st.id), {
+        text: "¿Marcar a " + (st.name || "este alumno") + " como graduado? Dejará de contar en pagos, cobros, alumnos en riesgo y recordatorios. Su ficha, documentos y kárdex final se conservan, y puedes reactivarlo si debe materias.",
+        yesLabel: "Sí, graduar",
+        onCancel: () => showOk($("estado-msg-" + st.id), "Cancelado: sigue activo."),
+        onConfirm: async () => {
+          gradBtn.disabled = true;
+          try {
+            await db.collection("students").doc(st.id).update({
+              status: "graduado", archived: false,
+              graduatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+              graduatedBy: me.uid, graduatedByName: (me && me.name) || "",
+            });
+            alumnosEstadoFiltro = "graduados";
+            await renderStudents();
+          } catch (e) { showErr($("estado-err-" + st.id), "No se pudo graduar: " + ((e && e.message) || e)); gradBtn.disabled = false; }
+        },
+      });
+    });
+    const reBtn = box2.querySelector("[data-reactivate]");
+    if (reBtn) reBtn.addEventListener("click", () => {
+      showTwoStepConfirm($("estado-msg-" + st.id), {
+        text: "¿Reactivar a " + (st.name || "este alumno") + "? Regresa a Activo: vuelven pagos y recordatorios desde hoy, sin cobros retroactivos por el tiempo graduado.",
+        yesLabel: "Sí, reactivar",
+        onCancel: () => showOk($("estado-msg-" + st.id), "Cancelado: sigue graduado."),
+        onConfirm: async () => {
+          reBtn.disabled = true;
+          try {
+            await db.collection("students").doc(st.id).update({
+              status: "activo", archived: false,
+              graduatedAt: firebase.firestore.FieldValue.delete(),
+              graduatedBy: firebase.firestore.FieldValue.delete(),
+              graduatedByName: firebase.firestore.FieldValue.delete(),
+              reactivatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+              reactivatedBy: me.uid,
+            });
+            alumnosEstadoFiltro = "activos";
+            await renderStudents();
+          } catch (e) { showErr($("estado-err-" + st.id), "No se pudo reactivar: " + ((e && e.message) || e)); reBtn.disabled = false; }
+        },
+      });
+    });
+    // Kárdex final desde Estado (mismo PDF de siempre).
+    box2.querySelectorAll("[data-kardex]").forEach(b => b.addEventListener("click", async () => {
+      b.disabled = true;
+      try {
+        const ksnap = await db.collection("students").doc(st.id).collection("subjectGrades").where("published", "==", true).get();
+        const kgrades = []; ksnap.forEach(d => kgrades.push(d.data() || {}));
+        const kardex = kardexModel({ courseName: (courses[st.courseId] || {}).name || "", studentName: st.name || "", curp: st.curp || "", grades: kgrades });
+        if (!kardex.count) { showErr($("estado-err-" + st.id), "Este alumno todavía no tiene materias calificadas y publicadas."); return; }
+        kardexDownload(kardex);
+        showOk($("estado-msg-" + st.id), "Kárdex final descargado con " + kardex.count + (kardex.count === 1 ? " materia publicada." : " materias publicadas."));
+      } catch (e) { showErr($("estado-err-" + st.id), "No se pudo descargar el kárdex final: " + ((e && e.message) || e)); }
+      finally { b.disabled = false; }
+    }));
+  } catch (e) {
+    const box3 = $("estado-box-" + st.id);
+    if (box3) box3.innerHTML = estadoAlumnoHtml(st, null, true) + `<p class="err">No se pudieron leer las calificaciones para revisar si ya terminó.</p>`;
+    const avBox3 = $("avance-box-" + st.id);
+    if (avBox3) avBox3.innerHTML = `<p class="err">No se pudo cargar el avance por materias. Inténtalo de nuevo.</p>`;
   }
 }
 
@@ -12942,14 +13269,27 @@ async function renderStudents() {
   // Clase del filtro ("" = todas) y clase de cada alumno resuelta (con la
   // migración en lectura para los alumnos viejos sin classId).
   if (selClass && !courseClasses.some(c => c.id === selClass)) selClass = "";
-  students.forEach(st => { st._class = resolveStudentClass(st, myClasses); st._classLabel = st._class ? classScheduleText(st._class.days, st._class.startTime, st._class.endTime) : ""; });
+  students.forEach(st => { st._class = resolveStudentClass(st, myClasses); st._classLabel = st._class ? classScheduleText(st._class.days, st._class.startTime, st._class.endTime) : "";
+    // v42.79: contexto para avance por materias y estado Graduado.
+    const _syl = (courseConfig(selCourse).syllabus && courseConfig(selCourse).syllabus.length) ? courseConfig(selCourse).syllabus : (DEFAULT_SYLLABUS[selCourse] || []);
+    const _groupStart = String((st._class && st._class.startDate) || course.startDate || "").slice(0, 10);
+    const _effIdx = st._class ? classEffectiveWeekIdx(st._class, myClasses, course) : courseWeekForAvance();
+    st._avanceCtx = { syllabus: _syl, calendar, entryWeek1: entryWeek1Based(_groupStart, st.startDate || ""),
+      currentWeek1: _effIdx == null ? null : _effIdx + 1 };
+  });
   // Archivados: no aparecen en la lista normal ni en la cola de
   // comprobantes; viven en su propia sección con "Restaurar".
-  const activeStudents = students.filter(st => st.archived !== true);
-  const archivedStudents = students.filter(st => st.archived === true);
-  const shownStudents = selClass ? activeStudents.filter(st => st._class && st._class.id === selClass) : activeStudents;
-  paymentsQueueStudents = shownStudents;
-  syncLivePaymentsListeners(shownStudents);
+  const activeStudents = students.filter(st => isStudentActivo(st));
+  const graduatedStudents = students.filter(st => isStudentGraduado(st));
+  const archivedStudents = students.filter(st => isStudentArchivado(st));
+  const estadoList = alumnosEstadoFiltro === "graduados" ? graduatedStudents
+    : alumnosEstadoFiltro === "archivados" ? archivedStudents : activeStudents;
+  const shownStudents = selClass ? estadoList.filter(st => st._class && st._class.id === selClass) : estadoList;
+  const activeShownStudents = selClass ? activeStudents.filter(st => st._class && st._class.id === selClass) : activeStudents;
+  // La cola de comprobantes solo trae activos: graduados y archivados
+  // no cuentan en cobros ni recordatorios (v42.79).
+  paymentsQueueStudents = activeShownStudents;
+  syncLivePaymentsListeners(activeShownStudents);
   const classOptions = courseClasses.map(c => `<option value="${c.id}"${c.id === selClass ? " selected" : ""}>${esc(classScheduleText(c.days, c.startTime, c.endTime))}</option>`).join("");
   const selClassDoc = selClass ? courseClasses.find(c => c.id === selClass) : null;
   const selClassShort = selClassDoc ? classScheduleText(selClassDoc.days, selClassDoc.startTime, selClassDoc.endTime) : "";
@@ -12985,7 +13325,7 @@ async function renderStudents() {
       const stCourseName = (courses[st.courseId] && courses[st.courseId].name) || course.name || "";
       const stColor = courseColorByName(stCourseName);
           return `<article class="student-card" id="student-card-${st.id}">
-      <div class="st-head"><span class="st-ini" style="background:${stColor}">${esc(initialsOf(st.name))}</span><div class="st-title"><strong class="st-name">${esc(st.name)}</strong>${st.archived === true ? ` <span class="badge off">Archivado</span>` : ""}<br><span class="st-course" style="color:${stColor}">${esc(stCourseName)}</span></div></div>
+      <div class="st-head"><span class="st-ini" style="background:${stColor}">${esc(initialsOf(st.name))}</span><div class="st-title"><strong class="st-name">${esc(st.name)}</strong>${isStudentGraduado(st) ? ` <span class="badge teacher">Graduado${st.graduatedAt ? " · " + esc(fmtAvDate(st.graduatedAt)) : ""}</span>` : isStudentArchivado(st) ? ` <span class="badge off">Archivado</span>` : ""}<br><span class="st-course" style="color:${stColor}">${esc(stCourseName)}</span></div></div>
       <dl class="st-meta">
         <div><dt>Clase</dt><dd>${st._class ? esc(st._classLabel) : '<span class="muted">Sin asignar</span>'}</dd></div>
         <div><dt>CURP</dt><dd>${esc(st.curp || "—")}</dd></div>
@@ -13004,12 +13344,14 @@ async function renderStudents() {
           <button type="button" class="ficha-tab${fichaTabClass(st.id, "pagos")}" data-ficha-tab="pagos" data-student="${st.id}">Pagos</button>
           <button type="button" class="ficha-tab${fichaTabClass(st.id, "preguntas")}" data-ficha-tab="preguntas" data-student="${st.id}">Preguntas</button>
           ${(isAdmin || isManager || st.teacherId === me.uid) ? `<button type="button" class="ficha-tab${fichaTabClass(st.id, "classroom")}" data-ficha-tab="classroom" data-student="${st.id}">Classroom</button>` : ""}
+          ${(isAdmin || isManager || st.teacherId === me.uid) ? `<button type="button" class="ficha-tab${fichaTabClass(st.id, "notas")}" data-ficha-tab="notas" data-student="${st.id}">🔒 Notas privadas</button>` : ""}
         </div>
         <div class="ficha-panel${fichaPanelClass(st.id, "datos")}" data-ficha-panel="datos" data-student="${st.id}">
         ${calendar.length ? `<div class="st-ficha-sec"><h4>Avance</h4>${studentProgressCell(st, calendar, st._class ? classEffectiveWeekIdx(st._class, myClasses, course) : courseWeekForAvance())}</div>` : ""}
-        <div class="st-ficha-sec"><h4>Kárdex</h4>
+        ${(isAdmin || isManager || st.teacherId === me.uid) ? `<div class="st-ficha-sec"><h4>Avance por materias</h4><div id="avance-box-${st.id}"><p class="muted">Abre la ficha para cargar el avance por materias…</p></div></div>` : ""}
+        <div class="st-ficha-sec"><h4>${isStudentGraduado(st) ? "Kárdex final" : "Kárdex"}</h4>
           <p class="muted">El kárdex del alumno en el formato de la plantilla de la escuela: solo materias con calificación publicada, por trimestre, en escala de 0 a 100 y con letra, con su promedio. Sin horas y sin prácticas profesionales. El alumno también lo ve y lo descarga en su portal, con su barra de avance; el PDF no lleva la barra.</p>
-          <button class="small gold" type="button" data-kardex="${st.id}">Descargar kárdex (PDF)</button>
+          <button class="small gold" type="button" data-kardex="${st.id}">${isStudentGraduado(st) ? "Descargar kárdex final (PDF)" : "Descargar kárdex (PDF)"}</button>
           <div id="kardex-msg-${st.id}" class="okmsg"></div><div id="kardex-err-${st.id}" class="err"></div>
         </div>
         <div class="st-ficha-sec"><h4>Cuenta de acceso</h4>
@@ -13044,7 +13386,15 @@ async function renderStudents() {
           <div id="cr-msg-${st.id}" class="okmsg"></div><div id="cr-err-${st.id}" class="err"></div>
           <p class="muted">Al dar de alta a un alumno, el portal le manda la invitación al curso de Classroom de su maestra; el alumno debe aceptarla en su correo o en Classroom para quedar inscrito. Si algo falla, aquí sale el motivo.</p>
         </div></div>` : ""}
-        ${(isAdmin || isManager || st.teacherId === me.uid) ? `<div class="st-ficha-sec"><h4>${st.archived === true ? "Archivado" : "Archivar"}</h4>
+        ${(isAdmin || isManager || st.teacherId === me.uid) ? `<div class="ficha-panel${fichaPanelClass(st.id, "notas")}" data-ficha-panel="notas" data-student="${st.id}"><div class="st-ficha-sec"><h4>🔒 Notas privadas</h4>
+          <p style="background:#fff7d6;border:1px solid #e7c65a;border-radius:8px;padding:10px 12px"><strong>Solo lo ve el maestro.</strong> El alumno nunca ve estas notas, ni en su portal ni en su kárdex. No salen en PDF ni en avisos, y nada se manda solo.</p>
+          <div id="private-notes-${st.id}"><p class="muted">Cargando notas…</p></div>
+          <div style="margin-top:10px"><label>Nueva nota privada</label><textarea id="private-note-text-${st.id}" rows="3" maxlength="4000" placeholder="Escribe una nota privada sobre este alumno…"></textarea></div>
+          <div style="margin-top:8px"><button class="small gold" type="button" data-note-add="${st.id}">Guardar nota privada</button></div>
+          <div id="private-note-msg-${st.id}" class="okmsg"></div><div id="private-note-err-${st.id}" class="err"></div>
+        </div></div>` : ""}
+        ${(isAdmin || isManager || st.teacherId === me.uid) ? `<div class="st-ficha-sec"><h4>Estado del alumno</h4><div id="estado-box-${st.id}">${estadoAlumnoHtml(st, null, true)}</div></div>` : ""}
+        ${(isAdmin || isManager || st.teacherId === me.uid) && !isStudentGraduado(st) ? `<div class="st-ficha-sec"><h4>${st.archived === true ? "Archivado" : "Archivar"}</h4>
           ${st.archived === true ? `<p class="muted">Este alumno está archivado: no aparece en la lista y no puede entrar a su portal. Su ficha, pagos y documentos se conservan.</p><div style="margin-top:10px"><button class="small gold" data-restore="${st.id}">Restaurar alumno</button></div><div id="archive-msg-${st.id}" class="okmsg"></div><div id="archive-err-${st.id}" class="err"></div>` : `<p class="muted">Al archivar, el alumno deja de verse en la lista y no puede entrar a su portal, pero su ficha, pagos y documentos quedan guardados. Se puede restaurar después.</p><div id="archive-step1-${st.id}"><button class="small ghost" data-archive="${st.id}" style="color:var(--err)">Archivar alumno</button></div><div id="archive-step2-${st.id}" class="hidden"><p><strong>¿Seguro?</strong> El alumno dejará de verse en la lista y no podrá entrar a su portal, pero su ficha, pagos y documentos quedan guardados.</p><div style="margin-top:10px"><button class="small gold" data-archive-confirm="${st.id}">Sí, archivar</button> <button class="small ghost" data-archive-cancel="${st.id}">Cancelar</button></div></div><div id="archive-msg-${st.id}" class="okmsg"></div><div id="archive-err-${st.id}" class="err"></div>`}
         </div>` : ""}
         <div><button class="small ghost" data-ficha="${st.id}">Cerrar ficha</button></div>
@@ -13087,11 +13437,16 @@ async function renderStudents() {
     <div id="exp-msg" class="okmsg"></div><div id="exp-err" class="err"></div>
     <div id="bulk-box"></div>
     <div id="st-pass-msg" class="okmsg"></div><div id="st-pass-err" class="err"></div>
+    <div class="ficha-tabs" role="tablist" style="margin-top:12px">
+      <button type="button" class="ficha-tab${alumnosEstadoFiltro === "activos" ? " active" : ""}" data-estado-filtro="activos">Activos (${activeStudents.length})</button>
+      <button type="button" class="ficha-tab${alumnosEstadoFiltro === "graduados" ? " active" : ""}" data-estado-filtro="graduados">Graduados (${graduatedStudents.length})</button>
+      <button type="button" class="ficha-tab${alumnosEstadoFiltro === "archivados" ? " active" : ""}" data-estado-filtro="archivados">Archivados (${archivedStudents.length})</button>
+    </div>
+    <p class="hint">${alumnosEstadoFiltro === "graduados" ? "Alumnos que terminaron su curso: no cuentan en pagos, cobros, riesgo ni recordatorios; su kárdex final se descarga desde su ficha y se pueden reactivar si deben materias." : alumnosEstadoFiltro === "archivados" ? "Alumnos archivados (baja o abandono): su ficha, pagos y documentos se conservan y se pueden restaurar." : "Alumnos activos de este curso. Quien termina todas sus materias pasa a Graduados desde su ficha; archivar sigue siendo para bajas."}</p>
     <div class="students-grid" id="students-grid">
-    ${shownStudents.map(studentCardHtml).join("") || `<p class="muted">Aún no hay alumnos en este curso con este maestro.</p>`}
+    ${shownStudents.map(studentCardHtml).join("") || `<p class="muted">${alumnosEstadoFiltro === "graduados" ? "Aún no hay graduados en este curso." : alumnosEstadoFiltro === "archivados" ? "No hay alumnos archivados en este curso." : "Aún no hay alumnos en este curso con este maestro."}</p>`}
     </div>
     <p id="student-search-empty" class="muted hidden"></p>
-    ${archivedStudents.length ? `<div id="archived-students-block"><h3 id="archived-students-title" style="margin-top:18px">Archivados</h3><p class="hint">Alumnos archivados de este curso: su ficha, pagos y documentos se conservan y se pueden restaurar.</p><div class="students-grid" id="archived-students-grid">${archivedStudents.map(studentCardHtml).join("")}</div></div>` : ""}
   </div>
   ${(false && (isAdmin || isManager)) ? `<div class="card"><h2>Constancias</h2>
     <p class="hint">Busca un alumno por su ID y se jalan sus datos para la constancia. La matrícula la escribes a mano aquí mismo; no se guarda en el portal.</p>
@@ -13162,6 +13517,10 @@ async function renderStudents() {
     <div id="st-msg" class="okmsg"></div><div id="st-err" class="err"></div>
   </div>`;
 
+  s.querySelectorAll("[data-estado-filtro]").forEach(b => b.addEventListener("click", () => {
+    alumnosEstadoFiltro = b.getAttribute("data-estado-filtro") || "activos";
+    renderStudents();
+  }));
   $("sel-course").addEventListener("change", (e) => { selCourse = e.target.value; selTeacher = ""; selClass = ""; studentSearch = ""; editingStudentId = null; editingClassId = null; renderStudents(); });
   const stSel = $("sel-teacher");
   if (stSel) stSel.addEventListener("change", (e) => { selTeacher = e.target.value; selClass = ""; studentSearch = ""; editingStudentId = null; editingClassId = null; renderStudents(); });
@@ -13179,39 +13538,26 @@ async function renderStudents() {
   // así que la búsqueda no los toca.
   const searchById = new Map();
   shownStudents.forEach(st => searchById.set("student-card-" + st.id, st));
-  archivedStudents.forEach(st => searchById.set("student-card-" + st.id, st));
   const applyStudentSearch = () => {
     const q = studentSearch;
     const grid = $("students-grid");
-    const archGrid = $("archived-students-grid");
-    const archBlock = $("archived-students-block");
-    const archTitle = $("archived-students-title");
     const countEl = $("student-search-count");
     const emptyEl = $("student-search-empty");
     const clearBtn = $("student-search-clear");
-    let visibleActive = 0, visibleArch = 0;
+    let visible = 0;
     if (grid) grid.querySelectorAll(".student-card").forEach(card => {
       const st = searchById.get(card.id);
       const show = !st || studentMatchesSearch(st, q);
       card.style.display = show ? "" : "none";
-      if (show) visibleActive++;
+      if (show) visible++;
     });
-    if (archGrid) archGrid.querySelectorAll(".student-card").forEach(card => {
-      const st = searchById.get(card.id);
-      const show = !st || studentMatchesSearch(st, q);
-      card.style.display = show ? "" : "none";
-      if (show) visibleArch++;
-    });
-    if (countEl) countEl.textContent = visibleActive + " de " + shownStudents.length + " alumnos";
+    if (countEl) countEl.textContent = visible + " de " + shownStudents.length + " alumnos";
     if (clearBtn) clearBtn.classList.toggle("hidden", !q);
-    const total = shownStudents.length + archivedStudents.length;
     if (emptyEl) {
-      const noMatch = !!q && total > 0 && visibleActive + visibleArch === 0;
+      const noMatch = !!q && shownStudents.length > 0 && visible === 0;
       emptyEl.classList.toggle("hidden", !noMatch);
-      if (noMatch) emptyEl.textContent = "No se encontró ningún alumno con '" + q + "' en este curso. Prueba con otro nombre o ID.";
+      if (noMatch) emptyEl.textContent = "No se encontró ningún alumno con '" + q + "' en este filtro. Prueba con otro nombre o ID.";
     }
-    if (archBlock) archBlock.classList.toggle("hidden", !!q && visibleArch === 0);
-    if (archTitle) archTitle.textContent = q ? "Archivados (" + visibleArch + " de " + archivedStudents.length + ")" : "Archivados";
   };
   const searchInput = $("student-search");
   if (searchInput) searchInput.addEventListener("input", () => { studentSearch = searchInput.value; applyStudentSearch(); });
@@ -13242,7 +13588,7 @@ async function renderStudents() {
     showErr($("exp-err"), "");
     askAttendanceFileName(suggestedAttendanceFileName(course, teacherObj), async (fileName) => {
       try {
-        await exportAttendance(course, teacherObj, shownStudents, false, selClassShort, fileName);
+        await exportAttendance(course, teacherObj, activeShownStudents, false, selClassShort, fileName);
         showOk($("exp-msg"), "Lista exportada.");
       } catch (e) { showErr($("exp-err"), "No se pudo exportar: " + (e.message || e)); }
     });
@@ -13417,6 +13763,25 @@ async function renderStudents() {
       if (err) err.textContent = "No se pudo descargar el kárdex: " + ((e && e.message) || e);
     } finally { b.disabled = false; }
   }));
+  s.querySelectorAll("[data-note-add]").forEach(b => b.addEventListener("click", async () => {
+    const id = b.getAttribute("data-note-add");
+    const ta = $("private-note-text-" + id);
+    const v = privateNoteValidate(ta ? ta.value : "");
+    showErr($("private-note-err-" + id), ""); showOk($("private-note-msg-" + id), "");
+    if (!v.ok) { showErr($("private-note-err-" + id), v.error); return; }
+    b.disabled = true;
+    try {
+      await db.collection("students").doc(id).collection("privateNotes").add({
+        text: v.text, authorUid: me.uid, authorName: (me && me.name) || "",
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        editedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      });
+      if (ta) ta.value = "";
+      showOk($("private-note-msg-" + id), "Nota privada guardada. Solo la ve el maestro.");
+      await loadPrivateNotes(id);
+    } catch (e) { showErr($("private-note-err-" + id), "No se pudo guardar la nota: " + ((e && e.message) || e)); }
+    finally { b.disabled = false; }
+  }));
   s.querySelectorAll("[data-account]").forEach(b => b.addEventListener("click", () => {
     // "Crear cuenta" abre la ficha del alumno y muestra el formulario
     // de crear/vincular cuenta que vive dentro de ella (pestaña Datos).
@@ -13439,6 +13804,8 @@ async function renderStudents() {
     // Si se abre en la pestaña Preguntas, se cargan sus preguntas.
     if (!hidden && fichaActiveTab(id) === "preguntas") loadFichaQuestions(id);
     if (!hidden && fichaActiveTab(id) === "classroom") refreshClassroomStatusUi(id, false);
+    if (!hidden && fichaActiveTab(id) === "notas") loadPrivateNotes(id);
+    if (!hidden) { const stE = students.find(x => x.id === id); if (stE) loadEstadoAvance(stE); }
     // (v42.40) Al abrir la ficha se actualiza la insignia "Nuevo" de
     // la pestaña Documentos con los documentos que su maestra no ha visto.
     if (!hidden) {
@@ -13467,7 +13834,7 @@ async function renderStudents() {
     const id = b.getAttribute("data-archive-confirm");
     b.disabled = true;
     try {
-      await db.collection("students").doc(id).update({ archived: true, archivedAt: firebase.firestore.FieldValue.serverTimestamp(), archivedBy: me.uid });
+      await db.collection("students").doc(id).update({ archived: true, status: "archivado", archivedAt: firebase.firestore.FieldValue.serverTimestamp(), archivedBy: me.uid });
       await renderStudents();
     } catch (e) { showErr($("archive-err-" + id), "No se pudo archivar: " + (e.message || e)); }
     finally { b.disabled = false; }
@@ -13476,7 +13843,7 @@ async function renderStudents() {
     const id = b.getAttribute("data-restore");
     b.disabled = true;
     try {
-      await db.collection("students").doc(id).update({ archived: false, archivedAt: firebase.firestore.FieldValue.delete(), archivedBy: firebase.firestore.FieldValue.delete() });
+      await db.collection("students").doc(id).update({ archived: false, status: "activo", archivedAt: firebase.firestore.FieldValue.delete(), archivedBy: firebase.firestore.FieldValue.delete() });
       await renderStudents();
     } catch (e) { showErr($("archive-err-" + id), "No se pudo restaurar: " + (e.message || e)); }
     finally { b.disabled = false; }
