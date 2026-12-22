@@ -11,7 +11,7 @@ stream
 BT /F2 20 Tf 48 728 Td (Guía del Portal de Maestros Gecatech) Tj ET
 BT /F1 10 Tf 48 698 Td (Portal de maestros: gecatechmx.com/maestros) Tj ET
 BT /F1 10 Tf 48 680 Td (Portal de alumnos: gecatechmx.com/alumnos) Tj ET
-BT /F1 10 Tf 48 662 Td (Actualizada en diciembre de 2026 \(versión 42.79\). Lo marcado como es lo que cambió desde la) Tj ET
+BT /F1 10 Tf 48 662 Td (Actualizada en diciembre de 2026 \(versión 42.80\). Lo marcado como es lo que cambió desde la) Tj ET
 BT /F1 10 Tf 48 648 Td (versión anterior de esta guía.) Tj ET
 BT /F1 10 Tf 48 630 Td (Este portal es tu espacio privado para manejar tus cursos y tus alumnos: tu lista de) Tj ET
 BT /F1 10 Tf 48 616 Td (alumnos, sus documentos, sus tareas de Classroom, las grabaciones de tus clases, tus avisos) Tj ET
@@ -756,7 +756,7 @@ endobj
 << /Type /Page /Parent 33 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 29 0 R >>
 endobj
 31 0 obj
-<< /Length 2004 >>
+<< /Length 3490 >>
 stream
 BT /F1 10 Tf 48 752 Td (Classroom \(o con otra herramienta\) y Google solo deja calificar y devolver desde el portal) Tj ET
 BT /F1 10 Tf 48 738 Td (las tareas que el propio portal creó. No es un problema de permisos: no desconectes ni) Tj ET
@@ -776,6 +776,22 @@ BT /F1 10 Tf 48 548 Td (o rechazar: el portal nunca rechaza solo.) Tj ET
 BT /F1 10 Tf 48 530 Td (? No puedo dar de alta a un alumno: revisa que ya tengas registrada la clase de ese curso en) Tj ET
 BT /F1 10 Tf 48 516 Td (Mis clases \(paso 3\).) Tj ET
 BT /F1 10 Tf 48 498 Td (? ¿Dudas o ayuda? Escríbele al administrador, Profe Anghelo, por WhatsApp al 639 174 38 91.) Tj ET
+BT /F2 14 Tf 48 476 Td (Seguridad \(versión 42.80\)) Tj ET
+BT /F1 10 Tf 48 450 Td (El portal trae un candado invisible: la página solo acepta código del propio portal, de) Tj ET
+BT /F1 10 Tf 48 436 Td (Firebase y de Google. No cambia nada en el uso diario ni pide códigos extra. Antes de) Tj ET
+BT /F1 10 Tf 48 422 Td (publicar cada versión se corre una prueba automática de seguridad.) Tj ET
+BT /F2 14 Tf 48 400 Td (Segundo factor \(versión 42.80\)) Tj ET
+BT /F1 10 Tf 48 374 Td (En Mi cuenta ? Seguridad activa el segundo factor escaneando el QR una sola vez con una app) Tj ET
+BT /F1 10 Tf 48 360 Td (de códigos \(Google Authenticator u otra\) y confirma con el código de 6 números. Guarda los) Tj ET
+BT /F1 10 Tf 48 346 Td (códigos de respaldo que se muestran una sola vez.) Tj ET
+BT /F1 10 Tf 48 328 Td (? Este teléfono se recuerda 30 días.) Tj ET
+BT /F1 10 Tf 48 310 Td (? En un aparato nuevo y para lo delicado \(datos de pago, archivar/graduar/borrar alumnos,) Tj ET
+BT /F1 10 Tf 48 296 Td (crear cuentas\) se pide código o huella/passkey si el aparato y navegador lo permiten; el) Tj ET
+BT /F1 10 Tf 48 282 Td (código siempre queda de respaldo.) Tj ET
+BT /F1 10 Tf 48 264 Td (? La huella nunca sale de tu aparato. En navegadores sin passkey, o si cancelas la huella,) Tj ET
+BT /F1 10 Tf 48 250 Td (usa el código.) Tj ET
+BT /F1 10 Tf 48 232 Td (? Para desactivarlo u olvidar aparatos recordados se pide un código.) Tj ET
+BT /F1 10 Tf 48 214 Td (? Los alumnos no cambian.) Tj ET
 endstream
 endobj
 32 0 obj
@@ -821,11 +837,11 @@ xref
 0000067732 00000 n 
 0000072804 00000 n 
 0000072943 00000 n 
-0000075000 00000 n 
-0000075139 00000 n 
-0000075294 00000 n 
+0000076486 00000 n 
+0000076625 00000 n 
+0000076780 00000 n 
 trailer
 << /Size 35 /Root 34 0 R >>
 startxref
-75345
+76831
 %%EOF
