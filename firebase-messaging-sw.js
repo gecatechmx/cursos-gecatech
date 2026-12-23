@@ -78,7 +78,7 @@ self.addEventListener("notificationclick", (event) => {
 // demás pasa a la red sin tocarse. Estrategia network-first con
 // respaldo de caché: si hay internet, siempre se sirve lo nuevo; sin
 // internet, se abre lo último que se visitó.
-const PWA_CACHE = "gecatech-portal-v9"; // v42.82: refresca el shell (Cobros en teléfono)
+const PWA_CACHE = "gecatech-portal-v10"; // v42.83: refresca el shell (editar/eliminar material)
 const PWA_SHELL = [
   "/maestros/",
   "/alumnos/",

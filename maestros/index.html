@@ -2215,6 +2215,7 @@ const PORTAL_NEWS = [
   { id: "resumen-semanal-grupo-v4278", date: "2026-12-21", audience: "maestros", title: "Resumen semanal de tu grupo y avisos listos para quien no vio la clase", text: "En Inicio, la tarjeta «Resumen semanal de mi grupo» junta de un vistazo tu próxima clase, tus alumnos, las entregas por calificar, los comprobantes y documentos por revisar, las preguntas sin responder y cuántos alumnos están en riesgo, con botones directos a cada lista. En la página de tu clase, cada alumno que no consta que haya tomado o visto la clase trae «Avisar por WhatsApp» con el mensaje ya escrito para que lo revises y lo envíes tú: nada se manda solo, y si su ficha no tiene teléfono, lo dice. Y en «Pendientes por revisar», pestaña Tareas, calificar es un solo paso: escribes la nota y pulsas «Guardar nota y devolver»; arriba ves cuántas entregas quedan por calificar. Ojo: Classroom no permite escribir el comentario privado desde el portal, así que el comentario sigue haciéndose en Classroom con «Abrir»." },
   { id: "mi-semana-alumno-v4278", date: "2026-12-21", audience: "alumnos", title: "Tu semana de un vistazo: clase en vivo, tarea que te falta, kárdex y cuánto debes", text: "El botón de tu próxima clase ahora dice «Entrar a mi clase en vivo» y te recuerda que al entrar desde el portal, dentro del horario de tu clase, tu asistencia se marca sola. En Inicio, cada tarea sin entregar trae el botón «Entregar tarea» directo, y hay un acceso rápido nuevo «Mi kárdex» que te lleva a tu kárdex (también desde tu última calificación). En Pagos, arriba de Mis pagos, ves cuánto debes en total por las semanas ya vencidas sin pagar, hasta qué semana vas pagado y qué semanas están en revisión, sin mostrar el costo total del curso. Y en Material y tareas, cada clase dice de un vistazo si trae presentación, grabación y tarea, todo junto." },
   { id: "segundo-factor-v4280", date: "2026-12-21", audience: "maestros", title: "Segundo factor: código o huella, teléfono recordado 30 días", text: "En Mi cuenta, Seguridad, activa el segundo factor escaneando el QR una sola vez con tu app de códigos. Este teléfono se recuerda 30 días; en un aparato nuevo y para lo delicado (datos de pago, archivar, graduar o borrar alumnos, crear cuentas) se pide el código de 6 números o tu huella/passkey si el aparato lo permite. Guarda tus códigos de respaldo. Los alumnos no cambian." },
+  { id: "editar-eliminar-material-v4283", date: "2026-12-23", audience: "maestros", title: "Edita o elimina material y tareas desde el portal", text: "En Material y tareas, lo creado desde el portal trae ahora Editar y Eliminar; lo creado a mano en Classroom no muestra esos botones. Editar cambia título y descripción, y permite quitar adjuntos o agregar un enlace o archivo de Drive (por ejemplo, quitar una grabación que se subió de más sin entrar a Classroom). Eliminar pide confirmación y tu segundo factor si lo tienes activado, y lo quita también de Classroom. Ojo con el límite de Google: lo creado a mano en Classroom no se puede editar ni eliminar desde el portal, solo directo en Classroom, y por eso ni siquiera muestra los botones; y cambiar adjuntos recrea la publicación, así que en una tarea con entregas o calificaciones los adjuntos se editan en Classroom para no perderlas. Solo la maestra dueña de la clase, o el administrador, puede hacerlo." },
   { id: "cobros-telefono-v4282", date: "2026-12-23", audience: "maestros", title: "Cobros se lee bien en el teléfono", text: "En Cobros, la tabla de semanas se cortaba letra por letra en el teléfono. Ahora, en pantallas chicas, cada semana se ve como tarjeta: arriba la semana y su fecha, y en dos columnas lo esperado, lo confirmado, lo pendiente (en rojo si se debe) y lo que está por revisar con sus comprobantes. En computadora la tabla sigue igual. Los datos no cambian y nada se confirma solo." },
   { id: "que-le-falta-v4281", date: "2026-12-22", audience: "maestros", title: "Qué le falta a cada alumno, en su ficha", text: "En la ficha de cada alumno, en Datos y arriba del avance por materias, hay una tarjeta nueva: «Qué le falta a este alumno». De un vistazo ves cuatro cuadros: Tareas (cuántas le faltan por entregar, con su nombre), Documentos (cuáles faltan y cuántos están por revisar), Pagos (si debe semanas o va al corriente, y hasta qué semana va pagado) y Materias (calificadas, en curso y sin calificación publicada). Abajo está la lista de sus tareas por entregar y las ya entregadas con su calificación, solo de las clases desde que entró. Si su entrega no se pudo vincular con Classroom, la tarjeta lo dice y no inventa pendientes. Los diplomados aún no se incluyen en este resumen. El alumno ve lo suyo en «Mis pendientes» de su portal. Ojo: las tareas creadas directo en Classroom se listan como pendientes, pero Google no deja calificarlas ni devolverlas desde el portal; esas traen botón para ir a Classroom. Solo las nacidas del portal se califican aquí." },
   { id: "seguridad-candado-v4280", date: "2026-12-21", audience: "maestros", title: "Seguridad reforzada (sin cambios para ti)", text: "El portal trae un candado invisible nuevo: la pagina solo acepta codigo del propio portal, de Firebase y de Google; cualquier codigo desconocido queda bloqueado por el navegador. No cambia nada en tu uso diario: entras igual, sin codigos extra. Ademas, antes de publicar cada version corre una prueba automatica de seguridad que revisa que cada funcion del servidor verifique la sesion y que las notas privadas sigan negadas al alumno; si algo sale mal, no se publica." },
@@ -2739,7 +2740,7 @@ function tourStepsFor(role) {
     { id: "buscador", tab: "inicio", target: "btn-global-search", title: "Buscador global", text: "La lupa de arriba busca en todo tu portal: escribe un nombre, el ID GEC, un teléfono, un curso o un grupo y los resultados salen agrupados en Alumno, Grupo, Pago y Documento. Tocar uno abre la ficha en la pestaña que toca. Solo ves a tus alumnos; la gestora y el administrador ven a todos." },
     { id: "alumnos", tab: "alumnos", title: "Mis alumnos", text: "Tus alumnos por curso y clase, y el botón 'Dar de alta' para registrar uno nuevo. Si ya es alumno de otro curso, arriba del alta está «¿Ya es alumno de otro curso?»: con su ID, si ya es tuyo se jalan sus datos y documentos y entra directo con el mismo correo y contraseña; si es de otra maestra, le envías la solicitud para tu curso y él la aprueba en su portal. La ficha de cada alumno tiene pestañas: Datos, Documentos, Pagos, Preguntas, Classroom y Notas privadas (solo maestro: el alumno nunca las ve). En Datos ves su avance por materias y en Estado del alumno lo marcas Graduado cuando todas sus materias estén calificadas y publicadas; en Mis alumnos el filtro Graduados los junta y archivar sigue siendo para bajas. Si un alumno pregunta sobre una tarea desde su Material y tareas, su pregunta llega ligada a esa tarea («Sobre la tarea: …») y pueden seguir la conversación ahí mismo. La pestaña Classroom de la ficha consulta el aula real: dice si el alumno está inscrito, invitado o ya no está, y si lo sacaste de Classroom vuelve a salir «Agregar a Classroom» para invitarlo otra vez. La gestión de tus clases ya no está aquí: está en Mis clases. En Documentos, cada documento dice si ya se copió a tu Drive; si alguno no se copió, ahí mismo sale el botón 'Reintentar respaldo'. Si el alumno está en más de un curso, el documento que suba en uno (o que subas tú aquí) aparece solo en sus demás cursos; eliminar uno lo quita solo de este curso." },
     { id: "cobros", tab: "cobros", title: "Cobros por grupo y semana", text: "Aquí ves cuánto se esperaba, cuánto ya está confirmado, cuánto falta y cuántos comprobantes están por revisar, por grupo y por semana ya vencida. Cada maestra ve solo lo suyo; el administrador y la gestora ven todas las maestras separadas por grupo. Nada se confirma solo: la confirmación sigue manual en Mis alumnos, con tu estado de cuenta. El CSV que descargas no lleva datos bancarios. En el teléfono cada semana se ve como tarjeta, sin tabla cortada." },
-    { id: "clases", tab: "clases", title: "Mis clases", text: "Tus clases: el calendario y el registro de clases. Al inicio de la tarjeta de cada clase está el botón dorado 'Ver material y Classroom': ahí están su aula, el material y tareas, las entregas por revisar y las grabaciones. En Material y tareas hay un interruptor 'Ocultar material de Classroom duplicado' (prendido por defecto): esconde solo el vídeo de Classroom que ya está registrado como Grabación, para que no se vea dos veces; lo demás del material (p. ej. el resumen) se sigue viendo, las Grabaciones siempre se ven y tus alumnos lo ven igual." },
+    { id: "clases", tab: "clases", title: "Mis clases", text: "Tus clases: el calendario y el registro de clases. Al inicio de la tarjeta de cada clase está el botón dorado 'Ver material y Classroom': ahí están su aula, el material y tareas, las entregas por revisar y las grabaciones. En Material y tareas hay un interruptor 'Ocultar material de Classroom duplicado' (prendido por defecto): esconde solo el vídeo de Classroom que ya está registrado como Grabación, para que no se vea dos veces; lo demás del material (p. ej. el resumen) se sigue viendo, las Grabaciones siempre se ven y tus alumnos lo ven igual. Lo creado desde el portal trae Editar y Eliminar: Editar cambia título, descripción y adjuntos; Eliminar pide confirmación y segundo factor si lo tienes activado. Lo creado a mano en Classroom no muestra esos botones y solo se edita ahí, por regla de Google." },
     { id: "crear-tarea", tab: "clases", title: "Crear tareas estilo Classroom", text: "En la página de tu clase, «Crear en Classroom» ahora es estilo Classroom: sube un archivo desde tu teléfono o computadora (se guarda en tu Drive, conecta tu Drive en Mi cuenta con la misma cuenta de tu Classroom), elige cómo recibe el alumno cada archivo (solo lo ve, todos editan el mismo o cada alumno recibe su copia), usa los atajos de fecha (mañana, en una semana, antes de la próxima clase), mira la «Vista previa» y pulsa «Asignar tarea». La tarea nace desde el portal, así se entrega, califica y devuelve aquí mismo." },
     { id: "semana-grupo", tab: "clases", title: "Semana de tu grupo", text: "Cada grupo lleva su propia semana, aunque haya varios grupos del mismo curso. En la tarjeta de tu grupo, en 'Semana actual de esta clase', elige la semana que estás dando: avanza sola cada semana y solo vuelves a elegir si tu grupo se recorre. Hazlo antes de tu próxima clase." },
     { id: "calificacion", tab: "clases", title: "Calificación de la materia", text: "En la página de tu clase (botón dorado 'Ver material y Classroom') calificas cada materia de 0 a 10: el portal sugiere el promedio de tareas de cada alumno y tú aceptas o escribes la calificación. Nada se ve hasta que pulses 'Publicar calificaciones'; después puedes corregir u ocultar. Solo aparecen los alumnos que sí cursaron la materia. Si alguien sale «no vinculado con Classroom», vincúlalo a mano con «Vincular con Classroom» en su fila. Con las calificaciones publicadas se arma solo el kárdex del alumno en el formato de la plantilla: él lo ve y lo descarga en su portal con su barra de avance, y tú lo descargas desde su ficha, en Datos, con «Descargar kárdex (PDF)» (sin barra en el PDF)." },
@@ -7200,6 +7201,125 @@ function classRecordingFormHtml(classId, canAdd) {
     <div id="clsrec-${esc(classId)}-msg" class="okmsg"></div><div id="clsrec-${esc(classId)}-err" class="err"></div>
   </div>`;
 }
+// ---------- v42.83 Editar / eliminar material y tarea ----------
+// Botones en cada bloque de Material y tareas (maqueta aprobada
+// 23 dic 2026). El servidor decide de verdad (dueña/admin, segundo
+// factor al eliminar, límites de Google); aquí solo se dibuja y se
+// pregunta. Lo creado fuera del portal: Google no deja tocarlo y el
+// servidor lo dice tal cual.
+function crItemAttachKeyClient(att) {
+  if (!att) return "";
+  if (att.driveFile && att.driveFile.driveFile && att.driveFile.driveFile.id) return "drive:" + att.driveFile.driveFile.id;
+  if (att.link && att.link.url) return "link:" + att.link.url;
+  if (att.youtubeVideo && att.youtubeVideo.id) return "youtube:" + att.youtubeVideo.id;
+  if (att.form && att.form.formUrl) return "form:" + att.form.formUrl;
+  return "";
+}
+function crItemAttachLabelClient(att) {
+  if (!att) return "Adjunto";
+  if (att.driveFile && att.driveFile.driveFile) return att.driveFile.driveFile.title || "Archivo de Drive";
+  if (att.link) return att.link.title || att.link.url || "Enlace";
+  if (att.youtubeVideo) return att.youtubeVideo.title || "Video de YouTube";
+  if (att.form) return att.form.title || "Formulario";
+  return "Adjunto";
+}
+function crItemActionsHtml(courseId, kind, item, cls) {
+  const myUid = (me && me.uid) || "";
+  const canEdit = isAdmin || (cls ? cls.teacherId === myUid : !isManager);
+  if (!canEdit || !item || !item.id) return "";
+  // Corrección 23 dic 2026: lo que NO se creó en el portal no trae
+  // botones ni aviso. Tarea: associatedWithDeveloper de Google.
+  // Material: portalBorn lo marca el servidor con el registro de
+  // publicaciones del portal (Google no trae esa bandera en materiales).
+  const delPortal = kind === "tarea" ? item.associatedWithDeveloper === true : item.portalBorn === true;
+  if (!delPortal) return "";
+  return `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">`
+    + `<button type="button" class="small ghost" data-cr-item-edit data-course="${esc(courseId)}" data-kind="${esc(kind)}" data-item="${esc(item.id)}">✏️ Editar</button>`
+    + `<button type="button" class="small ghost" data-cr-item-del data-course="${esc(courseId)}" data-kind="${esc(kind)}" data-item="${esc(item.id)}" style="color:var(--err)">🗑 Eliminar</button>`
+    + `</div>`;
+}
+function crItemFromCache(courseId, kind, itemId) {
+  const c = crCache[courseId] || {};
+  const list = kind === "material" ? (c.materials || []) : (c.works || []);
+  return list.find(x => x && x.id === itemId) || null;
+}
+function bindClassroomItemActions(box, courseId, cls) {
+  if (!box || typeof box.querySelectorAll !== "function") return;
+  box.querySelectorAll("[data-cr-item-edit]").forEach(btn => {
+    if (btn.dataset.bound) return;
+    btn.dataset.bound = "1";
+    btn.addEventListener("click", () => openClassroomItemEdit(courseId, btn.dataset.kind, btn.dataset.item, cls));
+  });
+  box.querySelectorAll("[data-cr-item-del]").forEach(btn => {
+    if (btn.dataset.bound) return;
+    btn.dataset.bound = "1";
+    btn.addEventListener("click", () => deleteClassroomItemFlow(courseId, btn.dataset.kind, btn.dataset.item, cls));
+  });
+}
+function openClassroomItemEdit(courseId, kind, itemId, cls) {
+  const item = crItemFromCache(courseId, kind, itemId);
+  if (!item) { alert("No se encontró en la lista cargada. Recarga el material e inténtalo otra vez."); return; }
+  const atts = Array.isArray(item.materials) ? item.materials : [];
+  const ov = document.createElement("div");
+  ov.innerHTML = `<div style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9998;display:flex;align-items:center;justify-content:center;padding:16px"><div class="card" style="max-width:560px;width:100%;max-height:90vh;overflow:auto">
+    <h2>${kind === "material" ? "Editar material" : "Editar tarea"}</h2>
+    <label>Título</label><input id="cr-edit-title" type="text" value="${esc(item.title || "")}">
+    <label>Descripción</label><textarea id="cr-edit-desc" rows="5">${esc(item.description || "")}</textarea>
+    <label>Adjuntos actuales (marca los que quieras quitar)</label>
+    <div>${atts.length ? atts.map(a => `<label class="check" style="display:block"><input type="checkbox" data-cr-edit-remove value="${esc(crItemAttachKeyClient(a))}"> Quitar: ${esc(crItemAttachLabelClient(a))}</label>`).join("") : `<p class="muted">Sin adjuntos.</p>`}</div>
+    <label>Agregar enlace (opcional)</label><input id="cr-edit-addlink" type="url" placeholder="https://…">
+    <label>Agregar archivo de Drive: enlace o ID (opcional)</label><input id="cr-edit-adddrive" type="text" placeholder="https://drive.google.com/file/d/… o el ID">
+    <p class="muted">Google no deja cambiar adjuntos de algo ya publicado: si quitas o agregas adjuntos, el portal lo recrea con los adjuntos finales y borra el viejo. En una tarea con entregas o calificaciones eso no se hace, para no perderlas; ahí los adjuntos se editan directo en Classroom.</p>
+    <div class="err" id="cr-edit-err"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="gold" id="cr-edit-save">Guardar</button><button class="ghost" id="cr-edit-cancel">Cancelar</button></div>
+  </div></div>`;
+  document.body.appendChild(ov);
+  ov.querySelector("#cr-edit-cancel").onclick = () => ov.remove();
+  ov.querySelector("#cr-edit-save").onclick = async () => {
+    const errEl = ov.querySelector("#cr-edit-err");
+    const removeKeys = Array.from(ov.querySelectorAll("[data-cr-edit-remove]:checked")).map(x => x.value).filter(Boolean);
+    const addLink = ov.querySelector("#cr-edit-addlink").value.trim();
+    const addDriveRaw = ov.querySelector("#cr-edit-adddrive").value.trim();
+    const addDriveId = driveFileIdFromUrl(addDriveRaw) || (/^[A-Za-z0-9_-]{10,}$/.test(addDriveRaw) ? addDriveRaw : "");
+    if (addDriveRaw && !addDriveId) { errEl.textContent = "Ese enlace de Drive no se reconoció: pega el enlace completo del archivo o su ID."; return; }
+    const cambiaAdjuntos = removeKeys.length > 0 || !!addLink || !!addDriveId;
+    if (cambiaAdjuntos && kind === "tarea" && !confirm("Cambiar adjuntos recrea la tarea en Classroom (Google no deja editarlos en la publicada). Solo se hace si nadie ha entregado ni tiene calificación. ¿Seguir?")) return;
+    const btn = ov.querySelector("#cr-edit-save");
+    btn.disabled = true;
+    try {
+      const r = await tfCall("classroomProxy", {
+        action: "updateClassroomItem",
+        classroomCourseId: courseId, kind, itemId,
+        title: ov.querySelector("#cr-edit-title").value,
+        description: ov.querySelector("#cr-edit-desc").value,
+        removeKeys, addLinks: addLink ? [addLink] : [], addDriveIds: addDriveId ? [addDriveId] : [],
+        allowRecreate: cambiaAdjuntos,
+      });
+      ov.remove();
+      if (r && r.warning) alert(r.warning);
+      await showCourseWork(courseId, cls);
+    } catch (e) {
+      errEl.textContent = e.message || String(e);
+      btn.disabled = false;
+    }
+  };
+}
+async function deleteClassroomItemFlow(courseId, kind, itemId, cls) {
+  const item = crItemFromCache(courseId, kind, itemId);
+  const nombre = (item && item.title) || (kind === "material" ? "este material" : "esta tarea");
+  if (!confirm("¿Eliminar «" + nombre + "» del portal y de Classroom? No se puede deshacer.")) return;
+  try {
+    const tok = await requireTwoFactorStepUp("eliminar-material");
+    let r = await tfCall("classroomProxy", { action: "deleteClassroomItem", classroomCourseId: courseId, kind, itemId, twoFactorStepUp: tok });
+    if (r && r.needsConfirm) {
+      if (!confirm("Ojo: esta tarea ya tiene " + r.entregas + " entrega(s) o calificación(es). Si la eliminas se pierden. ¿Eliminarla de todos modos?")) return;
+      r = await tfCall("classroomProxy", { action: "deleteClassroomItem", classroomCourseId: courseId, kind, itemId, twoFactorStepUp: tok, force: true });
+    }
+    await showCourseWork(courseId, cls);
+  } catch (e) {
+    alert(e.message || String(e));
+  }
+}
 // Dibuja los bloques agrupados por clase (vista de la maestra). Misma
 // estructura que la vista de alumnos (cmat-*), pero la fila de la tarea
 // es la de la maestra (crTaskHtml: fecha de entrega con aviso de
@@ -7217,7 +7337,7 @@ function crRenderGroupedMaterialHtml(grouped, courseId, cls) {
     if (it.kind === "presentacion") {
       const m = it.mat || {};
       const links = materialLinksOf(m);
-      return `<div class="cmat-item cmat-item-pres"><span class="cmat-tag cmat-tag-pres">Presentación</span><div class="cmat-info"><div class="cmat-name">${esc(it.title || "Material")}</div>${m.updateTime ? `<div class="cmat-meta">${esc(fmtAvDate(m.updateTime))}</div>` : ""}${descHtml(m.description)}${attachLinksHtml(links)}${presentationViewerButtonsHtml(links, it.title)}</div></div>`;
+      return `<div class="cmat-item cmat-item-pres"><span class="cmat-tag cmat-tag-pres">Presentación</span><div class="cmat-info"><div class="cmat-name">${esc(it.title || "Material")}</div>${m.updateTime ? `<div class="cmat-meta">${esc(fmtAvDate(m.updateTime))}</div>` : ""}${descHtml(m.description)}${attachLinksHtml(links)}${presentationViewerButtonsHtml(links, it.title)}${crItemActionsHtml(courseId, "material", m, cls)}</div></div>`;
     }
     if (it.kind === "grabacion") {
       const r = it.rec || {};
@@ -7227,7 +7347,7 @@ function crRenderGroupedMaterialHtml(grouped, courseId, cls) {
     }
     const w = it.work || {};
     const links = materialLinksOf({ materials: Array.isArray(w.materials) ? w.materials : [] });
-    return `<div class="cmat-item cmat-item-tarea"><span class="cmat-tag cmat-tag-tarea">Tarea</span><div class="cmat-info">${crTaskHtml(courseId, Object.assign({}, w, { title: it.title || w.title }))}${descHtml(w.description)}${attachLinksHtml(links)}</div></div>`;
+    return `<div class="cmat-item cmat-item-tarea"><span class="cmat-tag cmat-tag-tarea">Tarea</span><div class="cmat-info">${crTaskHtml(courseId, Object.assign({}, w, { title: it.title || w.title }))}${descHtml(w.description)}${attachLinksHtml(links)}${crItemActionsHtml(courseId, "tarea", w, cls)}</div></div>`;
   };
   const blockHtml = (b, headTitle) => `<div class="cmat-clase"><div class="cmat-head"><span class="cmat-week">${esc(b.key)}</span><span class="cmat-title">${esc(headTitle)}</span>${b.date ? `<span class="cmat-date">${esc(fmtRecDate(b.date))}</span>` : ""}</div>${b.items.map(itemHtml).join("")}</div>`;
   let html = blocks.map(b => blockHtml(b, b.title || ("Clase " + b.key))).join("");
@@ -7277,6 +7397,7 @@ function crRenderGroupedMaterial(courseId, cls) {
   bindDescToggles(box);
   wirePresentationViewerButtons(box);
   bindHideDupToggle(box, courseId, cls);
+  bindClassroomItemActions(box, courseId, cls);
 }
 
 // Cablea el interruptor "Ocultar material de Classroom duplicado"
@@ -7583,6 +7704,15 @@ async function showCourseWork(courseId, clsArg) {
     let materials = null;
     const mData = await classroomFetchAllPages("/courses/" + encodeURIComponent(courseId) + "/courseWorkMaterials?pageSize=50", "courseWorkMaterial", true);
     if (mData) materials = mData;
+    // v42.83: qué materiales nacieron del portal (registro del
+    // servidor). Solo esos traen Editar/Eliminar; lo creado a mano en
+    // Classroom no muestra botones. Si el registro no responde, ningún
+    // material trae botones (nunca se promete de más).
+    try {
+      const reg = await tfCall("classroomProxy", { action: "listPortalClassroomItems", classroomCourseId: courseId });
+      const matIds = new Set((reg && reg.materialIds) || []);
+      (materials || []).forEach(m => { if (m && matIds.has(m.id)) m.portalBorn = true; });
+    } catch (e) { /* sin registro: sin botones en materiales */ }
     crCache[courseId] = { works, roster, teachers, portalByUid, subsByWork: {}, topics, announcements, materials, nwMaterials: [] };
     const topicOptions = (topics || []).map(t => `<option value="${esc(t.topicId)}">${esc(t.name)}</option>`).join("");
     const rosterEntries = Object.entries(roster).sort((a, b) => (a[1].name || "").localeCompare(b[1].name || "", "es"));
