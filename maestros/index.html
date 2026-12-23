@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<!-- v42.80.1 candado invisible: solo codigo del portal, Firebase y Google -->
+<!-- v42.80 candado invisible: solo codigo del portal, Firebase y Google -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.cloudfunctions.net https://*.run.app https://*.firebaseapp.com https://*.firebasestorage.app https://firebasestorage.googleapis.com https://storage.googleapis.com wss://*.firebaseio.com; frame-src 'self' https://accounts.google.com https://*.firebaseapp.com https://drive.google.com https://docs.google.com https://classroom.google.com https://meet.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
@@ -2195,6 +2195,7 @@ const PORTAL_NEWS = [
   { id: "resumen-semanal-grupo-v4278", date: "2026-12-21", audience: "maestros", title: "Resumen semanal de tu grupo y avisos listos para quien no vio la clase", text: "En Inicio, la tarjeta «Resumen semanal de mi grupo» junta de un vistazo tu próxima clase, tus alumnos, las entregas por calificar, los comprobantes y documentos por revisar, las preguntas sin responder y cuántos alumnos están en riesgo, con botones directos a cada lista. En la página de tu clase, cada alumno que no consta que haya tomado o visto la clase trae «Avisar por WhatsApp» con el mensaje ya escrito para que lo revises y lo envíes tú: nada se manda solo, y si su ficha no tiene teléfono, lo dice. Y en «Pendientes por revisar», pestaña Tareas, calificar es un solo paso: escribes la nota y pulsas «Guardar nota y devolver»; arriba ves cuántas entregas quedan por calificar. Ojo: Classroom no permite escribir el comentario privado desde el portal, así que el comentario sigue haciéndose en Classroom con «Abrir»." },
   { id: "mi-semana-alumno-v4278", date: "2026-12-21", audience: "alumnos", title: "Tu semana de un vistazo: clase en vivo, tarea que te falta, kárdex y cuánto debes", text: "El botón de tu próxima clase ahora dice «Entrar a mi clase en vivo» y te recuerda que al entrar desde el portal, dentro del horario de tu clase, tu asistencia se marca sola. En Inicio, cada tarea sin entregar trae el botón «Entregar tarea» directo, y hay un acceso rápido nuevo «Mi kárdex» que te lleva a tu kárdex (también desde tu última calificación). En Pagos, arriba de Mis pagos, ves cuánto debes en total por las semanas ya vencidas sin pagar, hasta qué semana vas pagado y qué semanas están en revisión, sin mostrar el costo total del curso. Y en Material y tareas, cada clase dice de un vistazo si trae presentación, grabación y tarea, todo junto." },
   { id: "segundo-factor-v4280", date: "2026-12-21", audience: "maestros", title: "Segundo factor: código o huella, teléfono recordado 30 días", text: "En Mi cuenta, Seguridad, activa el segundo factor escaneando el QR una sola vez con tu app de códigos. Este teléfono se recuerda 30 días; en un aparato nuevo y para lo delicado (datos de pago, archivar, graduar o borrar alumnos, crear cuentas) se pide el código de 6 números o tu huella/passkey si el aparato lo permite. Guarda tus códigos de respaldo. Los alumnos no cambian." },
+  { id: "que-le-falta-v4281", date: "2026-12-22", audience: "maestros", title: "Qué le falta a cada alumno, en su ficha", text: "En la ficha de cada alumno, en Datos y arriba del avance por materias, hay una tarjeta nueva: «Qué le falta a este alumno». De un vistazo ves cuatro cuadros: Tareas (cuántas le faltan por entregar, con su nombre), Documentos (cuáles faltan y cuántos están por revisar), Pagos (si debe semanas o va al corriente, y hasta qué semana va pagado) y Materias (calificadas, en curso y sin calificación publicada). Abajo está la lista de sus tareas por entregar y las ya entregadas con su calificación, solo de las clases desde que entró. Si su entrega no se pudo vincular con Classroom, la tarjeta lo dice y no inventa pendientes. Los diplomados aún no se incluyen en este resumen. El alumno ve lo suyo en «Mis pendientes» de su portal. Ojo: las tareas creadas directo en Classroom se listan como pendientes, pero Google no deja calificarlas ni devolverlas desde el portal; esas traen botón para ir a Classroom. Solo las nacidas del portal se califican aquí." },
   { id: "seguridad-candado-v4280", date: "2026-12-21", audience: "maestros", title: "Seguridad reforzada (sin cambios para ti)", text: "El portal trae un candado invisible nuevo: la pagina solo acepta codigo del propio portal, de Firebase y de Google; cualquier codigo desconocido queda bloqueado por el navegador. No cambia nada en tu uso diario: entras igual, sin codigos extra. Ademas, antes de publicar cada version corre una prueba automatica de seguridad que revisa que cada funcion del servidor verifique la sesion y que las notas privadas sigan negadas al alumno; si algo sale mal, no se publica." },
   { id: "notas-privadas-graduado-v4279", date: "2026-12-21", audience: "maestros", title: "Notas privadas en la ficha, estado Graduado y avance por materias", text: "En la ficha de cada alumno hay una pestaña nueva «Notas privadas»: solo la ve el maestro (tú, la gestora y el administrador; cada maestra solo las de sus alumnos). El alumno nunca las ve: el servidor niega el acceso a su cuenta, no es solo esconder el botón. Puedes agregar notas, y editar o borrar las tuyas; cada nota guarda quién la escribió y cuándo, y no salen en PDF, kárdex ni avisos. En Datos, «Avance por materias» te dice cuántas materias ya vio o cursó, cuántas faltan por ver, la calificación de cada materia calificada y cuáles quedan pendientes o de recuperación (por ejemplo, quien entró a mitad de curso); eso solo lo ves tú, el alumno sigue sin ver el total ni las materias futuras. Y quien termina ya no se archiva: en «Estado del alumno», cuando todas las materias tienen calificación publicada, el portal avisa y con «Marcar graduado» (confirmación manual, nunca solo) pasa a Graduado: sale de Activos, aparece en Mis alumnos → filtro Graduados, deja de contar en pagos, cobros, alumnos en riesgo y recordatorios, y su kárdex final se descarga desde su ficha. Si aún debe materias, el botón sale deshabilitado y dice cuáles faltan. Archivar sigue siendo para bajas. Si un graduado debe materias de recuperación, «Reactivar alumno» lo regresa a Activo sin cobros retroactivos por el tiempo graduado." },
   { id: "curso-terminado-kardex-final-v4279", date: "2026-12-21", audience: "alumnos", title: "Cuando termines tu curso: Felicidades y tu kárdex final", text: "Cuando tu maestro marque que terminaste todas tus materias, tu portal cambia: en Inicio verás «Felicidades, terminaste tu curso» con tu kárdex final completo para descargar en PDF, y ya no verás próxima clase ni pendientes ni pagos por subir de ese curso. Tu kárdex final trae todas tus materias con calificación en escala de 0 a 100 y con letra, con tu promedio, en el formato de la escuela y sin barra de avance en el PDF. Si debes alguna materia de recuperación, tu maestro te reactiva y sigues como alumno activo." },
@@ -2586,6 +2587,7 @@ const GUIDE_STEPS_MAESTROS = [
   { title: "Revisa las novedades del portal", text: "En Avisos, abajo, están las Novedades del portal: lo nuevo de cada versión, como el material por semana, Mis pagos y las tareas.", goto: "avisos", scroll: "news-block" },
   { title: "Cambia entre tu vista de maestro y de alumna", text: "Si además de maestro/a también eres alumno/a del portal (con la misma cuenta), arriba a la derecha sale el botón 'Ver como alumna': te lleva a tu portal de alumnos sin volver a entrar, y ahí sale 'Ver como maestra' para volver. Cada vista muestra solo lo suyo: como alumna ves solo tus cursos, tus pagos y tus tareas; como maestra, solo tus alumnos." },
   { title: "Tu resumen semanal y calificar en un paso", text: "En Inicio, «Resumen semanal de mi grupo» junta tu próxima clase, alumnos, entregas por calificar, comprobantes y documentos por revisar, preguntas sin responder y alumnos en riesgo, cada renglón con su botón directo. En la página de tu clase, quien no consta que haya tomado o visto la clase trae «Avisar por WhatsApp» con el mensaje listo: lo revisas y lo envías tú, nada se manda solo. En «Pendientes por revisar», pestaña Tareas, escribe la nota y pulsa «Guardar nota y devolver»: guarda la nota en Classroom y devuelve la entrega en el mismo paso, y arriba ves cuántas quedan. El comentario privado no se puede escribir desde el portal (Classroom no lo permite): se hace en Classroom con «Abrir».", goto: "inicio" },
+  { title: "Qué le falta a cada alumno", text: "En la ficha del alumno, en Datos, la tarjeta «Qué le falta a este alumno» resume de un vistazo sus tareas por entregar (con nombre, solo de las clases desde que entró), documentos faltantes o por revisar, pagos (si debe semanas o va al corriente y hasta qué semana va pagado) y materias calificadas, en curso o sin calificación. Abajo ves también sus tareas ya entregadas con calificación. Si su entrega no se pudo vincular con Classroom, la tarjeta lo dice en vez de inventar pendientes. Los diplomados aún no entran en este resumen. Las tareas creadas directo en Classroom salen como pendientes con botón «Calificar en Classroom», porque Google no deja calificarlas desde el portal; solo las nacidas del portal se califican y devuelven aquí.", goto: "alumnos" },
   { title: "Notas privadas, avance por materias y graduar a quien termina", text: "En la ficha del alumno, la pestaña «Notas privadas» es solo para ti: el alumno nunca la ve (el servidor niega el acceso a su cuenta) y cada maestra solo ve las de sus alumnos; la gestora y el administrador ven todas. Agrega notas y edita o borra las tuyas; no salen en PDF, kárdex ni avisos. En Datos, «Avance por materias» dice cuántas materias ya vio o cursó, cuántas faltan por ver, la calificación de cada materia calificada y las pendientes o de recuperación; solo lo ves tú. En «Estado del alumno», cuando todas las materias tienen calificación publicada, pulsa «Marcar graduado» y confirma: pasa al filtro Graduados de Mis alumnos, deja de contar en pagos, cobros, riesgo y recordatorios, y su kárdex final se descarga de su ficha. Si aún debe materias el botón sale deshabilitado y dice cuáles faltan. Archivar es para bajas; «Reactivar alumno» regresa a un graduado a Activo sin cobros retroactivos.", goto: "alumnos" }
 
 ];
@@ -4584,6 +4586,148 @@ function avanceMateriasHtml(model) {
   const rows = mo.rows.map(r => `<div class="docline" style="align-items:flex-start"><div style="flex:1"><strong>${esc(r.name)}</strong>${r.detalle ? `<br><span class="muted">${esc(r.detalle)}</span>` : ""}</div><span class="badge ${r.estado === "calificada" ? "teacher" : "off"}">${esc(avanceEstadoLabel(r.estado))}${r.grade != null ? " · " + esc(formatSubjectGrade(r.grade)) : ""}</span></div>`).join("");
   return head + rows + `<p class="muted">Solo lo ves tú como maestro: el alumno no ve el total de materias ni las que faltan.</p>`;
 }
+
+// ---------- Qué le falta a este alumno (v42.81, ficha, solo maestro) ----------
+// Resumen aprobado por Anghelo 22 dic 2026: 4 cuadros (Tareas,
+// Documentos, Pagos, Materias) + lista de tareas por entregar y
+// entregadas con calificación. Diplomados NO todavía: no se sabe qué
+// tareas encargan para aprobarlos, y no se inventa.
+// Tareas de Classroom de ESTE alumno desde que entró: una tarea
+// publicada antes de su fecha de ingreso no es de una clase que haya
+// visto y no cuenta como pendiente (la tomará al final, recuperación).
+// Sin creationTime (servidor viejo) no se esconde nada. Sin vínculo
+// con Classroom (matched=false) NO se afirma que deba tareas. Pura.
+function queLeFaltaTareas(workData, entryYmd) {
+  if (!workData || !workData.connected) return { estado: "sin-conexion", pendientes: [], entregadas: [] };
+  if (!workData.matched) return { estado: "sin-vincular", pendientes: [], entregadas: [] };
+  const entryMs = /^\d{4}-\d{2}-\d{2}$/.test(String(entryYmd || ""))
+    ? Date.parse(entryYmd + "T00:00:00") : NaN;
+  const works = (Array.isArray(workData.works) ? workData.works : []).filter(w => {
+    const created = w && w.creationTime ? Date.parse(w.creationTime) : NaN;
+    return !(isFinite(entryMs) && isFinite(created) && created < entryMs);
+  });
+  const pendientes = [], entregadas = [];
+  works.forEach(w => {
+    const row = { title: w.title || "Tarea", grade: w.assignedGrade == null ? null : w.assignedGrade,
+      maxPoints: w.maxPoints == null ? null : w.maxPoints, state: w.submissionState || "",
+      portalBorn: w.associatedWithDeveloper === true, alternateLink: w.alternateLink || "" };
+    if (row.grade != null || row.state === "TURNED_IN") entregadas.push(row);
+    else pendientes.push(row);
+  });
+  return { estado: "ok", pendientes, entregadas };
+}
+// Modelo puro de la tarjeta. Entradas ya calculadas por el loader con
+// las funciones de siempre (docChecklist, missingPayWeeks,
+// avanceMateriasModel); null = no se pudo leer (se dice, no se inventa).
+function queLeFaltaModel(o) {
+  o = o || {};
+  return {
+    tareas: o.tareas || { estado: "sin-conexion", pendientes: [], entregadas: [] },
+    docsFaltantes: o.docsFaltantes || null,
+    docsPorRevisar: o.docsPorRevisar == null ? null : o.docsPorRevisar,
+    semanasDebe: o.semanasDebe || null,
+    pagadoHasta: o.pagadoHasta == null ? null : o.pagadoHasta,
+    comprobantesPorRevisar: o.comprobantesPorRevisar == null ? null : o.comprobantesPorRevisar,
+    materias: o.materias || null,
+  };
+}
+function queLeFaltaHtml(model) {
+  const m = model || queLeFaltaModel({});
+  const box = (titulo, grande, detalle) =>
+    `<div style="background:#f4f7fb;border:1px solid #d7e2ef;border-radius:12px;padding:10px 12px;min-width:0"><strong>${titulo}</strong><br>${grande}${detalle ? `<br><span class="muted">${detalle}</span>` : ""}</div>`;
+  let tareasGrande, tareasDetalle = "";
+  if (m.tareas.estado === "sin-conexion") tareasGrande = `<span class="muted">Sin conexión con Classroom</span>`;
+  else if (m.tareas.estado === "sin-vincular") tareasGrande = `<span class="muted">Entrega sin vincular en Classroom</span>`;
+  else {
+    const n = m.tareas.pendientes.length;
+    tareasGrande = n ? `<span style="color:#b3261e;font-weight:700">${n} por entregar</span>`
+      : `<span style="color:#1d7a1d;font-weight:700">Nada por entregar</span>`;
+    tareasDetalle = esc(m.tareas.pendientes.map(t => t.title).join(" · "));
+  }
+  const docsGrande = m.docsFaltantes == null ? `<span class="muted">No se pudo leer</span>`
+    : m.docsFaltantes.length ? `<span style="color:#b3261e;font-weight:700">${m.docsFaltantes.length} faltante${m.docsFaltantes.length === 1 ? "" : "s"}</span>`
+    : `<span style="color:#1d7a1d;font-weight:700">Completos</span>`;
+  const docsDetalle = [m.docsFaltantes && m.docsFaltantes.length ? esc(m.docsFaltantes.join(", ")) : "",
+    m.docsPorRevisar ? m.docsPorRevisar + " por revisar" : ""].filter(Boolean).join(" · ");
+  const pagosGrande = m.semanasDebe == null ? `<span class="muted">No se pudo leer</span>`
+    : m.semanasDebe.length ? `<span style="color:#b3261e;font-weight:700">Debe ${m.semanasDebe.length} semana${m.semanasDebe.length === 1 ? "" : "s"}</span>`
+    : `<span style="color:#1d7a1d;font-weight:700">Al corriente</span>`;
+  const pagosDetalle = [m.semanasDebe && m.semanasDebe.length ? "Semanas " + esc(m.semanasDebe.join(", ")) : "",
+    m.pagadoHasta ? "Pagado hasta la semana " + m.pagadoHasta : "",
+    m.comprobantesPorRevisar ? m.comprobantesPorRevisar + " comprobante(s) por revisar" : ""].filter(Boolean).join(" · ");
+  const mat = m.materias;
+  const matGrande = !mat ? `<span class="muted">No se pudo leer</span>`
+    : `${mat.calificadas} calificada${mat.calificadas === 1 ? "" : "s"}${mat.enCurso.length ? " · en curso: " + esc(mat.enCurso.join(", ")) : ""}`;
+  const matDetalle = mat && mat.sinCalificar.length ? "Falta calificación: " + esc(mat.sinCalificar.join(", ")) : "";
+  const lista = m.tareas.estado === "ok"
+    ? `<div style="margin-top:10px"><strong>Tareas por entregar</strong>` +
+      (m.tareas.pendientes.length ? m.tareas.pendientes.map(t =>
+        `<div class="docline" style="align-items:flex-start"><span style="flex:1">${esc(t.title)}<br><span class="muted">${t.portalBorn ? "Nacida del portal: se califica y devuelve desde el portal." : "Creada en Classroom: Google no deja calificarla desde el portal; se califica directo en Classroom."}</span></span>${t.portalBorn ? `<span class="badge off">Pendiente</span>` : (t.alternateLink ? `<a class="small gold" target="_blank" rel="noopener" href="${esc(t.alternateLink)}" style="text-decoration:none;padding:4px 10px;border-radius:8px">Calificar en Classroom</a>` : `<span class="badge off">Pendiente</span>`)}</div>`).join("")
+        : `<p class="muted">No le falta ninguna tarea de las clases que ya vio.</p>`) +
+      (m.tareas.entregadas.length ? `<div style="margin-top:8px"><strong>Ya entregadas</strong>` +
+        m.tareas.entregadas.map(t => `<div class="docline"><span>${esc(t.title)}</span><span class="muted">${t.grade != null ? "Calificada · " + esc(String(t.grade)) + (t.maxPoints != null ? " de " + esc(String(t.maxPoints)) : "") : "Entregada, sin calificación aún"}</span></div>`).join("") + `</div>` : "") +
+      `</div>`
+    : `<p class="muted" style="margin-top:10px">${m.tareas.estado === "sin-vincular"
+        ? "Su entrega no se pudo vincular con Classroom (correo o nombre distinto): no se puede saber qué tareas le faltan hasta vincularlo."
+        : "Classroom no está conectado para este curso: no se pueden ver sus tareas."}</p>`;
+  return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">`
+    + box("Tareas", tareasGrande, tareasDetalle)
+    + box("Documentos", docsGrande, docsDetalle)
+    + box("Pagos", pagosGrande, pagosDetalle)
+    + box("Materias", matGrande, matDetalle)
+    + `</div>` + lista
+    + `<p class="muted" style="margin-top:8px">Solo tareas de las clases desde que entró. Los diplomados aún no se incluyen en este resumen. Solo lo ves tú como maestro.</p>`;
+}
+// Carga la tarjeta al abrir la ficha. Solo lectura: reutiliza
+// getStudentClassroomWork (ya autoriza a su maestro, gestora y admin),
+// documentos, pagos y calificaciones de la ficha. Cada parte que
+// falle sale como «No se pudo leer», nunca como cero inventado.
+async function loadQueLeFalta(st) {
+  if (!st || !st.id) return;
+  const box = $("que-falta-box-" + st.id);
+  if (!box) return;
+  const ctx = st._avanceCtx || { syllabus: [], calendar: [], entryWeek1: null, currentWeek1: null };
+  const subjects = graduationSubjectsOf(ctx.syllabus).map(s => ({ ...s, range: subjectWeekRange(ctx.calendar, s.index) }));
+  const [workR, docsR, paysR, gradesR] = await Promise.allSettled([
+    (async () => { await loadFunctionsScript(); return (await firebase.functions().httpsCallable("getStudentClassroomWork")({ studentId: st.id })).data || {}; })(),
+    db.collection("students").doc(st.id).collection("docs").get(),
+    db.collection("students").doc(st.id).collection("payments").get(),
+    db.collection("students").doc(st.id).collection("subjectGrades").get(),
+  ]);
+  const box2 = $("que-falta-box-" + st.id);
+  if (!box2) return;
+  let docsFaltantes = null, docsPorRevisar = null;
+  if (docsR.status === "fulfilled") {
+    const docs = []; docsR.value.forEach(d => docs.push({ id: d.id, ...d.data() }));
+    docsFaltantes = docChecklist(docs).items.filter(i => !i.done).map(i => i.type);
+    try { docsPorRevisar = unseenDocs(docs, await fetchDocsSeen(st.teacherId, st.id)).length; } catch (e) { docsPorRevisar = null; }
+  }
+  let semanasDebe = null, pagadoHasta = null, comprobantesPorRevisar = null;
+  if (paysR.status === "fulfilled") {
+    const paidWeeks = [], pendingWeeks = [];
+    comprobantesPorRevisar = 0;
+    paysR.value.forEach(d => { const p = d.data() || {};
+      if (p.status === "confirmado") (p.weeks || []).forEach(w => paidWeeks.push(w));
+      else if (p.status === "pendiente") { (p.weeks || []).forEach(w => pendingWeeks.push(w)); comprobantesPorRevisar++; } });
+    semanasDebe = missingPayWeeks({ paidWeeks, pendingWeeks,
+      courseStart: st.classStartDate || (courses[st.courseId] && courses[st.courseId].startDate) || st.startDate || "",
+      studentStart: st.startDate || "", today: manualFmtYMD(new Date()) });
+    pagadoHasta = paidWeeks.length ? Math.max(...paidWeeks) : null;
+  }
+  let materias = null;
+  if (gradesR.status === "fulfilled") {
+    const grades = []; gradesR.value.forEach(d => grades.push(d.data() || {}));
+    const av = avanceMateriasModel(subjects, grades, ctx.entryWeek1, ctx.currentWeek1);
+    materias = { calificadas: av.calificadas,
+      enCurso: av.rows.filter(r => r.estado === "en-curso").map(r => r.name),
+      sinCalificar: av.sinCalificar };
+  }
+  box2.innerHTML = queLeFaltaHtml(queLeFaltaModel({
+    tareas: queLeFaltaTareas(workR.status === "fulfilled" ? workR.value : null, st.startDate || ""),
+    docsFaltantes, docsPorRevisar, semanasDebe, pagadoHasta, comprobantesPorRevisar, materias,
+  }));
+}
+
 // HTML puro de la sección Estado del alumno en su ficha. model =
 // graduationModel o null si aún carga / no se pudo leer. canManage =
 // maestra dueña, gestora o admin.
@@ -11043,9 +11187,9 @@ QRCode.createBytes = function(buffer, rsBlocks) {
 
 
 
-// ---------- v42.80.1 Segundo factor (TOTP + huella/passkey) ----------
+// ---------- v42.80 Segundo factor (TOTP + huella/passkey) ----------
 let tfStepUpToken = "", tfStepUpUntil = 0;
-const tfCall = async (name, data) => { await loadFunctionsScript(); return (await firebase.functions().httpsCallable(name)(data || {})).data; };
+const tfCall = async (name, data) => { await loadFunctionsScript(); return (await firebase.functions().httpsCallable(name)(data || {})).data; }; // v42.80.1
 const tfB64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const tfFromB64u = (s) => Uint8Array.from(atob(String(s).replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0)).buffer;
 function tfPasskeySupported(){ return !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create); }
@@ -11219,6 +11363,7 @@ async function renderAccount() {
     <div style="margin-top:14px"><button id="btn-change-pass" class="gold">Cambiar contraseña</button></div>
     <div id="pw-msg" class="okmsg"></div><div id="pw-err" class="err"></div>
   </div>`;
+  bindSecurityCard(); // v42.80.1: la tarjeta de Seguridad se activa al pintar Mi cuenta
   clearAccountErrors(); // v42.55: sin errores viejos al re-renderizar
   // Cambiar mi foto: se guarda en mi ficha y se propaga a las fichas de
   // mis alumnos. La vista previa se actualiza en su lugar, sin recargar,
@@ -11320,7 +11465,6 @@ async function renderAccount() {
   // Avisos push en el teléfono (PWA, v42.8): se activan con un toque.
   bindPushSection();
   bindPushExtras();
-  bindSecurityCard();
   // Mi calendario de Google: conectar y desconectar (tarjeta de
   // "Conexiones de Google" de arriba).
   const btnCalConnect = $("btn-cal-connect");
@@ -14639,6 +14783,7 @@ async function renderStudents() {
         </div>
         <div class="ficha-panel${fichaPanelClass(st.id, "datos")}" data-ficha-panel="datos" data-student="${st.id}">
         ${calendar.length ? `<div class="st-ficha-sec"><h4>Avance</h4>${studentProgressCell(st, calendar, st._class ? classEffectiveWeekIdx(st._class, myClasses, course) : courseWeekForAvance())}</div>` : ""}
+        ${(isAdmin || isManager || st.teacherId === me.uid) ? `<div class="st-ficha-sec"><h4>Qué le falta a este alumno</h4><div id="que-falta-box-${st.id}"><p class="muted">Abre la ficha para cargar qué le falta…</p></div></div>` : ""}
         ${(isAdmin || isManager || st.teacherId === me.uid) ? `<div class="st-ficha-sec"><h4>Avance por materias</h4><div id="avance-box-${st.id}"><p class="muted">Abre la ficha para cargar el avance por materias…</p></div></div>` : ""}
         <div class="st-ficha-sec"><h4>${isStudentGraduado(st) ? "Kárdex final" : "Kárdex"}</h4>
           <p class="muted">El kárdex del alumno en el formato de la plantilla de la escuela: solo materias con calificación publicada, por trimestre, en escala de 0 a 100 y con letra, con su promedio. Sin horas y sin prácticas profesionales. El alumno también lo ve y lo descarga en su portal, con su barra de avance; el PDF no lleva la barra.</p>
@@ -15096,7 +15241,7 @@ async function renderStudents() {
     if (!hidden && fichaActiveTab(id) === "preguntas") loadFichaQuestions(id);
     if (!hidden && fichaActiveTab(id) === "classroom") refreshClassroomStatusUi(id, false);
     if (!hidden && fichaActiveTab(id) === "notas") loadPrivateNotes(id);
-    if (!hidden) { const stE = students.find(x => x.id === id); if (stE) loadEstadoAvance(stE); }
+    if (!hidden) { const stE = students.find(x => x.id === id); if (stE) { loadEstadoAvance(stE); loadQueLeFalta(stE); } }
     // (v42.40) Al abrir la ficha se actualiza la insignia "Nuevo" de
     // la pestaña Documentos con los documentos que su maestra no ha visto.
     if (!hidden) {
