@@ -11,7 +11,7 @@ stream
 BT /F2 20 Tf 48 728 Td (Guía del Portal de Maestros Gecatech) Tj ET
 BT /F1 10 Tf 48 698 Td (Portal de maestros: gecatechmx.com/maestros) Tj ET
 BT /F1 10 Tf 48 680 Td (Portal de alumnos: gecatechmx.com/alumnos) Tj ET
-BT /F1 10 Tf 48 662 Td (Actualizada en diciembre de 2026 \(versión 42.81\). Lo marcado como es lo que cambió desde la) Tj ET
+BT /F1 10 Tf 48 662 Td (Actualizada en diciembre de 2026 \(versión 42.82\). Lo marcado como es lo que cambió desde la) Tj ET
 BT /F1 10 Tf 48 648 Td (versión anterior de esta guía.) Tj ET
 BT /F1 10 Tf 48 630 Td (Este portal es tu espacio privado para manejar tus cursos y tus alumnos: tu lista de) Tj ET
 BT /F1 10 Tf 48 616 Td (alumnos, sus documentos, sus tareas de Classroom, las grabaciones de tus clases, tus avisos) Tj ET
@@ -269,7 +269,7 @@ endobj
 << /Type /Page /Parent 35 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 11 0 R >>
 endobj
 13 0 obj
-<< /Length 5103 >>
+<< /Length 5030 >>
 stream
 BT /F1 10 Tf 48 752 Td (esperaba, cuánto ya está confirmado, cuánto queda pendiente \(lo que falta sin comprobante en) Tj ET
 BT /F1 10 Tf 48 738 Td (revisión\) y cuántos comprobantes están por revisar, con su monto.) Tj ET
@@ -291,526 +291,530 @@ BT /F1 10 Tf 48 504 Td (? Con Descargar CSV \(sin datos bancarios\) bajas el res
 BT /F1 10 Tf 48 490 Td (nunca lleva banco, titular, número de tarjeta ni CLABE.) Tj ET
 BT /F1 10 Tf 48 472 Td (? Si un grupo no tiene fecha de inicio registrada, el portal lo dice y no inventa semanas:) Tj ET
 BT /F1 10 Tf 48 458 Td (elige su semana actual en Mis clases.) Tj ET
-BT /F2 11.5 Tf 48 438 Td (Tutorial guiado al entrar) Tj ET
-BT /F1 10 Tf 48 416 Td (La primera vez que entras, el portal te muestra solo un recorrido corto, en orden: Inicio,) Tj ET
-BT /F1 10 Tf 48 402 Td (Mis alumnos, Cobros, Mis clases, Crear tareas estilo Classroom, Semana de tu grupo,) Tj ET
-BT /F1 10 Tf 48 388 Td (Calificación de la materia, Conexiones de Google, Avisos, Sugerencias y Mi cuenta \(con) Tj ET
-BT /F1 10 Tf 48 374 Td (Publicación automática habilitada hay un paso extra de esa sección; el administrador tiene) Tj ET
-BT /F1 10 Tf 48 360 Td (además Vista administrador, antes de Mi cuenta; y si además de maestro/a también eres) Tj ET
-BT /F1 10 Tf 48 346 Td (alumno/a del portal, hay un paso extra al final, Cambia de vista\). En cada paso pulsa) Tj ET
-BT /F1 10 Tf 48 332 Td (Siguiente para avanzar, Atrás para volver o Saltar para salir; arriba verás Paso X de 11 \(o) Tj ET
-BT /F1 10 Tf 48 318 Td (de 13, si eres administrador; un paso más si también eres alumno/a\). El tutorial aparece al) Tj ET
-BT /F1 10 Tf 48 304 Td (entrar hasta que lo terminas; si lo saltas, vuelve en la siguiente entrada. Cuando ya lo) Tj ET
-BT /F1 10 Tf 48 290 Td (terminaste, para volver a verlo pulsa el botón Ver tutorial guiado en la Guía.) Tj ET
-BT /F1 10 Tf 48 272 Td (La primera vez que entras, el portal te muestra solo un recorrido corto, en orden: Inicio,) Tj ET
-BT /F1 10 Tf 48 258 Td (Mis alumnos, Mis clases, Crear tareas estilo Classroom, Semana de tu grupo, Calificación de) Tj ET
-BT /F1 10 Tf 48 244 Td (la materia, Quién tomó la clase y quién ya la vio, Conexiones de Google, Avisos, Sugerencias) Tj ET
-BT /F1 10 Tf 48 230 Td (y Mi cuenta \(el administrador tiene un paso extra, Vista administrador, antes de Mi cuenta;) Tj ET
-BT /F1 10 Tf 48 216 Td (y si además de maestro/a también eres alumno/a del portal, hay un paso extra al final,) Tj ET
-BT /F1 10 Tf 48 202 Td (Cambia de vista\). En cada paso pulsa Siguiente para avanzar, Atrás para volver o Saltar para) Tj ET
-BT /F1 10 Tf 48 188 Td (salir; arriba verás Paso X de 11 \(o de 13, si eres administrador; un paso más si también) Tj ET
-BT /F1 10 Tf 48 174 Td (eres alumno/a\). El tutorial aparece al entrar hasta que lo terminas; si lo saltas, vuelve en) Tj ET
-BT /F1 10 Tf 48 160 Td (la siguiente entrada. Cuando ya lo terminaste, para volver a verlo pulsa el botón Ver) Tj ET
-BT /F1 10 Tf 48 146 Td (tutorial guiado en la Guía.) Tj ET
-BT /F2 11.5 Tf 48 127 Td (Cambia entre tu vista de maestro y de alumna) Tj ET
-BT /F1 10 Tf 48 105 Td (Si además de maestro/a también eres alumno/a del portal \(con la misma cuenta y la misma) Tj ET
-BT /F1 10 Tf 48 91 Td (contraseña\), arriba a la derecha sale el botón Ver como alumna: te lleva a tu portal de) Tj ET
-BT /F1 10 Tf 48 77 Td (alumnos sin volver a entrar, y ahí sale Ver como maestra para volver. Cada vista muestra) Tj ET
-BT /F1 10 Tf 48 63 Td (solo lo suyo: como alumna ves solo tus cursos, tus pagos y tus tareas; como maestra, solo) Tj ET
+BT /F1 10 Tf 48 440 Td (? En el teléfono \(versión 42.82\) cada semana se ve como tarjeta: arriba la semana y su) Tj ET
+BT /F1 10 Tf 48 426 Td (fecha, y en dos columnas Esperado, Confirmado, Pendiente \(en rojo si se debe\) y Por revisar) Tj ET
+BT /F1 10 Tf 48 412 Td (con sus comprobantes. Ya no se corta la tabla letra por letra. En computadora la tabla sigue) Tj ET
+BT /F1 10 Tf 48 398 Td (igual.) Tj ET
+BT /F2 11.5 Tf 48 378 Td (Tutorial guiado al entrar) Tj ET
+BT /F1 10 Tf 48 356 Td (La primera vez que entras, el portal te muestra solo un recorrido corto, en orden: Inicio,) Tj ET
+BT /F1 10 Tf 48 342 Td (Mis alumnos, Cobros, Mis clases, Crear tareas estilo Classroom, Semana de tu grupo,) Tj ET
+BT /F1 10 Tf 48 328 Td (Calificación de la materia, Conexiones de Google, Avisos, Sugerencias y Mi cuenta \(con) Tj ET
+BT /F1 10 Tf 48 314 Td (Publicación automática habilitada hay un paso extra de esa sección; el administrador tiene) Tj ET
+BT /F1 10 Tf 48 300 Td (además Vista administrador, antes de Mi cuenta; y si además de maestro/a también eres) Tj ET
+BT /F1 10 Tf 48 286 Td (alumno/a del portal, hay un paso extra al final, Cambia de vista\). En cada paso pulsa) Tj ET
+BT /F1 10 Tf 48 272 Td (Siguiente para avanzar, Atrás para volver o Saltar para salir; arriba verás Paso X de 11 \(o) Tj ET
+BT /F1 10 Tf 48 258 Td (de 13, si eres administrador; un paso más si también eres alumno/a\). El tutorial aparece al) Tj ET
+BT /F1 10 Tf 48 244 Td (entrar hasta que lo terminas; si lo saltas, vuelve en la siguiente entrada. Cuando ya lo) Tj ET
+BT /F1 10 Tf 48 230 Td (terminaste, para volver a verlo pulsa el botón Ver tutorial guiado en la Guía.) Tj ET
+BT /F1 10 Tf 48 212 Td (La primera vez que entras, el portal te muestra solo un recorrido corto, en orden: Inicio,) Tj ET
+BT /F1 10 Tf 48 198 Td (Mis alumnos, Mis clases, Crear tareas estilo Classroom, Semana de tu grupo, Calificación de) Tj ET
+BT /F1 10 Tf 48 184 Td (la materia, Quién tomó la clase y quién ya la vio, Conexiones de Google, Avisos, Sugerencias) Tj ET
+BT /F1 10 Tf 48 170 Td (y Mi cuenta \(el administrador tiene un paso extra, Vista administrador, antes de Mi cuenta;) Tj ET
+BT /F1 10 Tf 48 156 Td (y si además de maestro/a también eres alumno/a del portal, hay un paso extra al final,) Tj ET
+BT /F1 10 Tf 48 142 Td (Cambia de vista\). En cada paso pulsa Siguiente para avanzar, Atrás para volver o Saltar para) Tj ET
+BT /F1 10 Tf 48 128 Td (salir; arriba verás Paso X de 11 \(o de 13, si eres administrador; un paso más si también) Tj ET
+BT /F1 10 Tf 48 114 Td (eres alumno/a\). El tutorial aparece al entrar hasta que lo terminas; si lo saltas, vuelve en) Tj ET
+BT /F1 10 Tf 48 100 Td (la siguiente entrada. Cuando ya lo terminaste, para volver a verlo pulsa el botón Ver) Tj ET
+BT /F1 10 Tf 48 86 Td (tutorial guiado en la Guía.) Tj ET
+BT /F2 11.5 Tf 48 67 Td (Cambia entre tu vista de maestro y de alumna) Tj ET
 endstream
 endobj
 14 0 obj
 << /Type /Page /Parent 35 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 13 0 R >>
 endobj
 15 0 obj
-<< /Length 4905 >>
+<< /Length 4917 >>
 stream
-BT /F1 10 Tf 48 752 Td (tus alumnos. Si no eres alumno/a, el botón no sale.) Tj ET
-BT /F2 11.5 Tf 48 732 Td (Sugerencias) Tj ET
-BT /F1 10 Tf 48 710 Td (? En el menú, en Sugerencias, escribe cómo mejorar el Portal de maestros o el Portal de) Tj ET
-BT /F1 10 Tf 48 696 Td (alumnos: elige sobre qué portal es y escribe tu sugerencia \(hasta 1000 caracteres\). Ahí ves) Tj ET
-BT /F1 10 Tf 48 682 Td (también el estado de las que enviaste: Nueva, Revisada o Hecha.) Tj ET
-BT /F1 10 Tf 48 664 Td (? Si eres administrador, en Sugerencias ves todas las de maestras, gestora y alumnos, y) Tj ET
-BT /F1 10 Tf 48 650 Td (marcas el estado de cada una.) Tj ET
-BT /F2 11.5 Tf 48 631 Td (Asistente del portal \(burbuja en todas las pantallas\)) Tj ET
-BT /F1 10 Tf 48 609 Td (? Pregúntame del portal \(más listo\): abajo a la derecha está la burbuja del Asistente del) Tj ET
-BT /F1 10 Tf 48 595 Td (portal, en todas las pantallas. Tócala y escribe tu pregunta, luego pulsa Preguntar: te) Tj ET
-BT /F1 10 Tf 48 581 Td (contesta con la guía. También hace cosas con los datos reales del portal: pregúntale) Tj ET
-BT /F1 10 Tf 48 567 Td ("¿quiénes deben?", "¿quiénes deben la semana N?", "¿quiénes van al corriente?", "¿qué tema) Tj ET
-BT /F1 10 Tf 48 553 Td (toca esta semana en Industrial?", "¿cuándo es la próxima clase de Industrial?", "prepárales) Tj ET
-BT /F1 10 Tf 48 539 Td (un aviso a los que deben", "¿cuántos alumnos hay en el curso X?" o "¿cuáles son las) Tj ET
-BT /F1 10 Tf 48 525 Td (calificaciones de la materia de mi grupo?" \(solo las de tus grupos\). También le puedes) Tj ET
-BT /F1 10 Tf 48 511 Td (dictar un aviso para todo un curso: te muestra el borrador con Publicar aviso y Descartar:) Tj ET
-BT /F1 10 Tf 48 497 Td (nada se publica sin que lo confirmes. Recuerda la charla, así puedes seguir con "¿y de la) Tj ET
-BT /F1 10 Tf 48 483 Td (semana 10?". Tiene micrófono: dictale tu pregunta \(en Chrome o Android\). En Mis alumnos, en) Tj ET
-BT /F1 10 Tf 48 469 Td (Preguntas de alumnos, cada pregunta pendiente tiene Sugerir respuesta: te escribe un) Tj ET
-BT /F1 10 Tf 48 455 Td (borrador que tú revisas y publicas con Responder. Cada quien solo ve lo suyo: tú solo ves) Tj ET
-BT /F1 10 Tf 48 441 Td (tus cursos. Hay un tope de 80 preguntas al día entre todos \(una pregunta cuenta 1, una) Tj ET
-BT /F1 10 Tf 48 427 Td (acción cuenta 2\) y 30 por usuario.) Tj ET
-BT /F2 11.5 Tf 48 408 Td (Mis alumnos) Tj ET
-BT /F1 10 Tf 48 386 Td (? Ver tu lista de alumnos con su generación, su clase y su avance.) Tj ET
-BT /F1 10 Tf 48 368 Td (? Buscar un alumno: arriba de la lista, en Buscar alumno, escribe su nombre o su código) Tj ET
-BT /F1 10 Tf 48 354 Td (\(GEC-0010, por ejemplo\). Da igual si escribes con o sin acentos, o en mayúsculas o) Tj ET
-BT /F1 10 Tf 48 340 Td (minúsculas; abajo te dice cuántos coinciden \(«3 de 12 alumnos»\). Pulsa la ? para limpiar.) Tj ET
-BT /F1 10 Tf 48 322 Td (? Editar los datos de un alumno y subir o ver sus documentos.) Tj ET
-BT /F1 10 Tf 48 304 Td (? Estado de Classroom en la ficha: en la pestaña Classroom de la ficha, el portal consulta) Tj ET
-BT /F1 10 Tf 48 290 Td (el aula real al abrirla y con Actualizar estado de Classroom: dice si el alumno está) Tj ET
-BT /F1 10 Tf 48 276 Td (inscrito, si tiene invitación pendiente o si ya no está en Classroom. Si lo sacaste del) Tj ET
-BT /F1 10 Tf 48 262 Td (aula, vuelve a salir Agregar a Classroom para invitarlo otra vez. Si tu Classroom no está) Tj ET
-BT /F1 10 Tf 48 248 Td (conectado, el portal te lo dice y no cambia el estado guardado.) Tj ET
-BT /F1 10 Tf 48 230 Td (? Crear o quitar su acceso al portal del alumno, o archivarlo \(tú a tus alumnos; la gestora) Tj ET
-BT /F1 10 Tf 48 216 Td (y el administrador, a cualquiera\).) Tj ET
-BT /F1 10 Tf 48 198 Td (? Exportar lista en Excel: descarga la lista de asistencia del mes, igual a la plantilla de) Tj ET
-BT /F1 10 Tf 48 184 Td (la escuela, con el logo de Gecatech y una hoja por generación. Al exportar, el portal te) Tj ET
-BT /F1 10 Tf 48 170 Td (pregunta el nombre del archivo antes de descargar: ya viene con tu nombre, el curso y el) Tj ET
-BT /F1 10 Tf 48 156 Td (mes, y lo puedes cambiar. También puedes descargar la plantilla en blanco.) Tj ET
-BT /F1 10 Tf 48 138 Td (? Ver material y Classroom \(al inicio de la tarjeta\): en Mis clases, al inicio de la tarjeta) Tj ET
-BT /F1 10 Tf 48 124 Td (de cada clase, hay un botón dorado Ver material y Classroom. Ahí se abre la página de esa) Tj ET
-BT /F1 10 Tf 48 110 Td (clase: su aula, el material y las tareas, las entregas por revisar y las grabaciones. Es el) Tj ET
-BT /F1 10 Tf 48 96 Td (mismo material que ven tus alumnos, agrupado por clase: la presentación, la grabación y la) Tj ET
-BT /F1 10 Tf 48 82 Td (tarea de cada clase salen juntas, de la más reciente a la más antigua.) Tj ET
-BT /F1 10 Tf 48 64 Td (? Visor de presentaciones: tus alumnos ven cada presentación dentro del portal con el botón) Tj ET
+BT /F1 10 Tf 48 752 Td (Si además de maestro/a también eres alumno/a del portal \(con la misma cuenta y la misma) Tj ET
+BT /F1 10 Tf 48 738 Td (contraseña\), arriba a la derecha sale el botón Ver como alumna: te lleva a tu portal de) Tj ET
+BT /F1 10 Tf 48 724 Td (alumnos sin volver a entrar, y ahí sale Ver como maestra para volver. Cada vista muestra) Tj ET
+BT /F1 10 Tf 48 710 Td (solo lo suyo: como alumna ves solo tus cursos, tus pagos y tus tareas; como maestra, solo) Tj ET
+BT /F1 10 Tf 48 696 Td (tus alumnos. Si no eres alumno/a, el botón no sale.) Tj ET
+BT /F2 11.5 Tf 48 676 Td (Sugerencias) Tj ET
+BT /F1 10 Tf 48 654 Td (? En el menú, en Sugerencias, escribe cómo mejorar el Portal de maestros o el Portal de) Tj ET
+BT /F1 10 Tf 48 640 Td (alumnos: elige sobre qué portal es y escribe tu sugerencia \(hasta 1000 caracteres\). Ahí ves) Tj ET
+BT /F1 10 Tf 48 626 Td (también el estado de las que enviaste: Nueva, Revisada o Hecha.) Tj ET
+BT /F1 10 Tf 48 608 Td (? Si eres administrador, en Sugerencias ves todas las de maestras, gestora y alumnos, y) Tj ET
+BT /F1 10 Tf 48 594 Td (marcas el estado de cada una.) Tj ET
+BT /F2 11.5 Tf 48 575 Td (Asistente del portal \(burbuja en todas las pantallas\)) Tj ET
+BT /F1 10 Tf 48 553 Td (? Pregúntame del portal \(más listo\): abajo a la derecha está la burbuja del Asistente del) Tj ET
+BT /F1 10 Tf 48 539 Td (portal, en todas las pantallas. Tócala y escribe tu pregunta, luego pulsa Preguntar: te) Tj ET
+BT /F1 10 Tf 48 525 Td (contesta con la guía. También hace cosas con los datos reales del portal: pregúntale) Tj ET
+BT /F1 10 Tf 48 511 Td ("¿quiénes deben?", "¿quiénes deben la semana N?", "¿quiénes van al corriente?", "¿qué tema) Tj ET
+BT /F1 10 Tf 48 497 Td (toca esta semana en Industrial?", "¿cuándo es la próxima clase de Industrial?", "prepárales) Tj ET
+BT /F1 10 Tf 48 483 Td (un aviso a los que deben", "¿cuántos alumnos hay en el curso X?" o "¿cuáles son las) Tj ET
+BT /F1 10 Tf 48 469 Td (calificaciones de la materia de mi grupo?" \(solo las de tus grupos\). También le puedes) Tj ET
+BT /F1 10 Tf 48 455 Td (dictar un aviso para todo un curso: te muestra el borrador con Publicar aviso y Descartar:) Tj ET
+BT /F1 10 Tf 48 441 Td (nada se publica sin que lo confirmes. Recuerda la charla, así puedes seguir con "¿y de la) Tj ET
+BT /F1 10 Tf 48 427 Td (semana 10?". Tiene micrófono: dictale tu pregunta \(en Chrome o Android\). En Mis alumnos, en) Tj ET
+BT /F1 10 Tf 48 413 Td (Preguntas de alumnos, cada pregunta pendiente tiene Sugerir respuesta: te escribe un) Tj ET
+BT /F1 10 Tf 48 399 Td (borrador que tú revisas y publicas con Responder. Cada quien solo ve lo suyo: tú solo ves) Tj ET
+BT /F1 10 Tf 48 385 Td (tus cursos. Hay un tope de 80 preguntas al día entre todos \(una pregunta cuenta 1, una) Tj ET
+BT /F1 10 Tf 48 371 Td (acción cuenta 2\) y 30 por usuario.) Tj ET
+BT /F2 11.5 Tf 48 352 Td (Mis alumnos) Tj ET
+BT /F1 10 Tf 48 330 Td (? Ver tu lista de alumnos con su generación, su clase y su avance.) Tj ET
+BT /F1 10 Tf 48 312 Td (? Buscar un alumno: arriba de la lista, en Buscar alumno, escribe su nombre o su código) Tj ET
+BT /F1 10 Tf 48 298 Td (\(GEC-0010, por ejemplo\). Da igual si escribes con o sin acentos, o en mayúsculas o) Tj ET
+BT /F1 10 Tf 48 284 Td (minúsculas; abajo te dice cuántos coinciden \(«3 de 12 alumnos»\). Pulsa la ? para limpiar.) Tj ET
+BT /F1 10 Tf 48 266 Td (? Editar los datos de un alumno y subir o ver sus documentos.) Tj ET
+BT /F1 10 Tf 48 248 Td (? Estado de Classroom en la ficha: en la pestaña Classroom de la ficha, el portal consulta) Tj ET
+BT /F1 10 Tf 48 234 Td (el aula real al abrirla y con Actualizar estado de Classroom: dice si el alumno está) Tj ET
+BT /F1 10 Tf 48 220 Td (inscrito, si tiene invitación pendiente o si ya no está en Classroom. Si lo sacaste del) Tj ET
+BT /F1 10 Tf 48 206 Td (aula, vuelve a salir Agregar a Classroom para invitarlo otra vez. Si tu Classroom no está) Tj ET
+BT /F1 10 Tf 48 192 Td (conectado, el portal te lo dice y no cambia el estado guardado.) Tj ET
+BT /F1 10 Tf 48 174 Td (? Crear o quitar su acceso al portal del alumno, o archivarlo \(tú a tus alumnos; la gestora) Tj ET
+BT /F1 10 Tf 48 160 Td (y el administrador, a cualquiera\).) Tj ET
+BT /F1 10 Tf 48 142 Td (? Exportar lista en Excel: descarga la lista de asistencia del mes, igual a la plantilla de) Tj ET
+BT /F1 10 Tf 48 128 Td (la escuela, con el logo de Gecatech y una hoja por generación. Al exportar, el portal te) Tj ET
+BT /F1 10 Tf 48 114 Td (pregunta el nombre del archivo antes de descargar: ya viene con tu nombre, el curso y el) Tj ET
+BT /F1 10 Tf 48 100 Td (mes, y lo puedes cambiar. También puedes descargar la plantilla en blanco.) Tj ET
+BT /F1 10 Tf 48 82 Td (? Ver material y Classroom \(al inicio de la tarjeta\): en Mis clases, al inicio de la tarjeta) Tj ET
+BT /F1 10 Tf 48 68 Td (de cada clase, hay un botón dorado Ver material y Classroom. Ahí se abre la página de esa) Tj ET
 endstream
 endobj
 16 0 obj
 << /Type /Page /Parent 35 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 15 0 R >>
 endobj
 17 0 obj
-<< /Length 5634 >>
+<< /Length 5683 >>
 stream
-BT /F1 10 Tf 48 752 Td (Ver presentación \(diapositiva por diapositiva, pantalla completa y descargar el original\),) Tj ET
-BT /F1 10 Tf 48 738 Td (sin PowerPoint ni otra app. Tú también lo tienes en el material de tu clase. Funciona con) Tj ET
-BT /F1 10 Tf 48 724 Td (las presentaciones ya publicadas y las nuevas, sin convertir nada.) Tj ET
-BT /F1 10 Tf 48 706 Td (? Grabaciones: en la página de la clase, cada grabación sale junto a su presentación y su) Tj ET
-BT /F1 10 Tf 48 692 Td (tarea, en el bloque de su clase. Para agregar una, en la página de la clase, en Material y) Tj ET
-BT /F1 10 Tf 48 678 Td (tareas, pega el enlace de la clase grabada \(normalmente el enlace de Google Drive de la) Tj ET
-BT /F1 10 Tf 48 664 Td (grabación de Meet\), con su título y su fecha, y pulsa Agregar grabación. Tus alumnos la ven) Tj ET
-BT /F1 10 Tf 48 650 Td (en su tarjeta del curso, solo desde la fecha en que entraron contigo. Solo puedes quitar las) Tj ET
-BT /F1 10 Tf 48 636 Td (grabaciones que agregaste tú; las del administrador u otra maestra no te muestran el botón) Tj ET
-BT /F1 10 Tf 48 622 Td (Quitar.) Tj ET
-BT /F1 10 Tf 48 604 Td (? Ocultar material de Classroom duplicado: en la página de la clase, en Material y tareas,) Tj ET
-BT /F1 10 Tf 48 590 Td (hay un interruptor Ocultar material de Classroom duplicado, prendido por defecto. Cuando) Tj ET
-BT /F1 10 Tf 48 576 Td (está prendido, solo se oculta el vídeo de Classroom que ya registraste como Grabación, para) Tj ET
-BT /F1 10 Tf 48 562 Td (que no se vea dos veces; la Grabación se sigue viendo y tus alumnos lo ven igual. Si lo) Tj ET
-BT /F1 10 Tf 48 548 Td (apagas, se ve todo como antes. El resumen en PDF se sigue viendo; el material que solo traía) Tj ET
-BT /F1 10 Tf 48 534 Td (el vídeo sí se esconde entero.) Tj ET
-BT /F1 10 Tf 48 516 Td (? Cada grupo lleva su propia semana: ya están los temarios de Psicología, Asistente y) Tj ET
-BT /F1 10 Tf 48 502 Td (Educación Especial, y cada grupo lleva su semana actual. En la tarjeta de tu clase, en Mis) Tj ET
-BT /F1 10 Tf 48 488 Td (clases, en Semana actual de esta clase elige la semana que estás dando: se guarda sola y) Tj ET
-BT /F1 10 Tf 48 474 Td (avanza sola cada semana. Solo vuelve a elegir si tu grupo se recorre por vacaciones o una) Tj ET
-BT /F1 10 Tf 48 460 Td (clase cancelada. Con Materia actual de este grupo mueves solo a tu grupo a la primera semana) Tj ET
-BT /F1 10 Tf 48 446 Td (de una materia. Hazlo antes de tu próxima clase: tus alumnos ven solo el material que les) Tj ET
-BT /F1 10 Tf 48 432 Td (toca y sus pagos se fechan con las clases de tu grupo. Si tienes dos grupos, elige en cada) Tj ET
-BT /F1 10 Tf 48 418 Td (uno. Nunca ven semanas futuras.) Tj ET
-BT /F1 10 Tf 48 400 Td (? Calificación de la materia: en la página de tu clase \(botón dorado Ver material y) Tj ET
-BT /F1 10 Tf 48 386 Td (Classroom\), abajo, está Calificación de la materia. Elige la materia \(sale la que va tu) Tj ET
-BT /F1 10 Tf 48 372 Td (grupo\) y califica de 0 a 10, con un decimal: el portal te sugiere el promedio de las) Tj ET
-BT /F1 10 Tf 48 358 Td (calificaciones reales de Classroom de cada alumno, incluidas las que aún no devuelves \(la) Tj ET
-BT /F1 10 Tf 48 344 Td (nota se convierte a 0?10; la fila dice de cuántas tareas sale el promedio, si incluye notas) Tj ET
-BT /F1 10 Tf 48 330 Td (sin devolver, o el motivo si no hay promedio: Classroom no conectado, alumno no vinculado) Tj ET
-BT /F1 10 Tf 48 316 Td (con Classroom o sin tareas calificadas de esa materia\) y tú aceptas la sugerencia, escribes) Tj ET
-BT /F1 10 Tf 48 302 Td (la calificación a mano o la modificas. Guardar borrador lo deja solo para ti: los alumnos no) Tj ET
-BT /F1 10 Tf 48 288 Td (ven nada hasta que pulses Publicar calificaciones. Después puedes corregir cualquier) Tj ET
-BT /F1 10 Tf 48 274 Td (calificación y el alumno verá la nueva, u ocultarlas con Ocultar calificaciones \(quedan como) Tj ET
-BT /F1 10 Tf 48 260 Td (borrador\). Si dejas un campo vacío y publicas, esa calificación se quita. En la lista solo) Tj ET
-BT /F1 10 Tf 48 246 Td (aparecen los alumnos que sí cursaron esa materia: quien entró al grupo cuando la materia ya) Tj ET
-BT /F1 10 Tf 48 232 Td (había pasado no aparece, porque la tomará al final del curso y ahí sí aparecerá. Solo tú y) Tj ET
-BT /F1 10 Tf 48 218 Td (el administrador capturan y publican; la gestora solo ve las calificaciones, sin editar. Si) Tj ET
-BT /F1 10 Tf 48 204 Td (un alumno sale no vinculado con Classroom porque su nombre en Classroom es otro, pulsa) Tj ET
-BT /F1 10 Tf 48 190 Td (Vincular con Classroom en su fila, elige su nombre de la lista y guarda: el vínculo se usa) Tj ET
-BT /F1 10 Tf 48 176 Td (primero para el promedio y puedes desvincularlo cuando quieras.) Tj ET
-BT /F1 10 Tf 48 158 Td (? Revisar comprobantes de pago: en la cola de comprobantes, cada pago lleva una marca del) Tj ET
-BT /F1 10 Tf 48 144 Td (portal: Vision: coincide, Vision: no coincide ? revisar o Vision: revisar a mano. El portal) Tj ET
-BT /F1 10 Tf 48 130 Td (lee la foto y compara el monto y la fecha con lo que escribió el alumno, pero nunca rechaza) Tj ET
-BT /F1 10 Tf 48 116 Td (solo: la confirmación real sigues siendo tú, contra tu estado de cuenta. Una foto editada) Tj ET
-BT /F1 10 Tf 48 102 Td (con los números correctos no se detecta. Con Solo dudosos ves solo los dudosos \(no) Tj ET
-BT /F1 10 Tf 48 88 Td (coinciden, no se leen o sin marca\); los que coinciden se confirman en lote con Confirmar en) Tj ET
-BT /F1 10 Tf 48 74 Td (lote los que coinciden, en dos pasos y contra tu estado de cuenta, nunca solos. Vision) Tj ET
-BT /F1 10 Tf 48 60 Td (también marca los de diplomado.) Tj ET
+BT /F1 10 Tf 48 752 Td (clase: su aula, el material y las tareas, las entregas por revisar y las grabaciones. Es el) Tj ET
+BT /F1 10 Tf 48 738 Td (mismo material que ven tus alumnos, agrupado por clase: la presentación, la grabación y la) Tj ET
+BT /F1 10 Tf 48 724 Td (tarea de cada clase salen juntas, de la más reciente a la más antigua.) Tj ET
+BT /F1 10 Tf 48 706 Td (? Visor de presentaciones: tus alumnos ven cada presentación dentro del portal con el botón) Tj ET
+BT /F1 10 Tf 48 692 Td (Ver presentación \(diapositiva por diapositiva, pantalla completa y descargar el original\),) Tj ET
+BT /F1 10 Tf 48 678 Td (sin PowerPoint ni otra app. Tú también lo tienes en el material de tu clase. Funciona con) Tj ET
+BT /F1 10 Tf 48 664 Td (las presentaciones ya publicadas y las nuevas, sin convertir nada.) Tj ET
+BT /F1 10 Tf 48 646 Td (? Grabaciones: en la página de la clase, cada grabación sale junto a su presentación y su) Tj ET
+BT /F1 10 Tf 48 632 Td (tarea, en el bloque de su clase. Para agregar una, en la página de la clase, en Material y) Tj ET
+BT /F1 10 Tf 48 618 Td (tareas, pega el enlace de la clase grabada \(normalmente el enlace de Google Drive de la) Tj ET
+BT /F1 10 Tf 48 604 Td (grabación de Meet\), con su título y su fecha, y pulsa Agregar grabación. Tus alumnos la ven) Tj ET
+BT /F1 10 Tf 48 590 Td (en su tarjeta del curso, solo desde la fecha en que entraron contigo. Solo puedes quitar las) Tj ET
+BT /F1 10 Tf 48 576 Td (grabaciones que agregaste tú; las del administrador u otra maestra no te muestran el botón) Tj ET
+BT /F1 10 Tf 48 562 Td (Quitar.) Tj ET
+BT /F1 10 Tf 48 544 Td (? Ocultar material de Classroom duplicado: en la página de la clase, en Material y tareas,) Tj ET
+BT /F1 10 Tf 48 530 Td (hay un interruptor Ocultar material de Classroom duplicado, prendido por defecto. Cuando) Tj ET
+BT /F1 10 Tf 48 516 Td (está prendido, solo se oculta el vídeo de Classroom que ya registraste como Grabación, para) Tj ET
+BT /F1 10 Tf 48 502 Td (que no se vea dos veces; la Grabación se sigue viendo y tus alumnos lo ven igual. Si lo) Tj ET
+BT /F1 10 Tf 48 488 Td (apagas, se ve todo como antes. El resumen en PDF se sigue viendo; el material que solo traía) Tj ET
+BT /F1 10 Tf 48 474 Td (el vídeo sí se esconde entero.) Tj ET
+BT /F1 10 Tf 48 456 Td (? Cada grupo lleva su propia semana: ya están los temarios de Psicología, Asistente y) Tj ET
+BT /F1 10 Tf 48 442 Td (Educación Especial, y cada grupo lleva su semana actual. En la tarjeta de tu clase, en Mis) Tj ET
+BT /F1 10 Tf 48 428 Td (clases, en Semana actual de esta clase elige la semana que estás dando: se guarda sola y) Tj ET
+BT /F1 10 Tf 48 414 Td (avanza sola cada semana. Solo vuelve a elegir si tu grupo se recorre por vacaciones o una) Tj ET
+BT /F1 10 Tf 48 400 Td (clase cancelada. Con Materia actual de este grupo mueves solo a tu grupo a la primera semana) Tj ET
+BT /F1 10 Tf 48 386 Td (de una materia. Hazlo antes de tu próxima clase: tus alumnos ven solo el material que les) Tj ET
+BT /F1 10 Tf 48 372 Td (toca y sus pagos se fechan con las clases de tu grupo. Si tienes dos grupos, elige en cada) Tj ET
+BT /F1 10 Tf 48 358 Td (uno. Nunca ven semanas futuras.) Tj ET
+BT /F1 10 Tf 48 340 Td (? Calificación de la materia: en la página de tu clase \(botón dorado Ver material y) Tj ET
+BT /F1 10 Tf 48 326 Td (Classroom\), abajo, está Calificación de la materia. Elige la materia \(sale la que va tu) Tj ET
+BT /F1 10 Tf 48 312 Td (grupo\) y califica de 0 a 10, con un decimal: el portal te sugiere el promedio de las) Tj ET
+BT /F1 10 Tf 48 298 Td (calificaciones reales de Classroom de cada alumno, incluidas las que aún no devuelves \(la) Tj ET
+BT /F1 10 Tf 48 284 Td (nota se convierte a 0?10; la fila dice de cuántas tareas sale el promedio, si incluye notas) Tj ET
+BT /F1 10 Tf 48 270 Td (sin devolver, o el motivo si no hay promedio: Classroom no conectado, alumno no vinculado) Tj ET
+BT /F1 10 Tf 48 256 Td (con Classroom o sin tareas calificadas de esa materia\) y tú aceptas la sugerencia, escribes) Tj ET
+BT /F1 10 Tf 48 242 Td (la calificación a mano o la modificas. Guardar borrador lo deja solo para ti: los alumnos no) Tj ET
+BT /F1 10 Tf 48 228 Td (ven nada hasta que pulses Publicar calificaciones. Después puedes corregir cualquier) Tj ET
+BT /F1 10 Tf 48 214 Td (calificación y el alumno verá la nueva, u ocultarlas con Ocultar calificaciones \(quedan como) Tj ET
+BT /F1 10 Tf 48 200 Td (borrador\). Si dejas un campo vacío y publicas, esa calificación se quita. En la lista solo) Tj ET
+BT /F1 10 Tf 48 186 Td (aparecen los alumnos que sí cursaron esa materia: quien entró al grupo cuando la materia ya) Tj ET
+BT /F1 10 Tf 48 172 Td (había pasado no aparece, porque la tomará al final del curso y ahí sí aparecerá. Solo tú y) Tj ET
+BT /F1 10 Tf 48 158 Td (el administrador capturan y publican; la gestora solo ve las calificaciones, sin editar. Si) Tj ET
+BT /F1 10 Tf 48 144 Td (un alumno sale no vinculado con Classroom porque su nombre en Classroom es otro, pulsa) Tj ET
+BT /F1 10 Tf 48 130 Td (Vincular con Classroom en su fila, elige su nombre de la lista y guarda: el vínculo se usa) Tj ET
+BT /F1 10 Tf 48 116 Td (primero para el promedio y puedes desvincularlo cuando quieras.) Tj ET
+BT /F1 10 Tf 48 98 Td (? Revisar comprobantes de pago: en la cola de comprobantes, cada pago lleva una marca del) Tj ET
+BT /F1 10 Tf 48 84 Td (portal: Vision: coincide, Vision: no coincide ? revisar o Vision: revisar a mano. El portal) Tj ET
+BT /F1 10 Tf 48 70 Td (lee la foto y compara el monto y la fecha con lo que escribió el alumno, pero nunca rechaza) Tj ET
+BT /F1 10 Tf 48 56 Td (solo: la confirmación real sigues siendo tú, contra tu estado de cuenta. Una foto editada) Tj ET
 endstream
 endobj
 18 0 obj
 << /Type /Page /Parent 35 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 17 0 R >>
 endobj
 19 0 obj
-<< /Length 4775 >>
+<< /Length 4912 >>
 stream
-BT /F1 10 Tf 48 752 Td (? Pago manual: si un alumno te paga sin comprobante \(efectivo o transferencia\), regístralo) Tj ET
-BT /F1 10 Tf 48 738 Td (tú: eliges las semanas, el método y la fecha \(no puede ser futura\); el monto se pone solo) Tj ET
-BT /F1 10 Tf 48 724 Td (\($90 por clase en 2026, $100 desde enero de 2027\). Queda como Manual. O registra hasta 4) Tj ET
-BT /F1 10 Tf 48 710 Td (semanas por adelantado. Ya se puede registrar aunque el alumno no tenga cuenta vinculada en) Tj ET
-BT /F1 10 Tf 48 696 Td (el portal; y si un pago manual falla, el portal ahora muestra el motivo real.) Tj ET
-BT /F2 11.5 Tf 48 676 Td (Mis clases) Tj ET
-BT /F1 10 Tf 48 654 Td (? Ver tus clases con su horario y su enlace de Meet \(y copiarlo\).) Tj ET
-BT /F1 10 Tf 48 636 Td (? Ver el avance de cada clase, es decir, en qué semana va. Tú ves el avance de todas tus) Tj ET
-BT /F1 10 Tf 48 622 Td (clases; cada alumno ve solo su propia semana \("Vas en la semana N", sin el total de semanas) Tj ET
-BT /F1 10 Tf 48 608 Td (del curso\) y su material hasta esa semana.) Tj ET
-BT /F1 10 Tf 48 590 Td (? Registrar y editar tus clases \(solo aquí\): la gestión de clases \(lista de clases,) Tj ET
-BT /F1 10 Tf 48 576 Td (Registrar una clase, editar y eliminar\) vive solo en Mis clases. Ya no está dentro de Mis) Tj ET
-BT /F1 10 Tf 48 562 Td (alumnos: ahí solo están tus alumnos y Dar de alta.) Tj ET
-BT /F2 11.5 Tf 48 543 Td (¿Quién tomó la clase y quién ya la vio?) Tj ET
-BT /F1 10 Tf 48 521 Td (En la página de tu clase \(botón dorado Ver material y Classroom\) está la tarjeta ¿Quién tomó) Tj ET
-BT /F1 10 Tf 48 507 Td (la clase y quién ya la vio? Elige la clase o la sesión en vivo y ves a cada alumno de tu) Tj ET
-BT /F1 10 Tf 48 493 Td (grupo con tres datos juntos:) Tj ET
-BT /F1 10 Tf 48 475 Td (? ? Tomó la clase en vivo: entró con el botón Entrar a mi clase en vivo del portal de) Tj ET
-BT /F1 10 Tf 48 461 Td (alumnos, dentro del horario de su clase \(desde 1 hora antes hasta 4 horas después del) Tj ET
-BT /F1 10 Tf 48 447 Td (inicio\). Sale con fecha y hora de su primera entrada.) Tj ET
-BT /F1 10 Tf 48 429 Td (? ? Ya la vio: abrió la presentación, un material o la grabación de esa clase en Material y) Tj ET
-BT /F1 10 Tf 48 415 Td (tareas, con fecha y qué abrió.) Tj ET
-BT /F1 10 Tf 48 397 Td (? Última conexión al portal, o Nunca se ha conectado al portal \(sin registro\) si no hay) Tj ET
-BT /F1 10 Tf 48 383 Td (marca.) Tj ET
-BT /F1 10 Tf 48 365 Td (Arriba va el resumen \(cuántos en vivo, cuántos ya la vieron, cuántos sin ver y cuántos nunca) Tj ET
-BT /F1 10 Tf 48 351 Td (conectados\) y los filtros Todos, En vivo, Ya la vio, Sin ver y Nunca conectados. Avisar) Tj ET
-BT /F1 10 Tf 48 337 Td (pendientes: cada alumno que no consta que haya tomado o visto la clase trae Avisar por) Tj ET
-BT /F1 10 Tf 48 323 Td (WhatsApp, con el mensaje ya escrito \(nombra la clase elegida y le dice que la grabación ya) Tj ET
-BT /F1 10 Tf 48 309 Td (está en su portal\): lo revisas y lo envías tú; nada se manda solo. Si su ficha no tiene) Tj ET
-BT /F1 10 Tf 48 295 Td (teléfono, lo dice y no sale el botón. La entrada en vivo se empareja con su clase por la) Tj ET
-BT /F1 10 Tf 48 281 Td (fecha de la grabación registrada: registra la grabación la misma noche, como siempre, para) Tj ET
-BT /F1 10 Tf 48 267 Td (que el emparejado sea exacto; la sesión en vivo también se puede elegir directo por fecha) Tj ET
-BT /F1 10 Tf 48 253 Td (\(con su semana, si el portal la sabía\).) Tj ET
-BT /F1 10 Tf 48 235 Td (Límites honestos: el portal registra el clic de entrada a Meet y la apertura del material,) Tj ET
-BT /F1 10 Tf 48 221 Td (pero Meet no le confirma al portal si el alumno se quedó toda la clase. Si el alumno entra a) Tj ET
-BT /F1 10 Tf 48 207 Td (Meet por fuera del portal \(con el enlace guardado\), no se marca: pídeles que entren siempre) Tj ET
-BT /F1 10 Tf 48 193 Td (desde el portal. Abrir la grabación tampoco prueba que la vio completa. El registro empieza) Tj ET
-BT /F1 10 Tf 48 179 Td (en la versión 42.77: lo de antes no aparece, así que «sin registro» no prueba que nunca haya) Tj ET
-BT /F1 10 Tf 48 165 Td (entrado. Cada maestra ve solo a su grupo; la gestora \(en solo lectura\) y el administrador) Tj ET
-BT /F1 10 Tf 48 151 Td (ven todos los grupos. Una clase sin grabación registrada y que nadie ha abierto todavía no) Tj ET
-BT /F1 10 Tf 48 137 Td (sale en el selector: en cuanto registres su grabación o un alumno la abra o entre en vivo,) Tj ET
-BT /F1 10 Tf 48 123 Td (aparece.) Tj ET
-BT /F2 11.5 Tf 48 104 Td (Calendario y Classroom \(la conexión vive en Mi cuenta\)) Tj ET
-BT /F1 10 Tf 48 82 Td (? Calendario: arriba, la vista de la semana, de lunes a domingo, con todas tus clases:) Tj ET
-BT /F1 10 Tf 48 68 Td (curso, horario y botón para entrar a Meet.) Tj ET
+BT /F1 10 Tf 48 752 Td (con los números correctos no se detecta. Con Solo dudosos ves solo los dudosos \(no) Tj ET
+BT /F1 10 Tf 48 738 Td (coinciden, no se leen o sin marca\); los que coinciden se confirman en lote con Confirmar en) Tj ET
+BT /F1 10 Tf 48 724 Td (lote los que coinciden, en dos pasos y contra tu estado de cuenta, nunca solos. Vision) Tj ET
+BT /F1 10 Tf 48 710 Td (también marca los de diplomado.) Tj ET
+BT /F1 10 Tf 48 692 Td (? Pago manual: si un alumno te paga sin comprobante \(efectivo o transferencia\), regístralo) Tj ET
+BT /F1 10 Tf 48 678 Td (tú: eliges las semanas, el método y la fecha \(no puede ser futura\); el monto se pone solo) Tj ET
+BT /F1 10 Tf 48 664 Td (\($90 por clase en 2026, $100 desde enero de 2027\). Queda como Manual. O registra hasta 4) Tj ET
+BT /F1 10 Tf 48 650 Td (semanas por adelantado. Ya se puede registrar aunque el alumno no tenga cuenta vinculada en) Tj ET
+BT /F1 10 Tf 48 636 Td (el portal; y si un pago manual falla, el portal ahora muestra el motivo real.) Tj ET
+BT /F2 11.5 Tf 48 616 Td (Mis clases) Tj ET
+BT /F1 10 Tf 48 594 Td (? Ver tus clases con su horario y su enlace de Meet \(y copiarlo\).) Tj ET
+BT /F1 10 Tf 48 576 Td (? Ver el avance de cada clase, es decir, en qué semana va. Tú ves el avance de todas tus) Tj ET
+BT /F1 10 Tf 48 562 Td (clases; cada alumno ve solo su propia semana \("Vas en la semana N", sin el total de semanas) Tj ET
+BT /F1 10 Tf 48 548 Td (del curso\) y su material hasta esa semana.) Tj ET
+BT /F1 10 Tf 48 530 Td (? Registrar y editar tus clases \(solo aquí\): la gestión de clases \(lista de clases,) Tj ET
+BT /F1 10 Tf 48 516 Td (Registrar una clase, editar y eliminar\) vive solo en Mis clases. Ya no está dentro de Mis) Tj ET
+BT /F1 10 Tf 48 502 Td (alumnos: ahí solo están tus alumnos y Dar de alta.) Tj ET
+BT /F2 11.5 Tf 48 483 Td (¿Quién tomó la clase y quién ya la vio?) Tj ET
+BT /F1 10 Tf 48 461 Td (En la página de tu clase \(botón dorado Ver material y Classroom\) está la tarjeta ¿Quién tomó) Tj ET
+BT /F1 10 Tf 48 447 Td (la clase y quién ya la vio? Elige la clase o la sesión en vivo y ves a cada alumno de tu) Tj ET
+BT /F1 10 Tf 48 433 Td (grupo con tres datos juntos:) Tj ET
+BT /F1 10 Tf 48 415 Td (? ? Tomó la clase en vivo: entró con el botón Entrar a mi clase en vivo del portal de) Tj ET
+BT /F1 10 Tf 48 401 Td (alumnos, dentro del horario de su clase \(desde 1 hora antes hasta 4 horas después del) Tj ET
+BT /F1 10 Tf 48 387 Td (inicio\). Sale con fecha y hora de su primera entrada.) Tj ET
+BT /F1 10 Tf 48 369 Td (? ? Ya la vio: abrió la presentación, un material o la grabación de esa clase en Material y) Tj ET
+BT /F1 10 Tf 48 355 Td (tareas, con fecha y qué abrió.) Tj ET
+BT /F1 10 Tf 48 337 Td (? Última conexión al portal, o Nunca se ha conectado al portal \(sin registro\) si no hay) Tj ET
+BT /F1 10 Tf 48 323 Td (marca.) Tj ET
+BT /F1 10 Tf 48 305 Td (Arriba va el resumen \(cuántos en vivo, cuántos ya la vieron, cuántos sin ver y cuántos nunca) Tj ET
+BT /F1 10 Tf 48 291 Td (conectados\) y los filtros Todos, En vivo, Ya la vio, Sin ver y Nunca conectados. Avisar) Tj ET
+BT /F1 10 Tf 48 277 Td (pendientes: cada alumno que no consta que haya tomado o visto la clase trae Avisar por) Tj ET
+BT /F1 10 Tf 48 263 Td (WhatsApp, con el mensaje ya escrito \(nombra la clase elegida y le dice que la grabación ya) Tj ET
+BT /F1 10 Tf 48 249 Td (está en su portal\): lo revisas y lo envías tú; nada se manda solo. Si su ficha no tiene) Tj ET
+BT /F1 10 Tf 48 235 Td (teléfono, lo dice y no sale el botón. La entrada en vivo se empareja con su clase por la) Tj ET
+BT /F1 10 Tf 48 221 Td (fecha de la grabación registrada: registra la grabación la misma noche, como siempre, para) Tj ET
+BT /F1 10 Tf 48 207 Td (que el emparejado sea exacto; la sesión en vivo también se puede elegir directo por fecha) Tj ET
+BT /F1 10 Tf 48 193 Td (\(con su semana, si el portal la sabía\).) Tj ET
+BT /F1 10 Tf 48 175 Td (Límites honestos: el portal registra el clic de entrada a Meet y la apertura del material,) Tj ET
+BT /F1 10 Tf 48 161 Td (pero Meet no le confirma al portal si el alumno se quedó toda la clase. Si el alumno entra a) Tj ET
+BT /F1 10 Tf 48 147 Td (Meet por fuera del portal \(con el enlace guardado\), no se marca: pídeles que entren siempre) Tj ET
+BT /F1 10 Tf 48 133 Td (desde el portal. Abrir la grabación tampoco prueba que la vio completa. El registro empieza) Tj ET
+BT /F1 10 Tf 48 119 Td (en la versión 42.77: lo de antes no aparece, así que «sin registro» no prueba que nunca haya) Tj ET
+BT /F1 10 Tf 48 105 Td (entrado. Cada maestra ve solo a su grupo; la gestora \(en solo lectura\) y el administrador) Tj ET
+BT /F1 10 Tf 48 91 Td (ven todos los grupos. Una clase sin grabación registrada y que nadie ha abierto todavía no) Tj ET
+BT /F1 10 Tf 48 77 Td (sale en el selector: en cuanto registres su grabación o un alumno la abra o entre en vivo,) Tj ET
+BT /F1 10 Tf 48 63 Td (aparece.) Tj ET
 endstream
 endobj
 20 0 obj
 << /Type /Page /Parent 35 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 19 0 R >>
 endobj
 21 0 obj
-<< /Length 5579 >>
+<< /Length 5368 >>
 stream
-BT /F1 10 Tf 48 752 Td (? Classroom: tus clases de Classroom y sus tareas se ven en la página de cada clase \(botón) Tj ET
-BT /F1 10 Tf 48 738 Td (dorado Ver material y Classroom al inicio de su tarjeta\). La conexión con Classroom ya no) Tj ET
-BT /F1 10 Tf 48 724 Td (está aquí: está en Mi cuenta, en Conexiones de Google \(ver paso 4\).) Tj ET
-BT /F1 10 Tf 48 706 Td (? Crear en Classroom \(estilo Classroom\): en la página de la clase pulsa Crear en Classroom y) Tj ET
-BT /F1 10 Tf 48 692 Td (elige qué quieres crear: Tarea, Tarea con cuestionario, Pregunta, Material, Reutilizar) Tj ET
-BT /F1 10 Tf 48 678 Td (publicación o Tema. Escribe título e instrucciones, puntos \(o Sin calificar\), tema y para) Tj ET
-BT /F1 10 Tf 48 664 Td (quién va \(todos o solo algunos\). En Adjuntar puedes Subir archivo desde tu teléfono o) Tj ET
-BT /F1 10 Tf 48 650 Td (computadora \(máximo 5 MB\): se guarda en tu Drive, en la carpeta «Gecatech ? Material de) Tj ET
-BT /F1 10 Tf 48 636 Td (tareas» ? conecta tu Drive en Mi cuenta ? Conexiones de Google con la misma cuenta de tu) Tj ET
-BT /F1 10 Tf 48 622 Td (Classroom; si no está conectado, el portal te lo dice y puedes pegar el enlace de Drive como) Tj ET
-BT /F1 10 Tf 48 608 Td (antes. También puedes adjuntar un enlace, un video de YouTube o un archivo de Drive pegando) Tj ET
-BT /F1 10 Tf 48 594 Td (su enlace. Por cada archivo de Drive eliges cómo recibe el alumno este archivo: Solo lo ve,) Tj ET
-BT /F1 10 Tf 48 580 Td (Todos editan el mismo archivo o Cada alumno recibe su copia \(ideal para formatos de entrega:) Tj ET
-BT /F1 10 Tf 48 566 Td (cada quien trabaja en su propio archivo\); lo puedes cambiar en la lista de adjuntos antes de) Tj ET
-BT /F1 10 Tf 48 552 Td (asignar. En Material los archivos van solo para ver, como en Classroom. La fecha de entrega) Tj ET
-BT /F1 10 Tf 48 538 Td (es opcional y trae atajos: Mañana, En una semana, Antes de la próxima clase \(la de tu grupo,) Tj ET
-BT /F1 10 Tf 48 524 Td (con su hora\) o Sin fecha. Con Vista previa ves la tarea como la verá el alumno antes de) Tj ET
-BT /F1 10 Tf 48 510 Td (publicarla, y con Asignar tarea la publicas; también puedes Programar \(para una fecha y) Tj ET
-BT /F1 10 Tf 48 496 Td (hora\) o Guardar borrador. La tarea nace desde el portal, así tus alumnos la entregan y tú la) Tj ET
-BT /F1 10 Tf 48 482 Td (calificas y devuelves aquí mismo, sin ir a Classroom. Las tareas programadas se ven en la) Tj ET
-BT /F1 10 Tf 48 468 Td (lista con la etiqueta Programada para... y los borradores con la etiqueta Borrador. Para) Tj ET
-BT /F1 10 Tf 48 454 Td (crear Material y Tema hay que ampliar los permisos primero \(ver paso 4\). El tema sirve para) Tj ET
-BT /F1 10 Tf 48 440 Td (agrupar las tareas en Classroom. Notebook de Gemini, Gem y Aprendizaje guiado no se pueden) Tj ET
-BT /F1 10 Tf 48 426 Td (crear desde el portal: son funciones propias de Google y la API no las ofrece.) Tj ET
-BT /F1 10 Tf 48 408 Td (? Ver entregas: ves las entregas de tus alumnos de Classroom desde el portal.) Tj ET
-BT /F1 10 Tf 48 390 Td (? Materiales y tareas en una sola vista: en cada curso, los materiales y los archivos de las) Tj ET
-BT /F1 10 Tf 48 376 Td (tareas salen juntos en Materiales y tareas, agrupados por materia y ordenados por número de) Tj ET
-BT /F1 10 Tf 48 362 Td (tema. Las fichas de material son blancas con borde azul marino; las de tarea tienen fondo) Tj ET
-BT /F1 10 Tf 48 348 Td (azul claro con borde azul.) Tj ET
-BT /F1 10 Tf 48 330 Td (? Vista previa de entregas: en Ver quiénes ? Archivos entregados, cada archivo de Drive) Tj ET
-BT /F1 10 Tf 48 316 Td (lleva el botón Vista previa, que abre el documento incrustado en el portal, sin ir a) Tj ET
-BT /F1 10 Tf 48 302 Td (Classroom. Los enlaces, videos de YouTube y formularios no tienen vista previa. Calificar y) Tj ET
-BT /F1 10 Tf 48 288 Td (devolver se quedan en el portal.) Tj ET
-BT /F1 10 Tf 48 270 Td (? Calificar y devolver las entregas de tus alumnos.) Tj ET
-BT /F1 10 Tf 48 252 Td (? Exportar entregas en Excel por curso.) Tj ET
-BT /F2 11.5 Tf 48 232 Td (Publicación automática de tu clase \(preparación maestra por maestra\)) Tj ET
-BT /F1 10 Tf 48 210 Td (? Solo la ve la maestra que el administrador habilite, una por una y después de probar el) Tj ET
-BT /F1 10 Tf 48 196 Td (piloto en una clase real: habilitar a una maestra nueva queda bloqueado hasta que una clase) Tj ET
-BT /F1 10 Tf 48 182 Td (del piloto se publique de verdad. Antes de habilitarte, el administrador revisa tu checklist) Tj ET
-BT /F1 10 Tf 48 168 Td (de preparación: Google conectado, clase activa elegida, plantilla de tarea guardada,) Tj ET
-BT /F1 10 Tf 48 154 Td (Classroom/grupo enlazado y semana actual de tu grupo; puede guardar tu preparación \(clase,) Tj ET
-BT /F1 10 Tf 48 140 Td (hora y plantilla\) sin habilitarte, y ve la vista previa del destino \(curso, grupo, horario,) Tj ET
-BT /F1 10 Tf 48 126 Td (semana, Classroom y hora de publicación\) para confirmar que va a tu grupo. Tú también ves) Tj ET
-BT /F1 10 Tf 48 112 Td (esa vista previa en tu sección. Solo el administrador habilita, pausa o desactiva. En) Tj ET
-BT /F1 10 Tf 48 98 Td (Publicación automática activas tu clase una vez: eliges tu clase, la hora de publicación) Tj ET
-BT /F1 10 Tf 48 84 Td (\(por defecto 8:00 a. m. del día siguiente, ya con la grabación, porque Meet la lanza por la) Tj ET
-BT /F1 10 Tf 48 70 Td (madrugada\) y tu plantilla de tarea, que queda guardada y escondida tras Plantilla guardada ?) Tj ET
-BT /F1 10 Tf 48 56 Td (Editar plantilla \(la tarea de cada clase sale una sola vez como Tarea de esta clase y puedes) Tj ET
+BT /F2 11.5 Tf 48 752 Td (Calendario y Classroom \(la conexión vive en Mi cuenta\)) Tj ET
+BT /F1 10 Tf 48 730 Td (? Calendario: arriba, la vista de la semana, de lunes a domingo, con todas tus clases:) Tj ET
+BT /F1 10 Tf 48 716 Td (curso, horario y botón para entrar a Meet.) Tj ET
+BT /F1 10 Tf 48 698 Td (? Classroom: tus clases de Classroom y sus tareas se ven en la página de cada clase \(botón) Tj ET
+BT /F1 10 Tf 48 684 Td (dorado Ver material y Classroom al inicio de su tarjeta\). La conexión con Classroom ya no) Tj ET
+BT /F1 10 Tf 48 670 Td (está aquí: está en Mi cuenta, en Conexiones de Google \(ver paso 4\).) Tj ET
+BT /F1 10 Tf 48 652 Td (? Crear en Classroom \(estilo Classroom\): en la página de la clase pulsa Crear en Classroom y) Tj ET
+BT /F1 10 Tf 48 638 Td (elige qué quieres crear: Tarea, Tarea con cuestionario, Pregunta, Material, Reutilizar) Tj ET
+BT /F1 10 Tf 48 624 Td (publicación o Tema. Escribe título e instrucciones, puntos \(o Sin calificar\), tema y para) Tj ET
+BT /F1 10 Tf 48 610 Td (quién va \(todos o solo algunos\). En Adjuntar puedes Subir archivo desde tu teléfono o) Tj ET
+BT /F1 10 Tf 48 596 Td (computadora \(máximo 5 MB\): se guarda en tu Drive, en la carpeta «Gecatech ? Material de) Tj ET
+BT /F1 10 Tf 48 582 Td (tareas» ? conecta tu Drive en Mi cuenta ? Conexiones de Google con la misma cuenta de tu) Tj ET
+BT /F1 10 Tf 48 568 Td (Classroom; si no está conectado, el portal te lo dice y puedes pegar el enlace de Drive como) Tj ET
+BT /F1 10 Tf 48 554 Td (antes. También puedes adjuntar un enlace, un video de YouTube o un archivo de Drive pegando) Tj ET
+BT /F1 10 Tf 48 540 Td (su enlace. Por cada archivo de Drive eliges cómo recibe el alumno este archivo: Solo lo ve,) Tj ET
+BT /F1 10 Tf 48 526 Td (Todos editan el mismo archivo o Cada alumno recibe su copia \(ideal para formatos de entrega:) Tj ET
+BT /F1 10 Tf 48 512 Td (cada quien trabaja en su propio archivo\); lo puedes cambiar en la lista de adjuntos antes de) Tj ET
+BT /F1 10 Tf 48 498 Td (asignar. En Material los archivos van solo para ver, como en Classroom. La fecha de entrega) Tj ET
+BT /F1 10 Tf 48 484 Td (es opcional y trae atajos: Mañana, En una semana, Antes de la próxima clase \(la de tu grupo,) Tj ET
+BT /F1 10 Tf 48 470 Td (con su hora\) o Sin fecha. Con Vista previa ves la tarea como la verá el alumno antes de) Tj ET
+BT /F1 10 Tf 48 456 Td (publicarla, y con Asignar tarea la publicas; también puedes Programar \(para una fecha y) Tj ET
+BT /F1 10 Tf 48 442 Td (hora\) o Guardar borrador. La tarea nace desde el portal, así tus alumnos la entregan y tú la) Tj ET
+BT /F1 10 Tf 48 428 Td (calificas y devuelves aquí mismo, sin ir a Classroom. Las tareas programadas se ven en la) Tj ET
+BT /F1 10 Tf 48 414 Td (lista con la etiqueta Programada para... y los borradores con la etiqueta Borrador. Para) Tj ET
+BT /F1 10 Tf 48 400 Td (crear Material y Tema hay que ampliar los permisos primero \(ver paso 4\). El tema sirve para) Tj ET
+BT /F1 10 Tf 48 386 Td (agrupar las tareas en Classroom. Notebook de Gemini, Gem y Aprendizaje guiado no se pueden) Tj ET
+BT /F1 10 Tf 48 372 Td (crear desde el portal: son funciones propias de Google y la API no las ofrece.) Tj ET
+BT /F1 10 Tf 48 354 Td (? Ver entregas: ves las entregas de tus alumnos de Classroom desde el portal.) Tj ET
+BT /F1 10 Tf 48 336 Td (? Materiales y tareas en una sola vista: en cada curso, los materiales y los archivos de las) Tj ET
+BT /F1 10 Tf 48 322 Td (tareas salen juntos en Materiales y tareas, agrupados por materia y ordenados por número de) Tj ET
+BT /F1 10 Tf 48 308 Td (tema. Las fichas de material son blancas con borde azul marino; las de tarea tienen fondo) Tj ET
+BT /F1 10 Tf 48 294 Td (azul claro con borde azul.) Tj ET
+BT /F1 10 Tf 48 276 Td (? Vista previa de entregas: en Ver quiénes ? Archivos entregados, cada archivo de Drive) Tj ET
+BT /F1 10 Tf 48 262 Td (lleva el botón Vista previa, que abre el documento incrustado en el portal, sin ir a) Tj ET
+BT /F1 10 Tf 48 248 Td (Classroom. Los enlaces, videos de YouTube y formularios no tienen vista previa. Calificar y) Tj ET
+BT /F1 10 Tf 48 234 Td (devolver se quedan en el portal.) Tj ET
+BT /F1 10 Tf 48 216 Td (? Calificar y devolver las entregas de tus alumnos.) Tj ET
+BT /F1 10 Tf 48 198 Td (? Exportar entregas en Excel por curso.) Tj ET
+BT /F2 11.5 Tf 48 178 Td (Publicación automática de tu clase \(preparación maestra por maestra\)) Tj ET
+BT /F1 10 Tf 48 156 Td (? Solo la ve la maestra que el administrador habilite, una por una y después de probar el) Tj ET
+BT /F1 10 Tf 48 142 Td (piloto en una clase real: habilitar a una maestra nueva queda bloqueado hasta que una clase) Tj ET
+BT /F1 10 Tf 48 128 Td (del piloto se publique de verdad. Antes de habilitarte, el administrador revisa tu checklist) Tj ET
+BT /F1 10 Tf 48 114 Td (de preparación: Google conectado, clase activa elegida, plantilla de tarea guardada,) Tj ET
+BT /F1 10 Tf 48 100 Td (Classroom/grupo enlazado y semana actual de tu grupo; puede guardar tu preparación \(clase,) Tj ET
+BT /F1 10 Tf 48 86 Td (hora y plantilla\) sin habilitarte, y ve la vista previa del destino \(curso, grupo, horario,) Tj ET
+BT /F1 10 Tf 48 72 Td (semana, Classroom y hora de publicación\) para confirmar que va a tu grupo. Tú también ves) Tj ET
+BT /F1 10 Tf 48 58 Td (esa vista previa en tu sección. Solo el administrador habilita, pausa o desactiva. En) Tj ET
 endstream
 endobj
 22 0 obj
 << /Type /Page /Parent 35 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 21 0 R >>
 endobj
 23 0 obj
-<< /Length 5047 >>
+<< /Length 5050 >>
 stream
-BT /F1 10 Tf 48 752 Td (cambiarla solo para esa clase sin tocar la plantilla\). Necesitas tu Classroom conectado en) Tj ET
-BT /F1 10 Tf 48 738 Td (Mi cuenta ? Conexiones de Google.) Tj ET
-BT /F1 10 Tf 48 720 Td (? Después de cada clase, en la misma sección deja el título, la presentación \(sube el) Tj ET
-BT /F1 10 Tf 48 706 Td (archivo PDF/PowerPoint o pega el enlace de Drive\) y la tarea \(o usa tu plantilla\). Al día) Tj ET
-BT /F1 10 Tf 48 692 Td (siguiente en la mañana agrega el enlace de la grabación \(Meet la lanza por la madrugada;) Tj ET
-BT /F1 10 Tf 48 678 Td (ábrela «cualquiera con el enlace» en Drive; puedes pegar dos o tres si la clase se cortó\) y) Tj ET
-BT /F1 10 Tf 48 664 Td (toca Dejar listo para publicar: el portal publica solo el tema, el material y la tarea en tu) Tj ET
-BT /F1 10 Tf 48 650 Td (Classroom esa mañana, a la hora configurada, ya con grabación. Sin grabación queda Esperando) Tj ET
-BT /F1 10 Tf 48 636 Td (grabación y no se publica incompleto. Puedes corregirlo hasta esa hora.) Tj ET
-BT /F1 10 Tf 48 618 Td (? La tarea nace desde el portal: tus alumnas la entregan y tú la calificas y devuelves desde) Tj ET
-BT /F1 10 Tf 48 604 Td (el portal, sin ir a Classroom.) Tj ET
-BT /F1 10 Tf 48 586 Td (? En Tus publicaciones ves el estado de cada clase: listo, esperando grabación, publicado) Tj ET
-BT /F1 10 Tf 48 572 Td (\(con enlaces a Classroom\), sin material o error. Si falta la grabación, agrégala y marca) Tj ET
-BT /F1 10 Tf 48 558 Td (listo: se publica en la siguiente revisión o con Publicar ahora. Si no dejas material, no se) Tj ET
-BT /F1 10 Tf 48 544 Td (publica nada y el portal te avisa. Si tu Classroom se desconectó, reconecta en Mi cuenta y) Tj ET
-BT /F1 10 Tf 48 530 Td (pulsa Publicar ahora: no se duplica lo ya creado.) Tj ET
-BT /F1 10 Tf 48 512 Td (? Puedes pausar la automatización cuando quieras \(vacaciones o clase cancelada\) con la) Tj ET
-BT /F1 10 Tf 48 498 Td (casilla Publicación automática activa; el administrador también puede pausarte o reanudarla.) Tj ET
-BT /F1 10 Tf 48 484 Td (En pausa no se publica nada: ni lo programado ni con Publicar ahora. Un candado anti-) Tj ET
-BT /F1 10 Tf 48 470 Td (duplicado evita que la misma clase se publique dos veces aunque coincidan la hora programada) Tj ET
-BT /F1 10 Tf 48 456 Td (y Publicar ahora: si ya existe el tema, el material o la tarea con ese título en tu) Tj ET
-BT /F1 10 Tf 48 442 Td (Classroom, se reusa en vez de duplicarse.) Tj ET
-BT /F2 11.5 Tf 48 422 Td (Cursos \(solo el administrador\)) Tj ET
-BT /F1 10 Tf 48 400 Td (? La pestaña Cursos y Diplomados solo la ve el administrador. Ahí se ve la tabla de cursos) Tj ET
-BT /F1 10 Tf 48 386 Td (con su temario, sus grabaciones y sus diplomados visibles, y se edita el temario: en la) Tj ET
-BT /F1 10 Tf 48 372 Td (tarjeta Temario de cada curso están los selectores de respaldo Semana actual del curso) Tj ET
-BT /F1 10 Tf 48 358 Td (\(respaldo, solo administrador\) y Materia actual del curso \(respaldo, solo administrador\):) Tj ET
-BT /F1 10 Tf 48 344 Td (son solo un respaldo del administrador; cada maestra elige la semana de su grupo en Mis) Tj ET
-BT /F1 10 Tf 48 330 Td (clases. Como maestro, tú ves el temario y el material de tus cursos con el botón Ver) Tj ET
-BT /F1 10 Tf 48 316 Td (material y Classroom en Mis clases. Tus alumnos solo ven las grabaciones desde la fecha en) Tj ET
-BT /F1 10 Tf 48 302 Td (que entraron contigo.) Tj ET
-BT /F2 11.5 Tf 48 283 Td (Avisos para este curso) Tj ET
-BT /F1 10 Tf 48 261 Td (? En Avisos o en Mis alumnos, por cada curso, puedes Publicar aviso con un título y un) Tj ET
-BT /F1 10 Tf 48 247 Td (mensaje. Tus alumnos los ven en su portal, los más nuevos primero.) Tj ET
-BT /F1 10 Tf 48 229 Td (? Avisar a varios cursos a la vez: al publicar, marca las casillas de los cursos a los que) Tj ET
-BT /F1 10 Tf 48 215 Td (va el aviso, o marca Todos los cursos. Cada curso recibe su copia, firmada por su maestro.) Tj ET
-BT /F1 10 Tf 48 201 Td (En el historial, los avisos que van a varios cursos llevan la nota También en: ?.) Tj ET
-BT /F1 10 Tf 48 183 Td (? Para borrar un aviso que va a varios cursos, el portal te pregunta si lo borras Solo este) Tj ET
-BT /F1 10 Tf 48 169 Td (curso o En todos los cursos.) Tj ET
-BT /F1 10 Tf 48 151 Td (? Los avisos de menos de 7 días llevan la etiqueta Nuevo.) Tj ET
-BT /F1 10 Tf 48 133 Td (? Recordatorios automáticos al alumno: con los avisos activados en su teléfono, cada alumno) Tj ET
-BT /F1 10 Tf 48 119 Td (recibe recordatorios con textos fijos del sistema: su próxima clase el día anterior a las) Tj ET
-BT /F1 10 Tf 48 105 Td (6:00 p. m. y 1 hora antes \(puede cambiarlo\), tarea nueva o por entregar, pago pendiente) Tj ET
-BT /F1 10 Tf 48 91 Td (amable \(máximo uno cada 3 días por curso, sin monto\) y calificación publicada con su kárdex) Tj ET
-BT /F1 10 Tf 48 77 Td (actualizado \(sin la nota en la cortina; al publicar calificaciones le llega solo\). Cada) Tj ET
-BT /F1 10 Tf 48 63 Td (alumno silencia los tipos que no quiera y pone su horario silencioso en su Mi cuenta; máximo) Tj ET
+BT /F1 10 Tf 48 752 Td (Publicación automática activas tu clase una vez: eliges tu clase, la hora de publicación) Tj ET
+BT /F1 10 Tf 48 738 Td (\(por defecto 8:00 a. m. del día siguiente, ya con la grabación, porque Meet la lanza por la) Tj ET
+BT /F1 10 Tf 48 724 Td (madrugada\) y tu plantilla de tarea, que queda guardada y escondida tras Plantilla guardada ?) Tj ET
+BT /F1 10 Tf 48 710 Td (Editar plantilla \(la tarea de cada clase sale una sola vez como Tarea de esta clase y puedes) Tj ET
+BT /F1 10 Tf 48 696 Td (cambiarla solo para esa clase sin tocar la plantilla\). Necesitas tu Classroom conectado en) Tj ET
+BT /F1 10 Tf 48 682 Td (Mi cuenta ? Conexiones de Google.) Tj ET
+BT /F1 10 Tf 48 664 Td (? Después de cada clase, en la misma sección deja el título, la presentación \(sube el) Tj ET
+BT /F1 10 Tf 48 650 Td (archivo PDF/PowerPoint o pega el enlace de Drive\) y la tarea \(o usa tu plantilla\). Al día) Tj ET
+BT /F1 10 Tf 48 636 Td (siguiente en la mañana agrega el enlace de la grabación \(Meet la lanza por la madrugada;) Tj ET
+BT /F1 10 Tf 48 622 Td (ábrela «cualquiera con el enlace» en Drive; puedes pegar dos o tres si la clase se cortó\) y) Tj ET
+BT /F1 10 Tf 48 608 Td (toca Dejar listo para publicar: el portal publica solo el tema, el material y la tarea en tu) Tj ET
+BT /F1 10 Tf 48 594 Td (Classroom esa mañana, a la hora configurada, ya con grabación. Sin grabación queda Esperando) Tj ET
+BT /F1 10 Tf 48 580 Td (grabación y no se publica incompleto. Puedes corregirlo hasta esa hora.) Tj ET
+BT /F1 10 Tf 48 562 Td (? La tarea nace desde el portal: tus alumnas la entregan y tú la calificas y devuelves desde) Tj ET
+BT /F1 10 Tf 48 548 Td (el portal, sin ir a Classroom.) Tj ET
+BT /F1 10 Tf 48 530 Td (? En Tus publicaciones ves el estado de cada clase: listo, esperando grabación, publicado) Tj ET
+BT /F1 10 Tf 48 516 Td (\(con enlaces a Classroom\), sin material o error. Si falta la grabación, agrégala y marca) Tj ET
+BT /F1 10 Tf 48 502 Td (listo: se publica en la siguiente revisión o con Publicar ahora. Si no dejas material, no se) Tj ET
+BT /F1 10 Tf 48 488 Td (publica nada y el portal te avisa. Si tu Classroom se desconectó, reconecta en Mi cuenta y) Tj ET
+BT /F1 10 Tf 48 474 Td (pulsa Publicar ahora: no se duplica lo ya creado.) Tj ET
+BT /F1 10 Tf 48 456 Td (? Puedes pausar la automatización cuando quieras \(vacaciones o clase cancelada\) con la) Tj ET
+BT /F1 10 Tf 48 442 Td (casilla Publicación automática activa; el administrador también puede pausarte o reanudarla.) Tj ET
+BT /F1 10 Tf 48 428 Td (En pausa no se publica nada: ni lo programado ni con Publicar ahora. Un candado anti-) Tj ET
+BT /F1 10 Tf 48 414 Td (duplicado evita que la misma clase se publique dos veces aunque coincidan la hora programada) Tj ET
+BT /F1 10 Tf 48 400 Td (y Publicar ahora: si ya existe el tema, el material o la tarea con ese título en tu) Tj ET
+BT /F1 10 Tf 48 386 Td (Classroom, se reusa en vez de duplicarse.) Tj ET
+BT /F2 11.5 Tf 48 366 Td (Cursos \(solo el administrador\)) Tj ET
+BT /F1 10 Tf 48 344 Td (? La pestaña Cursos y Diplomados solo la ve el administrador. Ahí se ve la tabla de cursos) Tj ET
+BT /F1 10 Tf 48 330 Td (con su temario, sus grabaciones y sus diplomados visibles, y se edita el temario: en la) Tj ET
+BT /F1 10 Tf 48 316 Td (tarjeta Temario de cada curso están los selectores de respaldo Semana actual del curso) Tj ET
+BT /F1 10 Tf 48 302 Td (\(respaldo, solo administrador\) y Materia actual del curso \(respaldo, solo administrador\):) Tj ET
+BT /F1 10 Tf 48 288 Td (son solo un respaldo del administrador; cada maestra elige la semana de su grupo en Mis) Tj ET
+BT /F1 10 Tf 48 274 Td (clases. Como maestro, tú ves el temario y el material de tus cursos con el botón Ver) Tj ET
+BT /F1 10 Tf 48 260 Td (material y Classroom en Mis clases. Tus alumnos solo ven las grabaciones desde la fecha en) Tj ET
+BT /F1 10 Tf 48 246 Td (que entraron contigo.) Tj ET
+BT /F2 11.5 Tf 48 227 Td (Avisos para este curso) Tj ET
+BT /F1 10 Tf 48 205 Td (? En Avisos o en Mis alumnos, por cada curso, puedes Publicar aviso con un título y un) Tj ET
+BT /F1 10 Tf 48 191 Td (mensaje. Tus alumnos los ven en su portal, los más nuevos primero.) Tj ET
+BT /F1 10 Tf 48 173 Td (? Avisar a varios cursos a la vez: al publicar, marca las casillas de los cursos a los que) Tj ET
+BT /F1 10 Tf 48 159 Td (va el aviso, o marca Todos los cursos. Cada curso recibe su copia, firmada por su maestro.) Tj ET
+BT /F1 10 Tf 48 145 Td (En el historial, los avisos que van a varios cursos llevan la nota También en: ?.) Tj ET
+BT /F1 10 Tf 48 127 Td (? Para borrar un aviso que va a varios cursos, el portal te pregunta si lo borras Solo este) Tj ET
+BT /F1 10 Tf 48 113 Td (curso o En todos los cursos.) Tj ET
+BT /F1 10 Tf 48 95 Td (? Los avisos de menos de 7 días llevan la etiqueta Nuevo.) Tj ET
+BT /F1 10 Tf 48 77 Td (? Recordatorios automáticos al alumno: con los avisos activados en su teléfono, cada alumno) Tj ET
+BT /F1 10 Tf 48 63 Td (recibe recordatorios con textos fijos del sistema: su próxima clase el día anterior a las) Tj ET
 endstream
 endobj
 24 0 obj
 << /Type /Page /Parent 35 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 23 0 R >>
 endobj
 25 0 obj
-<< /Length 4817 >>
+<< /Length 4882 >>
 stream
-BT /F1 10 Tf 48 752 Td (3 al día, agrupados si caen juntos. No hay envío push libre masivo: para un mensaje tuyo usa) Tj ET
-BT /F1 10 Tf 48 738 Td (el aviso de curso, como siempre.) Tj ET
-BT /F1 10 Tf 48 720 Td (? El día que hay clase, a tus alumnos les aparece una banda dorada en su portal: Hoy tienes) Tj ET
-BT /F1 10 Tf 48 706 Td (clase de...) Tj ET
-BT /F2 11.5 Tf 48 686 Td (Diplomados de pago \(solo el administrador\)) Tj ET
-BT /F1 10 Tf 48 664 Td (? En la pestaña Cursos y Diplomados, en la tarjeta Diplomados, configuras los diplomados que) Tj ET
-BT /F1 10 Tf 48 650 Td (se venden por separado: nombre, maestro o maestra, precios \(completo, por semana y mitad de) Tj ET
-BT /F1 10 Tf 48 636 Td (curso\), total de clases y los enlaces de las clases en orden \(clase 1, 2, 3?\).) Tj ET
-BT /F1 10 Tf 48 618 Td (? Pulsa Agregar diplomado para crear uno, o Editar en uno que ya existe para cambiarlo. El) Tj ET
-BT /F1 10 Tf 48 604 Td (alumno solo ve las clases que ya pagó. El maestro del diplomado lo gestiona en su pestaña) Tj ET
-BT /F1 10 Tf 48 590 Td (Diplomados.) Tj ET
-BT /F1 10 Tf 48 572 Td (? Los diplomados que un alumno cursa dentro de su curso se asignan en su ficha, como antes) Tj ET
-BT /F1 10 Tf 48 558 Td (\(paso 5\).) Tj ET
-BT /F2 11.5 Tf 48 539 Td (Novedades) Tj ET
-BT /F1 10 Tf 48 517 Td (? En Avisos, abajo, está la tarjeta Novedades del portal: lo que se agregó o cambió en cada) Tj ET
-BT /F1 10 Tf 48 503 Td (versión, de lo más reciente a lo más antiguo.) Tj ET
-BT /F1 10 Tf 48 485 Td (? La guía se abre sola solo cuando hay algo nuevo: si hay novedades que no has visto, al) Tj ET
-BT /F1 10 Tf 48 471 Td (entrar te aparece la guía con un apartado Lo nuevo que las lista. Si ya las viste, no se) Tj ET
-BT /F1 10 Tf 48 457 Td (abre sola. Para volver a verla, en Inicio pulsa Ver la guía en la tarjeta Guía rápida.) Tj ET
-BT /F2 11.5 Tf 48 438 Td (Avisos en vivo) Tj ET
-BT /F1 10 Tf 48 416 Td (? Cuando llega un comprobante, una pregunta o un aviso nuevo, aparece solo en tu pantalla) Tj ET
-BT /F1 10 Tf 48 402 Td (una ventanita abajo a la derecha, con un sonido suave; al pulsar la ventanita te lleva a esa) Tj ET
-BT /F1 10 Tf 48 388 Td (sección. El sonido se prende o se apaga en Mi cuenta, con la casilla Sonido de notificación.) Tj ET
-BT /F2 11.5 Tf 48 368 Td (Instala el portal como app y avisos en tu teléfono) Tj ET
-BT /F1 10 Tf 48 346 Td (? Instala el portal como app: desde el navegador, en el menú, pulsa Instalar app o Agregar a) Tj ET
-BT /F1 10 Tf 48 332 Td (inicio: te queda el ícono de Gecatech y el portal abre directo, con tu misma cuenta.) Tj ET
-BT /F1 10 Tf 48 314 Td (? Avisos en este teléfono: en Mi cuenta, en la tarjeta Notificaciones, pulsa Activar avisos) Tj ET
-BT /F1 10 Tf 48 300 Td (en este teléfono. Te avisan aunque el portal esté cerrado: cuando un alumno sube su) Tj ET
-BT /F1 10 Tf 48 286 Td (comprobante, te hace una pregunta, se publica un aviso o se confirma un pago. Con Enviar) Tj ET
-BT /F1 10 Tf 48 272 Td (aviso de prueba compruebas que llegan. Para quitarlos, pulsa Desactivar avisos en este) Tj ET
-BT /F1 10 Tf 48 258 Td (teléfono. En iPhone hay que instalar el portal en inicio y tener iOS 16.4 o más. Los avisos) Tj ET
-BT /F1 10 Tf 48 244 Td (se envían con urgencia alta y el teléfono refresca su registro al entrar si ya diste) Tj ET
-BT /F1 10 Tf 48 230 Td (permiso; aun así ningún aviso por internet se garantiza al instante: sin conexión o con el) Tj ET
-BT /F1 10 Tf 48 216 Td (teléfono apagado llega al volver la señal \(dentro de un día\), y el ahorro de batería de) Tj ET
-BT /F1 10 Tf 48 202 Td (Android puede retrasarlos si frena Chrome \(déjalo sin restricción en los ajustes de) Tj ET
-BT /F1 10 Tf 48 188 Td (batería\). Si no llegan, revisa aquí que digan activados y manda el aviso de prueba: ahora el) Tj ET
-BT /F1 10 Tf 48 174 Td (aviso también sale en la cortina de notificaciones del teléfono aunque el portal esté) Tj ET
-BT /F1 10 Tf 48 160 Td (abierto, y debajo ves el diagnóstico \(permiso, registro en segundo plano, si este teléfono) Tj ET
-BT /F1 10 Tf 48 146 Td (está guardado y tu último aviso de prueba\). Con batería muy baja el ahorro de energía puede) Tj ET
-BT /F1 10 Tf 48 132 Td (retener los avisos. Debajo ves el diagnóstico completo de este teléfono \(permiso, registro) Tj ET
-BT /F1 10 Tf 48 118 Td (en segundo plano, código corto de tu registro, errores recientes y detalle del último aviso) Tj ET
-BT /F1 10 Tf 48 104 Td (de prueba por teléfono\). Con Probar notificación local compruebas si este teléfono puede) Tj ET
-BT /F1 10 Tf 48 90 Td (mostrar una notificación sin pasar por internet: si esa sale en la cortina y el aviso de) Tj ET
-BT /F1 10 Tf 48 76 Td (prueba no, el problema está en la entrega. Tu registro de avisos se refresca cada vez que) Tj ET
-BT /F1 10 Tf 48 62 Td (entras y al volver a la pestaña.) Tj ET
+BT /F1 10 Tf 48 752 Td (6:00 p. m. y 1 hora antes \(puede cambiarlo\), tarea nueva o por entregar, pago pendiente) Tj ET
+BT /F1 10 Tf 48 738 Td (amable \(máximo uno cada 3 días por curso, sin monto\) y calificación publicada con su kárdex) Tj ET
+BT /F1 10 Tf 48 724 Td (actualizado \(sin la nota en la cortina; al publicar calificaciones le llega solo\). Cada) Tj ET
+BT /F1 10 Tf 48 710 Td (alumno silencia los tipos que no quiera y pone su horario silencioso en su Mi cuenta; máximo) Tj ET
+BT /F1 10 Tf 48 696 Td (3 al día, agrupados si caen juntos. No hay envío push libre masivo: para un mensaje tuyo usa) Tj ET
+BT /F1 10 Tf 48 682 Td (el aviso de curso, como siempre.) Tj ET
+BT /F1 10 Tf 48 664 Td (? El día que hay clase, a tus alumnos les aparece una banda dorada en su portal: Hoy tienes) Tj ET
+BT /F1 10 Tf 48 650 Td (clase de...) Tj ET
+BT /F2 11.5 Tf 48 630 Td (Diplomados de pago \(solo el administrador\)) Tj ET
+BT /F1 10 Tf 48 608 Td (? En la pestaña Cursos y Diplomados, en la tarjeta Diplomados, configuras los diplomados que) Tj ET
+BT /F1 10 Tf 48 594 Td (se venden por separado: nombre, maestro o maestra, precios \(completo, por semana y mitad de) Tj ET
+BT /F1 10 Tf 48 580 Td (curso\), total de clases y los enlaces de las clases en orden \(clase 1, 2, 3?\).) Tj ET
+BT /F1 10 Tf 48 562 Td (? Pulsa Agregar diplomado para crear uno, o Editar en uno que ya existe para cambiarlo. El) Tj ET
+BT /F1 10 Tf 48 548 Td (alumno solo ve las clases que ya pagó. El maestro del diplomado lo gestiona en su pestaña) Tj ET
+BT /F1 10 Tf 48 534 Td (Diplomados.) Tj ET
+BT /F1 10 Tf 48 516 Td (? Los diplomados que un alumno cursa dentro de su curso se asignan en su ficha, como antes) Tj ET
+BT /F1 10 Tf 48 502 Td (\(paso 5\).) Tj ET
+BT /F2 11.5 Tf 48 483 Td (Novedades) Tj ET
+BT /F1 10 Tf 48 461 Td (? En Avisos, abajo, está la tarjeta Novedades del portal: lo que se agregó o cambió en cada) Tj ET
+BT /F1 10 Tf 48 447 Td (versión, de lo más reciente a lo más antiguo.) Tj ET
+BT /F1 10 Tf 48 429 Td (? La guía se abre sola solo cuando hay algo nuevo: si hay novedades que no has visto, al) Tj ET
+BT /F1 10 Tf 48 415 Td (entrar te aparece la guía con un apartado Lo nuevo que las lista. Si ya las viste, no se) Tj ET
+BT /F1 10 Tf 48 401 Td (abre sola. Para volver a verla, en Inicio pulsa Ver la guía en la tarjeta Guía rápida.) Tj ET
+BT /F2 11.5 Tf 48 382 Td (Avisos en vivo) Tj ET
+BT /F1 10 Tf 48 360 Td (? Cuando llega un comprobante, una pregunta o un aviso nuevo, aparece solo en tu pantalla) Tj ET
+BT /F1 10 Tf 48 346 Td (una ventanita abajo a la derecha, con un sonido suave; al pulsar la ventanita te lleva a esa) Tj ET
+BT /F1 10 Tf 48 332 Td (sección. El sonido se prende o se apaga en Mi cuenta, con la casilla Sonido de notificación.) Tj ET
+BT /F2 11.5 Tf 48 312 Td (Instala el portal como app y avisos en tu teléfono) Tj ET
+BT /F1 10 Tf 48 290 Td (? Instala el portal como app: desde el navegador, en el menú, pulsa Instalar app o Agregar a) Tj ET
+BT /F1 10 Tf 48 276 Td (inicio: te queda el ícono de Gecatech y el portal abre directo, con tu misma cuenta.) Tj ET
+BT /F1 10 Tf 48 258 Td (? Avisos en este teléfono: en Mi cuenta, en la tarjeta Notificaciones, pulsa Activar avisos) Tj ET
+BT /F1 10 Tf 48 244 Td (en este teléfono. Te avisan aunque el portal esté cerrado: cuando un alumno sube su) Tj ET
+BT /F1 10 Tf 48 230 Td (comprobante, te hace una pregunta, se publica un aviso o se confirma un pago. Con Enviar) Tj ET
+BT /F1 10 Tf 48 216 Td (aviso de prueba compruebas que llegan. Para quitarlos, pulsa Desactivar avisos en este) Tj ET
+BT /F1 10 Tf 48 202 Td (teléfono. En iPhone hay que instalar el portal en inicio y tener iOS 16.4 o más. Los avisos) Tj ET
+BT /F1 10 Tf 48 188 Td (se envían con urgencia alta y el teléfono refresca su registro al entrar si ya diste) Tj ET
+BT /F1 10 Tf 48 174 Td (permiso; aun así ningún aviso por internet se garantiza al instante: sin conexión o con el) Tj ET
+BT /F1 10 Tf 48 160 Td (teléfono apagado llega al volver la señal \(dentro de un día\), y el ahorro de batería de) Tj ET
+BT /F1 10 Tf 48 146 Td (Android puede retrasarlos si frena Chrome \(déjalo sin restricción en los ajustes de) Tj ET
+BT /F1 10 Tf 48 132 Td (batería\). Si no llegan, revisa aquí que digan activados y manda el aviso de prueba: ahora el) Tj ET
+BT /F1 10 Tf 48 118 Td (aviso también sale en la cortina de notificaciones del teléfono aunque el portal esté) Tj ET
+BT /F1 10 Tf 48 104 Td (abierto, y debajo ves el diagnóstico \(permiso, registro en segundo plano, si este teléfono) Tj ET
+BT /F1 10 Tf 48 90 Td (está guardado y tu último aviso de prueba\). Con batería muy baja el ahorro de energía puede) Tj ET
+BT /F1 10 Tf 48 76 Td (retener los avisos. Debajo ves el diagnóstico completo de este teléfono \(permiso, registro) Tj ET
+BT /F1 10 Tf 48 62 Td (en segundo plano, código corto de tu registro, errores recientes y detalle del último aviso) Tj ET
 endstream
 endobj
 26 0 obj
 << /Type /Page /Parent 35 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 25 0 R >>
 endobj
 27 0 obj
-<< /Length 4851 >>
+<< /Length 4875 >>
 stream
-BT /F2 14 Tf 48 752 Td (7. Lo que ven tus alumnos \(para que sepas qué esperar\)) Tj ET
-BT /F1 10 Tf 48 726 Td (Tus alumnos entran a gecatechmx.com/alumnos con su correo y contraseña, y ven:) Tj ET
-BT /F1 10 Tf 48 708 Td (? Sus cursos con tu nombre, tu foto y tu botón de WhatsApp.) Tj ET
-BT /F1 10 Tf 48 690 Td (? El botón dorado Entrar a mi clase \(su enlace fijo de Meet\) y el botón Entrar a mi) Tj ET
-BT /F1 10 Tf 48 676 Td (Classroom.) Tj ET
-BT /F1 10 Tf 48 658 Td (? Datos para pagar: junto a Mis pagos, ven tus datos bancarios \(banco, titular, tarjeta y) Tj ET
-BT /F1 10 Tf 48 644 Td (CLABE\) con botones para copiarlos, para pagarte por transferencia.) Tj ET
-BT /F1 10 Tf 48 626 Td (? Mis pagos: eligen las semanas que van a pagar, el portal les calcula el monto \($90 por) Tj ET
-BT /F1 10 Tf 48 612 Td (clase en 2026, $100 desde enero de 2027\) y suben la foto de su comprobante. Ven si su pago) Tj ET
-BT /F1 10 Tf 48 598 Td (está pendiente, confirmado o rechazado. Arriba ven una línea con su estado: si les faltan) Tj ET
-BT /F1 10 Tf 48 584 Td (semanas por pagar, si van al corriente o si van adelantados; también pueden pagar hasta 4) Tj ET
-BT /F1 10 Tf 48 570 Td (semanas por adelantado. En la ficha ves la misma línea.) Tj ET
-BT /F1 10 Tf 48 552 Td (? Preguntar al maestro: te escriben desde su portal y ven tu respuesta ahí. En cada tarea,) Tj ET
-BT /F1 10 Tf 48 538 Td (Preguntar sobre esta tarea te la liga a esa tarea.) Tj ET
-BT /F1 10 Tf 48 520 Td (? Ver material: ven los materiales desde la materia en la que entraron hasta la semana) Tj ET
-BT /F1 10 Tf 48 506 Td (actual de su grupo, agrupados por tema. Ven Vas en la semana N \(nunca el total del curso\).) Tj ET
-BT /F1 10 Tf 48 492 Td (Si su entrega no se pudo vincular, igual ven las tareas y Entregar, con un aviso.) Tj ET
-BT /F1 10 Tf 48 474 Td (? Sus grabaciones \(solo desde la fecha en que entraron\), sus avisos y sus documentos.) Tj ET
-BT /F1 10 Tf 48 456 Td (? La banda dorada Hoy tienes clase el día de su clase.) Tj ET
-BT /F1 10 Tf 48 438 Td (? Pregúntame del portal: también tienen el asistente en una burbuja abajo a la derecha, en) Tj ET
-BT /F1 10 Tf 48 424 Td (todas las pantallas. Les contesta con la guía, les dice cuánto deben, qué tema toca esta) Tj ET
-BT /F1 10 Tf 48 410 Td (semana en su curso y cuándo es su próxima clase. Recuerda la charla y también tiene) Tj ET
-BT /F1 10 Tf 48 396 Td (micrófono para dictar la pregunta \(en Chrome o Android\). No pueden ver quiénes deben ni) Tj ET
-BT /F1 10 Tf 48 382 Td (publicar avisos: eso es solo para ti.) Tj ET
-BT /F1 10 Tf 48 364 Td (? Sugerencias: también pueden dejar una sugerencia para mejorar el portal de alumnos o el de) Tj ET
-BT /F1 10 Tf 48 350 Td (maestros, desde el botón Sugerencias de arriba. El administrador las ve todas y marca su) Tj ET
-BT /F1 10 Tf 48 336 Td (estado.) Tj ET
-BT /F1 10 Tf 48 318 Td (? Mis calificaciones: en Material y tareas ven la calificación de la materia más reciente) Tj ET
-BT /F1 10 Tf 48 304 Td (que publicaste \(de 0 a 10\) y la tarjeta Mis calificaciones con las materias que ya) Tj ET
-BT /F1 10 Tf 48 290 Td (terminaron y la que van cursando. Solo ven sus calificaciones publicadas: nunca borradores) Tj ET
-BT /F1 10 Tf 48 276 Td (ni las de otros alumnos.) Tj ET
-BT /F1 10 Tf 48 258 Td (? Mi kárdex: debajo de Mis calificaciones ven su kárdex con el formato de la plantilla de la) Tj ET
-BT /F1 10 Tf 48 244 Td (escuela: solo las materias que cursaron desde que entraron y que ya calificaste y) Tj ET
-BT /F1 10 Tf 48 230 Td (publicaste, por trimestre, en escala de 0 a 100 \(el 9.5 se ve como 95\) y con letra, con su) Tj ET
-BT /F1 10 Tf 48 216 Td (promedio, sin horas y sin prácticas profesionales. Ahí ven su barra de avance \(solo en su) Tj ET
-BT /F1 10 Tf 48 202 Td (portal\) y el botón Descargar kárdex \(PDF\): el PDF sale sin la barra y sin leyenda al final.) Tj ET
-BT /F1 10 Tf 48 188 Td (Tú también lo descargas desde la ficha del alumno, en la pestaña Datos, sección Kárdex, con) Tj ET
-BT /F1 10 Tf 48 174 Td (Descargar kárdex \(PDF\); solo entra lo publicado, nunca borradores. Si la CURP no está) Tj ET
-BT /F1 10 Tf 48 160 Td (capturada en la ficha, esa línea sale en blanco: captúrala en Editar.) Tj ET
-BT /F1 10 Tf 48 142 Td (? Sí ven en qué semana van \("Vas en la semana N"\) y el material desde que entraron hasta esa) Tj ET
-BT /F1 10 Tf 48 128 Td (semana. No ven las semanas futuras, ni el temario completo, ni cuántas semanas dura su curso) Tj ET
-BT /F1 10 Tf 48 114 Td (en total: eso sigue oculto.) Tj ET
-BT /F2 11.5 Tf 48 94 Td (Notas privadas, avance por materias y estado Graduado \(Nuevo\)) Tj ET
-BT /F1 10 Tf 48 72 Td (? Notas privadas: en la ficha del alumno, pestaña ? Notas privadas. Solo lo ve el maestro:) Tj ET
-BT /F1 10 Tf 48 58 Td (tú ves las de tus alumnos; la gestora y el administrador ven todas. El alumno nunca las ve ?) Tj ET
+BT /F1 10 Tf 48 752 Td (de prueba por teléfono\). Con Probar notificación local compruebas si este teléfono puede) Tj ET
+BT /F1 10 Tf 48 738 Td (mostrar una notificación sin pasar por internet: si esa sale en la cortina y el aviso de) Tj ET
+BT /F1 10 Tf 48 724 Td (prueba no, el problema está en la entrega. Tu registro de avisos se refresca cada vez que) Tj ET
+BT /F1 10 Tf 48 710 Td (entras y al volver a la pestaña.) Tj ET
+BT /F2 14 Tf 48 688 Td (7. Lo que ven tus alumnos \(para que sepas qué esperar\)) Tj ET
+BT /F1 10 Tf 48 662 Td (Tus alumnos entran a gecatechmx.com/alumnos con su correo y contraseña, y ven:) Tj ET
+BT /F1 10 Tf 48 644 Td (? Sus cursos con tu nombre, tu foto y tu botón de WhatsApp.) Tj ET
+BT /F1 10 Tf 48 626 Td (? El botón dorado Entrar a mi clase \(su enlace fijo de Meet\) y el botón Entrar a mi) Tj ET
+BT /F1 10 Tf 48 612 Td (Classroom.) Tj ET
+BT /F1 10 Tf 48 594 Td (? Datos para pagar: junto a Mis pagos, ven tus datos bancarios \(banco, titular, tarjeta y) Tj ET
+BT /F1 10 Tf 48 580 Td (CLABE\) con botones para copiarlos, para pagarte por transferencia.) Tj ET
+BT /F1 10 Tf 48 562 Td (? Mis pagos: eligen las semanas que van a pagar, el portal les calcula el monto \($90 por) Tj ET
+BT /F1 10 Tf 48 548 Td (clase en 2026, $100 desde enero de 2027\) y suben la foto de su comprobante. Ven si su pago) Tj ET
+BT /F1 10 Tf 48 534 Td (está pendiente, confirmado o rechazado. Arriba ven una línea con su estado: si les faltan) Tj ET
+BT /F1 10 Tf 48 520 Td (semanas por pagar, si van al corriente o si van adelantados; también pueden pagar hasta 4) Tj ET
+BT /F1 10 Tf 48 506 Td (semanas por adelantado. En la ficha ves la misma línea.) Tj ET
+BT /F1 10 Tf 48 488 Td (? Preguntar al maestro: te escriben desde su portal y ven tu respuesta ahí. En cada tarea,) Tj ET
+BT /F1 10 Tf 48 474 Td (Preguntar sobre esta tarea te la liga a esa tarea.) Tj ET
+BT /F1 10 Tf 48 456 Td (? Ver material: ven los materiales desde la materia en la que entraron hasta la semana) Tj ET
+BT /F1 10 Tf 48 442 Td (actual de su grupo, agrupados por tema. Ven Vas en la semana N \(nunca el total del curso\).) Tj ET
+BT /F1 10 Tf 48 428 Td (Si su entrega no se pudo vincular, igual ven las tareas y Entregar, con un aviso.) Tj ET
+BT /F1 10 Tf 48 410 Td (? Sus grabaciones \(solo desde la fecha en que entraron\), sus avisos y sus documentos.) Tj ET
+BT /F1 10 Tf 48 392 Td (? La banda dorada Hoy tienes clase el día de su clase.) Tj ET
+BT /F1 10 Tf 48 374 Td (? Pregúntame del portal: también tienen el asistente en una burbuja abajo a la derecha, en) Tj ET
+BT /F1 10 Tf 48 360 Td (todas las pantallas. Les contesta con la guía, les dice cuánto deben, qué tema toca esta) Tj ET
+BT /F1 10 Tf 48 346 Td (semana en su curso y cuándo es su próxima clase. Recuerda la charla y también tiene) Tj ET
+BT /F1 10 Tf 48 332 Td (micrófono para dictar la pregunta \(en Chrome o Android\). No pueden ver quiénes deben ni) Tj ET
+BT /F1 10 Tf 48 318 Td (publicar avisos: eso es solo para ti.) Tj ET
+BT /F1 10 Tf 48 300 Td (? Sugerencias: también pueden dejar una sugerencia para mejorar el portal de alumnos o el de) Tj ET
+BT /F1 10 Tf 48 286 Td (maestros, desde el botón Sugerencias de arriba. El administrador las ve todas y marca su) Tj ET
+BT /F1 10 Tf 48 272 Td (estado.) Tj ET
+BT /F1 10 Tf 48 254 Td (? Mis calificaciones: en Material y tareas ven la calificación de la materia más reciente) Tj ET
+BT /F1 10 Tf 48 240 Td (que publicaste \(de 0 a 10\) y la tarjeta Mis calificaciones con las materias que ya) Tj ET
+BT /F1 10 Tf 48 226 Td (terminaron y la que van cursando. Solo ven sus calificaciones publicadas: nunca borradores) Tj ET
+BT /F1 10 Tf 48 212 Td (ni las de otros alumnos.) Tj ET
+BT /F1 10 Tf 48 194 Td (? Mi kárdex: debajo de Mis calificaciones ven su kárdex con el formato de la plantilla de la) Tj ET
+BT /F1 10 Tf 48 180 Td (escuela: solo las materias que cursaron desde que entraron y que ya calificaste y) Tj ET
+BT /F1 10 Tf 48 166 Td (publicaste, por trimestre, en escala de 0 a 100 \(el 9.5 se ve como 95\) y con letra, con su) Tj ET
+BT /F1 10 Tf 48 152 Td (promedio, sin horas y sin prácticas profesionales. Ahí ven su barra de avance \(solo en su) Tj ET
+BT /F1 10 Tf 48 138 Td (portal\) y el botón Descargar kárdex \(PDF\): el PDF sale sin la barra y sin leyenda al final.) Tj ET
+BT /F1 10 Tf 48 124 Td (Tú también lo descargas desde la ficha del alumno, en la pestaña Datos, sección Kárdex, con) Tj ET
+BT /F1 10 Tf 48 110 Td (Descargar kárdex \(PDF\); solo entra lo publicado, nunca borradores. Si la CURP no está) Tj ET
+BT /F1 10 Tf 48 96 Td (capturada en la ficha, esa línea sale en blanco: captúrala en Editar.) Tj ET
+BT /F1 10 Tf 48 78 Td (? Sí ven en qué semana van \("Vas en la semana N"\) y el material desde que entraron hasta esa) Tj ET
+BT /F1 10 Tf 48 64 Td (semana. No ven las semanas futuras, ni el temario completo, ni cuántas semanas dura su curso) Tj ET
 endstream
 endobj
 28 0 obj
 << /Type /Page /Parent 35 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 27 0 R >>
 endobj
 29 0 obj
-<< /Length 5019 >>
+<< /Length 4814 >>
 stream
-BT /F1 10 Tf 48 752 Td (el servidor niega el acceso a su cuenta, no es solo esconder el botón ? y tampoco otra) Tj ET
-BT /F1 10 Tf 48 738 Td (maestra. Escribe la nota y pulsa Guardar nota privada; puedes Editar o Borrar las notas que) Tj ET
-BT /F1 10 Tf 48 724 Td (tú escribiste \(cada nota guarda quién la escribió y cuándo\). No salen en PDF, kárdex ni) Tj ET
-BT /F1 10 Tf 48 710 Td (avisos, y nada se manda solo.) Tj ET
-BT /F1 10 Tf 48 692 Td (? Avance por materias: en la ficha, pestaña Datos, sección Avance por materias: cuántas) Tj ET
-BT /F1 10 Tf 48 678 Td (materias ya vio o cursó, cuántas faltan por ver, la calificación de cada materia calificada) Tj ET
-BT /F1 10 Tf 48 664 Td (y cuáles quedan pendientes o de recuperación \(por ejemplo, quien entró a mitad de curso: la) Tj ET
-BT /F1 10 Tf 48 650 Td (materia que ya había pasado y las clases que le faltaron de la materia en la que entró\).) Tj ET
-BT /F1 10 Tf 48 636 Td (Esto solo lo ves tú: el alumno sigue sin ver el total de materias ni las futuras.) Tj ET
-BT /F1 10 Tf 48 618 Td (? Graduar a quien termina: en la ficha, sección Estado del alumno. Cuando todas las materias) Tj ET
-BT /F1 10 Tf 48 604 Td (del curso tienen calificación publicada, el portal avisa «Ya tiene todas las materias) Tj ET
-BT /F1 10 Tf 48 590 Td (calificadas» y con Marcar graduado + confirmación pasa a Graduado \(nunca se gradúa solo\). Si) Tj ET
-BT /F1 10 Tf 48 576 Td (aún debe materias, el botón sale deshabilitado y dice cuáles faltan: nadie se gradúa) Tj ET
-BT /F1 10 Tf 48 562 Td (debiendo materias.) Tj ET
-BT /F1 10 Tf 48 544 Td (? Qué cambia al graduar: sale de Activos y aparece en Mis alumnos ? filtro Graduados \(junto) Tj ET
-BT /F1 10 Tf 48 530 Td (a Activos y Archivados\), con distintivo y fecha. Deja de contar en pagos, Cobros, alumnos en) Tj ET
-BT /F1 10 Tf 48 516 Td (riesgo, resumen semanal y recordatorios. Su ficha, documentos y pagos se conservan, y su) Tj ET
-BT /F1 10 Tf 48 502 Td (kárdex final se descarga desde su ficha \(él también lo ve y lo descarga en su portal, donde) Tj ET
-BT /F1 10 Tf 48 488 Td (ya no ve próxima clase ni pendientes\).) Tj ET
-BT /F1 10 Tf 48 470 Td (? Archivar sigue siendo para bajas \(abandono\), no para quien terminó.) Tj ET
-BT /F1 10 Tf 48 452 Td (? Reactivar: si un graduado debe materias de recuperación o se graduó por error, en su ficha) Tj ET
-BT /F1 10 Tf 48 438 Td (pulsa Reactivar alumno y confirma: regresa a Activo y vuelven pagos y recordatorios desde) Tj ET
-BT /F1 10 Tf 48 424 Td (esa fecha, sin cobros retroactivos por el tiempo graduado.) Tj ET
-BT /F2 14 Tf 48 402 Td (8. Si algo falla) Tj ET
-BT /F1 10 Tf 48 376 Td (? Olvidé mi contraseña: pídele al administrador que te ponga una contraseña temporal y) Tj ET
-BT /F1 10 Tf 48 362 Td (cámbiala al entrar. La temporal se muestra una sola vez: guárdala en ese momento.) Tj ET
-BT /F1 10 Tf 48 344 Td (? Me salió "Missing or insufficient permissions" al guardar: tu sesión se venció \(30 minutos) Tj ET
-BT /F1 10 Tf 48 330 Td (sin usar el portal\). Cierra sesión, vuelve a entrar y guarda luego luego, sin dejar la) Tj ET
-BT /F1 10 Tf 48 316 Td (página abierta sin usarla mucho rato.) Tj ET
-BT /F1 10 Tf 48 298 Td (? La sesión se cerró sola: es normal si pasaste 30 minutos sin usar el portal. Antes de) Tj ET
-BT /F1 10 Tf 48 284 Td (cerrarse, a los 25 minutos, te avisa con una ventana: pulsa Seguir trabajando para quedarte.) Tj ET
-BT /F1 10 Tf 48 270 Td (Vuelve a entrar.) Tj ET
-BT /F1 10 Tf 48 252 Td (? No se guardó la conexión de Classroom o Drive: desconecta y vuelve a conectar; si sigue) Tj ET
-BT /F1 10 Tf 48 238 Td (sin guardarse, avísale al administrador.) Tj ET
-BT /F1 10 Tf 48 220 Td (? Classroom no me deja crear Material o Tema, o no me deja calificar: hay que ampliar los) Tj ET
-BT /F1 10 Tf 48 206 Td (permisos. En Mi cuenta, en Conexiones de Google, en Classroom, pulsa Desconectar y luego) Tj ET
-BT /F1 10 Tf 48 192 Td (Conectar con Google Classroom otra vez, y acepta los permisos nuevos. La tarjeta te dice si) Tj ET
-BT /F1 10 Tf 48 178 Td (ya tienes el permiso para calificar. Si al guardar sale error, el mensaje ya trae el motivo) Tj ET
-BT /F1 10 Tf 48 164 Td (que dice Google. Si al guardar te sale el botón Reconectar Classroom, púlsalo: te lleva a) Tj ET
-BT /F1 10 Tf 48 150 Td (conectar de nuevo.) Tj ET
-BT /F1 10 Tf 48 132 Td (? Las tareas de las clases nocturnas nacen desde el portal: la publicación automática de las) Tj ET
-BT /F1 10 Tf 48 118 Td (clases de la noche de Anghelo \(Industrial y Administrativo\) crea el tema, el material y la) Tj ET
-BT /F1 10 Tf 48 104 Td (tarea de Classroom desde el portal, con su conexión guardada. Esas tareas se entregan,) Tj ET
-BT /F1 10 Tf 48 90 Td (califican y devuelven desde el portal. Las tareas viejas creadas fuera se siguen calificando) Tj ET
-BT /F1 10 Tf 48 76 Td (directo en Classroom. Para que funcione, su Classroom debe seguir conectado en Mi cuenta.) Tj ET
-BT /F1 10 Tf 48 58 Td (? Al calificar sale «Esta tarea se creó fuera del portal?»: esa tarea se creó directo en) Tj ET
+BT /F1 10 Tf 48 752 Td (en total: eso sigue oculto.) Tj ET
+BT /F2 11.5 Tf 48 732 Td (Notas privadas, avance por materias y estado Graduado \(Nuevo\)) Tj ET
+BT /F1 10 Tf 48 710 Td (? Notas privadas: en la ficha del alumno, pestaña ? Notas privadas. Solo lo ve el maestro:) Tj ET
+BT /F1 10 Tf 48 696 Td (tú ves las de tus alumnos; la gestora y el administrador ven todas. El alumno nunca las ve ?) Tj ET
+BT /F1 10 Tf 48 682 Td (el servidor niega el acceso a su cuenta, no es solo esconder el botón ? y tampoco otra) Tj ET
+BT /F1 10 Tf 48 668 Td (maestra. Escribe la nota y pulsa Guardar nota privada; puedes Editar o Borrar las notas que) Tj ET
+BT /F1 10 Tf 48 654 Td (tú escribiste \(cada nota guarda quién la escribió y cuándo\). No salen en PDF, kárdex ni) Tj ET
+BT /F1 10 Tf 48 640 Td (avisos, y nada se manda solo.) Tj ET
+BT /F1 10 Tf 48 622 Td (? Avance por materias: en la ficha, pestaña Datos, sección Avance por materias: cuántas) Tj ET
+BT /F1 10 Tf 48 608 Td (materias ya vio o cursó, cuántas faltan por ver, la calificación de cada materia calificada) Tj ET
+BT /F1 10 Tf 48 594 Td (y cuáles quedan pendientes o de recuperación \(por ejemplo, quien entró a mitad de curso: la) Tj ET
+BT /F1 10 Tf 48 580 Td (materia que ya había pasado y las clases que le faltaron de la materia en la que entró\).) Tj ET
+BT /F1 10 Tf 48 566 Td (Esto solo lo ves tú: el alumno sigue sin ver el total de materias ni las futuras.) Tj ET
+BT /F1 10 Tf 48 548 Td (? Graduar a quien termina: en la ficha, sección Estado del alumno. Cuando todas las materias) Tj ET
+BT /F1 10 Tf 48 534 Td (del curso tienen calificación publicada, el portal avisa «Ya tiene todas las materias) Tj ET
+BT /F1 10 Tf 48 520 Td (calificadas» y con Marcar graduado + confirmación pasa a Graduado \(nunca se gradúa solo\). Si) Tj ET
+BT /F1 10 Tf 48 506 Td (aún debe materias, el botón sale deshabilitado y dice cuáles faltan: nadie se gradúa) Tj ET
+BT /F1 10 Tf 48 492 Td (debiendo materias.) Tj ET
+BT /F1 10 Tf 48 474 Td (? Qué cambia al graduar: sale de Activos y aparece en Mis alumnos ? filtro Graduados \(junto) Tj ET
+BT /F1 10 Tf 48 460 Td (a Activos y Archivados\), con distintivo y fecha. Deja de contar en pagos, Cobros, alumnos en) Tj ET
+BT /F1 10 Tf 48 446 Td (riesgo, resumen semanal y recordatorios. Su ficha, documentos y pagos se conservan, y su) Tj ET
+BT /F1 10 Tf 48 432 Td (kárdex final se descarga desde su ficha \(él también lo ve y lo descarga en su portal, donde) Tj ET
+BT /F1 10 Tf 48 418 Td (ya no ve próxima clase ni pendientes\).) Tj ET
+BT /F1 10 Tf 48 400 Td (? Archivar sigue siendo para bajas \(abandono\), no para quien terminó.) Tj ET
+BT /F1 10 Tf 48 382 Td (? Reactivar: si un graduado debe materias de recuperación o se graduó por error, en su ficha) Tj ET
+BT /F1 10 Tf 48 368 Td (pulsa Reactivar alumno y confirma: regresa a Activo y vuelven pagos y recordatorios desde) Tj ET
+BT /F1 10 Tf 48 354 Td (esa fecha, sin cobros retroactivos por el tiempo graduado.) Tj ET
+BT /F2 14 Tf 48 332 Td (8. Si algo falla) Tj ET
+BT /F1 10 Tf 48 306 Td (? Olvidé mi contraseña: pídele al administrador que te ponga una contraseña temporal y) Tj ET
+BT /F1 10 Tf 48 292 Td (cámbiala al entrar. La temporal se muestra una sola vez: guárdala en ese momento.) Tj ET
+BT /F1 10 Tf 48 274 Td (? Me salió "Missing or insufficient permissions" al guardar: tu sesión se venció \(30 minutos) Tj ET
+BT /F1 10 Tf 48 260 Td (sin usar el portal\). Cierra sesión, vuelve a entrar y guarda luego luego, sin dejar la) Tj ET
+BT /F1 10 Tf 48 246 Td (página abierta sin usarla mucho rato.) Tj ET
+BT /F1 10 Tf 48 228 Td (? La sesión se cerró sola: es normal si pasaste 30 minutos sin usar el portal. Antes de) Tj ET
+BT /F1 10 Tf 48 214 Td (cerrarse, a los 25 minutos, te avisa con una ventana: pulsa Seguir trabajando para quedarte.) Tj ET
+BT /F1 10 Tf 48 200 Td (Vuelve a entrar.) Tj ET
+BT /F1 10 Tf 48 182 Td (? No se guardó la conexión de Classroom o Drive: desconecta y vuelve a conectar; si sigue) Tj ET
+BT /F1 10 Tf 48 168 Td (sin guardarse, avísale al administrador.) Tj ET
+BT /F1 10 Tf 48 150 Td (? Classroom no me deja crear Material o Tema, o no me deja calificar: hay que ampliar los) Tj ET
+BT /F1 10 Tf 48 136 Td (permisos. En Mi cuenta, en Conexiones de Google, en Classroom, pulsa Desconectar y luego) Tj ET
+BT /F1 10 Tf 48 122 Td (Conectar con Google Classroom otra vez, y acepta los permisos nuevos. La tarjeta te dice si) Tj ET
+BT /F1 10 Tf 48 108 Td (ya tienes el permiso para calificar. Si al guardar sale error, el mensaje ya trae el motivo) Tj ET
+BT /F1 10 Tf 48 94 Td (que dice Google. Si al guardar te sale el botón Reconectar Classroom, púlsalo: te lleva a) Tj ET
+BT /F1 10 Tf 48 80 Td (conectar de nuevo.) Tj ET
+BT /F1 10 Tf 48 62 Td (? Las tareas de las clases nocturnas nacen desde el portal: la publicación automática de las) Tj ET
 endstream
 endobj
 30 0 obj
 << /Type /Page /Parent 35 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 29 0 R >>
 endobj
 31 0 obj
-<< /Length 4527 >>
+<< /Length 4539 >>
 stream
-BT /F1 10 Tf 48 752 Td (Classroom \(o con otra herramienta\) y Google solo deja calificar y devolver desde el portal) Tj ET
-BT /F1 10 Tf 48 738 Td (las tareas que el propio portal creó. No es un problema de permisos: no desconectes ni) Tj ET
-BT /F1 10 Tf 48 724 Td (reconectes tu cuenta. Califícala directo en Google Classroom y el portal reflejará la nota.) Tj ET
-BT /F1 10 Tf 48 710 Td (Las tareas creadas desde el portal se califican aquí como siempre.) Tj ET
-BT /F1 10 Tf 48 692 Td (? No se publicó mi clase automática: revisa Publicación automática ? Tus publicaciones. Si) Tj ET
-BT /F1 10 Tf 48 678 Td (dice «Esperando grabación», falta el enlace de la grabación \(Meet la lanza por la) Tj ET
-BT /F1 10 Tf 48 664 Td (madrugada\): agrégalo en la mañana, marca listo y se publica solo o pulsa Publicar ahora; no) Tj ET
-BT /F1 10 Tf 48 650 Td (se publica incompleto. Si dice «Sin material», no dejaste el material a tiempo: déjalo con) Tj ET
-BT /F1 10 Tf 48 636 Td (Dejar listo para publicar y pulsa Publicar ahora. Si dice «Classroom desconectado»,) Tj ET
-BT /F1 10 Tf 48 622 Td (reconecta tu Classroom en Mi cuenta ? Conexiones de Google y pulsa Publicar ahora; no se) Tj ET
-BT /F1 10 Tf 48 608 Td (duplica lo ya creado. Si la grabación se ve «sin acceso» para tus alumnas, ábrela) Tj ET
-BT /F1 10 Tf 48 594 Td («cualquiera con el enlace» en Drive: no hace falta republicar.) Tj ET
-BT /F1 10 Tf 48 576 Td (? Un comprobante dice "Vision: no coincide ? revisar": el monto o la fecha de la foto no) Tj ET
-BT /F1 10 Tf 48 562 Td (cuadra con lo que escribió el alumno. Revísalo contra tu estado de cuenta antes de confirmar) Tj ET
-BT /F1 10 Tf 48 548 Td (o rechazar: el portal nunca rechaza solo.) Tj ET
-BT /F1 10 Tf 48 530 Td (? No puedo dar de alta a un alumno: revisa que ya tengas registrada la clase de ese curso en) Tj ET
-BT /F1 10 Tf 48 516 Td (Mis clases \(paso 3\).) Tj ET
-BT /F1 10 Tf 48 498 Td (? ¿Dudas o ayuda? Escríbele al administrador, Profe Anghelo, por WhatsApp al 639 174 38 91.) Tj ET
-BT /F2 14 Tf 48 476 Td (Seguridad \(versión 42.81\)) Tj ET
-BT /F1 10 Tf 48 450 Td (El portal trae un candado invisible: la página solo acepta código del propio portal, de) Tj ET
-BT /F1 10 Tf 48 436 Td (Firebase y de Google. No cambia nada en el uso diario ni pide códigos extra. Antes de) Tj ET
-BT /F1 10 Tf 48 422 Td (publicar cada versión se corre una prueba automática de seguridad.) Tj ET
-BT /F2 14 Tf 48 400 Td (Segundo factor \(versión 42.81\)) Tj ET
-BT /F1 10 Tf 48 374 Td (En Mi cuenta ? Seguridad activa el segundo factor escaneando el QR una sola vez con una app) Tj ET
-BT /F1 10 Tf 48 360 Td (de códigos \(Google Authenticator u otra\) y confirma con el código de 6 números. Guarda los) Tj ET
-BT /F1 10 Tf 48 346 Td (códigos de respaldo que se muestran una sola vez.) Tj ET
-BT /F1 10 Tf 48 328 Td (? Este teléfono se recuerda 30 días.) Tj ET
-BT /F1 10 Tf 48 310 Td (? En un aparato nuevo y para lo delicado \(datos de pago, archivar/graduar/borrar alumnos,) Tj ET
-BT /F1 10 Tf 48 296 Td (crear cuentas\) se pide código o huella/passkey si el aparato y navegador lo permiten; el) Tj ET
-BT /F1 10 Tf 48 282 Td (código siempre queda de respaldo.) Tj ET
-BT /F1 10 Tf 48 264 Td (? La huella nunca sale de tu aparato. En navegadores sin passkey, o si cancelas la huella,) Tj ET
-BT /F1 10 Tf 48 250 Td (usa el código.) Tj ET
-BT /F1 10 Tf 48 232 Td (? Para desactivarlo u olvidar aparatos recordados se pide un código.) Tj ET
-BT /F1 10 Tf 48 214 Td (? Los alumnos no cambian.) Tj ET
-BT /F2 14 Tf 48 192 Td (Qué le falta a cada alumno \(versión 42.81\)) Tj ET
-BT /F1 10 Tf 48 166 Td (En la ficha del alumno, en Datos y arriba del avance por materias, la tarjeta «Qué le falta) Tj ET
-BT /F1 10 Tf 48 152 Td (a este alumno» resume de un vistazo: Tareas por entregar con su nombre \(solo de las clases) Tj ET
-BT /F1 10 Tf 48 138 Td (desde que entró\) y las ya entregadas con calificación; Documentos faltantes y por revisar;) Tj ET
-BT /F1 10 Tf 48 124 Td (Pagos \(semanas que debe o al corriente, y hasta qué semana va pagado\); y Materias) Tj ET
-BT /F1 10 Tf 48 110 Td (calificadas, en curso o sin calificación publicada. Si la entrega del alumno no se pudo) Tj ET
-BT /F1 10 Tf 48 96 Td (vincular con Classroom, la tarjeta lo dice en vez de inventar pendientes. Los diplomados aún) Tj ET
-BT /F1 10 Tf 48 82 Td (no se incluyen en este resumen. El alumno ve lo suyo en Mis pendientes de su portal.) Tj ET
-BT /F1 10 Tf 48 64 Td (Las tareas creadas directo en Classroom se listan como pendientes con botón «Calificar en) Tj ET
+BT /F1 10 Tf 48 752 Td (clases de la noche de Anghelo \(Industrial y Administrativo\) crea el tema, el material y la) Tj ET
+BT /F1 10 Tf 48 738 Td (tarea de Classroom desde el portal, con su conexión guardada. Esas tareas se entregan,) Tj ET
+BT /F1 10 Tf 48 724 Td (califican y devuelven desde el portal. Las tareas viejas creadas fuera se siguen calificando) Tj ET
+BT /F1 10 Tf 48 710 Td (directo en Classroom. Para que funcione, su Classroom debe seguir conectado en Mi cuenta.) Tj ET
+BT /F1 10 Tf 48 692 Td (? Al calificar sale «Esta tarea se creó fuera del portal?»: esa tarea se creó directo en) Tj ET
+BT /F1 10 Tf 48 678 Td (Classroom \(o con otra herramienta\) y Google solo deja calificar y devolver desde el portal) Tj ET
+BT /F1 10 Tf 48 664 Td (las tareas que el propio portal creó. No es un problema de permisos: no desconectes ni) Tj ET
+BT /F1 10 Tf 48 650 Td (reconectes tu cuenta. Califícala directo en Google Classroom y el portal reflejará la nota.) Tj ET
+BT /F1 10 Tf 48 636 Td (Las tareas creadas desde el portal se califican aquí como siempre.) Tj ET
+BT /F1 10 Tf 48 618 Td (? No se publicó mi clase automática: revisa Publicación automática ? Tus publicaciones. Si) Tj ET
+BT /F1 10 Tf 48 604 Td (dice «Esperando grabación», falta el enlace de la grabación \(Meet la lanza por la) Tj ET
+BT /F1 10 Tf 48 590 Td (madrugada\): agrégalo en la mañana, marca listo y se publica solo o pulsa Publicar ahora; no) Tj ET
+BT /F1 10 Tf 48 576 Td (se publica incompleto. Si dice «Sin material», no dejaste el material a tiempo: déjalo con) Tj ET
+BT /F1 10 Tf 48 562 Td (Dejar listo para publicar y pulsa Publicar ahora. Si dice «Classroom desconectado»,) Tj ET
+BT /F1 10 Tf 48 548 Td (reconecta tu Classroom en Mi cuenta ? Conexiones de Google y pulsa Publicar ahora; no se) Tj ET
+BT /F1 10 Tf 48 534 Td (duplica lo ya creado. Si la grabación se ve «sin acceso» para tus alumnas, ábrela) Tj ET
+BT /F1 10 Tf 48 520 Td («cualquiera con el enlace» en Drive: no hace falta republicar.) Tj ET
+BT /F1 10 Tf 48 502 Td (? Un comprobante dice "Vision: no coincide ? revisar": el monto o la fecha de la foto no) Tj ET
+BT /F1 10 Tf 48 488 Td (cuadra con lo que escribió el alumno. Revísalo contra tu estado de cuenta antes de confirmar) Tj ET
+BT /F1 10 Tf 48 474 Td (o rechazar: el portal nunca rechaza solo.) Tj ET
+BT /F1 10 Tf 48 456 Td (? No puedo dar de alta a un alumno: revisa que ya tengas registrada la clase de ese curso en) Tj ET
+BT /F1 10 Tf 48 442 Td (Mis clases \(paso 3\).) Tj ET
+BT /F1 10 Tf 48 424 Td (? ¿Dudas o ayuda? Escríbele al administrador, Profe Anghelo, por WhatsApp al 639 174 38 91.) Tj ET
+BT /F2 14 Tf 48 402 Td (Seguridad \(versión 42.81\)) Tj ET
+BT /F1 10 Tf 48 376 Td (El portal trae un candado invisible: la página solo acepta código del propio portal, de) Tj ET
+BT /F1 10 Tf 48 362 Td (Firebase y de Google. No cambia nada en el uso diario ni pide códigos extra. Antes de) Tj ET
+BT /F1 10 Tf 48 348 Td (publicar cada versión se corre una prueba automática de seguridad.) Tj ET
+BT /F2 14 Tf 48 326 Td (Segundo factor \(versión 42.81\)) Tj ET
+BT /F1 10 Tf 48 300 Td (En Mi cuenta ? Seguridad activa el segundo factor escaneando el QR una sola vez con una app) Tj ET
+BT /F1 10 Tf 48 286 Td (de códigos \(Google Authenticator u otra\) y confirma con el código de 6 números. Guarda los) Tj ET
+BT /F1 10 Tf 48 272 Td (códigos de respaldo que se muestran una sola vez.) Tj ET
+BT /F1 10 Tf 48 254 Td (? Este teléfono se recuerda 30 días.) Tj ET
+BT /F1 10 Tf 48 236 Td (? En un aparato nuevo y para lo delicado \(datos de pago, archivar/graduar/borrar alumnos,) Tj ET
+BT /F1 10 Tf 48 222 Td (crear cuentas\) se pide código o huella/passkey si el aparato y navegador lo permiten; el) Tj ET
+BT /F1 10 Tf 48 208 Td (código siempre queda de respaldo.) Tj ET
+BT /F1 10 Tf 48 190 Td (? La huella nunca sale de tu aparato. En navegadores sin passkey, o si cancelas la huella,) Tj ET
+BT /F1 10 Tf 48 176 Td (usa el código.) Tj ET
+BT /F1 10 Tf 48 158 Td (? Para desactivarlo u olvidar aparatos recordados se pide un código.) Tj ET
+BT /F1 10 Tf 48 140 Td (? Los alumnos no cambian.) Tj ET
+BT /F2 14 Tf 48 118 Td (Qué le falta a cada alumno \(versión 42.81\)) Tj ET
+BT /F1 10 Tf 48 92 Td (En la ficha del alumno, en Datos y arriba del avance por materias, la tarjeta «Qué le falta) Tj ET
+BT /F1 10 Tf 48 78 Td (a este alumno» resume de un vistazo: Tareas por entregar con su nombre \(solo de las clases) Tj ET
+BT /F1 10 Tf 48 64 Td (desde que entró\) y las ya entregadas con calificación; Documentos faltantes y por revisar;) Tj ET
 endstream
 endobj
 32 0 obj
 << /Type /Page /Parent 35 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 31 0 R >>
 endobj
 33 0 obj
-<< /Length 199 >>
+<< /Length 794 >>
 stream
-BT /F1 10 Tf 48 752 Td (Classroom»: Google no deja calificarlas ni devolverlas desde el portal. Solo las tareas) Tj ET
-BT /F1 10 Tf 48 738 Td (nacidas del portal se califican y devuelven aquí.) Tj ET
+BT /F1 10 Tf 48 752 Td (Pagos \(semanas que debe o al corriente, y hasta qué semana va pagado\); y Materias) Tj ET
+BT /F1 10 Tf 48 738 Td (calificadas, en curso o sin calificación publicada. Si la entrega del alumno no se pudo) Tj ET
+BT /F1 10 Tf 48 724 Td (vincular con Classroom, la tarjeta lo dice en vez de inventar pendientes. Los diplomados aún) Tj ET
+BT /F1 10 Tf 48 710 Td (no se incluyen en este resumen. El alumno ve lo suyo en Mis pendientes de su portal.) Tj ET
+BT /F1 10 Tf 48 692 Td (Las tareas creadas directo en Classroom se listan como pendientes con botón «Calificar en) Tj ET
+BT /F1 10 Tf 48 678 Td (Classroom»: Google no deja calificarlas ni devolverlas desde el portal. Solo las tareas) Tj ET
+BT /F1 10 Tf 48 664 Td (nacidas del portal se califican y devuelven aquí.) Tj ET
 endstream
 endobj
 34 0 obj
@@ -838,31 +842,31 @@ xref
 0000020057 00000 n 
 0000025346 00000 n 
 0000025485 00000 n 
-0000030641 00000 n 
-0000030780 00000 n 
-0000035738 00000 n 
-0000035877 00000 n 
-0000041564 00000 n 
-0000041703 00000 n 
-0000046531 00000 n 
-0000046670 00000 n 
-0000052302 00000 n 
-0000052441 00000 n 
-0000057541 00000 n 
-0000057680 00000 n 
-0000062550 00000 n 
-0000062689 00000 n 
-0000067593 00000 n 
-0000067732 00000 n 
-0000072804 00000 n 
-0000072943 00000 n 
-0000077523 00000 n 
-0000077662 00000 n 
-0000077913 00000 n 
-0000078052 00000 n 
-0000078214 00000 n 
+0000030568 00000 n 
+0000030707 00000 n 
+0000035677 00000 n 
+0000035816 00000 n 
+0000041552 00000 n 
+0000041691 00000 n 
+0000046656 00000 n 
+0000046795 00000 n 
+0000052216 00000 n 
+0000052355 00000 n 
+0000057458 00000 n 
+0000057597 00000 n 
+0000062532 00000 n 
+0000062671 00000 n 
+0000067599 00000 n 
+0000067738 00000 n 
+0000072605 00000 n 
+0000072744 00000 n 
+0000077336 00000 n 
+0000077475 00000 n 
+0000078321 00000 n 
+0000078460 00000 n 
+0000078622 00000 n 
 trailer
 << /Size 37 /Root 36 0 R >>
 startxref
-78265
+78673
 %%EOF
