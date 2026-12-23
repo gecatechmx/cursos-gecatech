@@ -11,7 +11,7 @@ stream
 BT /F2 20 Tf 48 728 Td (Guía del Portal de Alumnos Gecatech) Tj ET
 BT /F1 10 Tf 48 698 Td (Portal de alumnos: gecatechmx.com/alumnos) Tj ET
 BT /F1 10 Tf 48 680 Td (Portal de maestros: gecatechmx.com/maestros) Tj ET
-BT /F1 10 Tf 48 662 Td (Diciembre de 2026 \(versión 42.80\).) Tj ET
+BT /F1 10 Tf 48 662 Td (Diciembre de 2026 \(versión 42.81\).) Tj ET
 BT /F1 10 Tf 48 644 Td (Este portal es tu espacio privado como alumno de Gecatech: ahí entras a tu clase, ves tu) Tj ET
 BT /F1 10 Tf 48 630 Td (material y tus tareas, pagas tus semanas, subes tus documentos y le preguntas a tu maestro.) Tj ET
 BT /F1 10 Tf 48 616 Td (Solo tú ves tus cursos y tus pagos.) Tj ET
@@ -414,16 +414,24 @@ endobj
 << /Type /Page /Parent 21 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 17 0 R >>
 endobj
 19 0 obj
-<< /Length 744 >>
+<< /Length 1537 >>
 stream
 BT /F1 10 Tf 48 752 Td (? No me deja subir un documento: solo se aceptan archivos PDF \(máx. 5 MB\), y primero hay que) Tj ET
 BT /F1 10 Tf 48 738 Td (elegir qué documento es.) Tj ET
 BT /F1 10 Tf 48 720 Td (? ¿Dudas o ayuda? Escríbele a tu maestro por WhatsApp, o al administrador, Profe Anghelo, al) Tj ET
 BT /F1 10 Tf 48 706 Td (639 174 38 91.) Tj ET
-BT /F2 14 Tf 48 684 Td (Seguridad \(versión 42.80\)) Tj ET
+BT /F2 14 Tf 48 684 Td (Seguridad \(versión 42.81\)) Tj ET
 BT /F1 10 Tf 48 658 Td (El portal trae un candado invisible: la página solo acepta código del propio portal, de) Tj ET
 BT /F1 10 Tf 48 644 Td (Firebase y de Google. No cambia nada en el uso diario ni pide códigos extra. Antes de) Tj ET
 BT /F1 10 Tf 48 630 Td (publicar cada versión se corre una prueba automática de seguridad.) Tj ET
+BT /F2 14 Tf 48 608 Td (Mis pendientes completo \(versión 42.81\)) Tj ET
+BT /F1 10 Tf 48 582 Td (En Inicio, «Mis pendientes» te muestra solo las tareas de las clases que ya viste desde que) Tj ET
+BT /F1 10 Tf 48 568 Td (entraste, cada una con su botón para entregar, y abajo tus tareas ya entregadas con su) Tj ET
+BT /F1 10 Tf 48 554 Td (calificación. Siguen ahí tus documentos faltantes y tus pagos por subir. No ves el total de) Tj ET
+BT /F1 10 Tf 48 540 Td (semanas del curso ni tareas de clases futuras.) Tj ET
+BT /F1 10 Tf 48 522 Td (Las tareas creadas directo en Classroom traen botón «Entregar en Classroom», porque Google) Tj ET
+BT /F1 10 Tf 48 508 Td (no deja entregarlas desde el portal; las nacidas del portal sí se entregan aquí con su) Tj ET
+BT /F1 10 Tf 48 494 Td (botón.) Tj ET
 endstream
 endobj
 20 0 obj
@@ -457,11 +465,11 @@ xref
 0000033251 00000 n 
 0000037475 00000 n 
 0000037614 00000 n 
-0000038410 00000 n 
-0000038549 00000 n 
-0000038661 00000 n 
+0000039204 00000 n 
+0000039343 00000 n 
+0000039455 00000 n 
 trailer
 << /Size 23 /Root 22 0 R >>
 startxref
-38712
+39506
 %%EOF

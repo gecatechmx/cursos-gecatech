@@ -925,6 +925,7 @@ const PORTAL_NEWS = [
   { id: "resumen-semanal-grupo-v4278", date: "2026-12-21", audience: "maestros", title: "Resumen semanal de tu grupo y avisos listos para quien no vio la clase", text: "En Inicio, la tarjeta «Resumen semanal de mi grupo» junta de un vistazo tu próxima clase, tus alumnos, las entregas por calificar, los comprobantes y documentos por revisar, las preguntas sin responder y cuántos alumnos están en riesgo, con botones directos a cada lista. En la página de tu clase, cada alumno que no consta que haya tomado o visto la clase trae «Avisar por WhatsApp» con el mensaje ya escrito para que lo revises y lo envíes tú: nada se manda solo, y si su ficha no tiene teléfono, lo dice. Y en «Pendientes por revisar», pestaña Tareas, calificar es un solo paso: escribes la nota y pulsas «Guardar nota y devolver»; arriba ves cuántas entregas quedan por calificar. Ojo: Classroom no permite escribir el comentario privado desde el portal, así que el comentario sigue haciéndose en Classroom con «Abrir»." },
   { id: "mi-semana-alumno-v4278", date: "2026-12-21", audience: "alumnos", title: "Tu semana de un vistazo: clase en vivo, tarea que te falta, kárdex y cuánto debes", text: "El botón de tu próxima clase ahora dice «Entrar a mi clase en vivo» y te recuerda que al entrar desde el portal, dentro del horario de tu clase, tu asistencia se marca sola. En Inicio, cada tarea sin entregar trae el botón «Entregar tarea» directo, y hay un acceso rápido nuevo «Mi kárdex» que te lleva a tu kárdex (también desde tu última calificación). En Pagos, arriba de Mis pagos, ves cuánto debes en total por las semanas ya vencidas sin pagar, hasta qué semana vas pagado y qué semanas están en revisión, sin mostrar el costo total del curso. Y en Material y tareas, cada clase dice de un vistazo si trae presentación, grabación y tarea, todo junto." },
   { id: "segundo-factor-v4280", date: "2026-12-21", audience: "maestros", title: "Segundo factor: código o huella, teléfono recordado 30 días", text: "En Mi cuenta, Seguridad, activa el segundo factor escaneando el QR una sola vez con tu app de códigos. Este teléfono se recuerda 30 días; en un aparato nuevo y para lo delicado (datos de pago, archivar, graduar o borrar alumnos, crear cuentas) se pide el código de 6 números o tu huella/passkey si el aparato lo permite. Guarda tus códigos de respaldo. Los alumnos no cambian." },
+  { id: "que-le-falta-v4281", date: "2026-12-22", audience: "alumnos", title: "Mis pendientes: lo que te falta y lo ya entregado", text: "En Inicio, «Mis pendientes» ahora te muestra solo las tareas de las clases que ya viste desde que entraste, cada una con su botón para entregar, y abajo tus tareas ya entregadas con su calificación. Siguen ahí también tus documentos faltantes y tus pagos por subir. No ves el total de semanas del curso ni tareas de clases futuras. Las tareas creadas directo en Classroom traen botón «Entregar en Classroom», porque Google no deja entregarlas desde el portal; las nacidas del portal sí se entregan aquí." },
   { id: "seguridad-candado-v4280", date: "2026-12-21", audience: "maestros", title: "Seguridad reforzada (sin cambios para ti)", text: "El portal trae un candado invisible nuevo: la pagina solo acepta codigo del propio portal, de Firebase y de Google; cualquier codigo desconocido queda bloqueado por el navegador. No cambia nada en tu uso diario: entras igual, sin codigos extra. Ademas, antes de publicar cada version corre una prueba automatica de seguridad que revisa que cada funcion del servidor verifique la sesion y que las notas privadas sigan negadas al alumno; si algo sale mal, no se publica." },
   { id: "notas-privadas-graduado-v4279", date: "2026-12-21", audience: "maestros", title: "Notas privadas en la ficha, estado Graduado y avance por materias", text: "En la ficha de cada alumno hay una pestaña nueva «Notas privadas»: solo la ve el maestro (tú, la gestora y el administrador; cada maestra solo las de sus alumnos). El alumno nunca las ve: el servidor niega el acceso a su cuenta, no es solo esconder el botón. Puedes agregar notas, y editar o borrar las tuyas; cada nota guarda quién la escribió y cuándo, y no salen en PDF, kárdex ni avisos. En Datos, «Avance por materias» te dice cuántas materias ya vio o cursó, cuántas faltan por ver, la calificación de cada materia calificada y cuáles quedan pendientes o de recuperación (por ejemplo, quien entró a mitad de curso); eso solo lo ves tú, el alumno sigue sin ver el total ni las materias futuras. Y quien termina ya no se archiva: en «Estado del alumno», cuando todas las materias tienen calificación publicada, el portal avisa y con «Marcar graduado» (confirmación manual, nunca solo) pasa a Graduado: sale de Activos, aparece en Mis alumnos → filtro Graduados, deja de contar en pagos, cobros, alumnos en riesgo y recordatorios, y su kárdex final se descarga desde su ficha. Si aún debe materias, el botón sale deshabilitado y dice cuáles faltan. Archivar sigue siendo para bajas. Si un graduado debe materias de recuperación, «Reactivar alumno» lo regresa a Activo sin cobros retroactivos por el tiempo graduado." },
   { id: "curso-terminado-kardex-final-v4279", date: "2026-12-21", audience: "alumnos", title: "Cuando termines tu curso: Felicidades y tu kárdex final", text: "Cuando tu maestro marque que terminaste todas tus materias, tu portal cambia: en Inicio verás «Felicidades, terminaste tu curso» con tu kárdex final completo para descargar en PDF, y ya no verás próxima clase ni pendientes ni pagos por subir de ese curso. Tu kárdex final trae todas tus materias con calificación en escala de 0 a 100 y con letra, con tu promedio, en el formato de la escuela y sin barra de avance en el PDF. Si debes alguna materia de recuperación, tu maestro te reactiva y sigues como alumno activo." },
@@ -962,7 +963,7 @@ function newsItemHtml(n, nowMs) {
 // sección Guía del menú (v42.50: salió de Inicio).
 const GUIDE_KEY_ALUMNOS = "gecatechGuideSeenAlumnos";
 const GUIDE_STEPS_ALUMNOS = [
-  { title: "Ve tu próxima clase y entra", text: "En Inicio ves tu próxima clase con su cuenta regresiva: pulsa Entrar a mi clase para unirte por Meet. Si una maestra te solicita para otro curso, ahí mismo ves el aviso «¿Aceptas entrar a este curso?» y tú apruebas o rechazas: solo al aprobar se crea tu ficha en ese curso, con tu misma cuenta y tus documentos copiados. Ahí mismo está «Mis pendientes» con tus tareas sin entregar y cuándo vencen, documentos faltantes, pagos por subir y el recordatorio de tu clase, y cada botón te lleva exactamente a lo que te falta y lo resalta; también ves tu última calificación publicada y el botón de WhatsApp con tu maestra. En el menú, Mi clase trae el horario, tu maestro, los avisos de tu curso y en qué semana vas (\u201cVas en la semana N\u201d, la semana de tu grupo).", section: "inicio", goLabel: "Ir a Inicio" },
+  { title: "Ve tu próxima clase y entra", text: "En Inicio ves tu próxima clase con su cuenta regresiva: pulsa Entrar a mi clase para unirte por Meet. Si una maestra te solicita para otro curso, ahí mismo ves el aviso «¿Aceptas entrar a este curso?» y tú apruebas o rechazas: solo al aprobar se crea tu ficha en ese curso, con tu misma cuenta y tus documentos copiados. Ahí mismo está «Mis pendientes» con tus tareas sin entregar de las clases que ya viste desde que entraste (cada una con su botón para entregar), tus tareas ya entregadas con su calificación, documentos faltantes, pagos por subir y el recordatorio de tu clase, y cada botón te lleva exactamente a lo que te falta y lo resalta; también ves tu última calificación publicada y el botón de WhatsApp con tu maestra. En el menú, Mi clase trae el horario, tu maestro, los avisos de tu curso y en qué semana vas (\u201cVas en la semana N\u201d, la semana de tu grupo).", section: "inicio", goLabel: "Ir a Inicio" },
   { title: "Ve el material de tu curso", text: "En el menú entra a Material y tareas: ahí está todo junto por clase — la presentación, la grabación y la tarea de cada clase — desde la materia en la que entraste al curso, hacia adelante, hasta la semana actual de tu grupo. En la presentación pulsa «Ver presentación» para verla diapositiva por diapositiva sin salir del portal, sin PowerPoint. En Mi clase ves en qué semana vas.", section: "material", goLabel: "Ir a Material y tareas" },
   { title: "Ve tus tareas y calificaciones", text: "En Material y tareas busca la tarea de tu clase: ves si ya la entregaste y tu calificación. Si tu nombre en Classroom es distinto, se vinculan por tu correo. Con el botón «Ver mi entrega» de cada tarea entregada ves y abres los archivos que entregaste. Para entregar desde el portal, primero conecta tu Google en Mi cuenta y luego pulsa Entregar en la tarea: sube el archivo desde tu teléfono o pega el enlace de Drive.", section: "material", goLabel: "Ir a Material y tareas" },
   { title: "Ve la calificación de tu materia", text: "En Material y tareas, arriba, ves la calificación de la materia más reciente que publicó tu maestro (de 0 a 10), y en la tarjeta 'Mis calificaciones' están las materias que ya terminaste con su calificación y la que vas cursando marcada 'En curso'. Si todavía no hay calificaciones publicadas, ahí mismo te lo dice.", section: "material", goLabel: "Ir a Material y tareas" },
@@ -2131,12 +2132,12 @@ function taskDueReminderLabel(dueMs, nowMs) {
 // Todas las tareas sin entregar (no solo la más cercana), ordenadas
 // por vencimiento; las sin fecha van al final. Solo con entrega
 // vinculada (matched): sin vínculo no se afirma que no entregó. Pura.
-function pendingTasksListAlumnos(workData, nowMs) {
+function pendingTasksListAlumnos(workData, nowMs, entryYmd) {
   if (!workData || !workData.connected || !workData.matched) return [];
   const now = typeof nowMs === "number" ? nowMs : Date.now();
-  return (Array.isArray(workData.works) ? workData.works : [])
+  return workDesdeIngreso(workData, entryYmd)
     .filter(w => w.assignedGrade == null && w.submissionState !== "TURNED_IN")
-    .map(w => ({ title: w.title || "Tarea", courseWorkId: String(w.courseWorkId || w.id || ""), courseId: String(w.courseId || ""), dueMs: workDueMillis(w), dueText: fmtWorkDue(w), reminder: taskDueReminderLabel(workDueMillis(w), now) }))
+    .map(w => ({ title: w.title || "Tarea", courseWorkId: String(w.courseWorkId || w.id || ""), courseId: String(w.courseId || ""), dueMs: workDueMillis(w), dueText: fmtWorkDue(w), reminder: taskDueReminderLabel(workDueMillis(w), now), portalBorn: w.associatedWithDeveloper === true, alternateLink: w.alternateLink || "" }))
     .sort((x, y) => (isFinite(x.dueMs) ? x.dueMs : Infinity) - (isFinite(y.dueMs) ? y.dueMs : Infinity));
 }
 // Estado claro del comprobante para el alumno, con el motivo cuando
@@ -2173,6 +2174,39 @@ function hasRejectedPaymentPending(payments) {
   (payments || []).forEach(p => { if (p.status === "confirmado" || p.status === "pendiente") (p.weeks || []).forEach(w => covered.add(w)); });
   return (payments || []).some(p => p.status === "rechazado" && (p.weeks || []).some(w => !covered.has(w)));
 }
+
+// ---------- Mis pendientes completo (v42.81) ----------
+// Solo tareas de las clases que ya vio desde que entró: una tarea
+// publicada antes de su fecha de ingreso no cuenta como pendiente ni
+// como entregada aquí (la tomará al final). Sin creationTime no se
+// esconde nada. Nunca total de semanas ni tareas futuras: Classroom
+// solo devuelve publicadas y el filtro es por ingreso. Pura.
+function workDesdeIngreso(workData, entryYmd) {
+  const entryMs = /^\d{4}-\d{2}-\d{2}$/.test(String(entryYmd || ""))
+    ? Date.parse(entryYmd + "T00:00:00") : NaN;
+  const works = (workData && Array.isArray(workData.works)) ? workData.works : [];
+  if (!isFinite(entryMs)) return works;
+  return works.filter(w => {
+    const created = w && w.creationTime ? Date.parse(w.creationTime) : NaN;
+    return !(isFinite(created) && created < entryMs);
+  });
+}
+// Entregadas (con o sin calificación) desde que entró, para la parte
+// de abajo de Mis pendientes. Solo con entrega vinculada. Pura.
+function deliveredTasksListAlumnos(workData, entryYmd) {
+  if (!workData || !workData.connected || !workData.matched) return [];
+  return workDesdeIngreso(workData, entryYmd)
+    .filter(w => w.assignedGrade != null || w.submissionState === "TURNED_IN")
+    .map(w => ({ title: w.title || "Tarea", grade: w.assignedGrade == null ? null : w.assignedGrade,
+      maxPoints: w.maxPoints == null ? null : w.maxPoints }));
+}
+function deliveredTasksHtmlAlumnos(list, courseName) {
+  if (!list || !list.length) return "";
+  return `<div style="margin-top:10px"><strong>Tareas ya entregadas${courseName ? " · " + esc(courseName) : ""}</strong>` +
+    list.map(t => `<div class="docline"><span>${esc(t.title)}</span><span class="muted">${t.grade != null ? "Calificada · " + esc(String(t.grade)) + (t.maxPoints != null ? " de " + esc(String(t.maxPoints)) : "") : "Entregada, sin calificación aún"}</span></div>`).join("") +
+    `</div>`;
+}
+
 // Tarea sin entregar con fecha cercana (vencida hace hasta 7 días o
 // por vencer en 7 días): es la que se puede saber con los datos
 // actuales sin inventar la semana del curso.
@@ -2219,6 +2253,7 @@ async function loadHomePendientesAlumnos() {
   const token = ++homePendientesToken;
   const items = [];
   const gradeCards = [];
+  const deliveredCards = []; // v42.81: entregadas con calificación
   // Recordatorio de clase dentro del portal (v42.66): si la próxima
   // clase es hoy o mañana en la zona del alumno, encabeza la lista.
   if (nextClassInfo && nextClassInfo.target) {
@@ -2266,8 +2301,10 @@ async function loadHomePendientesAlumnos() {
     } catch (e) {}
     try {
       const workData = cacheGet("work-" + st.id, 30 * 60 * 1000) || await fetchWork(st);
-      pendingTasksListAlumnos(workData).forEach(task => {
-        items.push({ text: `Tarea sin entregar en ${courseName}: ${task.title} (${task.reminder}${task.dueText ? ", entrega: " + task.dueText : ""}).${task.courseWorkId ? "" : " No se pudo enlazar esta tarea exacta porque Classroom no entregó su identificador; el botón abre Material y tareas."}`, section: "material", enrollmentId: st.id, label: task.courseWorkId ? "Entregar tarea" : "Ir a Material y tareas", kind: task.courseWorkId ? "tarea" : "", value: task.courseWorkId || "" });
+      deliveredCards.push({ courseName, list: deliveredTasksListAlumnos(workData, st.startDate || "") });
+      pendingTasksListAlumnos(workData, undefined, st.startDate || "").forEach(task => {
+        const externa = !task.portalBorn && !!task.alternateLink;
+        items.push({ text: `Tarea sin entregar en ${courseName}: ${task.title} (${task.reminder}${task.dueText ? ", entrega: " + task.dueText : ""}).${externa ? " Esta tarea se creó en Classroom, por eso se entrega directo en Classroom y no desde el portal." : ""}${task.courseWorkId ? "" : " No se pudo enlazar esta tarea exacta porque Classroom no entregó su identificador; el botón abre Material y tareas."}`, section: "material", enrollmentId: st.id, label: externa ? "Entregar en Classroom" : (task.courseWorkId ? "Entregar tarea" : "Ir a Material y tareas"), kind: task.courseWorkId ? "tarea" : "", value: task.courseWorkId || "", link: externa ? task.alternateLink : "" });
       });
     } catch (e) {}
   }));
@@ -2280,9 +2317,10 @@ async function loadHomePendientesAlumnos() {
   }
   const el = $("home-pendientes");
   if (!el) return;
-  if (!items.length) { el.innerHTML = `<div class="card"><h2>Mis pendientes</h2><p class="muted">No tienes pendientes: tareas, documentos y pagos van al corriente.</p></div>`; return; }
+  const deliveredHtml = deliveredCards.map(c => deliveredTasksHtmlAlumnos(c.list, c.courseName)).join("");
+  if (!items.length) { el.innerHTML = `<div class="card"><h2>Mis pendientes</h2><p class="muted">No tienes pendientes: tareas, documentos y pagos van al corriente.</p>${deliveredHtml}</div>`; return; }
   el.innerHTML = `<div class="card"><h2>Mis pendientes</h2>` + items.map(it =>
-    `<p>${esc(it.text)} <button class="small gold" type="button" data-go-section="${esc(it.section)}" data-go-enrollment="${esc(it.enrollmentId)}" data-pending-kind="${esc(it.kind || "")}" data-pending-value="${esc(it.value || "")}" data-pending-weeks="${esc((it.weeks || []).join(","))}">${esc(it.label)}</button></p>`).join("") + `</div>`;
+    `<p>${esc(it.text)} ${it.link ? `<a class="small gold" target="_blank" rel="noopener" href="${esc(it.link)}" style="text-decoration:none;padding:4px 10px;border-radius:8px">${esc(it.label)}</a>` : `<button class="small gold" type="button" data-go-section="${esc(it.section)}" data-go-enrollment="${esc(it.enrollmentId)}" data-pending-kind="${esc(it.kind || "")}" data-pending-value="${esc(it.value || "")}" data-pending-weeks="${esc((it.weeks || []).join(","))}">${esc(it.label)}</button>`}</p>`).join("") + deliveredHtml + `</div>`;
   wireGoSectionButtonsAlumnos(el);
 }
 // Solicitudes de alta en otro curso (v42.65): la maestra del curso
