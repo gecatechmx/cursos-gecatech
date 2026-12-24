@@ -150,6 +150,17 @@
   .guide-steps li p { margin:2px 0 6px; }
   .guide-overlay { position:fixed; inset:0; background:rgba(2,39,65,.72); z-index:2000; display:flex; align-items:flex-start; justify-content:center; padding:24px 14px; overflow:auto; }
   .guide-overlay .card { max-width:640px; width:100%; margin:0; }
+  /* v42.86: novedades cortas (última visible, anteriores plegadas) */
+  .guide-overlay-head { display:flex; align-items:flex-start; gap:12px; }
+  .guide-overlay-head h2 { margin:0; }
+  .guide-close-x { margin-left:auto; flex:none; width:38px; height:38px; border:1px solid #d7e2ec; border-radius:50%; background:#fff; color:#022741; font-size:18px; cursor:pointer; }
+  .news-short-latest { margin-top:14px; border:1px solid #f0d47a; background:#fffaf0; border-radius:14px; padding:6px 14px; }
+  .news-fold-btn { width:100%; margin-top:12px; text-align:left; }
+  .news-old-list { margin-top:6px; }
+  .guide-overlay .news-old-list { max-height:240px; overflow:auto; padding-right:4px; }
+  .news-more-btn { width:100%; margin:10px 0; }
+  .guide-overlay-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+
   /* ---------- Tutorial guiado del alumno (v42.37, espejo del de maestras v42.35) ---------- */
   /* v42.51: tour sobre la burbuja del asistente; tarjeta que cabe en
      pantallas chicas con scroll propio. */
@@ -925,6 +936,7 @@ const PORTAL_NEWS = [
   { id: "resumen-semanal-grupo-v4278", date: "2026-12-21", audience: "maestros", title: "Resumen semanal de tu grupo y avisos listos para quien no vio la clase", text: "En Inicio, la tarjeta «Resumen semanal de mi grupo» junta de un vistazo tu próxima clase, tus alumnos, las entregas por calificar, los comprobantes y documentos por revisar, las preguntas sin responder y cuántos alumnos están en riesgo, con botones directos a cada lista. En la página de tu clase, cada alumno que no consta que haya tomado o visto la clase trae «Avisar por WhatsApp» con el mensaje ya escrito para que lo revises y lo envíes tú: nada se manda solo, y si su ficha no tiene teléfono, lo dice. Y en «Pendientes por revisar», pestaña Tareas, calificar es un solo paso: escribes la nota y pulsas «Guardar nota y devolver»; arriba ves cuántas entregas quedan por calificar. Ojo: Classroom no permite escribir el comentario privado desde el portal, así que el comentario sigue haciéndose en Classroom con «Abrir»." },
   { id: "mi-semana-alumno-v4278", date: "2026-12-21", audience: "alumnos", title: "Tu semana de un vistazo: clase en vivo, tarea que te falta, kárdex y cuánto debes", text: "El botón de tu próxima clase ahora dice «Entrar a mi clase en vivo» y te recuerda que al entrar desde el portal, dentro del horario de tu clase, tu asistencia se marca sola. En Inicio, cada tarea sin entregar trae el botón «Entregar tarea» directo, y hay un acceso rápido nuevo «Mi kárdex» que te lleva a tu kárdex (también desde tu última calificación). En Pagos, arriba de Mis pagos, ves cuánto debes en total por las semanas ya vencidas sin pagar, hasta qué semana vas pagado y qué semanas están en revisión, sin mostrar el costo total del curso. Y en Material y tareas, cada clase dice de un vistazo si trae presentación, grabación y tarea, todo junto." },
   { id: "segundo-factor-v4280", date: "2026-12-21", audience: "maestros", title: "Segundo factor: código o huella, teléfono recordado 30 días", text: "En Mi cuenta, Seguridad, activa el segundo factor escaneando el QR una sola vez con tu app de códigos. Este teléfono se recuerda 30 días; en un aparato nuevo y para lo delicado (datos de pago, archivar, graduar o borrar alumnos, crear cuentas) se pide el código de 6 números o tu huella/passkey si el aparato lo permite. Guarda tus códigos de respaldo. Los alumnos no cambian." },
+  { id: "novedades-cortas-v4286", date: "2026-12-23", audience: "ambos", title: "Lo nuevo, en corto al entrar", text: "Al entrar al portal ahora solo ves la novedad más reciente, sin bajar y bajar: las anteriores quedan plegadas en «Ver anteriores» y se abren por tandas. La guía completa ya no se pega debajo; se abre con su botón solo si la pides. Con la ✕ o «Entendido, empezar» ya no vuelve a salir hasta la próxima versión." },
   { id: "que-le-falta-v4281", date: "2026-12-22", audience: "alumnos", title: "Mis pendientes: lo que te falta y lo ya entregado", text: "En Inicio, «Mis pendientes» ahora te muestra solo las tareas de las clases que ya viste desde que entraste, cada una con su botón para entregar, y abajo tus tareas ya entregadas con su calificación. Siguen ahí también tus documentos faltantes y tus pagos por subir. No ves el total de semanas del curso ni tareas de clases futuras. Las tareas creadas directo en Classroom traen botón «Entregar en Classroom», porque Google no deja entregarlas desde el portal; las nacidas del portal sí se entregan aquí." },
   { id: "seguridad-candado-v4280", date: "2026-12-21", audience: "maestros", title: "Seguridad reforzada (sin cambios para ti)", text: "El portal trae un candado invisible nuevo: la pagina solo acepta codigo del propio portal, de Firebase y de Google; cualquier codigo desconocido queda bloqueado por el navegador. No cambia nada en tu uso diario: entras igual, sin codigos extra. Ademas, antes de publicar cada version corre una prueba automatica de seguridad que revisa que cada funcion del servidor verifique la sesion y que las notas privadas sigan negadas al alumno; si algo sale mal, no se publica." },
   { id: "notas-privadas-graduado-v4279", date: "2026-12-21", audience: "maestros", title: "Notas privadas en la ficha, estado Graduado y avance por materias", text: "En la ficha de cada alumno hay una pestaña nueva «Notas privadas»: solo la ve el maestro (tú, la gestora y el administrador; cada maestra solo las de sus alumnos). El alumno nunca las ve: el servidor niega el acceso a su cuenta, no es solo esconder el botón. Puedes agregar notas, y editar o borrar las tuyas; cada nota guarda quién la escribió y cuándo, y no salen en PDF, kárdex ni avisos. En Datos, «Avance por materias» te dice cuántas materias ya vio o cursó, cuántas faltan por ver, la calificación de cada materia calificada y cuáles quedan pendientes o de recuperación (por ejemplo, quien entró a mitad de curso); eso solo lo ves tú, el alumno sigue sin ver el total ni las materias futuras. Y quien termina ya no se archiva: en «Estado del alumno», cuando todas las materias tienen calificación publicada, el portal avisa y con «Marcar graduado» (confirmación manual, nunca solo) pasa a Graduado: sale de Activos, aparece en Mis alumnos → filtro Graduados, deja de contar en pagos, cobros, alumnos en riesgo y recordatorios, y su kárdex final se descarga desde su ficha. Si aún debe materias, el botón sale deshabilitado y dice cuáles faltan. Archivar sigue siendo para bajas. Si un graduado debe materias de recuperación, «Reactivar alumno» lo regresa a Activo sin cobros retroactivos por el tiempo graduado." },
@@ -955,6 +967,65 @@ function newsForAudience(list, audience) {
 function newsItemHtml(n, nowMs) {
   return `<p><strong>${esc(n.title || "Novedad")}</strong>${isNewsNew(n.date, nowMs) ? ` <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#c9a227;color:#fff">Nuevo</span>` : ""} <span class="muted">${fmtAvDate(newsDateMs(n.date))}</span><br>${esc(n.text || "")}</p>`;
 }
+
+// ---------- v42.86: novedades cortas ----------
+// Al entrar solo se ve la novedad más reciente; las anteriores nacen
+// plegadas y se abren por tandas de 10 con «Ver más», para no bajar
+// y bajar. La guía completa ya no se pega debajo: va en botón aparte.
+const NEWS_BATCH_V4286 = 10;
+const NEWS_SHORT_STATE = {};
+function newsShortHtml(list, prefix) {
+  const items = Array.isArray(list) ? list : [];
+  if (!items.length) return `<p class="muted">Aún no hay novedades.</p>`;
+  NEWS_SHORT_STATE[prefix] = items.slice(1);
+  const old = items.length - 1;
+  return `<div class="news-short-latest">${newsItemHtml(items[0])}</div>` +
+    (old > 0
+      ? `<button class="small news-fold-btn" type="button" data-news-fold="${prefix}" aria-expanded="false">Ver anteriores (${old}) ▾</button>` +
+        `<div class="news-old-list hidden" id="${prefix}-old" data-shown="0"></div>`
+      : "");
+}
+function wireNewsShort(root) {
+  (root || document).querySelectorAll("[data-news-fold]").forEach(btn => {
+    if (btn.dataset.wiredNews) return;
+    btn.dataset.wiredNews = "1";
+    const prefix = btn.getAttribute("data-news-fold");
+    const box = document.getElementById(prefix + "-old");
+    if (!box) return;
+    const total = (NEWS_SHORT_STATE[prefix] || []).length;
+    const renderBatch = () => {
+      const shown = Number(box.dataset.shown || 0);
+      const next = (NEWS_SHORT_STATE[prefix] || []).slice(shown, shown + NEWS_BATCH_V4286);
+      const moreBtn = box.querySelector("[data-news-more]");
+      const html = next.map(n => newsItemHtml(n)).join("");
+      if (moreBtn) moreBtn.insertAdjacentHTML("beforebegin", html);
+      else box.innerHTML = html;
+      const now = shown + next.length;
+      box.dataset.shown = String(now);
+      const rest = total - now;
+      let mb = box.querySelector("[data-news-more]");
+      if (rest > 0) {
+        if (!mb) {
+          box.insertAdjacentHTML("beforeend",
+            `<button class="small news-more-btn" type="button" data-news-more="${prefix}">Ver más anteriores (${rest} restantes)</button>`);
+          mb = box.querySelector("[data-news-more]");
+          mb.addEventListener("click", renderBatch);
+        } else {
+          mb.textContent = `Ver más anteriores (${rest} restantes)`;
+        }
+      } else if (mb) mb.remove();
+    };
+    btn.addEventListener("click", () => {
+      const opening = box.classList.contains("hidden");
+      box.classList.toggle("hidden", !opening);
+      btn.setAttribute("aria-expanded", opening ? "true" : "false");
+      btn.textContent = opening
+        ? `Ocultar anteriores (${total}) ▴`
+        : `Ver anteriores (${total}) ▾`;
+      if (opening && Number(box.dataset.shown || 0) === 0) renderBatch();
+    });
+  });
+}
 // ---------- Guía "Primeros pasos" ----------
 // Contenido en el código (no editable desde el portal): cada vez que se
 // agrega una función, se agrega su paso aquí. Se muestra sola solo
@@ -976,6 +1047,7 @@ const GUIDE_STEPS_ALUMNOS = [
   { title: "Cambia tu contraseña", text: "En el menú entra a Mi cuenta: ahí cambias tu contraseña cuando quieras, conectas tu Google para entregar tareas, activas los avisos en tu teléfono, te envías un aviso de prueba e instalas el portal como app.", section: "cuenta", goLabel: "Ir a Mi cuenta" },
   { title: "Cambia entre tu vista de alumna y de maestra", text: "Si además de alumno/a también eres maestro/a del portal (con la misma cuenta), arriba a la derecha sale el botón 'Ver como maestra': te lleva a tu portal de maestros sin volver a entrar, y ahí sale 'Ver como alumna' para volver. Cada vista muestra solo lo suyo: como maestra ves solo tus alumnos; como alumna, solo tus cursos, tus pagos y tus tareas." },
   { title: "Tu semana de un vistazo", text: "En Inicio, el botón «Entrar a mi clase en vivo» marca tu asistencia solo si entras desde el portal dentro del horario de tu clase; cada tarea sin entregar trae «Entregar tarea» directo; y el acceso rápido «Mi kárdex» te lleva a tu kárdex. En Pagos ves cuánto debes por las semanas vencidas sin pagar, hasta qué semana vas pagado y qué está en revisión, sin el costo total del curso. En Material y tareas cada clase dice si trae presentación, grabación y tarea, todo junto.", section: "inicio", goLabel: "Ir a Inicio" },
+  { title: "Lo nuevo, en corto", text: "Al entrar solo ves la novedad más reciente en una ventana corta, sin bajar y bajar. En la sección Guía, en Novedades del portal, la más reciente se ve y las anteriores quedan plegadas en «Ver anteriores», por tandas. Con la ✕ o «Entendido, empezar» ya no vuelve a salir hasta la próxima versión.", section: "guia", goLabel: "Ir a Guía" },
   { title: "Cuando termines tu curso", text: "Cuando tu maestro marque que terminaste todas tus materias, en Inicio verás «Felicidades, terminaste tu curso» y tu kárdex final completo para descargar en PDF. Ya no verás próxima clase, pendientes ni pagos por subir de ese curso. Si debes una materia de recuperación, tu maestro te reactiva y sigues como alumno activo.", section: "inicio", goLabel: "Ir a Inicio" }
 
 ];
@@ -1066,18 +1138,45 @@ function guidePendingNews() {
 }
 function showGuideOverlay(unseen) {
   if ($("guide-overlay")) return;
+  // v42.86: ventana corta. Solo la novedad no vista más reciente (en
+  // la primera visita, la más reciente de todas con bienvenida
+  // corta); anteriores plegadas por tandas; la guía completa va en
+  // botón aparte y ya no se pega debajo. La ✕ y «Entendido,
+  // empezar» marcan todo como visto: no reaparece hasta que haya
+  // una novedad nueva.
+  const firstVisit = !unseen;
+  const all = newsForAudience(PORTAL_NEWS, "alumnos");
+  const unseenSorted = unseen ? newsForAudience(unseen, "alumnos") : [];
+  const latest = unseenSorted[0] || all[0] || null;
+  const list = latest ? [latest].concat(all.filter(n => n.id !== latest.id)) : [];
   const ov = document.createElement("div");
   ov.className = "guide-overlay";
   ov.id = "guide-overlay";
-  ov.innerHTML = `<div class="card"><h2>Guía: primeros pasos</h2>
-    <p class="hint">Bienvenido/a al portal de alumnos. Esto es lo primero que debes hacer, en orden:</p>
-    ${unseen && unseen.length ? `<div><h3>Lo nuevo</h3><p class="hint">Esto es lo nuevo desde tu última visita:</p><ul>${unseen.map(n => `<li><strong>${esc(n.title || "Novedad")}</strong></li>`).join("")}</ul></div>` : ""}
-    ${guideStepsHtmlAlumnos()}
-    <div style="margin-top:16px"><button class="gold" type="button" id="btn-guide-ok">Entendido, empezar</button></div>
+  ov.innerHTML = `<div class="card">
+    <div class="guide-overlay-head">
+      <div><h2>${firstVisit ? "Bienvenido/a" : "Lo nuevo"}</h2>
+      <p class="hint">${firstVisit
+        ? "Bienvenido/a al portal de alumnos. Esto es lo último que se agregó; la guía completa está en su botón, solo si la quieres ver."
+        : "Solo la última versión, en corto."}</p></div>
+      <button class="guide-close-x" type="button" id="btn-guide-close" aria-label="Cerrar novedades">✕</button>
+    </div>
+    ${newsShortHtml(list, "entry-news")}
+    <div class="guide-overlay-actions">
+      <button class="gold" type="button" id="btn-guide-ok">Entendido, empezar</button>
+      <button class="small" type="button" id="btn-guide-full">Ver guía completa</button>
+    </div>
+    <p class="hint" style="margin-top:10px">La ✕ y «Entendido, empezar» marcan lo nuevo como visto: no vuelve a salir hasta la próxima versión.</p>
   </div>`;
   document.body.appendChild(ov);
-  wireGuideButtonsAlumnos(ov);
-  $("btn-guide-ok").addEventListener("click", () => { markGuideSeenAlumnos(); closeGuideOverlay(); });
+  wireNewsShort(ov);
+  const closeSeen = () => { markGuideSeenAlumnos(); closeGuideOverlay(); };
+  $("btn-guide-close").addEventListener("click", closeSeen);
+  $("btn-guide-ok").addEventListener("click", closeSeen);
+  $("btn-guide-full").addEventListener("click", () => {
+    markGuideSeenAlumnos();
+    closeGuideOverlay();
+    goSectionAlumnos("guia");
+  });
 }
 function closeGuideOverlay() {
   const ov = $("guide-overlay");
@@ -1101,7 +1200,7 @@ function tourStepsAlumnos() {
   // v42.50: cada paso abre su sección del menú y la ilumina; el primer
   // paso enseña el menú (en el teléfono, el cajón ☰).
   const steps = [
-    { id: "menu", target: "tabs", openMenu: true, title: "El menú", text: "El portal ahora se ordena por secciones, como el de maestros: Inicio, Mi clase, Material y tareas, Pagos y más. En el teléfono el menú se abre con el botón ☰ de arriba a la izquierda." },
+    { id: "menu", target: "tabs", openMenu: true, title: "El menú", text: "El portal ahora se ordena por secciones, como el de maestros: Inicio, Mi clase, Material y tareas, Pagos y más. En el teléfono el menú se abre con el botón ☰ de arriba a la izquierda. Al entrar, lo nuevo sale en corto: solo la última novedad, y las anteriores plegadas en la Guía." },
     { id: "material", section: "material", scroll: "Material y tareas", title: "Material y tareas", text: "En Material y tareas está todo junto por clase: la presentación, la grabación y la tarea de cada clase, desde la materia en la que entraste. Ya no hay botón intermedio: el material sale directo. En Mi clase ves en qué semana va tu grupo. Cada clase dice de un vistazo si trae presentación, grabación y tarea." },
     { id: "entregar", section: "material", scroll: "Material y tareas", title: "Entregar tu tarea", text: "En cada tarea pulsa Entregar: sube el archivo desde tu teléfono o pega el enlace de Drive. Primero conecta tu Google en Mi cuenta, con la misma cuenta con la que estás inscrito en Classroom. Cuando ya entregaste, pulsa «Ver mi entrega» en esa tarea para ver y abrir el archivo que entregaste. Y si tienes una duda de esa tarea, pulsa «Preguntar sobre esta tarea»: tu maestro la recibe ligada a la tarea y te responde en Preguntar a mi maestro." },
     { id: "calificaciones", section: "material", scroll: "Mis calificaciones", title: "Mis calificaciones", text: "En Material y tareas ves la calificación de la materia que publicó tu maestro (de 0 a 10) y la tarjeta 'Mis calificaciones' con las materias que ya terminaste y la que vas cursando." },
@@ -3204,18 +3303,10 @@ function renderGuiaAlumnos() {
   </div>
   <div class="card" id="news-card"><h2>Novedades del portal</h2>
     <p class="hint">Lo nuevo del portal, sin que tengas que buscarlo.</p>
-    <div id="news-list">${newsAlumnos.slice(0, 3).map(n => newsItemHtml(n)).join("") || `<p class="muted">Aún no hay novedades.</p>`}</div>
-    <div id="news-rest" class="hidden">${newsAlumnos.slice(3).map(n => newsItemHtml(n)).join("")}</div>
-    ${newsAlumnos.length > 3 ? `<p><button class="small" type="button" id="btn-news-all">Ver todas las novedades</button></p>` : ""}
+    ${newsShortHtml(newsAlumnos, "guia-news")}
   </div>`;
   wireGuideButtonsAlumnos(s);
-  const btnNewsAll = $("btn-news-all");
-  if (btnNewsAll) btnNewsAll.addEventListener("click", () => {
-    const rest = $("news-rest");
-    if (!rest) return;
-    const hidden = rest.classList.toggle("hidden");
-    btnNewsAll.textContent = hidden ? "Ver todas las novedades" : "Ver menos";
-  });
+  wireNewsShort(s); // v42.86: anteriores plegadas por tandas
 }
 // ¿Tiene diplomados de pago activos? (para el menú, v42.50; mismas
 // consultas que renderMyDiplomas).

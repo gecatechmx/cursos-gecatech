@@ -102,6 +102,17 @@
   .guide-steps li p { margin:2px 0 6px; }
   .guide-overlay { position:fixed; inset:0; background:rgba(2,39,65,.72); z-index:2000; display:flex; align-items:flex-start; justify-content:center; padding:24px 14px; overflow:auto; }
   .guide-overlay .card { max-width:640px; width:100%; margin:0; }
+  /* v42.86: novedades cortas (última visible, anteriores plegadas) */
+  .guide-overlay-head { display:flex; align-items:flex-start; gap:12px; }
+  .guide-overlay-head h2 { margin:0; }
+  .guide-close-x { margin-left:auto; flex:none; width:38px; height:38px; border:1px solid #d7e2ec; border-radius:50%; background:#fff; color:#022741; font-size:18px; cursor:pointer; }
+  .news-short-latest { margin-top:14px; border:1px solid #f0d47a; background:#fffaf0; border-radius:14px; padding:6px 14px; }
+  .news-fold-btn { width:100%; margin-top:12px; text-align:left; }
+  .news-old-list { margin-top:6px; }
+  .guide-overlay .news-old-list { max-height:240px; overflow:auto; padding-right:4px; }
+  .news-more-btn { width:100%; margin:10px 0; }
+  .guide-overlay-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+
   /* Tutorial guiado (v42.35): el marco dorado ilumina la sección y
      oscurece el resto con su sombra; la tarjeta va abajo, fija. */
   /* v42.51: el tour va SOBRE la burbuja del asistente (z 2500/2550) para
@@ -2215,6 +2226,8 @@ const PORTAL_NEWS = [
   { id: "resumen-semanal-grupo-v4278", date: "2026-12-21", audience: "maestros", title: "Resumen semanal de tu grupo y avisos listos para quien no vio la clase", text: "En Inicio, la tarjeta «Resumen semanal de mi grupo» junta de un vistazo tu próxima clase, tus alumnos, las entregas por calificar, los comprobantes y documentos por revisar, las preguntas sin responder y cuántos alumnos están en riesgo, con botones directos a cada lista. En la página de tu clase, cada alumno que no consta que haya tomado o visto la clase trae «Avisar por WhatsApp» con el mensaje ya escrito para que lo revises y lo envíes tú: nada se manda solo, y si su ficha no tiene teléfono, lo dice. Y en «Pendientes por revisar», pestaña Tareas, calificar es un solo paso: escribes la nota y pulsas «Guardar nota y devolver»; arriba ves cuántas entregas quedan por calificar. Ojo: Classroom no permite escribir el comentario privado desde el portal, así que el comentario sigue haciéndose en Classroom con «Abrir»." },
   { id: "mi-semana-alumno-v4278", date: "2026-12-21", audience: "alumnos", title: "Tu semana de un vistazo: clase en vivo, tarea que te falta, kárdex y cuánto debes", text: "El botón de tu próxima clase ahora dice «Entrar a mi clase en vivo» y te recuerda que al entrar desde el portal, dentro del horario de tu clase, tu asistencia se marca sola. En Inicio, cada tarea sin entregar trae el botón «Entregar tarea» directo, y hay un acceso rápido nuevo «Mi kárdex» que te lleva a tu kárdex (también desde tu última calificación). En Pagos, arriba de Mis pagos, ves cuánto debes en total por las semanas ya vencidas sin pagar, hasta qué semana vas pagado y qué semanas están en revisión, sin mostrar el costo total del curso. Y en Material y tareas, cada clase dice de un vistazo si trae presentación, grabación y tarea, todo junto." },
   { id: "segundo-factor-v4280", date: "2026-12-21", audience: "maestros", title: "Segundo factor: código o huella, teléfono recordado 30 días", text: "En Mi cuenta, Seguridad, activa el segundo factor escaneando el QR una sola vez con tu app de códigos. Este teléfono se recuerda 30 días; en un aparato nuevo y para lo delicado (datos de pago, archivar, graduar o borrar alumnos, crear cuentas) se pide el código de 6 números o tu huella/passkey si el aparato lo permite. Guarda tus códigos de respaldo. Los alumnos no cambian." },
+  { id: "novedades-cortas-v4286", date: "2026-12-23", audience: "ambos", title: "Lo nuevo, en corto al entrar", text: "Al entrar al portal ahora solo ves la novedad más reciente, sin bajar y bajar: las anteriores quedan plegadas en «Ver anteriores» y se abren por tandas. La guía completa ya no se pega debajo; se abre con su botón solo si la pides. Con la ✕ o «Entendido, empezar» ya no vuelve a salir hasta la próxima versión." },
+  { id: "aviso-entrega-tarea-v4286", date: "2026-12-23", audience: "maestros", title: "Aviso en tu teléfono cuando un alumno entrega su tarea", text: "Si tienes activados los avisos en Mi cuenta, ahora también te llega una notificación cuando un alumno entrega su tarea desde el portal, con su nombre y el título de la tarea. Las entregas hechas directo en Classroom todavía no avisan." },
   { id: "adjuntos-visibles-v4285", date: "2026-12-23", audience: "maestros", title: "El material publicado ya se deja ver con enlace", text: "Al publicar material o tareas desde el portal, los archivos de Drive adjuntos quedan como «cualquiera con el enlace» solo para ver (nunca editar), para que tus alumnos los abran desde el portal con cualquier cuenta de Google. Si un archivo no se puede abrir solo, el portal te avisa para compartirlo a mano en Drive como Lector." },
   { id: "editar-guardar-v4284", date: "2026-12-23", audience: "maestros", title: "Editar: Guardar ya responde y acepta varios adjuntos", text: "Se reparó Guardar en Editar material y tareas: la confirmación al cambiar adjuntos ahora es en la misma ventana (antes el navegador podía cancelarla sin avisar y no guardaba nada). Puedes agregar varios enlaces o archivos de Drive a la vez, uno por renglón, y si algo no se reconoce o falla, el error se ve en la ventana." },
   { id: "editar-eliminar-material-v4283", date: "2026-12-23", audience: "maestros", title: "Edita o elimina material y tareas desde el portal", text: "En Material y tareas, lo creado desde el portal trae ahora Editar y Eliminar; lo creado a mano en Classroom no muestra esos botones. Editar cambia título y descripción, y permite quitar adjuntos o agregar un enlace o archivo de Drive (por ejemplo, quitar una grabación que se subió de más sin entrar a Classroom). Eliminar pide confirmación y tu segundo factor si lo tienes activado, y lo quita también de Classroom. Ojo con el límite de Google: lo creado a mano en Classroom no se puede editar ni eliminar desde el portal, solo directo en Classroom, y por eso ni siquiera muestra los botones; y cambiar adjuntos recrea la publicación, así que en una tarea con entregas o calificaciones los adjuntos se editan en Classroom para no perderlas. Solo la maestra dueña de la clase, o el administrador, puede hacerlo." },
@@ -2248,6 +2261,65 @@ function newsForAudience(list, audience) {
 }
 function newsItemHtml(n, nowMs) {
   return `<p><strong>${esc(n.title || "Novedad")}</strong>${isNewsNew(n.date, nowMs) ? ` <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#c9a227;color:#fff">Nuevo</span>` : ""} <span class="muted">${fmtAvDate(newsDateMs(n.date))}</span><br>${esc(n.text || "")}</p>`;
+}
+
+// ---------- v42.86: novedades cortas ----------
+// Al entrar solo se ve la novedad más reciente; las anteriores nacen
+// plegadas y se abren por tandas de 10 con «Ver más», para no bajar
+// y bajar. La guía completa ya no se pega debajo: va en botón aparte.
+const NEWS_BATCH_V4286 = 10;
+const NEWS_SHORT_STATE = {};
+function newsShortHtml(list, prefix) {
+  const items = Array.isArray(list) ? list : [];
+  if (!items.length) return `<p class="muted">Aún no hay novedades.</p>`;
+  NEWS_SHORT_STATE[prefix] = items.slice(1);
+  const old = items.length - 1;
+  return `<div class="news-short-latest">${newsItemHtml(items[0])}</div>` +
+    (old > 0
+      ? `<button class="small news-fold-btn" type="button" data-news-fold="${prefix}" aria-expanded="false">Ver anteriores (${old}) ▾</button>` +
+        `<div class="news-old-list hidden" id="${prefix}-old" data-shown="0"></div>`
+      : "");
+}
+function wireNewsShort(root) {
+  (root || document).querySelectorAll("[data-news-fold]").forEach(btn => {
+    if (btn.dataset.wiredNews) return;
+    btn.dataset.wiredNews = "1";
+    const prefix = btn.getAttribute("data-news-fold");
+    const box = document.getElementById(prefix + "-old");
+    if (!box) return;
+    const total = (NEWS_SHORT_STATE[prefix] || []).length;
+    const renderBatch = () => {
+      const shown = Number(box.dataset.shown || 0);
+      const next = (NEWS_SHORT_STATE[prefix] || []).slice(shown, shown + NEWS_BATCH_V4286);
+      const moreBtn = box.querySelector("[data-news-more]");
+      const html = next.map(n => newsItemHtml(n)).join("");
+      if (moreBtn) moreBtn.insertAdjacentHTML("beforebegin", html);
+      else box.innerHTML = html;
+      const now = shown + next.length;
+      box.dataset.shown = String(now);
+      const rest = total - now;
+      let mb = box.querySelector("[data-news-more]");
+      if (rest > 0) {
+        if (!mb) {
+          box.insertAdjacentHTML("beforeend",
+            `<button class="small news-more-btn" type="button" data-news-more="${prefix}">Ver más anteriores (${rest} restantes)</button>`);
+          mb = box.querySelector("[data-news-more]");
+          mb.addEventListener("click", renderBatch);
+        } else {
+          mb.textContent = `Ver más anteriores (${rest} restantes)`;
+        }
+      } else if (mb) mb.remove();
+    };
+    btn.addEventListener("click", () => {
+      const opening = box.classList.contains("hidden");
+      box.classList.toggle("hidden", !opening);
+      btn.setAttribute("aria-expanded", opening ? "true" : "false");
+      btn.textContent = opening
+        ? `Ocultar anteriores (${total}) ▴`
+        : `Ver anteriores (${total}) ▾`;
+      if (opening && Number(box.dataset.shown || 0) === 0) renderBatch();
+    });
+  });
 }
 // ---------- Buscador global (v42.72) ----------
 // Lupa en el encabezado: busca por nombre, ID GEC, teléfono, curso y
@@ -2608,7 +2680,7 @@ const GUIDE_STEPS_MAESTROS = [
   { title: "Deja una sugerencia", text: "En Sugerencias escribe cómo mejorar el Portal de maestros o el Portal de alumnos: el administrador las revisa y marca si ya están hechas. Ahí ves también el estado de las que enviaste.", goto: "sugerencias" },
   { title: "Crea tareas estilo Classroom", text: "En la página de tu clase pulsa 'Crear en Classroom': elige tarea, cuestionario, pregunta, material, reutilizar o tema; escribe título e instrucciones, puntos (o sin calificar), tema y para quién va. En Adjuntar puedes subir un archivo desde tu teléfono o computadora (se guarda en tu Drive: conecta tu Drive en Mi cuenta con la misma cuenta de tu Classroom; máximo 5 MB), pegar un enlace, un video de YouTube o un archivo de Drive. Por cada archivo de Drive elige cómo lo recibe el alumno: solo lo ve, todos editan el mismo o cada alumno recibe su copia. La fecha de entrega es opcional y trae atajos: mañana, en una semana o antes de la próxima clase. Con 'Vista previa' ves la tarea como la verá el alumno y luego pulsas 'Asignar tarea' (o Programar / Guardar borrador). La tarea nace desde el portal, así se entrega, califica y devuelve aquí mismo.", goto: "clases" },
   { title: "Publicación automática de tu clase (si te habilitan)", text: "Solo la ve la maestra que el administrador habilite, una por una y después de probar el piloto en una clase real: antes revisa tu checklist (Google conectado, clase activa, plantilla, Classroom/grupo y semana de tu grupo) y la vista previa del destino. En Publicación automática activas tu clase una vez, dejas el título, la presentación y la tarea tras la clase, agregas la grabación al día siguiente en la mañana y el portal publica solo tema, material y tarea en tu Classroom esa mañana; sin grabación no se publica incompleto. Puedes pausarla con la casilla 'Publicación automática activa' (en pausa no se publica nada) y un candado evita que tu clase se publique dos veces.", goto: "automatica" },
-  { title: "Revisa las novedades del portal", text: "En Avisos, abajo, están las Novedades del portal: lo nuevo de cada versión, como el material por semana, Mis pagos y las tareas.", goto: "avisos", scroll: "news-block" },
+  { title: "Revisa las novedades del portal", text: "Al entrar solo ves lo último nuevo en una ventana corta; en Avisos, abajo, están las Novedades del portal con la más reciente visible y las anteriores plegadas en «Ver anteriores», por tandas.", goto: "avisos", scroll: "news-block" },
   { title: "Cambia entre tu vista de maestro y de alumna", text: "Si además de maestro/a también eres alumno/a del portal (con la misma cuenta), arriba a la derecha sale el botón 'Ver como alumna': te lleva a tu portal de alumnos sin volver a entrar, y ahí sale 'Ver como maestra' para volver. Cada vista muestra solo lo suyo: como alumna ves solo tus cursos, tus pagos y tus tareas; como maestra, solo tus alumnos." },
   { title: "Tu resumen semanal y calificar en un paso", text: "En Inicio, «Resumen semanal de mi grupo» junta tu próxima clase, alumnos, entregas por calificar, comprobantes y documentos por revisar, preguntas sin responder y alumnos en riesgo, cada renglón con su botón directo. En la página de tu clase, quien no consta que haya tomado o visto la clase trae «Avisar por WhatsApp» con el mensaje listo: lo revisas y lo envías tú, nada se manda solo. En «Pendientes por revisar», pestaña Tareas, escribe la nota y pulsa «Guardar nota y devolver»: guarda la nota en Classroom y devuelve la entrega en el mismo paso, y arriba ves cuántas quedan. El comentario privado no se puede escribir desde el portal (Classroom no lo permite): se hace en Classroom con «Abrir».", goto: "inicio" },
   { title: "Qué le falta a cada alumno", text: "En la ficha del alumno, en Datos, la tarjeta «Qué le falta a este alumno» resume de un vistazo sus tareas por entregar (con nombre, solo de las clases desde que entró), documentos faltantes o por revisar, pagos (si debe semanas o va al corriente y hasta qué semana va pagado) y materias calificadas, en curso o sin calificación. Abajo ves también sus tareas ya entregadas con calificación. Si su entrega no se pudo vincular con Classroom, la tarjeta lo dice en vez de inventar pendientes. Los diplomados aún no entran en este resumen. Las tareas creadas directo en Classroom salen como pendientes con botón «Calificar en Classroom», porque Google no deja calificarlas desde el portal; solo las nacidas del portal se califican y devuelven aquí.", goto: "alumnos" },
@@ -2625,7 +2697,7 @@ function renderGuide() {
   const s = $("section");
   s.innerHTML = `
   <div class="card"><h2>Guía: primeros pasos</h2>
-    <p class="hint">Qué hacer primero al entrar al portal y cómo usar cada función, en orden. Esta guía aparece sola cuando hay algo nuevo; vuelve aquí cuando quieras.</p>
+    <p class="hint">Qué hacer primero al entrar al portal y cómo usar cada función, en orden. Al entrar solo sale una ventana corta con lo último nuevo; esta guía completa vive aquí, vuelve cuando quieras.</p>
     <p><button class="gold" type="button" data-tour-replay>Ver tutorial guiado</button></p>
     <p class="hint">Un recorrido corto por cada sección del portal, con lo nuevo de cada una. También aparece solo al entrar hasta que lo terminas.</p>
     ${guideStepsHtml(GUIDE_STEPS_MAESTROS, true)}
@@ -2703,18 +2775,45 @@ function guidePendingNews() {
 }
 function showGuideOverlay(unseen) {
   if ($("guide-overlay")) return;
+  // v42.86: ventana corta. Solo la novedad no vista más reciente (en
+  // la primera visita, la más reciente de todas con bienvenida
+  // corta); anteriores plegadas por tandas; la guía completa va en
+  // botón aparte y ya no se pega debajo. La ✕ y «Entendido,
+  // empezar» marcan todo como visto: no reaparece hasta que haya
+  // una novedad nueva.
+  const firstVisit = !unseen;
+  const all = newsForAudience(PORTAL_NEWS, "maestros");
+  const unseenSorted = unseen ? newsForAudience(unseen, "maestros") : [];
+  const latest = unseenSorted[0] || all[0] || null;
+  const list = latest ? [latest].concat(all.filter(n => n.id !== latest.id)) : [];
   const ov = document.createElement("div");
   ov.className = "guide-overlay";
   ov.id = "guide-overlay";
-  ov.innerHTML = `<div class="card"><h2>Guía: primeros pasos</h2>
-    <p class="hint">Bienvenido/a al portal de maestros. Esto es lo primero que debes hacer, en orden:</p>
-    ${unseen && unseen.length ? `<div><h3>Lo nuevo</h3><p class="hint">Esto es lo nuevo desde tu última visita:</p><ul>${unseen.map(n => `<li><strong>${esc(n.title || "Novedad")}</strong></li>`).join("")}</ul></div>` : ""}
-    ${guideStepsHtml(GUIDE_STEPS_MAESTROS, true)}
-    <div style="margin-top:16px"><button class="gold" type="button" id="btn-guide-ok">Entendido, empezar</button></div>
+  ov.innerHTML = `<div class="card">
+    <div class="guide-overlay-head">
+      <div><h2>${firstVisit ? "Bienvenido/a" : "Lo nuevo"}</h2>
+      <p class="hint">${firstVisit
+        ? "Bienvenido/a al portal de maestros. Esto es lo último que se agregó; la guía completa está en su botón, solo si la quieres ver."
+        : "Solo la última versión, en corto."}</p></div>
+      <button class="guide-close-x" type="button" id="btn-guide-close" aria-label="Cerrar novedades">✕</button>
+    </div>
+    ${newsShortHtml(list, "entry-news")}
+    <div class="guide-overlay-actions">
+      <button class="gold" type="button" id="btn-guide-ok">Entendido, empezar</button>
+      <button class="small" type="button" id="btn-guide-full">Ver guía completa</button>
+    </div>
+    <p class="hint" style="margin-top:10px">La ✕ y «Entendido, empezar» marcan lo nuevo como visto: no vuelve a salir hasta la próxima versión.</p>
   </div>`;
   document.body.appendChild(ov);
-  wireGuideButtons(ov);
-  $("btn-guide-ok").addEventListener("click", () => { markGuideSeenMaestros(); closeGuideOverlay(); });
+  wireNewsShort(ov);
+  const closeSeen = () => { markGuideSeenMaestros(); closeGuideOverlay(); };
+  $("btn-guide-close").addEventListener("click", closeSeen);
+  $("btn-guide-ok").addEventListener("click", closeSeen);
+  $("btn-guide-full").addEventListener("click", () => {
+    markGuideSeenMaestros();
+    closeGuideOverlay();
+    currentTab = "guia"; enterApp();
+  });
 }
 function closeGuideOverlay() {
   const ov = $("guide-overlay");
@@ -2748,7 +2847,7 @@ function tourStepsFor(role) {
     { id: "calificacion", tab: "clases", title: "Calificación de la materia", text: "En la página de tu clase (botón dorado 'Ver material y Classroom') calificas cada materia de 0 a 10: el portal sugiere el promedio de tareas de cada alumno y tú aceptas o escribes la calificación. Nada se ve hasta que pulses 'Publicar calificaciones'; después puedes corregir u ocultar. Solo aparecen los alumnos que sí cursaron la materia. Si alguien sale «no vinculado con Classroom», vincúlalo a mano con «Vincular con Classroom» en su fila. Con las calificaciones publicadas se arma solo el kárdex del alumno en el formato de la plantilla: él lo ve y lo descarga en su portal con su barra de avance, y tú lo descargas desde su ficha, en Datos, con «Descargar kárdex (PDF)» (sin barra en el PDF)." },
     { id: "vio-clase", tab: "clases", title: "Quién tomó la clase y quién ya la vio", text: "En la página de tu clase, la tarjeta «¿Quién tomó la clase y quién ya la vio?» te dice por clase o por sesión en vivo quién entró en vivo desde el portal, quién ya abrió la presentación o la grabación, quién no consta y quién nunca se ha conectado (sin registro), con la última conexión de cada alumno. Se marca solo cuando el alumno entra con «Entrar a mi clase» o abre el material; Meet no confirma si se quedó toda la clase. Quien no consta trae «Avisar por WhatsApp» con el mensaje ya escrito: lo envías tú, nada se manda solo." },
     { id: "conexiones", tab: "cuenta", target: "account-connections-card", title: "Conexiones de Google", text: "Classroom, Drive y tu calendario de Google están juntos aquí, en Mi cuenta. Si el portal te pide el permiso nuevo, desconecta y vuelve a conectar Classroom una sola vez: así tus alumnas quedan inscritas en Classroom al darlas de alta. La tarjeta muestra con qué correo está conectado cada uno y si Classroom tiene el permiso para calificar. Ojo: las tareas creadas fuera del portal (directo en Classroom) no se pueden calificar aquí, Google no lo permite; el portal te lo dirá y esa tarea se califica directo en Classroom. Las tareas de las clases nocturnas de Anghelo ya nacen desde el portal, así que esas sí se entregan, califican y devuelven aquí; para eso su Classroom debe seguir conectado. Y si tienes la Publicación automática habilitada, tu Classroom conectado es lo que permite que tu clase se publique sola la mañana siguiente, ya con la grabación." },
-    { id: "avisos", tab: "avisos", title: "Avisos", text: "Publica un aviso en uno o en varios cursos a la vez. Los recordatorios al alumno (clase, tarea, pago pendiente y calificación publicada) son automáticos con textos fijos y cada alumno los ajusta o silencia en su Mi cuenta: no hay push libre masivo. Abajo están las Novedades del portal: lo nuevo de cada versión." },
+    { id: "avisos", tab: "avisos", title: "Avisos", text: "Publica un aviso en uno o en varios cursos a la vez. Los recordatorios al alumno (clase, tarea, pago pendiente y calificación publicada) son automáticos con textos fijos y cada alumno los ajusta o silencia en su Mi cuenta: no hay push libre masivo. Abajo están las Novedades del portal: solo la más reciente visible y las anteriores plegadas por tandas. Y si activas los avisos en Mi cuenta, también te llega notificación cuando un alumno entrega su tarea desde el portal." },
     { id: "sugerencias", tab: "sugerencias", title: "Sugerencias", text: role === "admin" ? "Aquí ves todas las sugerencias de maestras, gestora y alumnos, y marcas su estado: nueva, revisada o hecha. También puedes dejar la tuya." : "Deja una sugerencia para mejorar el Portal de maestros o el de alumnos. El administrador las revisa y marca su estado." },
     { id: "cuenta", tab: "cuenta", title: "Mi cuenta", text: "Tu perfil, tus datos para recibir pagos y tus conexiones con Google. Aquí también cambias tu contraseña." },
   ];
@@ -5891,8 +5990,9 @@ async function renderAvisos() {
   </div>
   <div class="card" id="news-block"><h2>Novedades del portal</h2>
     <p class="hint">Lo nuevo del portal, sin que tengas que buscarlo: cada versión trae sus novedades aquí, de la más reciente a la más antigua.</p>
-    ${newsForAudience(PORTAL_NEWS, "maestros").map(n => newsItemHtml(n)).join("") || `<p class="muted">Aún no hay novedades.</p>`}
+    ${newsShortHtml(newsForAudience(PORTAL_NEWS, "maestros"), "avisos-news")}
   </div>`;
+  wireNewsShort(s); // v42.86: anteriores plegadas por tandas
   // Si se llegó desde Inicio ("Ver todas las novedades"), se baja directo
   // al bloque de novedades.
   // Bajar al bloque pedido (por ejemplo "news-block" desde Inicio o la
@@ -11533,7 +11633,7 @@ async function renderAccount() {
     <label style="font-weight:600"><input type="checkbox" id="notif-sound" style="width:auto"${notifSoundEnabled() ? " checked" : ""}> Sonido de notificación</label>
     <div id="push-box" style="margin-top:14px">
       <p class="hint" style="margin-bottom:6px"><strong>Avisos en este teléfono:</strong> <span id="push-status">Revisando…</span></p>
-      <p class="hint">Te avisan aunque el portal esté cerrado: cuando un alumno sube su comprobante, te hace una pregunta, se publica un aviso o se confirma un pago. Con «Enviar aviso de prueba» compruebas que llegan a tu teléfono. En iPhone hay que instalar el portal en inicio y tener iOS 16.4 o más.</p>
+      <p class="hint">Te avisan aunque el portal esté cerrado: cuando un alumno sube su comprobante, entrega su tarea desde el portal, te hace una pregunta, se publica un aviso o se confirma un pago. Con «Enviar aviso de prueba» compruebas que llegan a tu teléfono. En iPhone hay que instalar el portal en inicio y tener iOS 16.4 o más.</p>
       <button id="push-enable" class="gold" type="button">Activar avisos en este teléfono</button>
       <button id="push-disable" class="ghost" type="button" style="display:none">Desactivar avisos en este teléfono</button>
       <button id="push-test" class="ghost" type="button" style="display:none">Enviar aviso de prueba</button>
