@@ -2215,6 +2215,7 @@ const PORTAL_NEWS = [
   { id: "resumen-semanal-grupo-v4278", date: "2026-12-21", audience: "maestros", title: "Resumen semanal de tu grupo y avisos listos para quien no vio la clase", text: "En Inicio, la tarjeta «Resumen semanal de mi grupo» junta de un vistazo tu próxima clase, tus alumnos, las entregas por calificar, los comprobantes y documentos por revisar, las preguntas sin responder y cuántos alumnos están en riesgo, con botones directos a cada lista. En la página de tu clase, cada alumno que no consta que haya tomado o visto la clase trae «Avisar por WhatsApp» con el mensaje ya escrito para que lo revises y lo envíes tú: nada se manda solo, y si su ficha no tiene teléfono, lo dice. Y en «Pendientes por revisar», pestaña Tareas, calificar es un solo paso: escribes la nota y pulsas «Guardar nota y devolver»; arriba ves cuántas entregas quedan por calificar. Ojo: Classroom no permite escribir el comentario privado desde el portal, así que el comentario sigue haciéndose en Classroom con «Abrir»." },
   { id: "mi-semana-alumno-v4278", date: "2026-12-21", audience: "alumnos", title: "Tu semana de un vistazo: clase en vivo, tarea que te falta, kárdex y cuánto debes", text: "El botón de tu próxima clase ahora dice «Entrar a mi clase en vivo» y te recuerda que al entrar desde el portal, dentro del horario de tu clase, tu asistencia se marca sola. En Inicio, cada tarea sin entregar trae el botón «Entregar tarea» directo, y hay un acceso rápido nuevo «Mi kárdex» que te lleva a tu kárdex (también desde tu última calificación). En Pagos, arriba de Mis pagos, ves cuánto debes en total por las semanas ya vencidas sin pagar, hasta qué semana vas pagado y qué semanas están en revisión, sin mostrar el costo total del curso. Y en Material y tareas, cada clase dice de un vistazo si trae presentación, grabación y tarea, todo junto." },
   { id: "segundo-factor-v4280", date: "2026-12-21", audience: "maestros", title: "Segundo factor: código o huella, teléfono recordado 30 días", text: "En Mi cuenta, Seguridad, activa el segundo factor escaneando el QR una sola vez con tu app de códigos. Este teléfono se recuerda 30 días; en un aparato nuevo y para lo delicado (datos de pago, archivar, graduar o borrar alumnos, crear cuentas) se pide el código de 6 números o tu huella/passkey si el aparato lo permite. Guarda tus códigos de respaldo. Los alumnos no cambian." },
+  { id: "adjuntos-visibles-v4285", date: "2026-12-23", audience: "maestros", title: "El material publicado ya se deja ver con enlace", text: "Al publicar material o tareas desde el portal, los archivos de Drive adjuntos quedan como «cualquiera con el enlace» solo para ver (nunca editar), para que tus alumnos los abran desde el portal con cualquier cuenta de Google. Si un archivo no se puede abrir solo, el portal te avisa para compartirlo a mano en Drive como Lector." },
   { id: "editar-guardar-v4284", date: "2026-12-23", audience: "maestros", title: "Editar: Guardar ya responde y acepta varios adjuntos", text: "Se reparó Guardar en Editar material y tareas: la confirmación al cambiar adjuntos ahora es en la misma ventana (antes el navegador podía cancelarla sin avisar y no guardaba nada). Puedes agregar varios enlaces o archivos de Drive a la vez, uno por renglón, y si algo no se reconoce o falla, el error se ve en la ventana." },
   { id: "editar-eliminar-material-v4283", date: "2026-12-23", audience: "maestros", title: "Edita o elimina material y tareas desde el portal", text: "En Material y tareas, lo creado desde el portal trae ahora Editar y Eliminar; lo creado a mano en Classroom no muestra esos botones. Editar cambia título y descripción, y permite quitar adjuntos o agregar un enlace o archivo de Drive (por ejemplo, quitar una grabación que se subió de más sin entrar a Classroom). Eliminar pide confirmación y tu segundo factor si lo tienes activado, y lo quita también de Classroom. Ojo con el límite de Google: lo creado a mano en Classroom no se puede editar ni eliminar desde el portal, solo directo en Classroom, y por eso ni siquiera muestra los botones; y cambiar adjuntos recrea la publicación, así que en una tarea con entregas o calificaciones los adjuntos se editan en Classroom para no perderlas. Solo la maestra dueña de la clase, o el administrador, puede hacerlo." },
   { id: "cobros-telefono-v4282", date: "2026-12-23", audience: "maestros", title: "Cobros se lee bien en el teléfono", text: "En Cobros, la tabla de semanas se cortaba letra por letra en el teléfono. Ahora, en pantallas chicas, cada semana se ve como tarjeta: arriba la semana y su fecha, y en dos columnas lo esperado, lo confirmado, lo pendiente (en rojo si se debe) y lo que está por revisar con sus comprobantes. En computadora la tabla sigue igual. Los datos no cambian y nada se confirma solo." },
@@ -6072,7 +6073,11 @@ async function classroomApi(path, opts) {
     if (soft) return null;
     throw new Error("Google Classroom no respondió (" + status + "). Intenta de nuevo.");
   }
-  return res.data || {};
+  const dataOk = res.data || {};
+  // v42.85: si un adjunto no se pudo dejar para ver con enlace, el
+  // aviso del servidor viaja con los datos para mostrarlo al publicar.
+  if (res.driveShareWarning) dataOk.driveShareWarning = res.driveShareWarning;
+  return dataOk;
 }
 
 async function classroomFetch(path) {
@@ -8003,6 +8008,9 @@ async function showCourseWork(courseId, clsArg) {
           if (!out.driveFileId) throw new Error("El servidor no devolvió el archivo subido.");
           material = { driveFile: { driveFile: { id: out.driveFileId }, shareMode } };
           label = out.name || file.name;
+          // v42.85: el archivo subido ya queda para ver con enlace;
+          // si no se pudo abrir, se avisa aquí mismo.
+          if (out.driveShareWarning) showErr(nwAttErr, out.driveShareWarning);
           if (fileIn) fileIn.value = "";
         } catch (e) {
           showErr(nwAttErr, (e && e.message) || "No se pudo subir el archivo. Inténtalo de nuevo.");
@@ -8317,8 +8325,8 @@ async function showCourseWork(courseId, clsArg) {
       const btn = mode === "publish" ? nwSave : (mode === "schedule" ? nwSchedBtn : nwDraftBtn);
       if (btn) btn.disabled = true;
       try {
-        await classroomWrite("/courses/" + encodeURIComponent(courseId) + endpoint, "POST", body);
-        showOk(msgEl, okMsg);
+        const creadoOk = await classroomWrite("/courses/" + encodeURIComponent(courseId) + endpoint, "POST", body);
+        showOk(msgEl, okMsg + (creadoOk && creadoOk.driveShareWarning ? " " + creadoOk.driveShareWarning : ""));
         setTimeout(() => showCourseWork(courseId), 900);
       } catch (e) {
         showErr(errEl, "No se pudo guardar: " + (e.message || e));
