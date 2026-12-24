@@ -11,7 +11,7 @@ stream
 BT /F2 20 Tf 48 728 Td (Guía del Portal de Maestros Gecatech) Tj ET
 BT /F1 10 Tf 48 698 Td (Portal de maestros: gecatechmx.com/maestros) Tj ET
 BT /F1 10 Tf 48 680 Td (Portal de alumnos: gecatechmx.com/alumnos) Tj ET
-BT /F1 10 Tf 48 662 Td (Actualizada en diciembre de 2026 \(versión 42.86\). Lo marcado como es lo que cambió desde la) Tj ET
+BT /F1 10 Tf 48 662 Td (Actualizada en diciembre de 2026 \(versión 42.87\). Lo marcado como es lo que cambió desde la) Tj ET
 BT /F1 10 Tf 48 648 Td (versión anterior de esta guía.) Tj ET
 BT /F1 10 Tf 48 630 Td (Este portal es tu espacio privado para manejar tus cursos y tus alumnos: tu lista de) Tj ET
 BT /F1 10 Tf 48 616 Td (alumnos, sus documentos, sus tareas de Classroom, las grabaciones de tus clases, tus avisos) Tj ET
@@ -758,7 +758,7 @@ endobj
 << /Type /Page /Parent 35 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 29 0 R >>
 endobj
 31 0 obj
-<< /Length 4904 >>
+<< /Length 5015 >>
 stream
 BT /F1 10 Tf 48 738 Td (? Archivar sigue siendo para bajas \(abandono\), no para quien terminó.) Tj ET
 BT /F1 10 Tf 48 720 Td (? Reactivar: si un graduado debe materias de recuperación o se graduó por error, en su ficha) Tj ET
@@ -786,60 +786,66 @@ BT /F1 10 Tf 48 386 Td (clases de la noche de Anghelo \(Industrial y Administrat
 BT /F1 10 Tf 48 372 Td (tarea de Classroom desde el portal, con su conexión guardada. Esas tareas se entregan,) Tj ET
 BT /F1 10 Tf 48 358 Td (califican y devuelven desde el portal. Las tareas viejas creadas fuera se siguen calificando) Tj ET
 BT /F1 10 Tf 48 344 Td (directo en Classroom. Para que funcione, su Classroom debe seguir conectado en Mi cuenta.) Tj ET
-BT /F1 10 Tf 48 326 Td (? Al calificar sale «Esta tarea se creó fuera del portal?»: esa tarea se creó directo en) Tj ET
-BT /F1 10 Tf 48 312 Td (Classroom \(o con otra herramienta\) y Google solo deja calificar y devolver desde el portal) Tj ET
-BT /F1 10 Tf 48 298 Td (las tareas que el propio portal creó. No es un problema de permisos: no desconectes ni) Tj ET
-BT /F1 10 Tf 48 284 Td (reconectes tu cuenta. Califícala directo en Google Classroom y el portal reflejará la nota.) Tj ET
-BT /F1 10 Tf 48 270 Td (Las tareas creadas desde el portal se califican aquí como siempre.) Tj ET
-BT /F1 10 Tf 48 252 Td (? No se publicó mi clase automática: revisa Publicación automática ? Tus publicaciones. Si) Tj ET
-BT /F1 10 Tf 48 238 Td (dice «Esperando grabación», falta el enlace de la grabación \(Meet la lanza por la) Tj ET
-BT /F1 10 Tf 48 224 Td (madrugada\): agrégalo en la mañana, marca listo y se publica solo o pulsa Publicar ahora; no) Tj ET
-BT /F1 10 Tf 48 210 Td (se publica incompleto. Si dice «Sin material», no dejaste el material a tiempo: déjalo con) Tj ET
-BT /F1 10 Tf 48 196 Td (Dejar listo para publicar y pulsa Publicar ahora. Si dice «Classroom desconectado»,) Tj ET
-BT /F1 10 Tf 48 182 Td (reconecta tu Classroom en Mi cuenta ? Conexiones de Google y pulsa Publicar ahora; no se) Tj ET
-BT /F1 10 Tf 48 168 Td (duplica lo ya creado. Si la grabación se ve «sin acceso» para tus alumnas, ábrela) Tj ET
-BT /F1 10 Tf 48 154 Td («cualquiera con el enlace» en Drive: no hace falta republicar.) Tj ET
-BT /F1 10 Tf 48 136 Td (? Un comprobante dice "Vision: no coincide ? revisar": el monto o la fecha de la foto no) Tj ET
-BT /F1 10 Tf 48 122 Td (cuadra con lo que escribió el alumno. Revísalo contra tu estado de cuenta antes de confirmar) Tj ET
-BT /F1 10 Tf 48 108 Td (o rechazar: el portal nunca rechaza solo.) Tj ET
-BT /F1 10 Tf 48 90 Td (? No puedo dar de alta a un alumno: revisa que ya tengas registrada la clase de ese curso en) Tj ET
-BT /F1 10 Tf 48 76 Td (Mis clases \(paso 3\).) Tj ET
-BT /F1 10 Tf 48 58 Td (? ¿Dudas o ayuda? Escríbele al administrador, Profe Anghelo, por WhatsApp al 639 174 38 91.) Tj ET
+BT /F1 10 Tf 48 326 Td (? Entregar y calificar en el portal \(versión 42.87\): las tareas creadas desde el portal) Tj ET
+BT /F1 10 Tf 48 312 Td (\(como la 3.5\) las entrega el alumno aquí con Entregar y tú las calificas y devuelves aquí.) Tj ET
+BT /F1 10 Tf 48 298 Td (Las creadas directo en Classroom ya no muestran Entregar al alumno en el portal: le dicen) Tj ET
+BT /F1 10 Tf 48 284 Td (que se entregan en Classroom. Si a un alumno Google le rechaza entregar una tarea del) Tj ET
+BT /F1 10 Tf 48 270 Td (portal, el mensaje ahora dice la causa \(cuenta distinta a la inscrita o permiso viejo\): que) Tj ET
+BT /F1 10 Tf 48 256 Td (en Mi cuenta desconecte y conecte con la misma cuenta de su Classroom aceptando permisos.) Tj ET
+BT /F1 10 Tf 48 238 Td (? Al calificar sale «Esta tarea se creó fuera del portal?»: esa tarea se creó directo en) Tj ET
+BT /F1 10 Tf 48 224 Td (Classroom \(o con otra herramienta\) y Google solo deja calificar y devolver desde el portal) Tj ET
+BT /F1 10 Tf 48 210 Td (las tareas que el propio portal creó. No es un problema de permisos: no desconectes ni) Tj ET
+BT /F1 10 Tf 48 196 Td (reconectes tu cuenta. Califícala directo en Google Classroom y el portal reflejará la nota.) Tj ET
+BT /F1 10 Tf 48 182 Td (Las tareas creadas desde el portal se califican aquí como siempre.) Tj ET
+BT /F1 10 Tf 48 164 Td (? No se publicó mi clase automática: revisa Publicación automática ? Tus publicaciones. Si) Tj ET
+BT /F1 10 Tf 48 150 Td (dice «Esperando grabación», falta el enlace de la grabación \(Meet la lanza por la) Tj ET
+BT /F1 10 Tf 48 136 Td (madrugada\): agrégalo en la mañana, marca listo y se publica solo o pulsa Publicar ahora; no) Tj ET
+BT /F1 10 Tf 48 122 Td (se publica incompleto. Si dice «Sin material», no dejaste el material a tiempo: déjalo con) Tj ET
+BT /F1 10 Tf 48 108 Td (Dejar listo para publicar y pulsa Publicar ahora. Si dice «Classroom desconectado»,) Tj ET
+BT /F1 10 Tf 48 94 Td (reconecta tu Classroom en Mi cuenta ? Conexiones de Google y pulsa Publicar ahora; no se) Tj ET
+BT /F1 10 Tf 48 80 Td (duplica lo ya creado. Si la grabación se ve «sin acceso» para tus alumnas, ábrela) Tj ET
+BT /F1 10 Tf 48 66 Td («cualquiera con el enlace» en Drive: no hace falta republicar.) Tj ET
 endstream
 endobj
 32 0 obj
 << /Type /Page /Parent 35 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 31 0 R >>
 endobj
 33 0 obj
-<< /Length 2725 >>
+<< /Length 3343 >>
 stream
-BT /F2 14 Tf 48 734 Td (Seguridad \(versión 42.81\)) Tj ET
-BT /F1 10 Tf 48 708 Td (El portal trae un candado invisible: la página solo acepta código del propio portal, de) Tj ET
-BT /F1 10 Tf 48 694 Td (Firebase y de Google. No cambia nada en el uso diario ni pide códigos extra. Antes de) Tj ET
-BT /F1 10 Tf 48 680 Td (publicar cada versión se corre una prueba automática de seguridad.) Tj ET
-BT /F2 14 Tf 48 658 Td (Segundo factor \(versión 42.81\)) Tj ET
-BT /F1 10 Tf 48 632 Td (En Mi cuenta ? Seguridad activa el segundo factor escaneando el QR una sola vez con una app) Tj ET
-BT /F1 10 Tf 48 618 Td (de códigos \(Google Authenticator u otra\) y confirma con el código de 6 números. Guarda los) Tj ET
-BT /F1 10 Tf 48 604 Td (códigos de respaldo que se muestran una sola vez.) Tj ET
-BT /F1 10 Tf 48 586 Td (? Este teléfono se recuerda 30 días.) Tj ET
-BT /F1 10 Tf 48 568 Td (? En un aparato nuevo y para lo delicado \(datos de pago, archivar/graduar/borrar alumnos,) Tj ET
-BT /F1 10 Tf 48 554 Td (crear cuentas\) se pide código o huella/passkey si el aparato y navegador lo permiten; el) Tj ET
-BT /F1 10 Tf 48 540 Td (código siempre queda de respaldo.) Tj ET
-BT /F1 10 Tf 48 522 Td (? La huella nunca sale de tu aparato. En navegadores sin passkey, o si cancelas la huella,) Tj ET
-BT /F1 10 Tf 48 508 Td (usa el código.) Tj ET
-BT /F1 10 Tf 48 490 Td (? Para desactivarlo u olvidar aparatos recordados se pide un código.) Tj ET
-BT /F1 10 Tf 48 472 Td (? Los alumnos no cambian.) Tj ET
-BT /F2 14 Tf 48 450 Td (Qué le falta a cada alumno \(versión 42.81\)) Tj ET
-BT /F1 10 Tf 48 424 Td (En la ficha del alumno, en Datos y arriba del avance por materias, la tarjeta «Qué le falta) Tj ET
-BT /F1 10 Tf 48 410 Td (a este alumno» resume de un vistazo: Tareas por entregar con su nombre \(solo de las clases) Tj ET
-BT /F1 10 Tf 48 396 Td (desde que entró\) y las ya entregadas con calificación; Documentos faltantes y por revisar;) Tj ET
-BT /F1 10 Tf 48 382 Td (Pagos \(semanas que debe o al corriente, y hasta qué semana va pagado\); y Materias) Tj ET
-BT /F1 10 Tf 48 368 Td (calificadas, en curso o sin calificación publicada. Si la entrega del alumno no se pudo) Tj ET
-BT /F1 10 Tf 48 354 Td (vincular con Classroom, la tarjeta lo dice en vez de inventar pendientes. Los diplomados aún) Tj ET
-BT /F1 10 Tf 48 340 Td (no se incluyen en este resumen. El alumno ve lo suyo en Mis pendientes de su portal.) Tj ET
-BT /F1 10 Tf 48 322 Td (Las tareas creadas directo en Classroom se listan como pendientes con botón «Calificar en) Tj ET
-BT /F1 10 Tf 48 308 Td (Classroom»: Google no deja calificarlas ni devolverlas desde el portal. Solo las tareas) Tj ET
-BT /F1 10 Tf 48 294 Td (nacidas del portal se califican y devuelven aquí.) Tj ET
+BT /F1 10 Tf 48 752 Td (? Un comprobante dice "Vision: no coincide ? revisar": el monto o la fecha de la foto no) Tj ET
+BT /F1 10 Tf 48 738 Td (cuadra con lo que escribió el alumno. Revísalo contra tu estado de cuenta antes de confirmar) Tj ET
+BT /F1 10 Tf 48 724 Td (o rechazar: el portal nunca rechaza solo.) Tj ET
+BT /F1 10 Tf 48 706 Td (? No puedo dar de alta a un alumno: revisa que ya tengas registrada la clase de ese curso en) Tj ET
+BT /F1 10 Tf 48 692 Td (Mis clases \(paso 3\).) Tj ET
+BT /F1 10 Tf 48 674 Td (? ¿Dudas o ayuda? Escríbele al administrador, Profe Anghelo, por WhatsApp al 639 174 38 91.) Tj ET
+BT /F2 14 Tf 48 652 Td (Seguridad \(versión 42.81\)) Tj ET
+BT /F1 10 Tf 48 626 Td (El portal trae un candado invisible: la página solo acepta código del propio portal, de) Tj ET
+BT /F1 10 Tf 48 612 Td (Firebase y de Google. No cambia nada en el uso diario ni pide códigos extra. Antes de) Tj ET
+BT /F1 10 Tf 48 598 Td (publicar cada versión se corre una prueba automática de seguridad.) Tj ET
+BT /F2 14 Tf 48 576 Td (Segundo factor \(versión 42.81\)) Tj ET
+BT /F1 10 Tf 48 550 Td (En Mi cuenta ? Seguridad activa el segundo factor escaneando el QR una sola vez con una app) Tj ET
+BT /F1 10 Tf 48 536 Td (de códigos \(Google Authenticator u otra\) y confirma con el código de 6 números. Guarda los) Tj ET
+BT /F1 10 Tf 48 522 Td (códigos de respaldo que se muestran una sola vez.) Tj ET
+BT /F1 10 Tf 48 504 Td (? Este teléfono se recuerda 30 días.) Tj ET
+BT /F1 10 Tf 48 486 Td (? En un aparato nuevo y para lo delicado \(datos de pago, archivar/graduar/borrar alumnos,) Tj ET
+BT /F1 10 Tf 48 472 Td (crear cuentas\) se pide código o huella/passkey si el aparato y navegador lo permiten; el) Tj ET
+BT /F1 10 Tf 48 458 Td (código siempre queda de respaldo.) Tj ET
+BT /F1 10 Tf 48 440 Td (? La huella nunca sale de tu aparato. En navegadores sin passkey, o si cancelas la huella,) Tj ET
+BT /F1 10 Tf 48 426 Td (usa el código.) Tj ET
+BT /F1 10 Tf 48 408 Td (? Para desactivarlo u olvidar aparatos recordados se pide un código.) Tj ET
+BT /F1 10 Tf 48 390 Td (? Los alumnos no cambian.) Tj ET
+BT /F2 14 Tf 48 368 Td (Qué le falta a cada alumno \(versión 42.81\)) Tj ET
+BT /F1 10 Tf 48 342 Td (En la ficha del alumno, en Datos y arriba del avance por materias, la tarjeta «Qué le falta) Tj ET
+BT /F1 10 Tf 48 328 Td (a este alumno» resume de un vistazo: Tareas por entregar con su nombre \(solo de las clases) Tj ET
+BT /F1 10 Tf 48 314 Td (desde que entró\) y las ya entregadas con calificación; Documentos faltantes y por revisar;) Tj ET
+BT /F1 10 Tf 48 300 Td (Pagos \(semanas que debe o al corriente, y hasta qué semana va pagado\); y Materias) Tj ET
+BT /F1 10 Tf 48 286 Td (calificadas, en curso o sin calificación publicada. Si la entrega del alumno no se pudo) Tj ET
+BT /F1 10 Tf 48 272 Td (vincular con Classroom, la tarjeta lo dice en vez de inventar pendientes. Los diplomados aún) Tj ET
+BT /F1 10 Tf 48 258 Td (no se incluyen en este resumen. El alumno ve lo suyo en Mis pendientes de su portal.) Tj ET
+BT /F1 10 Tf 48 240 Td (Las tareas creadas directo en Classroom se listan como pendientes con botón «Calificar en) Tj ET
+BT /F1 10 Tf 48 226 Td (Classroom»: Google no deja calificarlas ni devolverlas desde el portal. Solo las tareas) Tj ET
+BT /F1 10 Tf 48 212 Td (nacidas del portal se califican y devuelven aquí.) Tj ET
 endstream
 endobj
 34 0 obj
@@ -885,13 +891,13 @@ xref
 0000068137 00000 n 
 0000073360 00000 n 
 0000073499 00000 n 
-0000078456 00000 n 
-0000078595 00000 n 
-0000081373 00000 n 
-0000081512 00000 n 
-0000081674 00000 n 
+0000078567 00000 n 
+0000078706 00000 n 
+0000082102 00000 n 
+0000082241 00000 n 
+0000082403 00000 n 
 trailer
 << /Size 37 /Root 36 0 R >>
 startxref
-81725
+82454
 %%EOF
