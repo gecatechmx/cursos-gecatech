@@ -936,6 +936,7 @@ const PORTAL_NEWS = [
   { id: "resumen-semanal-grupo-v4278", date: "2026-12-21", audience: "maestros", title: "Resumen semanal de tu grupo y avisos listos para quien no vio la clase", text: "En Inicio, la tarjeta «Resumen semanal de mi grupo» junta de un vistazo tu próxima clase, tus alumnos, las entregas por calificar, los comprobantes y documentos por revisar, las preguntas sin responder y cuántos alumnos están en riesgo, con botones directos a cada lista. En la página de tu clase, cada alumno que no consta que haya tomado o visto la clase trae «Avisar por WhatsApp» con el mensaje ya escrito para que lo revises y lo envíes tú: nada se manda solo, y si su ficha no tiene teléfono, lo dice. Y en «Pendientes por revisar», pestaña Tareas, calificar es un solo paso: escribes la nota y pulsas «Guardar nota y devolver»; arriba ves cuántas entregas quedan por calificar. Ojo: Classroom no permite escribir el comentario privado desde el portal, así que el comentario sigue haciéndose en Classroom con «Abrir»." },
   { id: "mi-semana-alumno-v4278", date: "2026-12-21", audience: "alumnos", title: "Tu semana de un vistazo: clase en vivo, tarea que te falta, kárdex y cuánto debes", text: "El botón de tu próxima clase ahora dice «Entrar a mi clase en vivo» y te recuerda que al entrar desde el portal, dentro del horario de tu clase, tu asistencia se marca sola. En Inicio, cada tarea sin entregar trae el botón «Entregar tarea» directo, y hay un acceso rápido nuevo «Mi kárdex» que te lleva a tu kárdex (también desde tu última calificación). En Pagos, arriba de Mis pagos, ves cuánto debes en total por las semanas ya vencidas sin pagar, hasta qué semana vas pagado y qué semanas están en revisión, sin mostrar el costo total del curso. Y en Material y tareas, cada clase dice de un vistazo si trae presentación, grabación y tarea, todo junto." },
   { id: "segundo-factor-v4280", date: "2026-12-21", audience: "maestros", title: "Segundo factor: código o huella, teléfono recordado 30 días", text: "En Mi cuenta, Seguridad, activa el segundo factor escaneando el QR una sola vez con tu app de códigos. Este teléfono se recuerda 30 días; en un aparato nuevo y para lo delicado (datos de pago, archivar, graduar o borrar alumnos, crear cuentas) se pide el código de 6 números o tu huella/passkey si el aparato lo permite. Guarda tus códigos de respaldo. Los alumnos no cambian." },
+  { id: "asistencia-en-vivo-v4288", date: "2026-12-30", audience: "ambos", title: "Tu entrada en vivo ya no se pierde al abrir Meet", text: "Si entras a tu clase con «Entrar a mi clase en vivo» y el teléfono cierra o suspende el portal al abrir Meet, tu asistencia queda guardada en tu teléfono y se envía sola la próxima vez que abras el portal, con la hora en que entraste. Tu última conexión también se actualiza al entrar en vivo. Además, si la conexión de Drive de tu maestro venció, el portal lo dice claro y cómo reconectarla." },
   { id: "entregar-portal-v4287", date: "2026-12-23", audience: "ambos", title: "Entregar y calificar desde el portal, sin letrero engañoso", text: "Las tareas creadas desde el portal se entregan aquí con el botón Entregar y tu maestro las califica y devuelve aquí mismo. Las tareas creadas directo en Classroom ya no muestran Entregar en el portal: dicen que se entregan en Classroom, con su enlace. Si Google rechaza una entrega del portal, el mensaje ahora dice la causa real (cuenta distinta o permiso viejo) en vez de mandar desconectar sin motivo." },
   { id: "novedades-cortas-v4286", date: "2026-12-23", audience: "ambos", title: "Lo nuevo, en corto al entrar", text: "Al entrar al portal ahora solo ves la novedad más reciente, sin bajar y bajar: las anteriores quedan plegadas en «Ver anteriores» y se abren por tandas. La guía completa ya no se pega debajo; se abre con su botón solo si la pides. Con la ✕ o «Entendido, empezar» ya no vuelve a salir hasta la próxima versión." },
   { id: "que-le-falta-v4281", date: "2026-12-22", audience: "alumnos", title: "Mis pendientes: lo que te falta y lo ya entregado", text: "En Inicio, «Mis pendientes» ahora te muestra solo las tareas de las clases que ya viste desde que entraste, cada una con su botón para entregar, y abajo tus tareas ya entregadas con su calificación. Siguen ahí también tus documentos faltantes y tus pagos por subir. No ves el total de semanas del curso ni tareas de clases futuras. Las tareas creadas directo en Classroom traen botón «Entregar en Classroom», porque Google no deja entregarlas desde el portal; las nacidas del portal sí se entregan aquí." },
@@ -1207,7 +1208,7 @@ function tourStepsAlumnos() {
     { id: "entregar", section: "material", scroll: "Material y tareas", title: "Entregar tu tarea", text: "En cada tarea pulsa Entregar: sube el archivo desde tu teléfono o pega el enlace de Drive. Primero conecta tu Google en Mi cuenta, con la misma cuenta con la que estás inscrito en Classroom. Cuando ya entregaste, pulsa «Ver mi entrega» en esa tarea para ver y abrir el archivo que entregaste. Y si tienes una duda de esa tarea, pulsa «Preguntar sobre esta tarea»: tu maestro la recibe ligada a la tarea y te responde en Preguntar a mi maestro." },
     { id: "calificaciones", section: "material", scroll: "Mis calificaciones", title: "Mis calificaciones", text: "En Material y tareas ves la calificación de la materia que publicó tu maestro (de 0 a 10) y la tarjeta 'Mis calificaciones' con las materias que ya terminaste y la que vas cursando." },
     { id: "kardex", section: "material", scroll: "Mi kárdex", title: "Mi kárdex", text: "Debajo de Mis calificaciones está tu kárdex con el formato de la escuela: solo las materias que cursaste desde que entraste y ya están calificadas y publicadas, por trimestre, en escala de 0 a 100 y con letra. Ves tu barra de avance y con 'Descargar kárdex (PDF)' lo bajas en el formato de la plantilla, sin la barra. Cada materia nueva se agrega sola cuando tu maestro publica su calificación. Cuando termines todas tus materias, tu maestro te marca graduado: en Inicio verás «Felicidades, terminaste tu curso» con tu kárdex final, sin próxima clase ni pendientes." },
-    { id: "en-vivo", section: "inicio", scroll: "Mi próxima clase", title: "Entra en vivo desde el portal", text: "Entra a tu clase en vivo con el botón «Entrar a mi clase» de Inicio o de Mi clase, dentro del horario de tu clase: se marca solo que la tomaste en vivo. Si entras a Meet por fuera del portal no se marca. Al abrir la presentación o la grabación en Material y tareas también queda registrado que ya viste esa clase." },
+    { id: "en-vivo", section: "inicio", scroll: "Mi próxima clase", title: "Entra en vivo desde el portal", text: "Entra a tu clase en vivo con el botón «Entrar a mi clase» de Inicio o de Mi clase, dentro del horario de tu clase: se marca solo que la tomaste en vivo. Si tu teléfono cierra el portal al abrir Meet, la marca queda guardada y se envía sola cuando vuelvas a abrir el portal, con tu hora de entrada. Si entras a Meet por fuera del portal no se marca. Al abrir la presentación o la grabación en Material y tareas también queda registrado que ya viste esa clase." },
     { id: "pagos", section: "pagos", scroll: "Mis pagos", title: "Pagos", text: "En Pagos copias los datos de tu maestro y subes tu comprobante: elige las clases que vas a pagar, escribe el monto y la fecha de la transferencia. Tu maestro lo confirma con su estado de cuenta. En Mis documentos subes tu papelería (INE, CURP, acta y comprobantes): si estás en más de un curso, el documento que subas en uno aparece solo en los demás, sin subirlo otra vez." },
     { id: "sugerencias", section: "sugerencias", scroll: "Sugerencias", title: "Sugerencias", text: "En Sugerencias escribes cómo mejorar el portal de alumnos o el de maestros, y ves las que enviaste y su estado." },
     { id: "cuenta", section: "cuenta", scroll: "Mi cuenta", title: "Mi cuenta", text: "Tu contraseña, tus avisos en este teléfono y tu conexión con Google para entregar tareas desde el portal." },
@@ -2781,8 +2782,86 @@ function activityRowsModel(students, activityByStudent, option) {
 // se ve igual y nada se rompe; simplemente no queda marca esa vez.
 // Transacción por documento para conservar la primera vez y contar
 // aperturas sin pisarse entre dispositivos.
-async function activityWrite(studentId, docId, build) {
+
+// v42.88: cola local de actividad. Antes, si el teléfono suspendía o
+// mataba el portal al abrir Meet, la transacción de asistencia nunca
+// confirmaba y se perdía en silencio (caso Letty/Daniel, 29 dic).
+// Ahora el intento se guarda síncrono en localStorage antes de
+// escribir, se borra solo al confirmar en Firestore y se reenvía al
+// entrar al portal, al volver a primer plano o al recuperar red,
+// siempre con la hora original del clic.
+const ACTIVITY_QUEUE_KEY = "gecatechActivityQueueV4288";
+function activityQueueRead() {
+  try {
+    const raw = localStorage.getItem(ACTIVITY_QUEUE_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr.filter(x => x && x.id && x.studentId && x.docId && x.intent) : [];
+  } catch (e) { return []; }
+}
+function activityQueueWrite(arr) {
+  try { localStorage.setItem(ACTIVITY_QUEUE_KEY, JSON.stringify(arr.slice(-50))); } catch (e) {}
+}
+function activityQueueAdd(entry) {
+  const arr = activityQueueRead();
+  if (!arr.some(x => x.id === entry.id)) { arr.push(entry); activityQueueWrite(arr); }
+}
+function activityQueueRemove(id) {
+  activityQueueWrite(activityQueueRead().filter(x => x.id !== id));
+}
+function buildActivityFromIntent(intent, prev) {
+  const at = intent.at;
+  const first = (field) => prev && typeof prev[field] === "number" ? Math.min(prev[field], at) : at;
+  const last = (field) => prev && typeof prev[field] === "number" ? Math.max(prev[field], at) : at;
+  if (intent.type === "presence") return {
+    type: "presence",
+    firstSeenAt: first("firstSeenAt"), lastSeenAt: last("lastSeenAt"),
+    opens: (prev && typeof prev.opens === "number" ? prev.opens : 0) + 1,
+  };
+  if (intent.type === "clase") {
+    const kinds = Object.assign({}, prev && prev.kinds && typeof prev.kinds === "object" ? prev.kinds : {});
+    if (typeof kinds[intent.kind] !== "number") kinds[intent.kind] = at;
+    return {
+      type: "clase", classKey: intent.classKey, title: intent.title, kinds,
+      firstOpenedAt: first("firstOpenedAt"), lastOpenedAt: last("lastOpenedAt"),
+      opens: (prev && typeof prev.opens === "number" ? prev.opens : 0) + 1,
+    };
+  }
+  return {
+    type: "en-vivo", sessionDate: intent.sessionDate,
+    week: intent.week != null ? intent.week : (prev && typeof prev.week === "number" ? prev.week : null),
+    firstClickedAt: first("firstClickedAt"), lastClickedAt: last("lastClickedAt"),
+    clicks: (prev && typeof prev.clicks === "number" ? prev.clicks : 0) + 1,
+  };
+}
+let activityFlushRunning = false;
+async function flushActivityQueue() {
+  if (activityFlushRunning || typeof db === "undefined") return;
+  const mine = new Set((typeof myEnrollments !== "undefined" ? myEnrollments : []).map(x => x && x.id));
+  const pending = activityQueueRead().filter(x => mine.has(x.studentId));
+  if (!pending.length) return;
+  activityFlushRunning = true;
+  try {
+    for (const entry of pending) {
+      const ok = await activityWrite(entry.studentId, entry.docId,
+        prev => buildActivityFromIntent(entry.intent, prev), entry);
+      if (!ok) {
+        const arr = activityQueueRead();
+        const cur = arr.find(x => x.id === entry.id);
+        if (cur) {
+          cur.attempts = (cur.attempts || 0) + 1;
+          // Se descarta solo tras muchos intentos o 30 días: un
+          // permiso denegado permanente no debe envenenar la cola.
+          const keep = arr.filter(x => x.id !== entry.id ||
+            (x.attempts <= 50 && Date.now() - x.intent.at < 30 * 24 * 3600 * 1000));
+          activityQueueWrite(keep);
+        }
+      }
+    }
+  } finally { activityFlushRunning = false; }
+}
+async function activityWrite(studentId, docId, build, queueEntry) {
   if (!studentId || !docId || typeof db === "undefined") return false;
+  if (queueEntry) activityQueueAdd(queueEntry); // síncrono, antes de Meet
   try {
     const ref = db.collection("students").doc(studentId).collection("activity").doc(docId);
     await db.runTransaction(async tx => {
@@ -2790,28 +2869,26 @@ async function activityWrite(studentId, docId, build) {
       const prev = snap.exists ? (snap.data() || {}) : null;
       tx.set(ref, build(prev));
     });
+    if (queueEntry) activityQueueRemove(queueEntry.id);
     return true;
-  } catch (e) { return false; }
+  } catch (e) { return false; } // queda en cola: se reenvía al volver
 }
 // Última conexión: una vez por entrada al portal, con freno de 15 min
 // por navegador para no escribir en cada recarga. Se escribe en cada
 // ficha del alumno (cada maestra ve la conexión en su grupo).
-function recordPortalPresence(list) {
+function recordPortalPresence(list, forceAt) {
   try {
     const key = "gecatechPresenceAt-" + (typeof myUid !== "undefined" ? myUid : "");
     const last = Number(localStorage.getItem(key) || 0);
-    if (last && Date.now() - last < 15 * 60 * 1000) return;
-    localStorage.setItem(key, String(Date.now()));
+    if (!forceAt && last && Date.now() - last < 15 * 60 * 1000) return;
+    localStorage.setItem(key, String(forceAt || Date.now()));
   } catch (e) { /* sin localStorage: se escribe igual */ }
-  const now = Date.now();
+  const now = forceAt || Date.now();
   (Array.isArray(list) ? list : []).forEach(st => {
     if (!st || !st.id) return;
-    activityWrite(st.id, "presence", prev => ({
-      type: "presence",
-      firstSeenAt: prev && typeof prev.firstSeenAt === "number" ? prev.firstSeenAt : now,
-      lastSeenAt: now,
-      opens: (prev && typeof prev.opens === "number" ? prev.opens : 0) + 1,
-    }));
+    const intent = { type: "presence", at: now };
+    activityWrite(st.id, "presence", prev => buildActivityFromIntent(intent, prev),
+      { id: "presence-" + st.id + "-" + now, studentId: st.id, docId: "presence", intent, attempts: 0 });
   });
 }
 // Abrió la presentación, un material o la grabación de una clase.
@@ -2819,18 +2896,10 @@ function recordClassOpened(studentId, classKey, title, kind) {
   const key = /^\d+\.\d+$/.test(String(classKey || "")) ? String(classKey) : "sin-numero";
   const k = ["grabacion", "presentacion", "material"].includes(kind) ? kind : "material";
   const now = Date.now();
-  return activityWrite(studentId, activityClassDocId(key), prev => {
-    const kinds = Object.assign({}, prev && prev.kinds && typeof prev.kinds === "object" ? prev.kinds : {});
-    if (typeof kinds[k] !== "number") kinds[k] = now;
-    return {
-      type: "clase", classKey: key,
-      title: String(title || "").slice(0, 200),
-      kinds,
-      firstOpenedAt: prev && typeof prev.firstOpenedAt === "number" ? prev.firstOpenedAt : now,
-      lastOpenedAt: now,
-      opens: (prev && typeof prev.opens === "number" ? prev.opens : 0) + 1,
-    };
-  });
+  const intent = { type: "clase", at: now, classKey: key, kind: k, title: String(title || "").slice(0, 200) };
+  const docId = activityClassDocId(key);
+  return activityWrite(studentId, docId, prev => buildActivityFromIntent(intent, prev),
+    { id: docId + "-" + studentId + "-" + now, studentId, docId, intent, attempts: 0 });
 }
 // ¿El clic cae dentro de la ventana de una sesión programada? Desde
 // 60 min antes del inicio hasta 4 h después (la clase dura 2 h: cubre
@@ -2861,7 +2930,7 @@ function liveSessionForClick(sched, zone, nowMs) {
 function recordLiveEntry(st) {
   if (!st || !st.id) return Promise.resolve(false);
   const course = (typeof coursesById !== "undefined" && coursesById[st.courseId]) || {};
-  const sched = parseSchedule((st.classLabel || "").trim() || course.schedule);
+  const sched = parseSchedule((st.classLabel || "").trim()) || parseSchedule(course.schedule);
   const session = liveSessionForClick(sched, classTimezoneOf(st), Date.now());
   if (!session) return Promise.resolve(false);
   let week = null;
@@ -2870,13 +2939,11 @@ function recordLiveEntry(st) {
     if (cached && Number.isInteger(cached.currentWeek) && cached.currentWeek > 0) week = cached.currentWeek;
   } catch (e) { /* sin caché: semana null */ }
   const now = Date.now();
-  return activityWrite(st.id, activityLiveDocId(session.sessionDate), prev => ({
-    type: "en-vivo", sessionDate: session.sessionDate,
-    week: week != null ? week : (prev && typeof prev.week === "number" ? prev.week : null),
-    firstClickedAt: prev && typeof prev.firstClickedAt === "number" ? prev.firstClickedAt : now,
-    lastClickedAt: now,
-    clicks: (prev && typeof prev.clicks === "number" ? prev.clicks : 0) + 1,
-  }));
+  recordPortalPresence([st], now); // entrar en vivo también es conexión
+  const intent = { type: "en-vivo", at: now, sessionDate: session.sessionDate, week };
+  const docId = activityLiveDocId(session.sessionDate);
+  return activityWrite(st.id, docId, prev => buildActivityFromIntent(intent, prev),
+    { id: docId + "-" + st.id + "-" + now, studentId: st.id, docId, intent, attempts: 0 });
 }
 // Un solo oyente delegado para todo el portal: material/grabación
 // abiertos (data-visto-*) y entrada en vivo (data-en-vivo). No se
@@ -2885,6 +2952,8 @@ let activityClicksWired = false;
 function wireActivityClicks() {
   if (activityClicksWired || typeof document === "undefined") return;
   activityClicksWired = true;
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) flushActivityQueue(); });
+  window.addEventListener("online", () => flushActivityQueue());
   document.addEventListener("click", (e) => {
     const t = e.target && e.target.closest ? e.target : null;
     if (!t) return;
@@ -3345,6 +3414,7 @@ async function enterApp() {
   const { list, courses } = data;
   myEnrollments = list;
   recordPortalPresence(list); // v42.77: última conexión (best-effort)
+  flushActivityQueue(); // v42.88: asistencia guardada en el teléfono
   wireActivityClicks(); // v42.77: en vivo + vio la clase
   coursesById = courses;
   if (list.length) myName = list[0].name || "";
